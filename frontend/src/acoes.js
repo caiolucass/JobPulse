@@ -230,7 +230,7 @@ export async function levarConta() {
   for (const [k, d] of Object.entries(x)) { const [c, i] = k.split('/'); if (k === 'config/perfil' ? !perfil.cv : tem[c] && !tem[c].has(i)) { await doc(k).set(d); n++; } }
   recado(n ? plural(n, 'item trazido para a conta', 'itens trazidos para a conta') + '.' : 'A conta já tem tudo o que está neste aparelho.');
 }
-export async function ligarEmail(sim) { try { const r = await api('avisos', { sim }); por((s) => ({ conta: { ...s.conta, querEmail: r.querEmail } })); msg('conta', sim ? 'E-mails ligados.' : 'E-mails desligados.'); } catch (x) { msg('conta', textoErro(x), true); } }
+export async function ligarEmail(sim) { const marcar = (querEmail) => por((s) => ({ conta: { ...s.conta, querEmail } })); marcar(sim); try { await api('avisos', { sim }); msg('conta', sim ? 'E-mails ligados.' : 'E-mails desligados.'); } catch (x) { marcar(!sim); msg('conta', textoErro(x), true); } }
 export const testarEmail = () => ocupando('email', async () => { msg('conta', 'Enviando…'); try { await api('email', {}); msg('conta', `Enviado para ${ler().conta.usuario.email}. Veja também o spam.`); } catch (e) { msg('conta', textoErro(e, ERROS.servidor_erro), true); } });
 export async function sair() {
   const { conta } = ler(); if (!conta.venceu) await db.sincronizar(); const p = db.pendentes();

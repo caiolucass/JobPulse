@@ -3,15 +3,15 @@ import { fecharForm, mudarForm, recado, salvarForm } from '../acoes.js';
 import { por, useRadar } from '../estado.js';
 import { Campo, Icone } from './basicos.jsx';
 
-function Dialogo({ aoFechar, children, ...p }) {
+function Dialogo({ aoFechar, foco, children, ...p }) {
   const r = useRef(null);
   // showModal prende o foco no diálogo e o devolve a quem abriu.
-  useEffect(() => { const d = r.current; if (!d.open) d.showModal(); return () => d.close(); }, []);
+  useEffect(() => { const d = r.current; if (!d.open) d.showModal(); if (foco) document.getElementById(foco)?.focus(); return () => d.close(); }, [foco]);
   return <dialog ref={r} onCancel={(e) => { e.preventDefault(); aoFechar(); }} {...p}>{children}</dialog>;
 }
 export function Pergunta() {
   const { pergunta: q } = useRadar();
-  return q && <Dialogo id="dlgOk" aria-labelledby="okT" aria-describedby="okX" aoFechar={() => q.responder(false)}><div className="pilha"><h2 id="okT">{q.titulo}</h2><p id="okX">{q.texto}</p><div className="linha"><button className="perigo" id="okSim" onClick={() => q.responder(true)}>{q.sim}</button><button id="okNao" autoFocus onClick={() => q.responder(false)}>Cancelar</button></div></div></Dialogo>;
+  return q && <Dialogo id="dlgOk" aria-labelledby="okT" aria-describedby="okX" foco="okNao" aoFechar={() => q.responder(false)}><div className="pilha"><h2 id="okT">{q.titulo}</h2><p id="okX">{q.texto}</p><div className="linha"><button className="perigo" id="okSim" onClick={() => q.responder(true)}>{q.sim}</button><button id="okNao" onClick={() => q.responder(false)}>Cancelar</button></div></div></Dialogo>;
 }
 export function FormVaga() {
   const { form: f } = useRadar(), aberto = !!f, erro = f?.erro;
