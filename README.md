@@ -74,7 +74,13 @@ O LinkedIn não permite robôs lendo o site, então o app não entra nele: você
 - **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
 - **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
 
-Em **Salvar e gerar currículo**, a IA escreve um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF.
+Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF.
+
+## Com ou sem IA
+
+O app funciona **sem IA, sem chave e sem custo**: por regras, no próprio aparelho, ele dá a nota, mostra o que falta, põe na frente o que a vaga pede e monta o rascunho da candidatura, sempre com as suas palavras.
+
+Em Ajustes → Inteligência artificial dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou uma IA local, como o Ollama. A API é cobrada pelo serviço, e o plano Pro do Claude não a inclui. Se a IA falhar ou ficar sem saldo, o app entrega a versão sem IA e diz o motivo.
 
 ## Kit do career-ops
 

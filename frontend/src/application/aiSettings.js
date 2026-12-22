@@ -47,6 +47,8 @@ export const testAi = (config, key) =>
   whileBusy(PLACE, async () => {
     setState({ aiConfig: config, aiKey: key });
     const ai = getAi();
+    if (config.source === 'offline')
+      return showMessage(PLACE, 'Pronto para usar: não precisa de chave nem de internet.');
     if (!ai) return showError(PLACE, UNAVAILABLE[config.source] || 'Preencha o endereço (https), o modelo e a chave.');
     showMessage(PLACE, 'Testando…');
     try {

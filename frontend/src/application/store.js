@@ -7,7 +7,7 @@ export const IS_CLAUDE = !!window.claude?.use;
 export const wideScreen = matchMedia('(min-width:900px)');
 
 function loadAiConfig() {
-  const config = IS_CLAUDE ? { source: 'claude' } : { source: 'anthropic' };
+  const config = IS_CLAUDE ? { source: 'claude' } : { source: 'offline' };
   try {
     return { ...config, ...JSON.parse(deviceStorage.get('ai') || '{}') };
   } catch {
