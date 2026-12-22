@@ -1,5 +1,5 @@
 # Proxy reverso e balanceador, já com o site pronto dentro. Rode a partir da raiz do projeto.
-FROM node:22-alpine AS site
+FROM node:26-alpine AS site
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --ignore-scripts
