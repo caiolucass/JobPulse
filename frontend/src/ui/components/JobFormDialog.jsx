@@ -44,7 +44,7 @@ const ModeSwitch = ({ mode }) => (
 
 const SingleJobFields = ({ form }) => (
   <>
-    <Field id="fUrl" label="Link da vaga (obrigatório)" hint="Do LinkedIn, o app preenche o que conseguir.">
+    <Field id="fUrl" label="Link da vaga (obrigatório)" hint="Cole primeiro: o app preenche os outros campos sozinho.">
       <input
         aria-describedby={hintId('fUrl')}
         type="url"

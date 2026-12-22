@@ -104,6 +104,59 @@ const Resume = () => (
   </Canvas>
 );
 
+/** A folha entra na pasta, a pasta dá um pulo, e o ✓ salta. */
+const Saved = () => (
+  <Canvas>
+    <path className="folha" d="M44 78a8 8 0 0 1 8-8h30l10 12h56a8 8 0 0 1 8 8v58H44Z" />
+    <m.g
+      initial={{ y: -70, opacity: 0 }}
+      animate={{ y: [-70, -34, 8], opacity: [0, 1, 1] }}
+      transition={{ duration: 0.75, times: [0, 0.4, 1], ease: 'easeInOut' }}
+    >
+      <rect className="papel" x="66" y="62" width="68" height="78" rx="7" />
+      <path className="traco fino" d="M78 80H112M78 94H122" />
+    </m.g>
+    <m.path
+      className="cheio"
+      d="M36 104a8 8 0 0 1 8-8h112a8 8 0 0 1 8 8l-6 50a8 8 0 0 1-8 7H50a8 8 0 0 1-8-7Z"
+      animate={{ scale: [1, 1, 1.1, 1] }}
+      transition={{ duration: 1, times: [0, 0.7, 0.82, 1] }}
+    />
+    <m.path className="traco claro medio" d="M84 129L96 141L118 116" {...draw(0.85, 0.3)} />
+  </Canvas>
+);
+
+/** A folha desce até a bandeja, que cede um pouco com o peso. */
+const Downloaded = () => (
+  <Canvas>
+    <m.g
+      initial={{ y: -64, opacity: 0 }}
+      animate={{ y: [-64, 8, 0], opacity: [0, 1, 1] }}
+      transition={{ duration: 0.7, times: [0, 0.75, 1], ease: 'easeIn' }}
+    >
+      <rect className="cheio" x="66" y="34" width="68" height="86" rx="9" />
+      <m.path className="traco claro medio" d="M100 54V94M84 79L100 95L116 79" {...draw(0.55, 0.35)} />
+    </m.g>
+    <m.path
+      className="traco"
+      d="M44 122V146a10 10 0 0 0 10 10H146a10 10 0 0 0 10-10V122"
+      animate={{ y: [0, 0, 8, 0] }}
+      transition={{ duration: 0.95, times: [0, 0.55, 0.75, 1] }}
+    />
+  </Canvas>
+);
+
+/** Uma folha vira duas. */
+const Copied = () => (
+  <Canvas>
+    <rect className="papel" x="50" y="40" width="72" height="92" rx="10" />
+    <m.g initial={{ x: 0, y: 0 }} animate={{ x: 28, y: 28 }} transition={{ ...POP, delay: 0.15 }}>
+      <rect className="cheio" x="50" y="40" width="72" height="92" rx="10" />
+      <m.path className="traco claro medio" d="M70 88L82 100L104 74" {...draw(0.45, 0.3)} />
+    </m.g>
+  </Canvas>
+);
+
 /** O avião sai pela direita, de propósito: a candidatura foi embora. */
 const Sent = () => (
   <Canvas>
@@ -123,6 +176,9 @@ const SCENES = {
   match: { Scene: Match, text: 'Combina com você' },
   noMatch: { Scene: NoMatch, text: 'Combina pouco' },
   resume: { Scene: Resume, text: 'Currículo pronto' },
+  saved: { Scene: Saved, text: 'Currículo salvo' },
+  downloaded: { Scene: Downloaded, text: 'PDF baixado' },
+  copied: { Scene: Copied, text: 'Copiado' },
   sent: { Scene: Sent, text: 'Candidatura enviada' },
 };
 

@@ -2,6 +2,7 @@ package br.com.radar.jobs.infrastructure;
 
 import br.com.radar.jobs.domain.Job;
 import br.com.radar.jobs.domain.SearchProfile;
+import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -39,7 +40,7 @@ class JobDocumentMapper {
         document.put("local", job.location());
         document.put("publicada", job.publishedOn() == null ? "" : job.publishedOn().toString());
         document.put("logo", job.logo());
-        document.put("fonte", "Gupy");
+        document.put("fonte", sourceOf(job));
         document.put("descricao", job.description());
         document.put("status", "nova");
         document.put("criada", foundAt.toString());
@@ -54,6 +55,11 @@ class JobDocumentMapper {
         document.put("criado", foundAt.toString());
         document.put("lido", false);
         return json.writeValueAsString(document);
+    }
+
+    /** Mesmos nomes de jobSource() em frontend/src/domain/jobs.js. */
+    private static String sourceOf(Job job) {
+        return URI.create(job.url()).getHost().endsWith("jobicy.com") ? "Jobicy" : "Gupy";
     }
 
     private static String text(JsonNode node, String field) {

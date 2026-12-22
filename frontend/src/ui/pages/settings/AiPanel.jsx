@@ -85,8 +85,8 @@ const ServiceFields = ({ form, change }) => (
     </Field>
     <Field
       id="iaChave"
-      label="Chave da API"
-      hint="Fica só neste aparelho e vai apenas para o endereço acima. Use uma chave com limite de gasto."
+      label="Chave da API (opcional)"
+      hint="Não tem? Deixe em branco: o app faz tudo de graça, e em cada vaga dá para usar a sua IA pelo site dela. Se preencher, fica só neste aparelho e vai apenas para o endereço acima. Use uma chave com limite de gasto."
     >
       <input
         id="iaChave"

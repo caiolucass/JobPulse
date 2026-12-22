@@ -33,6 +33,7 @@ let state = {
   loadingText: 'Carregando suas vagas…',
 
   running: {}, // tarefa da IA em andamento, por vaga
+  aiFallback: null, // código da falha que fez o app escrever sem a IA escolhida
   failures: {}, // última falha, por vaga
   partialResumes: {}, // currículo sendo escrito, por vaga
   busy: {}, // botões ocupados

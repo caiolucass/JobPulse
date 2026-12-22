@@ -50,6 +50,7 @@ radar:
     requests-per-address: 450
   jobs:
     gupy-url: https://portal.gupy.io/api/job-search/jobs
+    jobicy-mcp-url: https://jobicy.com/mcp
   email:
     url: https://api.resend.com/emails
     api-key: ${RESEND_API_KEY:}

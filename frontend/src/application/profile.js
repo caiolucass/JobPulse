@@ -1,7 +1,7 @@
 // Currículo base e preferências. O que a pessoa digita fica em profileDraft até ela salvar.
 import { normalizeProfile } from '../domain/documents.js';
 import { formatResume } from '../domain/offline/resumeFormat.js';
-import { showMessage } from './feedback.js';
+import { celebrate, showMessage } from './feedback.js';
 import { documentAt } from './runtime.js';
 import { getState, setState } from './store.js';
 
@@ -25,10 +25,12 @@ export function organizeResume() {
 
 export async function saveProfile() {
   const { profile, profileDraft } = getState();
+  const saved = normalizeProfile({ ...profile, ...profileDraft });
   try {
-    await documentAt('config/perfil').set(normalizeProfile({ ...profile, ...profileDraft }));
+    await documentAt('config/perfil').set(saved);
     setState({ profileDraft: null });
     showMessage(PLACE, 'Salvo.');
+    if (saved.cv) celebrate('saved');
   } catch {
     showMessage(PLACE, 'Não consegui salvar. Seu texto continua aqui; tente de novo.');
   }

@@ -39,6 +39,7 @@ export function normalizeJob(v) {
     status: STAGES.some(([k]) => k === v.status) ? v.status : 'nova',
     criada: timestamp(v.criada) || nowIso(),
     ...(logo ? { logo } : {}),
+    ...(v.favorita === true ? { favorita: true } : {}),
     ...(a ? { analise: a } : {}),
     ...(timestamp(v.enviadaEm) ? { enviadaEm: v.enviadaEm } : {}),
   };

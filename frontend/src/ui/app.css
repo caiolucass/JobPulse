@@ -882,6 +882,31 @@ body:has(.porta) {
   width: 1.1rem;
   height: 1.1rem;
 }
+.favorita {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+}
+.favorita span:first-child {
+  display: grid;
+}
+.favorita svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.favorita[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.favorita.no-cartao {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  border-color: transparent;
+  background: none;
+  color: var(--cor);
+}
 .logo {
   display: grid;
   place-items: center;
@@ -1735,6 +1760,11 @@ dialog[open] {
   stroke: var(--line);
   stroke-width: 2;
 }
+.festa .papel {
+  fill: var(--sup);
+  stroke: var(--soft);
+  stroke-width: 2;
+}
 .festa .traco {
   fill: none;
   stroke: var(--soft);
@@ -1761,4 +1791,19 @@ dialog[open] {
 }
 .lendo .radar {
   width: 11rem;
+}
+
+.minha-ia {
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.minha-ia summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.minha-ia[open] {
+  padding-bottom: 16px;
 }

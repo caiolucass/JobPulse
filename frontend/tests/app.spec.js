@@ -147,7 +147,7 @@ test('busca vagas novas no servidor', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
   await page.click('#bBuscar');
-  await expect(page.locator('#msgBusca')).toHaveText('1 vaga nova da Gupy.');
+  await expect(page.locator('#msgBusca')).toHaveText('1 vaga nova.');
   await expect(page.locator('strong', { hasText: 'Dev Java da Gupy' })).toBeVisible();
 });
 
@@ -346,6 +346,31 @@ test('vagas: logotipo da empresa e link para o site de origem', async ({ page })
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/logos.png` });
 });
 
+test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', async ({ page }) => {
+  const server = await signIn(page);
+  await goTo(page, 'vagas');
+  const list = page.locator('#lista');
+  const filter = page.getByRole('group', { name: 'Filtrar vagas' }).getByRole('button', { name: 'Favoritas' });
+  await filter.click();
+  await expect(list).toContainText('Toque na estrela');
+  await list.getByRole('button', { name: 'Ver todas' }).click();
+  const total = await list.locator('.cartao').count();
+  const star = list.locator('li', { has: page.locator('#l-v2') }).getByRole('button', { name: 'Favorita' });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/favoritas.png` });
+  await filter.click();
+  await expect(list.locator('.cartao')).toHaveCount(1);
+  await expect.poll(() => server.documents['vagas/v2'].favorita).toBe(true);
+  await page.reload();
+  await expect(filter).toContainText('1');
+  // desmarcar pela tela da vaga
+  await page.click('#l-v2');
+  await page.locator('#detalhe').getByRole('button', { name: 'Favorita' }).click();
+  await expect(filter).toContainText('0');
+  await expect(list.locator('.cartao')).toHaveCount(total);
+});
+
 test('primeiros passos guiam quem está começando', async ({ page }) => {
   await fakeServer(page, { user: ANA });
   await page.goto('/#vagas');
@@ -443,7 +468,7 @@ test('modelos: a lista vem do serviço, com a chave da pessoa', async ({ page, c
   await signIn(page);
   await page.selectOption('#iaFonte', 'anthropic');
   await page.click('#bModelos');
-  await expect(page.locator('#msgIA')).toHaveText('Cole a chave da API para ver os modelos disponíveis.');
+  await expect(page.locator('#msgIA')).toContainText('Sem chave, o próprio app faz tudo, de graça.');
   let key;
   await context.route('https://api.anthropic.com/v1/models**', (route) => {
     key = route.request().headers()['x-api-key'];
@@ -473,4 +498,23 @@ test('cores mudam pelo atalho, em qualquer tela', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
   await goTo(page, 'ajustes');
   await expect(page.locator('#tema')).toHaveValue('escuro');
+});
+
+test('adicionar vaga: colar o link preenche os outros campos', async ({ page }) => {
+  await signIn(page);
+  await goTo(page, 'vagas');
+  await page.click('#bNova');
+  const notice = page.locator('#fVaga [role=status]');
+  await page.fill('#fLocal', 'BH');
+  await page.fill('#fUrl', 'https://acme.gupy.io/job/1');
+  await expect(notice).toContainText('Preenchi os campos');
+  await expect(page.locator('#fCargo')).toHaveValue('Dev Kotlin');
+  await expect(page.locator('#fEmpresa')).toHaveValue('Acme');
+  await expect(page.locator('#fDesc')).toHaveValue('Kotlin e Kafka.');
+  await expect(page.locator('#fLocal')).toHaveValue('BH'); // o que a pessoa escreveu fica
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/adicionar.png` });
+  await page.fill('#fUrl', 'https://outra.gupy.io/job/2');
+  await expect(notice).toContainText('Não consegui ler');
+  await page.fill('#fUrl', 'https://exemplo.com/vaga/3');
+  await expect(notice).toContainText('ainda não lê vagas deste site');
 });

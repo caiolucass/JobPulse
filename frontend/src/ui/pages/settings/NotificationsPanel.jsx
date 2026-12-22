@@ -41,8 +41,8 @@ export function NotificationsPanel() {
   return (
     <Panel id="notificacoes" title="Avisos de vagas compatíveis">
       <p>
-        Nos dias úteis de manhã, o servidor busca na Gupy pelos cargos do seu perfil e avisa do que combina, mesmo com o
-        app fechado. Se nada combinar, não avisa.
+        Nos dias úteis de manhã, o servidor busca na Gupy e no Jobicy pelos cargos do seu perfil e avisa do que combina,
+        mesmo com o app fechado. Se nada combinar, não avisa.
       </p>
       <Checkbox
         id="pushAvisos"

@@ -29,6 +29,8 @@ public final class ExternalServices {
     public volatile String emailVerified = "true";
     public volatile String clientId = "google-id";
     public volatile String jobs = "[]";
+    public volatile String remoteJobs = "[]";
+    public final List<String> mcpCalls = new CopyOnWriteArrayList<>();
     public volatile int emailStatus = 200;
     public final List<String> pushes = new CopyOnWriteArrayList<>();
     public volatile int pushStatus = 201;
@@ -43,6 +45,7 @@ public final class ExternalServices {
         server.createContext("/token", x -> respond(x, 200, "{\"access_token\":\"t\",\"token_type\":\"Bearer\",\"expires_in\":600,\"id_token\":\"" + idToken() + "\"}"));
         server.createContext("/userinfo", x -> respond(x, 200, "{\"sub\":\"" + email + "\",\"name\":\"Ana\",\"email\":\"" + email + "\",\"email_verified\":" + emailVerified + "}"));
         server.createContext("/gupy", x -> { searches++; respond(x, 200, "{\"data\":" + jobs + "}"); });
+        server.createContext("/jobicy", x -> { mcpCalls.add(x.getRequestHeaders().getFirst("accept") + " " + readBody(x)); respond(x, 200, "text/event-stream", "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[],\"structuredContent\":{\"jobs\":" + remoteJobs + "}}}\n\n"); });
         server.createContext("/email", x -> { emails.add(readBody(x)); respond(x, emailStatus, "{}"); });
         server.createContext("/push", x -> { pushes.add(x.getRequestHeaders().getFirst("authorization") + " " + x.getRequestHeaders().getFirst("content-encoding") + " " + readBody(x)); respond(x, pushStatus, ""); });
         server.createContext("/ai/v1/chat/completions", x -> { prompts.add(x.getRequestHeaders().getFirst("authorization") + " " + readBody(x)); respond(x, 200, "{\"choices\":[{\"message\":{\"content\":\"funcionando\"},\"finish_reason\":\"stop\"}]}"); });
@@ -51,6 +54,10 @@ public final class ExternalServices {
 
     public static String job(int number, String title, String description) {
         return "{\"jobUrl\":\"https://acme.gupy.io/job/" + number + "\",\"name\":\"" + title + "\",\"careerPageName\":\"Acme\",\"workplaceType\":\"remote\",\"city\":\"\",\"state\":\"\",\"publishedDate\":\"" + LocalDate.now() + "T10:00:00Z\",\"description\":\"" + description + "\"}";
+    }
+
+    public static String remoteJob(int number, String title, String description) {
+        return "{\"url\":\"https://jobicy.com/jobs/" + number + "-dev\",\"jobTitle\":\"" + title + "\",\"companyName\":\"Remota &amp; Co\",\"jobGeo\":\"Brazil\",\"pubDate\":\"" + LocalDate.now() + "T10:00:00+00:00\",\"jobDescription\":\"" + description + "\"}";
     }
 
     private String idToken() {
@@ -70,8 +77,12 @@ public final class ExternalServices {
     }
 
     private static void respond(HttpExchange x, int status, String t) throws java.io.IOException {
+        respond(x, status, "application/json", t);
+    }
+
+    private static void respond(HttpExchange x, int status, String type, String t) throws java.io.IOException {
         byte[] b = t.getBytes(StandardCharsets.UTF_8);
-        x.getResponseHeaders().set("content-type", "application/json");
+        x.getResponseHeaders().set("content-type", type);
         x.sendResponseHeaders(status, b.length);
         try (var o = x.getResponseBody()) {
             o.write(b);

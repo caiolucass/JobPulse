@@ -2,6 +2,9 @@
 import { findTechnologies, matchJob } from '../domain/matching.js';
 import { getState, setState } from './store.js';
 
+/** Filtro que junta as favoritas de todas as etapas, inclusive as arquivadas. */
+export const FAVORITES = 'favoritas';
+
 let cache = { key: null };
 
 /** Compatibilidade com o perfil atual. Guarda o resultado: a lista inteira é recalculada a cada tecla da busca. */
@@ -29,7 +32,10 @@ const byMatch = (a, b) =>
 export function getVisibleJobs() {
   const { jobs, search, stageFilter, order } = getState();
   const query = search.trim().toLowerCase();
-  const isInStage = (job) => (stageFilter ? job.status === stageFilter : job.status !== 'arquivada');
+  const isInStage = (job) => {
+    if (stageFilter === FAVORITES) return !!job.favorita;
+    return stageFilter ? job.status === stageFilter : job.status !== 'arquivada';
+  };
   const matchesQuery = (job) =>
     !query || [job.cargo, job.empresa, job.local, job.descricao].join(' ').toLowerCase().includes(query);
   return jobs

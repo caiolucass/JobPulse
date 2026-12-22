@@ -5,7 +5,7 @@ import { getState, setEntry, setState } from './store.js';
 export const showMessage = (place, text) => setEntry('messages', place, { text, isError: false });
 export const showError = (place, text) => setEntry('messages', place, { text, isError: true });
 
-/** kind: 'match', 'noMatch', 'resume' ou 'sent'. Só enfeite: quem informa é o aviso rápido, que vem junto. */
+/** kind: uma chave de SCENES, em Celebration.jsx. Só enfeite: quem informa é o aviso rápido, que vem junto. */
 export const celebrate = (kind) => setState({ celebration: { kind, id: crypto.randomUUID() } });
 
 export const toast = (text, undo) => setState({ toast: { text, undo } });

@@ -7,6 +7,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,8 @@ public class JsonHttpClient {
     public static final int NO_RESPONSE = 0;
     private static final Set<Integer> TRANSIENT_FAILURES = Set.of(NO_RESPONSE, 502, 503, 504);
     private static final Duration PAUSE_WHEN_OPEN = Duration.ofSeconds(30);
+    private static final String USER_AGENT = "JobPulse/1.0 (+https://github.com/caiolucass/JobPulse)";
+    private static final String EVENT_DATA = "data:";
     private static final int MAX_ATTEMPTS = 3;
     private static final long FIRST_PAUSE_MILLIS = 200;
 
@@ -63,7 +66,13 @@ public class JsonHttpClient {
 
     /** Falha passageira é tentada de novo: ler duas vezes não muda nada do outro lado. */
     public Response get(URI uri, Duration timeout) {
-        return sendWithRetry(HttpRequest.newBuilder(uri).timeout(timeout));
+        return sendWithRetry(HttpRequest.newBuilder(uri).timeout(timeout).header("accept", "application/json"));
+    }
+
+    /** Uma página pública, como texto; vazio se não vier uma página. Não é tentada de novo: a pessoa está esperando. */
+    public Optional<String> getPage(URI uri, Duration timeout) {
+        Response response = send(HttpRequest.newBuilder(uri).timeout(timeout).header("accept", "text/html").header("user-agent", USER_AGENT));
+        return response.isSuccess() && response.body().isString() ? Optional.of(response.body().asString()) : Optional.empty();
     }
 
     public Response post(URI uri, Duration timeout, Map<String, String> headers, Object body) {
@@ -82,8 +91,9 @@ public class JsonHttpClient {
     private static HttpRequest.Builder postRequest(URI uri, Duration timeout, Map<String, String> headers, String contentType, byte[] body) {
         HttpRequest.Builder request = HttpRequest.newBuilder(uri).timeout(timeout)
                 .header("content-type", contentType)
+                .header("accept", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body));
-        headers.forEach(request::header);
+        headers.forEach(request::setHeader);
         return request;
     }
 
@@ -110,20 +120,33 @@ public class JsonHttpClient {
     }
 
     private Response send(HttpRequest.Builder builder) {
-        HttpRequest request = builder.setHeader("accept", "application/json").build();
+        HttpRequest request = builder.build();
         return breakers.call(request.uri(), () -> exchange(request));
     }
 
     private Response exchange(HttpRequest request) {
         try {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            return new Response(response.statusCode(), parse(response.body()));
+            boolean isPage = typeOf(response).startsWith("text/html");
+            return new Response(response.statusCode(), isPage ? json.getNodeFactory().stringNode(response.body()) : parse(jsonOf(response)));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return Response.none();
         } catch (IOException e) {
             return Response.none();
         }
+    }
+
+    private static String typeOf(HttpResponse<String> response) {
+        return response.headers().firstValue("content-type").orElse("");
+    }
+
+    /** Alguns serviços respondem como fluxo de eventos; o resultado vem no último. */
+    private static String jsonOf(HttpResponse<String> response) {
+        if (!typeOf(response).startsWith("text/event-stream")) {
+            return response.body();
+        }
+        return response.body().lines().filter(line -> line.startsWith(EVENT_DATA)).reduce("", (previous, line) -> line.substring(EVENT_DATA.length()));
     }
 
     private JsonNode parse(String body) {

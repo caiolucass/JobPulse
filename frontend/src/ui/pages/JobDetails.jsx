@@ -5,6 +5,7 @@ import { getSelectedJob } from '../../application/navigation.js';
 import { setState, useStore } from '../../application/store.js';
 import { STAGES } from '../../domain/jobs.js';
 import { CompanyLogo } from '../components/CompanyLogo.jsx';
+import { FavoriteButton } from '../components/FavoriteButton.jsx';
 import { JobSiteLink } from '../components/JobSiteLink.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { CurrentMarker, Entrance } from '../components/motion.jsx';
@@ -44,6 +45,7 @@ function JobHeader({ job }) {
 const JobActions = ({ job }) => (
   <div className="linha">
     <JobSiteLink job={job} className="btn" />
+    <FavoriteButton job={job} />
     <span className="etapa">
       <label htmlFor="etapa">Etapa</label>
       <select id="etapa" value={job.status} onChange={guarded((event) => changeStage(job, event.target.value))}>
