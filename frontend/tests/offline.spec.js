@@ -13,9 +13,15 @@ test('sem chave nem conta de IA: analisa, gera o PDF e prepara a candidatura', a
   await page.click('nav a[href="#vagas"]');
   await page.click('#l-v1');
   await expect(page.locator('#painel')).toContainText('Modo sem IA, grátis');
+  const skills = page.getByRole('region', { name: 'O que a vaga pede' });
+  await expect(skills).toContainText('Dá para destacar');
+  await expect(skills.getByRole('list').last()).toHaveText('Kafka');
   await page.click('#bAnalisar');
   await expect(page.locator('.nota')).toContainText('requisitos técnicos');
+  if (process.env.SCREENSHOTS)
+    await skills.screenshot({ path: `${process.env.SCREENSHOTS}/habilidades.png`, animations: 'disabled' });
   await page.click('#t-resume');
+  await expect(page.locator('#painel .aviso')).toContainText('Kafka');
   await page.click('#bGerar');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bPdf')]);
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);

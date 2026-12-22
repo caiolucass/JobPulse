@@ -9,7 +9,7 @@ import { createAccountAi, createClaudeAi, createKitAi, createServiceAi } from '.
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { saveFile } from './files.js';
-import { showError, showMessage, toast } from './feedback.js';
+import { celebrate, showError, showMessage, toast } from './feedback.js';
 import { getResumesOf } from './jobList.js';
 import { createAlert, updateJob } from './jobs.js';
 import { documentAt, runtime } from './runtime.js';
@@ -101,6 +101,7 @@ export const analyzeJob = (job) =>
     const answer = await write('analyze', job);
     const analise = normalizeAnalysis({ ...answer, em: nowIso() });
     if (!analise) throw { code: 'invalid_json' };
+    celebrate(analise.nota >= GOOD_SCORE ? 'match' : 'noMatch');
     await updateJob(job, { analise, ...(job.status === 'nova' ? { status: 'analisada' } : {}) });
     const hasAlert = getState().alerts.some((alert) => alert.tipo === 'match' && alert.vagaId === job.id);
     if (analise.nota >= GOOD_SCORE && !hasAlert) {
@@ -129,6 +130,7 @@ export const writeResume = (job) =>
       conferir,
       criado: nowIso(),
     });
+    celebrate('resume');
     if (['nova', 'analisada'].includes(job.status)) await updateJob(job, { status: 'curriculo' });
     await createAlert('cv', `${job.cargo} · ${job.empresa}`, job.id);
   });

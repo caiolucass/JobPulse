@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { goToLogin, signOut } from '../application/account.js';
 import { changePreference } from '../application/appearance.js';
 import { guarded } from '../application/feedback.js';
+import { Celebration } from './components/Celebration.jsx';
 import { InstallButton } from './components/InstallButton.jsx';
 import { useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
@@ -170,6 +171,7 @@ export function App() {
       {state.mustSignIn ? state.signedOut ? <SignedOutPage /> : <LoginPage /> : <MainScreen Page={Page} />}
       <ConfirmDialog />
       <Toast />
+      <Celebration />
     </MotionRoot>
   );
 }

@@ -3,10 +3,12 @@ import { saveResumeToCareerOps } from '../../../application/careerOps.js';
 import { copyText } from '../../../application/files.js';
 import { getResumesOf } from '../../../application/jobList.js';
 import { IS_CLAUDE, useStore } from '../../../application/store.js';
+import { Entrance } from '../../components/motion.jsx';
 import { Markdown } from '../../components/Markdown.jsx';
 import { Message, Notice } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
 import { AiButton, AiRequirements, useAiStatus } from './AiRequirements.jsx';
+import { GapNotice } from './SkillGap.jsx';
 
 const LABELS = { first: 'Gerar currículo', again: 'Gerar nova versão', running: 'Escrevendo…' };
 
@@ -42,9 +44,9 @@ const Resume = ({ job, resume, version }) => (
       {IS_CLAUDE && <button onClick={() => saveResumeToCareerOps(job)}>Salvar no career-ops</button>}
     </div>
     <Message place="resume" id="msgCv" />
-    <div className="cv" tabIndex={0} role="region" aria-label="Currículo gerado">
+    <Entrance key={resume.criado} className="cv" tabIndex={0} role="region" aria-label="Currículo gerado">
       <Markdown text={resume.markdown} />
-    </div>
+    </Entrance>
     <p className="s">
       Versão {version}, de {formatDateTime(resume.criado)}
     </p>
@@ -58,6 +60,7 @@ export function ResumeTab({ job }) {
   return (
     <>
       <AiRequirements job={job} />
+      <GapNotice job={job} />
       {resumes.length ? (
         <Resume job={job} resume={resumes[0]} version={resumes.length} />
       ) : (

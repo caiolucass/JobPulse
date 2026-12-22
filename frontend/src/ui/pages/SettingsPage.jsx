@@ -14,11 +14,11 @@ import { SectionIndex } from './settings/SectionIndex.jsx';
 
 function InstallationPanel() {
   const { installation } = useStore();
-  const { text, steps, canInstall, canNotify } = installation;
+  const { text, steps, edgeUrl, canInstall, canNotify } = installation;
   return (
     <Panel id="inst" title={IS_CLAUDE ? 'Instalar e receber avisos' : 'Instalar'}>
       <p>{text}</p>
-      {steps && <InstallSteps steps={steps} />}
+      {steps && <InstallSteps steps={steps} edgeUrl={edgeUrl} />}
       {(canInstall || canNotify) && (
         <div className="linha">
           {canInstall && (

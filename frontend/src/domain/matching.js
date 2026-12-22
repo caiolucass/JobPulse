@@ -1,14 +1,17 @@
 // O quanto uma vaga combina com a pessoa. Mesma regra de JobMatcher, no back-end.
 import catalog from './technologies.json' with { type: 'json' };
 
-// As bordas evitam "Java" em "JavaScript" e "Go" em "Google".
-const PATTERNS = Object.entries(catalog.technologies).map(([name, expression]) => [
-  name,
-  new RegExp('(?<![\\p{L}\\p{N}_])(?:' + expression + ')(?![\\p{L}\\p{N}_])', 'iu'),
-]);
+/** De { nome: expressão } para uma função que diz quais nomes um texto cita. */
+export function createFinder(expressions) {
+  // As bordas evitam "Java" em "JavaScript" e "Go" em "Google".
+  const patterns = Object.entries(expressions).map(([name, expression]) => [
+    name,
+    new RegExp('(?<![\\p{L}\\p{N}_])(?:' + expression + ')(?![\\p{L}\\p{N}_])', 'iu'),
+  ]);
+  return (content) => patterns.filter(([, pattern]) => pattern.test(content || '')).map(([name]) => name);
+}
 
-export const findTechnologies = (content) =>
-  PATTERNS.filter(([, pattern]) => pattern.test(content || '')).map(([name]) => name);
+export const findTechnologies = createFinder(catalog.technologies);
 
 export function matchJob(job, known, minimum = 3) {
   const all = findTechnologies(`${job.cargo} ${job.descricao || ''}`);

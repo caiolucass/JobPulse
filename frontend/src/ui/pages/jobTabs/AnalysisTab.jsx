@@ -1,8 +1,10 @@
 import { analyzeJob } from '../../../application/assistant.js';
 import { Heading, ScreenReaderText } from '../../components/basics.jsx';
-import { Ring } from '../../components/motion.jsx';
+import { Radar } from '../../components/Radar.jsx';
+import { Entrance, Ring } from '../../components/motion.jsx';
 import { formatScore } from '../../formatting.js';
-import { AiButton, AiRequirements } from './AiRequirements.jsx';
+import { AiButton, AiRequirements, useAiStatus } from './AiRequirements.jsx';
+import { SkillGap } from './SkillGap.jsx';
 
 const GOOD_SCORE = 4;
 const MAX_SCORE = 5;
@@ -58,12 +60,12 @@ export const TextList = ({ title, items }) =>
   );
 
 const Analysis = ({ analysis }) => (
-  <>
+  <Entrance className="pilha">
     <Score analysis={analysis} />
     {analysis.requisitos.length > 0 && <Requirements items={analysis.requisitos} />}
     <TextList title="Atenção" items={analysis.alertas} />
     <TextList title="Pergunte ao recrutador" items={analysis.perguntas} />
-  </>
+  </Entrance>
 );
 
 const Introduction = ({ job }) => (
@@ -74,10 +76,24 @@ const Introduction = ({ job }) => (
   </p>
 );
 
+/** Com IA a resposta demora: o radar gira só enquanto isso. */
+const Reading = () => (
+  <div className="lendo" aria-hidden="true">
+    <Radar isSearching blips={3} />
+  </div>
+);
+
+function Result({ job }) {
+  if (useAiStatus(job).task === 'analysis') return <Reading />;
+  // A chave refaz a entrada e o anel a cada nova análise.
+  return job.analise ? <Analysis key={job.analise.em} analysis={job.analise} /> : <Introduction job={job} />;
+}
+
 export const AnalysisTab = ({ job }) => (
   <>
     <AiRequirements job={job} />
-    {job.analise ? <Analysis analysis={job.analise} /> : <Introduction job={job} />}
+    <Result job={job} />
+    <SkillGap job={job} />
     <AiButton id="bAnalisar" job={job} task="analysis" hasResult={!!job.analise} labels={LABELS} onClick={analyzeJob} />
   </>
 );

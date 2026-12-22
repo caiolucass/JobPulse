@@ -38,6 +38,7 @@ let state = {
   busy: {}, // botões ocupados
   messages: {}, // { [lugar]: { text, isError } }
   toast: null,
+  celebration: null, // { kind, id }: animação curta do que acabou de acontecer
   question: null,
 
   profileDraft: null,

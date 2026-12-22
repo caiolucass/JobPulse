@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { findUnsupportedClaims } from '../frontend/src/domain/matching.js';
 import { analyzeOffline, prepareOffline, tailorResume } from '../frontend/src/domain/offline/offlineWriter.js';
 import { formatResume } from '../frontend/src/domain/offline/resumeFormat.js';
+import { classifySkills } from '../frontend/src/domain/offline/skillGap.js';
+import { resumePrompt } from '../frontend/src/domain/prompts.js';
 import { readResume } from '../frontend/src/domain/offline/resumeStructure.js';
 
 const PDF_TEXT = `Ana Souza
@@ -99,4 +101,34 @@ test('currículo: organiza o texto do PDF sem perder nem inventar palavra', () =
   assert.equal(formatResume('Dev com 5 anos de Java'), 'Dev com 5 anos de Java');
   const partial = 'Ana\nExperiência\nlinha solta\noutra\nBanco\nDev\nmaio de 2020 - junho de 2021';
   assert.equal(formatResume(partial), partial);
+});
+
+test('habilidades: já tem, dá para destacar e falta', () => {
+  const cv = 'Ana\nDev\nCompetências\nJava\nExperiência\nBanco Azul\nDev\nmaio de 2020 - junho de 2021\n• Filas com Kafka e Twilio.';
+  const wanted = {
+    cargo: 'Dev Java',
+    empresa: 'Acme',
+    descricao: 'Kafka e Twilio.\nRedis.\nMonitoramento com ferramentas como Datadog, Grafana ou Kibana.\nSerá um diferencial: Terraform.',
+  };
+  const skills = classifySkills(wanted, { cv, tecs: 'Redis' });
+  assert.deepEqual(skills.listed, ['Java']);
+  assert.deepEqual(skills.supported, [
+    { name: 'Kafka', isFromExperience: true, evidence: 'Filas com Kafka e Twilio.' },
+    { name: 'Redis', isFromExperience: false, evidence: '' },
+    { name: 'Twilio', isFromExperience: true, evidence: 'Filas com Kafka e Twilio.' },
+  ]);
+  assert.deepEqual(skills.gaps, [
+    { name: 'Terraform', isOptional: true },
+    { name: 'Datadog ou Grafana ou Kibana', isOptional: false },
+  ].sort((a, b) => skills.gaps.findIndex(({ name }) => name === a.name) - skills.gaps.findIndex(({ name }) => name === b.name)));
+  // no currículo entra só o que o texto prova
+  const text = tailorResume(wanted, { cv, tecs: 'Redis' });
+  assert.match(text, /- Também nas experiências: Kafka e Twilio/);
+  assert.doesNotMatch(text.split('## Competências')[1], /Redis|Terraform|Datadog/);
+  assert.match(resumePrompt(wanted, { cv, tecs: '' }), /não cite: .*Redis/);
+  const certified = classifySkills({ cargo: 'Dev', descricao: 'Redis' }, { cv: cv + '\nCertificações\nRedis para devs', tecs: '' });
+  assert.deepEqual(certified.supported, [{ name: 'Redis', isFromExperience: false, evidence: 'Redis para devs' }]);
+  // uma alternativa já atende; vaga sem nada reconhecido não vira "não falta nada"
+  assert.deepEqual(classifySkills({ cargo: '', descricao: 'Datadog ou Grafana' }, { cv: 'Uso Grafana', tecs: '' }).gaps, []);
+  assert.deepEqual(classifySkills({ cargo: 'Dev', descricao: '' }, { cv, tecs: '' }), { listed: [], supported: [], gaps: [] });
 });
