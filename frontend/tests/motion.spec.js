@@ -46,3 +46,47 @@ test('a tela larga é aproveitada', async ({ page }) => {
     if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/larga-${name}.png` });
   }
 });
+
+test('match, não match, currículo e envio têm a própria animação, que some sozinha', async ({ page }) => {
+  const jobs = createDocuments();
+  jobs['vagas/v2'] = { ...jobs['vagas/v2'], descricao: 'Python, Django, Docker, PHP e Ruby. '.repeat(20) };
+  // sem Kafka, que falta no currículo, a nota passa de 4
+  jobs['vagas/v1'] = { ...jobs['vagas/v1'], descricao: 'Java, Spring e AWS para sistemas de pagamento. '.repeat(12) };
+  await fakeServer(page, { user: ANA, documents: jobs });
+  await page.goto('/');
+  const scene = page.locator('.festa');
+  const shot = async (name) => {
+    if (!process.env.SCREENSHOTS) return;
+    await page.waitForTimeout(1100);
+    await page.screenshot({ path: `${process.env.SCREENSHOTS}/festa-${name}.png` });
+  };
+  const steps = [
+    ['#l-v2', '#bAnalisar', 'Combina pouco'],
+    ['#l-v1', '#bAnalisar', 'Combina com você'],
+    ['#t-resume', '#bGerar', 'Currículo pronto'],
+  ];
+  for (const [open, action, text] of steps) {
+    await page.click(open);
+    await page.click(action);
+    await expect(scene).toHaveText(text);
+    await shot(text);
+    await expect(scene).toHaveCount(0);
+  }
+  await page.click('#t-analysis');
+  await page.click('#bAnalisar'); // de novo
+  await expect(scene).toHaveText('Combina com você');
+  await expect(scene).toHaveCount(0);
+  await page.selectOption('#etapa', 'enviada');
+  await expect(scene).toHaveText('Candidatura enviada');
+  await shot('enviada');
+  await expect(scene).toHaveCount(0);
+});
+
+test('menos movimento: nenhuma animação de resultado, só o aviso', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openJobs(page);
+  await page.click('#l-v1');
+  await page.click('#bAnalisar');
+  await expect(page.locator('#recado')).toHaveText('Análise pronta.');
+  await expect(page.locator('.festa')).toHaveCount(0);
+});

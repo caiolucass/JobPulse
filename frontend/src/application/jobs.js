@@ -12,7 +12,7 @@ import { STAGES, jobId } from '../domain/jobs.js';
 import { hash, nowIso, safeUrl } from '../domain/text.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
-import { confirm, plural, toast } from './feedback.js';
+import { celebrate, confirm, plural, toast } from './feedback.js';
 import { getMatch, getResumesOf } from './jobList.js';
 import { navigate, openJob } from './navigation.js';
 import { documentAt } from './runtime.js';
@@ -54,6 +54,7 @@ export async function changeStage(job, status) {
   const previous = job.status;
   if (previous === status) return;
   await updateJob(job, { status, ...(status === 'enviada' ? { enviadaEm: nowIso() } : {}) });
+  if (status === 'enviada') celebrate('sent');
   const [, name] = STAGES.find(([key]) => key === status);
   toast(`Movida para ${name}.`, () => updateJob(job, { status: previous }));
 }

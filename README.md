@@ -60,9 +60,14 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 ## Instalar e receber avisos
 
-- **Computador (Chrome, Edge):** botão Instalar no menu. No Firefox do Windows, o botão leva ao Edge; nos outros navegadores, mostra o passo a passo.
-- **Android (Chrome):** botão Instalar no topo, ou menu ⋮ → Instalar app.
-- **iPhone e iPad (Safari):** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
+O botão Instalar, no menu e na tela de entrada, instala com um clique quando o navegador deixa. Nos outros, mostra o caminho:
+
+- **Chrome, Edge e Brave:** um clique.
+- **Firefox no Windows:** ícone Adicionar à barra de tarefas, na barra de endereço.
+- **Safari no Mac:** Arquivo → Adicionar ao Dock.
+- **Android:** menu do navegador → Instalar ou Adicionar à tela inicial.
+- **iPhone e iPad:** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
+- **Opera, e Firefox no Mac e no Linux:** não instalam sites; abra em um dos outros.
 
 Depois, ligue em Ajustes → Avisos de vagas compatíveis, em cada aparelho.
 

@@ -397,15 +397,38 @@ test('o botão Instalar ensina o caminho, e instala quando o navegador oferece',
   await expect(button).toHaveCount(0);
 });
 
-test('no Firefox do Windows, o passo a passo abre a página no Edge', async ({ browser, baseURL }) => {
-  const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0';
-  const page = await (await browser.newContext({ userAgent, baseURL })).newPage();
-  await signIn(page);
-  await page.getByRole('banner').getByRole('button', { name: 'Instalar' }).click();
-  const link = page.getByRole('dialog').getByRole('link', { name: 'Abrir no Edge' });
-  await expect(link).toHaveAttribute('href', `microsoft-edge:${baseURL}/`);
-  await page.context().close();
-});
+const AGENTS = {
+  'Firefox no Windows': [
+    'Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0',
+    'barra de tarefas',
+    true,
+  ],
+  'Claude no Windows': ['Windows NT 10.0) AppleWebKit/537.36 Claude/19 Chrome/156.0 Safari/537.36', 'Edge', true],
+  'Opera no Windows': ['Windows NT 10.0) AppleWebKit/537.36 Chrome/156.0 Safari/537.36 OPR/120', 'Edge', true],
+  'Edge no Windows': ['Windows NT 10.0) AppleWebKit/537.36 Chrome/156.0 Safari/537.36 Edg/156.0', 'Aplicativos', false],
+  'Firefox no Linux': ['X11; Linux x86_64; rv:148.0) Gecko/20100101 Firefox/148.0', 'não instala sites', false],
+  'Firefox no Android': ['Android 16; Mobile; rv:148.0) Gecko/148.0 Firefox/148.0', 'tela inicial', false],
+  'Chrome no iPhone': [
+    'iPhone; CPU iPhone OS 26_0 like Mac OS X) CriOS/156.0 Mobile Safari/604.1',
+    'Tela de Início',
+    false,
+  ],
+};
+for (const [name, [agent, expected, opensEdge]] of Object.entries(AGENTS)) {
+  test(`instalar, ${name}: ensina o caminho deste navegador`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (' + agent, baseURL });
+    const page = await context.newPage();
+    await fakeServer(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Instalar' }).click();
+    const guide = page.getByRole('dialog', { name: 'Instalar o JobPulse' });
+    await expect(guide.getByRole('list')).toContainText(expected);
+    const link = guide.getByRole('link', { name: 'Abrir no Edge' });
+    await expect(link).toHaveCount(opensEdge ? 1 : 0);
+    if (opensEdge) await expect(link).toHaveAttribute('href', `microsoft-edge:${baseURL}/`);
+    await context.close();
+  });
+}
 
 test('trocar de conta sai e cai na tela de login', async ({ page }) => {
   await signIn(page);

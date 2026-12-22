@@ -1682,3 +1682,83 @@ dialog[open] {
   animation: none !important;
   transition: none !important;
 }
+
+/* animação do que acabou de acontecer */
+.festa {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 30;
+  width: min(17rem, 80vw);
+  height: max-content;
+  padding: 14px 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--sup);
+  color: var(--ink);
+  box-shadow: var(--sombra);
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+.festa svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.festa .cheio,
+.festa .feixe,
+.festa .faisca {
+  stroke: none;
+}
+.festa .cheio {
+  fill: var(--cor);
+}
+.festa .trilho {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 6;
+}
+.festa .feixe {
+  fill: var(--cor);
+}
+.festa .faisca {
+  fill: var(--lima);
+}
+.festa .faisca.outra {
+  fill: var(--cor);
+}
+.festa .folha {
+  fill: var(--tinta);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.festa .traco {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.festa .traco.claro {
+  stroke: var(--sup);
+}
+.festa .traco.medio {
+  stroke-width: 6;
+}
+.festa .traco.fino,
+.festa .traco.rastro {
+  stroke-width: 5;
+}
+.lendo {
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  border-radius: 16px;
+  background: #101a3f;
+}
+.lendo .radar {
+  width: 11rem;
+}

@@ -23,65 +23,65 @@ const isInstalled = () => wasInstalled || matchMedia('(display-mode: standalone)
 export const isAppleMobile = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-const isWindows = () => /Windows/.test(navigator.userAgent);
-/** Todo Windows tem o Edge, que instala com um clique; este endereço abre a página nele. */
-const edgeLink = () => 'microsoft-edge:' + location.origin + location.pathname;
-const OPEN_IN_EDGE = [
-  'Clique em Abrir no Edge e confirme, se o navegador perguntar.',
-  'No Edge, entre com a sua conta.',
-  'Clique em Instalar.',
-];
-const OPEN_IN_CHROME = [
-  'Copie o endereço desta página.',
-  'Abra o Chrome ou o Edge e cole o endereço.',
-  'Entre e clique em Instalar.',
-];
+const uses = (pattern) => pattern.test(navigator.userAgent);
+const isClaudePane = () => uses(/Electron|Claude\//);
+const isWindows = () => uses(/Windows/);
+
+const STEPS = {
+  ios: ['Toque em Compartilhar.', 'Toque em Adicionar à Tela de Início.', 'Toque em Adicionar.'],
+  android: ['Abra o menu do navegador (⋮ ou ☰).', 'Toque em Instalar ou Adicionar à tela inicial.', 'Confirme.'],
+  edge: ['Abra o menu … do Edge, no canto de cima.', 'Escolha Aplicativos.', 'Clique em Instalar JobPulse.'],
+  chrome: [
+    'Procure o ícone de instalar na barra de endereço e clique nele.',
+    'Se não aparecer, abra o menu do navegador, no canto de cima.',
+    'Escolha a opção Instalar. No Chrome, ela fica em Transmitir, salvar e compartilhar.',
+  ],
+  firefoxOnWindows: [
+    'Na barra de endereço do Firefox, clique no ícone Adicionar à barra de tarefas. Ele fica à direita e não aparece em janela privativa.',
+    'Confirme, se o Windows perguntar.',
+    'O JobPulse abre em janela própria e entra na barra de tarefas e no menu Iniciar.',
+  ],
+  safari: ['No Safari, abra o menu Arquivo.', 'Escolha Adicionar ao Dock.', 'Clique em Adicionar.'],
+  openInEdge: [
+    'Clique em Abrir no Edge e confirme, se o navegador perguntar.',
+    'No Edge, entre com a sua conta.',
+    'Clique em Instalar.',
+  ],
+  openInAnother: [
+    'Este navegador não instala sites. Copie o endereço desta página.',
+    'Abra o endereço no Chrome, no Edge ou no Brave.',
+    'Entre e clique em Instalar.',
+  ],
+};
+
 /** O primeiro que combinar vale. A ordem importa: quase todo navegador também se diz Chrome ou Safari. */
 const GUIDES = [
-  {
-    matches: () => isWindows() && /Electron|Claude\/|Firefox\//.test(navigator.userAgent),
-    steps: OPEN_IN_EDGE,
-    edgeLink,
-  },
-  { matches: () => /Electron|Claude\//.test(navigator.userAgent), steps: OPEN_IN_CHROME },
-  {
-    matches: isAppleMobile,
-    steps: ['Abra esta página no Safari.', 'Toque em Compartilhar.', 'Toque em Adicionar à Tela de Início.'],
-  },
-  {
-    matches: () => /Android/.test(navigator.userAgent),
-    steps: [
-      'Abra esta página no Chrome.',
-      'Toque no menu ⋮, no canto de cima.',
-      'Toque em Instalar app ou Adicionar à tela inicial.',
-    ],
-  },
-  {
-    matches: () => /Edg\//.test(navigator.userAgent),
-    steps: ['Abra o menu … do Edge, no canto de cima.', 'Escolha Aplicativos.', 'Clique em Instalar JobPulse.'],
-  },
-  {
-    matches: () => /Chrome\//.test(navigator.userAgent),
-    steps: [
-      'Abra o menu ⋮ do Chrome, no canto de cima.',
-      'Escolha Transmitir, salvar e compartilhar.',
-      'Clique em Instalar página como app.',
-    ],
-  },
-  {
-    matches: () => /Macintosh.*Safari\//.test(navigator.userAgent),
-    steps: ['No Safari, abra o menu Arquivo.', 'Escolha Adicionar ao Dock.'],
-  },
-  { matches: () => true, steps: OPEN_IN_CHROME },
+  [() => isClaudePane() && isWindows(), 'openInEdge'],
+  [isClaudePane, 'openInAnother'],
+  [isAppleMobile, 'ios'],
+  [() => uses(/Android/), 'android'],
+  [() => uses(/Firefox\//) && isWindows(), 'firefoxOnWindows'],
+  [() => uses(/Edg\//), 'edge'],
+  [() => uses(/OPR\//) && isWindows(), 'openInEdge'],
+  [() => uses(/Firefox\/|OPR\//), 'openInAnother'],
+  [() => uses(/Chrome\//), 'chrome'],
+  [() => uses(/Macintosh.*Safari\//), 'safari'],
+  [() => true, 'openInAnother'],
 ];
+
+/** Todo Windows tem o Edge, que instala com um clique; este endereço abre a página nele. */
+const edgeUrlFor = (guide) =>
+  ['openInEdge', 'firefoxOnWindows'].includes(guide)
+    ? 'microsoft-edge:' + location.origin + location.pathname
+    : undefined;
 
 /** Com canInstall, um toque instala. Sem ele, steps ensina o caminho neste navegador. */
 function describeInBrowser() {
   if (isInstalled()) return { text: 'Este app já está instalado.' };
   const text = 'Instale para abrir direto da tela inicial, mesmo sem internet.';
   if (installPrompt) return { text, canInstall: true };
-  const { steps, edgeLink: createLink } = GUIDES.find(({ matches }) => matches());
-  return { text, steps, edgeUrl: createLink?.() };
+  const [, guide] = GUIDES.find(([matches]) => matches());
+  return { text, steps: STEPS[guide], edgeUrl: edgeUrlFor(guide) };
 }
 
 async function describeInClaude() {
