@@ -14,6 +14,10 @@ const MESSAGES = {
   email_recipient_refused:
     'O Resend recusou o destinatário. Sem domínio próprio, ele só envia para o e-mail da conta do Resend.',
   email_failed: 'O e-mail não saiu. Confira a chave do Resend no servidor.',
+  push_blocked:
+    'Sem a permissão do navegador, não dá para mandar notificações. Você pode mudar nas permissões do site.',
+  push_unsupported: 'Este navegador recusou as notificações. Confira a internet ou tente em outro navegador.',
+  push_failed: 'A notificação não saiu. Desligue e ligue de novo neste aparelho.',
   // IA
   ai_not_configured: 'Falta configurar a IA em Ajustes.',
   ai_invalid_key: 'A chave da IA foi recusada. Confira em Ajustes.',

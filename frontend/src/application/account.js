@@ -1,4 +1,4 @@
-// Conta no servidor: quem entrou, sincronização, e-mail diário e saída.
+// Conta no servidor: quem entrou, sincronização e saída.
 import { openAccountDatabase } from '../infrastructure/accountDatabase.js';
 import { fetchMe, requestApi } from '../infrastructure/apiClient.js';
 import { deviceStorage } from '../infrastructure/browserStorage.js';
@@ -6,6 +6,7 @@ import { openLocalDatabase } from '../infrastructure/localDatabase.js';
 import { describeError } from './errors.js';
 import { confirm, plural, showError, showMessage, toast, whileBusy } from './feedback.js';
 import { hasJustSignedIn } from './navigation.js';
+import { turnPushOff } from './notifications.js';
 import { documentAt, runtime } from './runtime.js';
 import { getState, setState } from './store.js';
 
@@ -124,29 +125,8 @@ export async function importDeviceData() {
   );
 }
 
-export async function changeDigest(active) {
-  updateAccount({ digestActive: active });
-  try {
-    await requestApi('digest/subscription', { method: 'PUT', body: { active } });
-    showMessage(PLACE, active ? 'E-mails ligados.' : 'E-mails desligados.');
-  } catch (error) {
-    updateAccount({ digestActive: !active });
-    showError(PLACE, describeError(error, SERVER_DOWN));
-  }
-}
-
-export const sendTestEmail = () =>
-  whileBusy('test-email', async () => {
-    showMessage(PLACE, 'Enviando…');
-    try {
-      await post('digest/test');
-      showMessage(PLACE, `Enviado para ${getState().account.user.email}. Veja também o spam.`);
-    } catch (error) {
-      showError(PLACE, describeError(error, SERVER_DOWN));
-    }
-  });
-
 async function forgetDevice() {
+  await turnPushOff().catch(() => {});
   await runtime.database.forget();
   deviceStorage.set(STORAGE_KEY, '');
   reload();
