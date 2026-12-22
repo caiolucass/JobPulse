@@ -80,15 +80,17 @@ function toSection({ kind, title, lines }, isMarkdown) {
   return { kind, title, entries, items: entries.length ? [] : joinWrapped(lines) };
 }
 
+const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/;
+const PHONE = /\+?\d{0,3}\s?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/;
+/** Ancorados: um domínio parecido, como falso-linkedin.com, não passa. */
+const LINKEDIN = /^(?:https:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w%-]+\/?$/i;
+const GITHUB = /^(?:https:\/\/)?(?:www\.)?github\.com\/[\w-]+\/?$/i;
+
 function readContact(text) {
   const joined = text.replace(/-\n\s*/g, '-');
-  const find = (pattern) => pattern.exec(joined)?.[0].replace(/[).,;]+$/, '') ?? '';
-  return [
-    find(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/),
-    find(/\+?\d{0,3}\s?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/).trim(),
-    find(/(?:www\.)?linkedin\.com\/in\/[\w%-]+/i),
-    find(/github\.com\/[\w-]+/i),
-  ].filter(Boolean);
+  const words = joined.split(/[\s|·•()<>[\]]+/).map((word) => word.replace(/[.,;:]+$/, ''));
+  const find = (pattern) => words.find((word) => pattern.test(word)) ?? '';
+  return [find(EMAIL), PHONE.exec(joined)?.[0].trim() ?? '', find(LINKEDIN), find(GITHUB)].filter(Boolean);
 }
 
 /** O PDF do LinkedIn repete as competências na lateral: fica a parte mais completa de cada tipo. */

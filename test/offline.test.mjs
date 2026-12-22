@@ -48,6 +48,9 @@ test('sem IA: separa o texto do PDF do LinkedIn em partes', () => {
   assert.deepEqual(bank.bullets, ['Organizei a festa do time.', 'Migrei filas para Kafka, com 40% menos atraso.']);
   assert.deepEqual(shop.bullets, ['APIs em Spring.']);
 });
+test('sem IA: contato só com endereço verdadeiro', () => {
+  assert.deepEqual(readResume('Ana\nhttps://falso-linkedin.com/in/ana https://mau.com/github.com/ana (github.com/ana).').contact, ['github.com/ana']);
+});
 test('sem IA: o currículo sobe o que a vaga pede e não inventa nada', () => {
   for (const cv of [PDF_TEXT, MARKDOWN]) {
     const text = tailorResume(job, { cv, tecs: '' });
