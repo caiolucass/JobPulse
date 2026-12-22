@@ -43,11 +43,15 @@ class JsonHttpClientTest {
     }
 
     @Test
-    void retriesTransientFailuresWhenRepeatingIsSafe() {
+    void retriesReadsThatFailedForAMoment() {
         failures = 2;
         assertThat(http.get(uri, TIMEOUT).isSuccess()).isTrue();
         assertThat(requests).hasValue(3);
-        requests.set(0);
+    }
+
+    @Test
+    void retriesAPostThatTheOtherSideRecognizesAsRepeated() {
+        failures = 2;
         assertThat(http.postIdempotent(uri, TIMEOUT, Map.of(), Map.of()).isSuccess()).isTrue();
         assertThat(requests).hasValue(3);
     }
@@ -57,6 +61,32 @@ class JsonHttpClientTest {
         failures = 10;
         assertThat(http.get(uri, TIMEOUT).status()).isEqualTo(503);
         assertThat(requests).hasValue(3);
+    }
+
+    @Test
+    void stopsCallingAFailingServiceAndComesBackLater() throws Exception {
+        var guarded = new JsonHttpClient(JsonMapper.builder().build(), Duration.ofMillis(200));
+        failures = 5;
+        failureStatus = 500;
+        for (int i = 0; i < 9; i++) {
+            guarded.post(uri, TIMEOUT, Map.of(), Map.of());
+        }
+        assertThat(requests).as("abre depois de cinco falhas").hasValue(5);
+        assertThat(guarded.post(uri, TIMEOUT, Map.of(), Map.of()).status()).isEqualTo(JsonHttpClient.NO_RESPONSE);
+        Thread.sleep(300);
+        assertThat(guarded.post(uri, TIMEOUT, Map.of(), Map.of()).isSuccess()).isTrue();
+        assertThat(guarded.post(uri, TIMEOUT, Map.of(), Map.of()).isSuccess()).isTrue();
+        assertThat(requests).hasValue(7);
+    }
+
+    @Test
+    void refusedRequestsDoNotOpenTheCircuit() {
+        failures = 20;
+        failureStatus = 401;
+        for (int i = 0; i < 12; i++) {
+            http.post(uri, TIMEOUT, Map.of(), Map.of());
+        }
+        assertThat(requests).hasValue(12);
     }
 
     @Test

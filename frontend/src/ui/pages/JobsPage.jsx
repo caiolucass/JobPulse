@@ -2,12 +2,13 @@ import { canDiscover, discoverJobs } from '../../application/discovery.js';
 import { plural } from '../../application/feedback.js';
 import { getScore, getVisibleJobs } from '../../application/jobList.js';
 import { openJobForm } from '../../application/jobs.js';
-import { IS_CLAUDE, setState, useStore } from '../../application/store.js';
+import { setState, useStore } from '../../application/store.js';
 import { STAGES } from '../../domain/jobs.js';
 import { Icon } from '../components/Icon.jsx';
 import { Message } from '../components/basics.jsx';
-import { formatDate, formatScore, joinParts } from '../formatting.js';
+import { formatAge, formatScore, joinParts } from '../formatting.js';
 import { JobDetails } from './JobDetails.jsx';
+import { SetupGuide } from './SetupGuide.jsx';
 
 const GOOD_SCORE = 4;
 
@@ -21,7 +22,7 @@ function JobCard({ job, match, isCurrent }) {
         <span className="tx">
           <strong>{job.cargo}</strong>
           <span>{job.empresa}</span>
-          <span className="s">{joinParts(job.local, job.fonte, formatDate(job.publicada))}</span>
+          <span className="s">{joinParts(job.local, job.fonte, formatAge(job.publicada))}</span>
         </span>
         <span className={'selo' + (stands ? ' m' : '')}>
           <b>{hasScore ? formatScore(score) : match.common.length}</b>
@@ -40,31 +41,29 @@ const NothingFound = () => (
   </li>
 );
 
-function emptyRadarText(account) {
-  if (IS_CLAUDE) return 'Busque vagas novas, adicione uma pelo link ou cole um alerta do LinkedIn.';
-  if (account?.user) return 'Preencha os cargos em Currículo e toque em Buscar novas, ou adicione uma pelo link.';
-  return 'Adicione uma vaga pelo link, cole um alerta do LinkedIn ou importe uma cópia em Ajustes.';
-}
-const EmptyRadar = ({ account }) => (
-  <li className="vazio">
-    <h2>Seu radar está vazio</h2>
-    <p>{emptyRadarText(account)}</p>
-    <button className="p" onClick={() => openJobForm()}>
-      Adicionar vaga
-    </button>
-  </li>
+const LoadingCards = () => (
+  <>
+    {[1, 2, 3].map((card) => (
+      <li key={card} className="cartao esqueleto" aria-hidden="true">
+        <span className="tx">
+          <i />
+          <i />
+        </span>
+      </li>
+    ))}
+  </>
 );
 
 function JobList() {
-  const { jobs, loaded, selectedJobId, account } = useStore();
+  const { jobs, loaded, selectedJobId } = useStore();
   const visible = getVisibleJobs();
-  const empty = jobs.length ? <NothingFound /> : <EmptyRadar account={account} />;
   return (
     <ul id="lista" className="cartoes">
       {visible.map(({ job, match }) => (
         <JobCard key={job.id} job={job} match={match} isCurrent={selectedJobId === job.id} />
       ))}
-      {!visible.length && loaded.vagas && empty}
+      {!loaded.vagas && !jobs.length && <LoadingCards />}
+      {!visible.length && jobs.length > 0 && <NothingFound />}
     </ul>
   );
 }
@@ -163,6 +162,7 @@ export function JobsPage() {
       <div className="lado">
         <Toolbar />
         <Message place="discovery" id="msgBusca" />
+        <SetupGuide />
         {hasJobs && <Filters />}
         <JobList />
       </div>

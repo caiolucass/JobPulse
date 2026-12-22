@@ -42,6 +42,12 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: maven
+      - name: Baixar dependências
+        working-directory: backend
+        run: |
+          # O Maven Central às vezes recusa por excesso de pedidos (429).
+          for wait in 15 45 90 0; do mvn -B -ntp -q dependency:go-offline && exit 0; sleep "$wait"; done
+          exit 1
       - name: Compilar e testar
         run: |
           set -o pipefail
@@ -114,30 +120,42 @@ jobs:
     runs-on: ubuntu-24.04
     needs: backend
     timeout-minutes: 20
+    env:
+      COMPOSE_FILE: deploy/docker-compose.yml
+      PGPASSWORD: radar
+      ALLOWED_EMAILS: ana@exemplo.com
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Montar como a Vercel monta
+      - name: Subir proxy e dois servidores
         run: |
-          for i in 1 2 3; do docker build -t radar backend && exit 0; sleep 20; done
-          exit 1
-      - name: Subir e responder
+          echo "DATA_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          export DATA_KEY=$(openssl rand -base64 32)
+          for i in 1 2 3; do docker compose build && break; sleep 20; done
+          docker compose up -d --wait --wait-timeout 180 --scale backend=2
+      - name: Servidor sem root e com disco só de leitura
         run: |
-          for image in postgres:17-alpine redis:7-alpine; do
-            for i in 1 2 3; do docker pull -q "$image" && break; sleep 10; done
-          done
-          docker network create r
-          docker run -d --name pg --network r -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=radar -e POSTGRES_DB=radar postgres:17-alpine
-          docker run -d --name redis --network r redis:7-alpine
-          for i in $(seq 1 30); do docker exec pg pg_isready -U radar -h 127.0.0.1 && break; sleep 1; done
-          docker run -d --name app --network r --read-only --tmpfs /tmp -p 8080:8080 -m 1g \
-            -e PGHOST=pg -e PGUSER=radar -e PGPASSWORD=radar -e PGSSLMODE=disable -e REDIS_URL=redis://redis:6379 \
-            -e APP_URL=https://radar.exemplo -e DATA_KEY="$(openssl rand -base64 32)" radar
-          for i in $(seq 1 40); do curl -fsS localhost:8080/api/me && break; sleep 2; done
-          curl -fsS localhost:8080/api/me | grep '"providers"'
-          curl -fsS localhost:8080/api/health
-          test "$(docker exec app id -u)" != 0
-          docker logs app 2>&1 | grep "Started RadarApplication"
+          test "$(docker compose exec -T backend id -u)" != 0
+          ! docker compose exec -T backend touch /app/x
+      - name: Site e API pelo mesmo endereço
+        run: |
+          curl -fsSI localhost:8088/ | tee headers
+          grep -qi '^content-security-policy:' headers
+          curl -fsS localhost:8088/api/health
+          asset=$(curl -fsS localhost:8088/ | grep -oE 'assets/[^"]+\.js' | head -1)
+          curl -fsSI "localhost:8088/$asset" | grep -i 'immutable'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8088/api/documents)" = 401
+      - name: Divide a carga e continua quando um servidor cai
+        run: |
+          for i in $(seq 1 20); do curl -fsS -o /dev/null localhost:8088/api/me; done
+          docker compose logs proxy | grep -oE 'servidor=[0-9.:]+' | sort | uniq -c | tee servers
+          test "$(wc -l < servers)" -ge 2
+          docker kill "$(docker compose ps -q backend | head -1)"
+          failures=0
+          for i in $(seq 1 40); do curl -fsS -o /dev/null --max-time 10 localhost:8088/api/me || failures=$((failures + 1)); done
+          echo "Pedidos perdidos na queda: $failures de 40"
+          # Só o pedido que estava no meio da troca pode falhar; o app tenta de novo sozinho.
+          test "$failures" -le 1
       - if: failure()
-        run: docker logs app
+        run: docker compose logs --tail 80

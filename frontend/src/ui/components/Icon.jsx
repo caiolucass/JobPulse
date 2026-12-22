@@ -32,6 +32,13 @@ const SHAPES = {
       <path d="M16 16l4.5 4.5" />
     </>
   ),
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  upload: (
+    <>
+      <path d="M12 16V5M7.5 9.5L12 5l4.5 4.5" />
+      <path d="M4 15v4h16v-4" />
+    </>
+  ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
 };
 

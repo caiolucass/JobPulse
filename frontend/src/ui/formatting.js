@@ -14,6 +14,19 @@ export function formatDate(text) {
   });
 }
 
+const DAY = 24 * 60 * 60 * 1000;
+const RECENT_DAYS = 30;
+const relative = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+
+/** "hoje", "ontem", "há 9 dias"; depois de um mês, a data. */
+export function formatAge(text, now = new Date()) {
+  const date = toDate(text);
+  if (!date) return '';
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((date - today) / DAY);
+  return days <= 0 && days >= -RECENT_DAYS ? relative.format(days, 'day') : formatDate(text);
+}
+
 export function formatDateTime(text) {
   const date = new Date(text);
   if (isNaN(date)) return '';

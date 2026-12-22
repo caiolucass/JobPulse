@@ -262,3 +262,26 @@ test('Claude vem pronto para usar e chama a API da Anthropic', async ({ page, co
   await expect(page.locator('#msgIA')).toHaveText('Claude (Anthropic) respondeu: funcionando');
   expect(request.headers()['x-api-key']).toBe('chave-de-teste');
 });
+
+test('primeiros passos guiam quem está começando', async ({ page }) => {
+  await fakeServer(page, { user: ANA });
+  await page.goto('/#vagas');
+  const guide = page.getByRole('region', { name: 'Primeiros passos' });
+  await expect(guide).toContainText('0 de 3 prontos');
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/comeco.png` });
+  await guide.getByRole('link', { name: 'Incluir' }).click();
+  await page.fill('#cv', 'Dev Java');
+  await page.getByRole('button', { name: 'Salvar currículo' }).click();
+  await goTo(page, 'ajustes');
+  await page.fill('#iaChave', 'chave-de-teste');
+  await page.locator('#fIA button.p').click();
+  await goTo(page, 'vagas');
+  await expect(guide).toContainText('2 de 3 prontos');
+  await guide.getByRole('button', { name: 'Adicionar' }).click();
+  await page.fill('#fUrl', 'https://a.gupy.io/7');
+  await page.fill('#fCargo', 'Dev');
+  await page.fill('#fEmpresa', 'Beta');
+  await page.locator('#fVaga button.p').click();
+  await expect(page.locator('#tituloVaga')).toHaveText('Dev');
+  await expect(guide).toHaveCount(0);
+});

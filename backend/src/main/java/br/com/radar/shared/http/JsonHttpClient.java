@@ -9,18 +9,23 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.MissingNode;
 
-/** Pedidos a serviços de fora. Não segue redirecionamento: uma chave nunca vai para outro endereço. */
+/**
+ * Pedidos a serviços de fora, com tempo máximo, nova tentativa quando é seguro e disjuntor por serviço.
+ * Não segue redirecionamento: uma chave nunca vai para outro endereço.
+ */
 @Component
 public class JsonHttpClient {
 
     public static final int NO_RESPONSE = 0;
     private static final Set<Integer> TRANSIENT_FAILURES = Set.of(NO_RESPONSE, 502, 503, 504);
+    private static final Duration PAUSE_WHEN_OPEN = Duration.ofSeconds(30);
     private static final int MAX_ATTEMPTS = 3;
     private static final long FIRST_PAUSE_MILLIS = 200;
 
@@ -33,6 +38,10 @@ public class JsonHttpClient {
         public boolean isSuccess() {
             return status / 100 == 2;
         }
+
+        private boolean isServiceFailure() {
+            return status == NO_RESPONSE || status >= 500;
+        }
     }
 
     private final HttpClient client = HttpClient.newBuilder()
@@ -40,9 +49,16 @@ public class JsonHttpClient {
             .followRedirects(HttpClient.Redirect.NEVER)
             .build();
     private final JsonMapper json;
+    private final ServiceCircuitBreakers breakers;
 
+    @Autowired
     JsonHttpClient(JsonMapper json) {
+        this(json, PAUSE_WHEN_OPEN);
+    }
+
+    JsonHttpClient(JsonMapper json, Duration pauseWhenOpen) {
         this.json = json;
+        this.breakers = new ServiceCircuitBreakers(pauseWhenOpen, Response::isServiceFailure);
     }
 
     /** Falha passageira é tentada de novo: ler duas vezes não muda nada do outro lado. */
@@ -93,9 +109,14 @@ public class JsonHttpClient {
         }
     }
 
-    private Response send(HttpRequest.Builder request) {
+    private Response send(HttpRequest.Builder builder) {
+        HttpRequest request = builder.setHeader("accept", "application/json").build();
+        return breakers.call(request.uri(), () -> exchange(request));
+    }
+
+    private Response exchange(HttpRequest request) {
         try {
-            HttpResponse<String> response = client.send(request.setHeader("accept", "application/json").build(), HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return new Response(response.statusCode(), parse(response.body()));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

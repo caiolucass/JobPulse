@@ -1,6 +1,6 @@
 # Radar de vagas
 
-[![CI](https://github.com/caiolucass/radar-vagas/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/radar-vagas/actions/workflows/ci.yml)
+[![CI](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml)
 
 Reúne vagas, mostra o quanto cada uma combina com o seu currículo, gera um currículo em PDF por vaga, prepara a candidatura e avisa por notificação e e-mail. O envio é sempre seu.
 
@@ -28,7 +28,7 @@ Para entrar, crie um cliente OAuth no Google com o retorno `http://localhost:517
 
 Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 
-1. Importe o repositório em [vercel.com/new](https://vercel.com/new) e anote o endereço do site.
+1. Importe o repositório em [vercel.com/new](https://vercel.com/new). Em Build and Deployment, o Framework Preset deve ser **Services** e a Root Directory, vazia: com outra opção, só o site sobe, sem login. Anote o endereço.
 2. Em Storage, crie um **Neon** e um **Upstash for Redis** na mesma região e conecte ao projeto. As variáveis deles entram sozinhas.
 3. No [Google Cloud](https://console.cloud.google.com), crie um cliente OAuth do tipo Aplicativo da Web com o retorno `https://SEU-ENDERECO/api/callback/google`. LinkedIn é opcional: [crie um app](https://www.linkedin.com/developers/apps) com OpenID Connect e o retorno `https://SEU-ENDERECO/api/callback/linkedin`.
 4. No [Resend](https://resend.com), crie a conta com o e-mail que vai receber as vagas (sem domínio próprio, ele só entrega para esse) e gere uma chave.
@@ -44,9 +44,19 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | passo 3, opcional |
 | `RESEND_API_KEY` | passo 4 |
+| `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
 | `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
 
 Para conferir, abra `https://SEU-ENDERECO/api/me`: deve aparecer `"google":true`.
+
+### Em servidor próprio
+
+Com Docker, `deploy/` sobe tudo: Nginx como proxy reverso e balanceador, cópias do servidor, PostgreSQL e Redis.
+
+```bash
+cp deploy/.env.example deploy/.env      # preencha
+docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
+```
 
 ## Instalar e receber avisos
 

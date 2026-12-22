@@ -42,9 +42,7 @@ const JobActions = ({ job }) => (
       Abrir anúncio<ScreenReaderText> em outra janela</ScreenReaderText>
     </a>
     <span className="etapa">
-      <label className="so-leitor" htmlFor="etapa">
-        Etapa
-      </label>
+      <label htmlFor="etapa">Etapa</label>
       <select id="etapa" value={job.status} onChange={guarded((event) => changeStage(job, event.target.value))}>
         {STAGES.map(([stage, name]) => (
           <option key={stage} value={stage}>

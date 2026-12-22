@@ -32,9 +32,24 @@ App de busca de emprego: React no front, Java com Spring Boot no back, Redis, Po
 ## Escala e resiliência
 
 - O servidor não guarda estado: sessão, limites, travas e cache ficam no Redis. Dá para subir quantas instâncias precisar.
-- Toda chamada para fora tem tempo máximo. Repetição automática só em leitura ou em pedido com chave de repetição (`postIdempotent`).
-- Cache fora do ar não derruba o app. Um canal, uma busca ou uma conta com erro não para os outros.
-- `/api/health` diz se banco e Redis respondem. A conferência de produção usa essa rota.
+- **Proxy reverso e balanceamento:** na Vercel, a própria plataforma faz os dois. Em servidor próprio, `deploy/` traz o Nginx na frente de várias cópias, com troca automática quando uma cai. O CI derruba uma e confere.
+- **Chamadas para fora** passam pelo `JsonHttpClient`: tempo máximo, disjuntor por serviço e nova tentativa só em leitura ou em pedido com chave de repetição (`postIdempotent`).
+- **CORS:** só o próprio site. Outra origem entra por `ALLOWED_ORIGINS`; `*` não é aceito.
+- Um canal, uma busca ou uma conta com erro não para os outros. `/api/health` diz se banco e Redis respondem.
+
+## Cache
+
+Todo cache do servidor passa pelo `CacheStore`: cifrado, com validade, e fora do ar não derruba a leitura.
+
+| Padrão | Onde | Por quê |
+|---|---|---|
+| Cache-aside | `CachedUserRepository.findById` | a conta é lida em todo pedido e muda pouco |
+| Write-through | mudanças em `CachedUserRepository` | "sair de todos os aparelhos" precisa valer na hora |
+| Cache-aside com cópia de reserva | `CachedJobBoard` | a busca é igual para várias pessoas; se a fonte cair, serve a última |
+| Write-behind | `accountDatabase.js`, no aparelho | grava local e envia depois, para funcionar sem internet |
+| Cópia com versão no nome | `serviceWorker.js` e `/assets` | o arquivo muda de nome quando muda, então nunca fica velho |
+
+Currículos, candidaturas e vagas não vão para o cache do servidor: são pessoais, mudam sempre, e uma gravação perdida custaria caro.
 
 ## Ao mexer no front
 

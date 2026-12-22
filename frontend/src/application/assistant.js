@@ -29,6 +29,7 @@ export function getAi() {
     case 'account':
       return account?.user && account.features?.assistantModel ? createAccountAi(requestApi) : null;
     default:
+      if (!aiKey && aiConfig.source !== 'local') return null;
       return createServiceAi({ ...aiConfig, key: aiKey });
   }
 }
