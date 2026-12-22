@@ -66,6 +66,16 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 Depois, ligue em Ajustes → Avisos de vagas compatíveis, em cada aparelho.
 
+## Vagas do LinkedIn
+
+O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.
+
+- **Computador:** abra a vaga, copie a página toda e cole em Adicionar → Vaga do LinkedIn. O app separa cargo, empresa, local e descrição.
+- **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
+- **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
+
+Em **Salvar e gerar currículo**, a IA escreve um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF.
+
 ## Kit do career-ops
 
 Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux).

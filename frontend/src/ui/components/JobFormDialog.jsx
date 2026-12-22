@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { openResumeOf } from '../../application/assistant.js';
 import { changeJobForm, closeJobForm, submitJobForm } from '../../application/jobs.js';
 import { useStore } from '../../application/store.js';
 import { Dialog } from './Dialog.jsx';
@@ -7,6 +8,7 @@ import { Field, hintId } from './basics.jsx';
 
 const MODES = [
   ['single', 'Uma vaga'],
+  ['page', 'Vaga do LinkedIn'],
   ['alert', 'Alerta do LinkedIn'],
 ];
 
@@ -25,7 +27,7 @@ const ModeSwitch = ({ mode }) => (
         key={value}
         type="button"
         aria-pressed={mode === value}
-        onClick={() => changeJobForm({ mode: value, error: null })}
+        onClick={() => changeJobForm({ mode: value, error: null, notice: '' })}
       >
         {label}
       </button>
@@ -62,6 +64,33 @@ const SingleJobFields = ({ form }) => (
   </>
 );
 
+const PageFields = ({ form }) => (
+  <>
+    <ol className="passos">
+      <li>No LinkedIn, abra a vaga e toque em Exibir mais na descrição.</li>
+      <li>Selecione a página toda (Ctrl + A) e copie (Ctrl + C).</li>
+      <li>Cole abaixo. O app separa cargo, empresa, local e descrição.</li>
+      <li>No celular, copie só a descrição e preencha o resto na próxima tela.</li>
+    </ol>
+    <Field id="fPagina" label="Página da vaga (obrigatório)">
+      <textarea
+        rows="7"
+        {...bind(form, 'pageText', 'fPagina')}
+        onPaste={(event) => changeJobForm({ pageHtml: event.clipboardData.getData('text/html') })}
+      />
+    </Field>
+    <Field id="fLink" label="Link da vaga" hint="Só se o app não achar sozinho no que você colou.">
+      <input
+        type="url"
+        placeholder="https://www.linkedin.com/jobs/view/…"
+        autoComplete="off"
+        aria-describedby={hintId('fLink')}
+        {...bind(form, 'url', 'fLink')}
+      />
+    </Field>
+  </>
+);
+
 const AlertField = ({ form }) => (
   <Field
     id="fTexto"
@@ -72,6 +101,9 @@ const AlertField = ({ form }) => (
   </Field>
 );
 
+const FIELDS = { single: SingleJobFields, page: PageFields, alert: AlertField };
+const FIRST_FIELD = { single: 'fUrl', page: 'fPagina', alert: 'fTexto' };
+
 export function JobFormDialog() {
   const { jobForm: form } = useStore();
   const error = form?.error;
@@ -79,12 +111,15 @@ export function JobFormDialog() {
     if (error?.field) document.getElementById(error.field)?.focus();
   }, [error]);
   if (!form) return null;
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    submitJobForm();
+    const wantsResume = event.nativeEvent.submitter?.value === 'resume';
+    const job = await submitJobForm();
+    if (job && wantsResume) openResumeOf(job);
   };
+  const Fields = FIELDS[form.mode];
   return (
-    <Dialog id="dlg" aria-labelledby="dlgT" focusOn={form.id ? 'fDesc' : 'fUrl'} onClose={closeJobForm}>
+    <Dialog id="dlg" aria-labelledby="dlgT" focusOn={form.id ? 'fDesc' : FIRST_FIELD[form.mode]} onClose={closeJobForm}>
       <form id="fVaga" className="pilha" noValidate onSubmit={handleSubmit}>
         <div className="cab">
           <h2 id="dlgT">{form.id ? 'Editar vaga' : 'Adicionar vaga'}</h2>
@@ -93,12 +128,20 @@ export function JobFormDialog() {
           </button>
         </div>
         {!form.id && <ModeSwitch mode={form.mode} />}
-        {form.mode === 'single' ? <SingleJobFields form={form} /> : <AlertField form={form} />}
+        <p className="aviso" role="status">
+          {form.notice}
+        </p>
+        <Fields form={form} />
         <p id="msgVaga" className="erro" role="alert">
           {error?.text}
         </p>
         <div className="linha">
-          <button className="p">Salvar</button>
+          <button className="p">{form.mode === 'page' ? 'Ler vaga' : 'Salvar'}</button>
+          {form.mode === 'single' && !form.id && (
+            <button id="bSalvarGerar" value="resume">
+              Salvar e gerar currículo
+            </button>
+          )}
           <button type="button" onClick={closeJobForm}>
             Cancelar
           </button>

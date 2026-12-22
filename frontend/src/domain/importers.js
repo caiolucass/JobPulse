@@ -1,4 +1,4 @@
-// Leitura de textos vindos de fora: alerta do LinkedIn, resposta do Indeed e pipeline do career-ops.
+// Leitura de textos vindos de fora: alerta e página de vaga do LinkedIn, resposta do Indeed e pipeline do career-ops.
 import { safeUrl } from './text.js';
 
 const LINKS = /https?:\/\/[^\s<>"')\]]+/g;
@@ -8,9 +8,20 @@ const NOT_A_DETAIL = /https?:|^(ver vaga|view job|candidatura simplificada|easy 
 /** O número da vaga, só quando o endereço é mesmo do LinkedIn. */
 function linkedinJobId(link) {
   if (!URL.canParse(link)) return undefined;
-  const { hostname, pathname } = new URL(link);
+  const { hostname, pathname, searchParams } = new URL(link);
   const isLinkedin = hostname === 'linkedin.com' || hostname.endsWith('.linkedin.com');
-  return isLinkedin ? LINKEDIN_JOB_PATH.exec(pathname)?.[1] : undefined;
+  if (!isLinkedin) return undefined;
+  // Na tela de busca, a vaga aberta vem no parâmetro.
+  const selected = /^\d{6,}$/.exec(searchParams.get('currentJobId') ?? '')?.[0];
+  return LINKEDIN_JOB_PATH.exec(pathname)?.[1] ?? selected;
+}
+
+const linkedinJobUrl = (id) => 'https://www.linkedin.com/jobs/view/' + id;
+
+/** Endereço limpo da vaga, sem rastreio; '' quando não é uma vaga do LinkedIn. */
+export function normalizeLinkedinUrl(link) {
+  const id = linkedinJobId(String(link).trim());
+  return id ? linkedinJobUrl(id) : '';
 }
 
 const linkedinJobIds = (line) => (line.match(LINKS) || []).map(linkedinJobId).filter(Boolean);
@@ -34,13 +45,91 @@ export function parseLinkedinAlert(email) {
   const jobs = new Map();
   lines.forEach((line, index) => {
     for (const id of linkedinJobIds(line)) {
-      const url = 'https://www.linkedin.com/jobs/view/' + id;
+      const url = linkedinJobUrl(id);
       if (jobs.has(url)) continue;
       const [cargo = 'Vaga do LinkedIn', empresa = '', local = ''] = detailsBefore(lines, index);
       jobs.set(url, { url, cargo, empresa, local });
     }
   });
   return [...jobs.values()];
+}
+
+/* ---------- página de uma vaga, copiada pela pessoa ---------- */
+const POSTED =
+  /(?:^|·\s*)(?:anunciada |republicada |publicada |reposted |posted )?(?:há )?\d+ (?:minutos?|horas?|dias?|semanas?|m[eê]s(?:es)?|minutes?|hours?|days?|weeks?|months?)(?: ago)?\b/i;
+const DESCRIPTION_START = /^(sobre a vaga|about the job)$/i;
+const DESCRIPTION_END =
+  /^(definir alerta|set alert|sobre a empresa|about the company|candidatos? também|people also viewed|vagas semelhantes|similar jobs|mais vagas|more jobs|insights? (exclusivos|for)|exibir insights|ver menos|show less|\S* ?exibir menos|procurando talento|looking for talent)/i;
+const PAGE_CONTROL =
+  /^(compartilhar|share|exibir mais.*|show more.*|exibir todas.*|salvar|save|salva|saved|candidatar-se|apply|candidatura simplificada|easy apply|seguir|follow|seguindo|promovida|promoted|logo d.*|.* logo|· .*|\d+ notifica.*)$/i;
+const WORKPLACES = [
+  [/^(remoto|remote)$/i, 'Remoto'],
+  [/^(híbrido|hybrid)$/i, 'Híbrido'],
+  [/^(presencial|on-site)$/i, 'Presencial'],
+];
+
+const findWorkplace = (lines) =>
+  WORKPLACES.find(([pattern]) => lines.some((line) => pattern.test(line.replace(/[()]/g, ''))))?.[1] ?? '';
+
+function readDescription(lines) {
+  const start = lines.findIndex((line) => DESCRIPTION_START.test(line)) + 1;
+  if (!start) return '';
+  const length = lines.slice(start).findIndex((line) => DESCRIPTION_END.test(line));
+  const body = length < 0 ? lines.slice(start) : lines.slice(start, start + length);
+  return body
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .replace(/(?:…|\.{3}) ?(?:mais|more)$/i, '')
+    .trim();
+}
+
+const MIN_LOOSE_TEXT = 200;
+/** No aplicativo do celular só dá para copiar a descrição, sem o título "Sobre a vaga". */
+function readLooseText(lines) {
+  const text = lines.join('\n').trim();
+  return text.length >= MIN_LOOSE_TEXT ? text : '';
+}
+
+/**
+ * Lê a página de uma vaga que a pessoa abriu, copiou inteira e colou.
+ * A linha "Local · há 3 dias" vem logo depois do cargo, e a empresa, logo antes dele. O que não for achado volta vazio.
+ */
+export function parseLinkedinPage(text) {
+  const lines = String(text)
+    .split(/\r?\n/)
+    .map((line) => line.replace(/[\u00a0\u200b]/g, ' ').trim());
+  const aboutIndex = lines.findIndex((line) => DESCRIPTION_START.test(line));
+  if (aboutIndex < 0) return { cargo: '', empresa: '', local: '', descricao: readLooseText(lines) };
+  const header = lines.slice(0, aboutIndex);
+  const postedIndex = header.findIndex((line) => POSTED.test(line));
+  const before = header.slice(0, Math.max(postedIndex, 0)).filter((line) => line && !PAGE_CONTROL.test(line));
+  const [empresa = '', cargo = ''] = before.slice(-2).length === 2 ? before.slice(-2) : ['', before[0]];
+  const place = postedIndex < 0 ? '' : header[postedIndex].split('·')[0].trim();
+  const workplace = findWorkplace(header.slice(Math.max(postedIndex, 0)));
+  return {
+    cargo,
+    empresa,
+    local: [workplace, POSTED.test(place) ? '' : place].filter(Boolean).join(' · '),
+    descricao: readDescription(lines),
+  };
+}
+
+const JOB_ANCHOR = /<a\b[^>]*\bhref="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+const plain = (html) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** O link da vaga no conteúdo copiado. A página cita outras: vale o link com o mesmo cargo, ou o único que houver. */
+export function findLinkedinUrl(html, title = '') {
+  const links = [...String(html).matchAll(JOB_ANCHOR)]
+    .map(([, href, content]) => ({ url: normalizeLinkedinUrl(href.replace(/&amp;/g, '&')), text: plain(content) }))
+    .filter(({ url }) => url);
+  const sameTitle = title && links.find(({ text }) => text === title);
+  const urls = new Set(links.map(({ url }) => url));
+  return sameTitle?.url ?? (urls.size === 1 ? links[0].url : '');
 }
 
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');

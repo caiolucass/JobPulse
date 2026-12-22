@@ -13,6 +13,7 @@ import { applyPreferences, drawAppIcon } from './appearance.js';
 import { refreshKitStatus } from './careerOps.js';
 import { refreshInstallation, rememberInstallPrompt } from './installation.js';
 import { getScore, selectFirstJob } from './jobList.js';
+import { receiveSharedJob } from './jobs.js';
 import { syncRoute } from './navigation.js';
 import { runtime } from './runtime.js';
 import { IS_CLAUDE, getState, setEntry, setState, wideScreen } from './store.js';
@@ -136,6 +137,7 @@ export async function startApp() {
   applyPreferences();
   listenToWindow();
   preserveInputAcrossUpdates();
+  receiveSharedJob();
   syncRoute();
   refreshInstallation();
   refreshKitStatus();

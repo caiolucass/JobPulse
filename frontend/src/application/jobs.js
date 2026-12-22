@@ -1,6 +1,6 @@
 // Casos de uso de uma vaga: adicionar, editar, mudar de etapa e apagar.
 import { normalizeJob } from '../domain/documents.js';
-import { parseLinkedinAlert } from '../domain/importers.js';
+import { findLinkedinUrl, normalizeLinkedinUrl, parseLinkedinAlert, parseLinkedinPage } from '../domain/importers.js';
 import { STAGES, jobId } from '../domain/jobs.js';
 import { hash, nowIso, safeUrl } from '../domain/text.js';
 import { describeError } from './errors.js';
@@ -18,7 +18,7 @@ export async function createAlert(tipo, texto, vagaId) {
   await documentAt('avisos/' + id).set({ tipo, texto, vagaId, criado: nowIso(), lido: false });
 }
 
-/** Grava as que ainda não estão no radar. Devolve { count, lastId, text }. */
+/** Grava as que ainda não estão no radar. Devolve { count, last, text }. */
 export async function addJobs(candidates) {
   const { loaded, jobs } = getState();
   if (!loaded.vagas || !loaded.perfil) throw { code: 'not_loaded' };
@@ -34,7 +34,7 @@ export async function addJobs(candidates) {
   }
   const matches = added.filter((job) => getMatch(job).isMatch);
   for (const job of matches) await createAlert('match', `${job.cargo} · ${job.empresa}`, job.id);
-  return { count: added.length, lastId: added.at(-1)?.id, text: describeAdded(added.length, matches.length) };
+  return { count: added.length, last: added.at(-1), text: describeAdded(added.length, matches.length) };
 }
 
 function describeAdded(count, matches) {
@@ -67,12 +67,15 @@ export async function deleteJob(job) {
 }
 
 /* ---------- formulário ---------- */
-export const openJobForm = (job) =>
+export const openJobForm = (job, mode = 'single') =>
   setState({
     jobForm: {
       id: job?.id || '',
-      mode: 'single',
+      mode,
       alertText: '',
+      pageText: '',
+      pageHtml: '',
+      notice: '',
       error: null,
       url: job?.url || '',
       cargo: job?.cargo || '',
@@ -87,7 +90,7 @@ export const closeJobForm = () => setState({ jobForm: null });
 const invalid = (text, field) => ({ validation: { text, field } });
 
 function validate(form) {
-  const url = safeUrl(form.url.trim());
+  const url = normalizeLinkedinUrl(form.url) || safeUrl(form.url.trim());
   const job = {
     cargo: form.cargo.trim(),
     empresa: form.empresa.trim(),
@@ -98,6 +101,23 @@ function validate(form) {
   if (!job.cargo) throw invalid('Escreva o cargo.', 'fCargo');
   if (!job.empresa) throw invalid('Escreva a empresa.', 'fEmpresa');
   return { url, ...job };
+}
+
+/** Lê a página colada e leva ao formulário comum, para a pessoa conferir antes de salvar. */
+function readPage({ url, pageText, pageHtml }) {
+  const job = parseLinkedinPage(pageText);
+  if (!job.descricao) {
+    throw invalid(
+      'Não achei "Sobre a vaga" no texto. Na página da vaga, selecione tudo, copie e cole aqui.',
+      'fPagina',
+    );
+  }
+  const link = normalizeLinkedinUrl(url) || findLinkedinUrl(pageHtml, job.cargo) || url;
+  const missing = [!link && 'o link', !job.cargo && 'o cargo', !job.empresa && 'a empresa'].filter(Boolean);
+  const notice = missing.length
+    ? `Vaga lida. Falta preencher ${missing.join(' e ')}.`
+    : 'Vaga lida. Confira os campos antes de salvar.';
+  changeJobForm({ ...job, url: link, mode: 'single', notice, error: null });
 }
 
 async function importAlert(text) {
@@ -119,14 +139,28 @@ async function saveSingle(form) {
   const result = await addJobs([{ url, ...job }]);
   if (!result.count) throw invalid('Essa vaga já está na sua lista.', 'fUrl');
   closeJobForm();
-  openJob(result.lastId);
+  openJob(result.last.id);
+  return result.last;
 }
 
+const SUBMIT = { single: saveSingle, page: readPage, alert: ({ alertText }) => importAlert(alertText) };
+
+/** Devolve a vaga quando uma nova foi salva. */
 export async function submitJobForm() {
   const form = getState().jobForm;
   try {
-    await (form.mode === 'alert' ? importAlert(form.alertText) : saveSingle(form));
+    return await SUBMIT[form.mode](form);
   } catch (error) {
     changeJobForm({ error: error?.validation ?? { text: describeError(error) } });
   }
+}
+
+/** No celular, o LinkedIn compartilha o link da vaga com o app instalado. Nada é salvo sem a pessoa conferir. */
+export function receiveSharedJob() {
+  const shared = new URLSearchParams(location.search);
+  if (!shared.has('text') && !shared.has('url')) return;
+  const [link = ''] = `${shared.get('url') ?? ''} ${shared.get('text') ?? ''}`.match(/https:\/\/\S+/) ?? [];
+  history.replaceState(null, '', location.pathname + '#vagas');
+  const isLinkedin = !!normalizeLinkedinUrl(link) || /^https:\/\/lnkd\.in\//.test(link);
+  openJobForm({ url: normalizeLinkedinUrl(link) || safeUrl(link) }, isLinkedin ? 'page' : 'single');
 }
