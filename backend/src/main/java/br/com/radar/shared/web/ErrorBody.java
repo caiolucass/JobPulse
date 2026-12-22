@@ -10,6 +10,6 @@ public record ErrorBody(String error) {
     public static void write(HttpServletResponse response, int status, String code) throws IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        response.getWriter().write("{\"error\":\"" + code + "\"}");
+        response.getWriter().write("{\"error\":\"Unexpected error\"}");
     }
 }
