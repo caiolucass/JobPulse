@@ -1,0 +1,135 @@
+// Lê o currículo base, em Markdown ou no texto que sai de um PDF, e separa em partes. Não muda nenhuma palavra.
+
+const SECTIONS = [
+  ['summary', /^(resumo( profissional)?|sobre( mim)?|perfil( profissional)?|summary|about)$/i],
+  ['skills', /^((principais |top )?(compet[eê]ncias|skills|habilidades|tecnologias)( t[eé]cnicas| principais)?)$/i],
+  ['experience', /^(experi[eê]ncias?( profissional| profissionais)?|(work |professional )?experience)$/i],
+  ['education', /^(forma[cç][aã]o( acad[eê]mica)?|educa[cç][aã]o|education)$/i],
+  ['certifications', /^(certifica[cç][oõ]es|certifications|cursos( e certifica[cç][oõ]es)?)$/i],
+  ['languages', /^(idiomas|languages)$/i],
+  ['contact', /^(contatos?|contact)$/i],
+];
+const MONTH = '(?:jan|fev|feb|mar|abr|apr|mai|may|jun|jul|ago|aug|set|sep|out|oct|nov|dez|dec)[a-zç]*\\.?';
+const DATE = `(?:${MONTH}|\\d{1,2})(?: de |/| )\\s*\\d{4}`;
+const PERIOD = new RegExp(
+  `^${DATE}\\s*(?:-|–|—|a|até|to)\\s*(?:${DATE}|atual|presente?|o momento|hoje|now)\\b.*$`,
+  'i',
+);
+const DURATION = /^\d+ (anos?|m[eê]s(es)?|years?|yrs?|months?|mos?)\b/i;
+const PAGE_NUMBER = /^(page|p[aá]gina) \d+ (of|de) \d+$/i;
+const BULLET = /^[-*•]\s+/;
+const MAX_PLACE = 70;
+
+const sectionKind = (line) => SECTIONS.find(([, pattern]) => pattern.test(line.replace(/:$/, '')))?.[0];
+const isPlace = (line) => !!line && line.length < MAX_PLACE && line.includes(',') && !/[.:]$/.test(line);
+
+/** Uma linha quebrada pelo PDF volta para a frase dela; cada marcador começa um item novo. */
+function joinWrapped(lines) {
+  const items = [];
+  for (const line of lines.filter(Boolean)) {
+    const isBullet = BULLET.test(line);
+    const text = line.replace(BULLET, '');
+    if (isBullet || !items.length) items.push({ isBullet, text });
+    else items.at(-1).text += ' ' + text;
+  }
+  return items;
+}
+
+const toEntry = (heading, details, items) => ({
+  heading,
+  details,
+  paragraphs: items.filter(({ isBullet }) => !isBullet).map(({ text }) => text),
+  bullets: items.filter(({ isBullet }) => isBullet).map(({ text }) => text),
+});
+
+/** No texto do PDF, o período marca o emprego: empresa e cargo vêm antes dele, e o local, depois. */
+function plainEntries(section) {
+  const lines = section.filter(Boolean);
+
+  const starts = lines.flatMap((line, index) => {
+    if (!PERIOD.test(line) || index < 2) return [];
+    const company = DURATION.test(lines[index - 2]) && index > 2 ? index - 3 : index - 2;
+    return [{ company, period: index }];
+  });
+  return starts.map(({ company, period }, index) => {
+    const hasPlace = isPlace(lines[period + 1]);
+    const end = starts[index + 1]?.company ?? lines.length;
+    return toEntry(
+      `${lines[company]} | ${lines[period - 1]}`,
+      [lines[period], ...(hasPlace ? [lines[period + 1]] : [])],
+      joinWrapped(lines.slice(period + (hasPlace ? 2 : 1), end)),
+    );
+  });
+}
+
+function markdownEntries(lines) {
+  const starts = lines.flatMap((line, index) => (line.startsWith('### ') ? [index] : []));
+  return starts.map((start, index) => {
+    const body = lines.slice(start + 1, starts[index + 1]).filter(Boolean);
+    const firstBullet = body.findIndex((line) => BULLET.test(line));
+    const intro = firstBullet < 0 ? body : body.slice(0, firstBullet);
+    const isDetail = (line) => line.startsWith('**') || PERIOD.test(line);
+    const paragraphs = intro.filter((line) => !isDetail(line)).map((text) => ({ isBullet: false, text }));
+    const bullets = firstBullet < 0 ? [] : joinWrapped(body.slice(firstBullet));
+    return toEntry(lines[start].slice(4), intro.filter(isDetail), [...paragraphs, ...bullets]);
+  });
+}
+
+function toSection({ kind, title, lines }, isMarkdown) {
+  const entries = kind === 'experience' ? (isMarkdown ? markdownEntries : plainEntries)(lines) : [];
+  return { kind, title, entries, items: entries.length ? [] : joinWrapped(lines) };
+}
+
+function readContact(text) {
+  const joined = text.replace(/-\n\s*/g, '-');
+  const find = (pattern) => pattern.exec(joined)?.[0].replace(/[).,;]+$/, '') ?? '';
+  return [
+    find(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/),
+    find(/\+?\d{0,3}\s?\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4}\b/).trim(),
+    find(/(?:www\.)?linkedin\.com\/in\/[\w%-]+/i),
+    find(/github\.com\/[\w-]+/i),
+  ].filter(Boolean);
+}
+
+/** O PDF do LinkedIn repete as competências na lateral: fica a parte mais completa de cada tipo. */
+function withoutRepeated(sections) {
+  const sizeOf = ({ items, entries }) => JSON.stringify([items, entries]).length;
+  const isSmaller = (section, other) => other.kind === section.kind && sizeOf(other) > sizeOf(section);
+  return sections.filter((section) => section.kind === 'other' || !sections.some((other) => isSmaller(section, other)));
+}
+
+/** { name, intro, contact, sections: [{ kind, title, entries, items }] } */
+export function readResume(text) {
+  const source = String(text).replace(/\r/g, '');
+  const isMarkdown = /^## /m.test(source);
+  // Se o PDF usa •, um traço no começo da linha é só o resto de uma frase quebrada.
+  const usesDots = !isMarkdown && source.includes('•');
+  const lines = (usesDots ? source.replace(/^[-*] /gm, '– ').replace(/\s*•\s*/g, '\n• ') : source)
+
+    .replace(/([.!?]) ?((?:Principais )?Compet[eê]ncias t[eé]cnicas)\n(?=•)/gi, '$1\n$2\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => !PAGE_NUMBER.test(line));
+  const head = [];
+  const sections = [];
+  for (const line of lines) {
+    const title = isMarkdown ? /^## (.+)/.exec(line)?.[1] : line;
+    const kind = title && sectionKind(title);
+    if (kind || (isMarkdown && title))
+      sections.push({ kind: kind ?? 'other', title: title.replace(/:$/, ''), lines: [] });
+    else (sections.at(-1)?.lines ?? head).push(line);
+  }
+  const [name = '', ...intro] = head.filter(Boolean).map((line) => line.replace(/^# /, ''));
+  return {
+    name,
+    intro,
+    contact: readContact(source),
+    sections: withoutRepeated(sections.map((section) => toSection(section, isMarkdown))),
+  };
+}
+
+/** Toda frase do currículo, para achar a prova de cada requisito: o que foi feito num emprego vem primeiro. */
+export const listStatements = ({ sections }) => [
+  ...sections.flatMap(({ entries }) => entries.flatMap(({ paragraphs, bullets }) => [...bullets, ...paragraphs])),
+  ...sections.flatMap(({ items }) => items.map(({ text }) => text)),
+];

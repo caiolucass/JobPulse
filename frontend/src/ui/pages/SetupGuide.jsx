@@ -12,7 +12,6 @@ const STEPS = {
     href: '#curriculo',
     action: 'Incluir',
   },
-  ai: { title: 'Escolha uma IA', why: 'Ela dá a nota e escreve os textos.', href: '#ajustes', action: 'Escolher' },
   jobs: {
     title: 'Adicione a primeira vaga',
     why: 'Pela busca, por um link ou por um alerta do LinkedIn.',
@@ -43,7 +42,7 @@ export function SetupGuide() {
   const { loaded } = useStore();
   const steps = getSetupSteps();
   const done = steps.filter((step) => step.isDone).length;
-  if (!loaded.perfil || !loaded.vagas || !loaded.ia || done === steps.length) return null;
+  if (!loaded.perfil || !loaded.vagas || done === steps.length) return null;
   const next = steps.find((step) => !step.isDone).id;
   return (
     <section className="guia" aria-labelledby="h-guia">

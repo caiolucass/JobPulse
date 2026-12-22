@@ -4,7 +4,7 @@
 
 ## Requisitos
 
-**R7. Outras IAs.** Dado um serviço no formato da OpenAI (Muse, OpenRouter, OpenAI, Ollama), quando informo endereço, modelo e chave, então análise, currículo e candidatura usam essa IA. Dada uma falha, então a mensagem diz se foi a chave, o modelo, o saldo, o limite ou a rede.
+**R7. Outras IAs.** Dado um serviço no formato da OpenAI (Muse, OpenRouter, OpenAI, Ollama), quando informo endereço, modelo e chave, então análise, currículo e candidatura usam essa IA. Dada uma falha, então a mensagem diz se foi a chave, o modelo, o saldo, o limite ou a rede. Sem IA configurada, ou se ela falhar, então o app faz a análise, o currículo e a candidatura por regras, sem inventar fato, e avisa.
 
 **R8. Instalar.** Dado um celular ou computador, quando instalo pelo navegador, então o app abre em janela própria e funciona sem internet, menos a IA.
 

@@ -4,11 +4,9 @@ import { IS_CLAUDE, useStore } from '../../../application/store.js';
 import { AI_SERVICES, normalizeAiUrl } from '../../../infrastructure/aiProviders.js';
 import { Field, Message, Panel, hintId } from '../../components/basics.jsx';
 
-const CLAUDE_OPTIONS = [
-  ['claude', 'Claude'],
-  ['kit', 'Outra IA, pelo kit no computador'],
-];
-const SERVICE_OPTIONS = Object.entries(AI_SERVICES).map(([id, { name }]) => [id, name]);
+const OFFLINE_OPTION = ['offline', 'Sem IA (grátis, no próprio app)'];
+const CLAUDE_OPTIONS = [['claude', 'Claude'], ['kit', 'Outra IA, pelo kit no computador'], OFFLINE_OPTION];
+const SERVICE_OPTIONS = [OFFLINE_OPTION, ...Object.entries(AI_SERVICES).map(([id, { name }]) => [id, name])];
 
 function getOptions(account, source) {
   if (IS_CLAUDE) return CLAUDE_OPTIONS;
@@ -113,6 +111,8 @@ const ServiceFields = ({ form, change }) => (
 );
 
 const HELP = {
+  offline:
+    'Não precisa de conta, chave nem internet, e nada sai do seu aparelho. Compara as tecnologias, dá a nota, reorganiza o currículo e monta um rascunho da candidatura, sempre com as suas palavras.',
   account: 'A chave fica no servidor. Funciona com qualquer serviço, mesmo os que não aceitam chamadas do navegador.',
   kit: (
     <>
@@ -145,7 +145,10 @@ export function AiPanel() {
   };
   return (
     <Panel id="ia" title="Inteligência artificial">
-      <p>Escolha quem analisa as vagas e escreve os textos. Seu currículo e a vaga são enviados para essa IA.</p>
+      <p>
+        Escolha quem analisa as vagas e escreve os textos. Com uma IA, seu currículo e a vaga são enviados para ela; se
+        ela falhar, o app faz a versão sem IA.
+      </p>
       <form id="fIA" className="pilha" onSubmit={handleSubmit}>
         <Field id="iaFonte" label="Usar">
           <select id="iaFonte" value={form.source} onChange={(event) => changeSource(event.target.value)}>

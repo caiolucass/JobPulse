@@ -244,9 +244,9 @@ test('limpar o cache mantém as vagas', async ({ page }) => {
   await expect(page.getByText('Dev Python Pleno')).toBeVisible();
 });
 
-test('Claude vem pronto para usar e chama a API da Anthropic', async ({ page, context }) => {
+test('Claude vem preenchido e chama a API da Anthropic', async ({ page, context }) => {
   await signIn(page);
-  await expect(page.locator('#iaFonte')).toHaveValue('anthropic');
+  await page.selectOption('#iaFonte', 'anthropic');
   await expect(page.locator('#iaModelo')).toHaveValue('claude-sonnet-5-6');
   let request;
   await context.route('https://api.anthropic.com/v1/messages', (route) => {
@@ -267,16 +267,13 @@ test('primeiros passos guiam quem está começando', async ({ page }) => {
   await fakeServer(page, { user: ANA });
   await page.goto('/#vagas');
   const guide = page.getByRole('region', { name: 'Primeiros passos' });
-  await expect(guide).toContainText('0 de 3 prontos');
+  await expect(guide).toContainText('0 de 2 prontos');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/comeco.png` });
   await guide.getByRole('link', { name: 'Incluir' }).click();
   await page.fill('#cv', 'Dev Java');
   await page.getByRole('button', { name: 'Salvar currículo' }).click();
-  await goTo(page, 'ajustes');
-  await page.fill('#iaChave', 'chave-de-teste');
-  await page.locator('#fIA button.p').click();
   await goTo(page, 'vagas');
-  await expect(guide).toContainText('2 de 3 prontos');
+  await expect(guide).toContainText('1 de 2 prontos');
   await guide.getByRole('button', { name: 'Adicionar' }).click();
   await page.fill('#fUrl', 'https://a.gupy.io/7');
   await page.fill('#fCargo', 'Dev');
@@ -316,6 +313,7 @@ test('o botão Instalar aparece quando o navegador oferece', async ({ page }) =>
 
 test('modelos: a lista vem do serviço, com a chave da pessoa', async ({ page, context }) => {
   await signIn(page);
+  await page.selectOption('#iaFonte', 'anthropic');
   await page.click('#bModelos');
   await expect(page.locator('#msgIA')).toHaveText('Cole a chave da API para ver os modelos disponíveis.');
   let key;

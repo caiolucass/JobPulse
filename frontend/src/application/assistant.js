@@ -1,6 +1,7 @@
-// O que a IA faz por uma vaga: analisar, escrever o currículo e preparar a candidatura.
+// O que o app faz por uma vaga, com ou sem IA: analisar, escrever o currículo e preparar a candidatura.
 import { normalizeAnalysis, normalizeApplication } from '../domain/documents.js';
 import { findUnsupportedClaims } from '../domain/matching.js';
+import { analyzeOffline, prepareOffline, tailorResume } from '../domain/offline/offlineWriter.js';
 import { renderResumePdf } from '../domain/pdf/resumePdf.js';
 import { analysisPrompt, applicationPrompt, resumePrompt } from '../domain/prompts.js';
 import { hash, nowIso, slug } from '../domain/text.js';
@@ -18,7 +19,7 @@ const GOOD_SCORE = 4;
 const MAX_CLAIMS = 20;
 const abortControllers = new Map();
 
-/** A IA escolhida em Ajustes, ou null quando ela não pode ser usada agora. */
+/** A IA escolhida em Ajustes, ou null quando não há nenhuma ou ela não pode ser usada agora. */
 export function getAi() {
   const { aiConfig, aiKey, account } = getState();
   switch (aiConfig.source) {
@@ -26,11 +27,52 @@ export function getAi() {
       return createClaudeAi(runtime.sample);
     case 'kit':
       return runtime.kit.isDirect ? createKitAi(runtime.kit.call) : null;
+    case 'offline':
+      return null;
     case 'account':
       return account?.user && account.features?.assistantModel ? createAccountAi(requestApi) : null;
     default:
       if (!aiKey && aiConfig.source !== 'local') return null;
       return createServiceAi({ ...aiConfig, key: aiKey });
+  }
+}
+
+/* ---------- quem escreve: a IA ou as regras do próprio app ---------- */
+const offlineWriter = {
+  analyze: (job, profile) => analyzeOffline(job, profile),
+  writeResume: (job, profile) => ({ text: tailorResume(job, profile) }),
+  prepare: (job, profile) => prepareOffline(job, profile),
+};
+const createAiWriter = (ai) => ({
+  analyze: (job, profile) => ai.json(analysisPrompt(job, profile)),
+  writeResume: (job, profile, options) => ai.text(resumePrompt(job, profile), options),
+  prepare: (job, profile) => ai.json(applicationPrompt(job, profile)),
+});
+
+/** Falhas que não dependem da vaga: sem saldo, sem chave válida, fora do ar. */
+const AI_DOWN = [
+  'ai_no_credit',
+  'ai_invalid_key',
+  'ai_unknown_model',
+  'ai_unreachable',
+  'ai_unavailable',
+  'rate_limited',
+  'limit_exceeded',
+  'server_unavailable',
+  'offline',
+];
+
+/** Se a IA não puder responder, o app faz a própria versão e conta o motivo. */
+async function write(task, job, options) {
+  const { profile } = getState();
+  const ai = getAi();
+  if (!ai) return offlineWriter[task](job, profile);
+  try {
+    return await createAiWriter(ai)[task](job, profile, options);
+  } catch (error) {
+    if (!AI_DOWN.includes(error?.code)) throw error;
+    setEntry('failures', job.id, `${describeError(error)} Fiz esta versão sem IA.`);
+    return offlineWriter[task](job, profile);
   }
 }
 
@@ -56,7 +98,7 @@ async function run(job, task, action) {
 
 export const analyzeJob = (job) =>
   run(job, 'analysis', async () => {
-    const answer = await getAi().json(analysisPrompt(job, getState().profile));
+    const answer = await write('analyze', job);
     const analise = normalizeAnalysis({ ...answer, em: nowIso() });
     if (!analise) throw { code: 'invalid_json' };
     await updateJob(job, { analise, ...(job.status === 'nova' ? { status: 'analisada' } : {}) });
@@ -74,7 +116,7 @@ export const writeResume = (job) =>
     const { profile } = getState();
     const controller = new AbortController();
     abortControllers.set(job.id, controller);
-    const answer = await getAi().text(resumePrompt(job, profile), {
+    const answer = await write('writeResume', job, {
       signal: controller.signal,
       onText: ({ text }) => setEntry('partialResumes', job.id, text),
     });
@@ -91,17 +133,17 @@ export const writeResume = (job) =>
     await createAlert('cv', `${job.cargo} · ${job.empresa}`, job.id);
   });
 
-/** Vaga recém-salva: abre na aba do currículo e já começa a escrever, se houver IA e currículo base. */
+/** Vaga recém-salva: abre na aba do currículo e já começa a escrever, se houver currículo base. */
 export function openResumeOf(job) {
   setState({ selectedJobId: job.id, tab: 'resume' });
-  if (getState().profile?.cv && getAi()) return writeResume(job);
+  if (getState().profile?.cv) return writeResume(job);
 }
 
 export const stopWriting = (job) => abortControllers.get(job.id)?.abort();
 
 export const prepareApplication = (job) =>
   run(job, 'application', async () => {
-    const answer = await getAi().json(applicationPrompt(job, getState().profile));
+    const answer = await write('prepare', job);
     const application = normalizeApplication({ ...answer, criado: nowIso() });
     if (!application.carta) throw { code: 'invalid_json' };
     await documentAt('candidaturas/' + job.id).set(application);
