@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isKeyRemembered, saveAiSettings, testAi } from '../../../application/aiSettings.js';
+import { isKeyRemembered, loadModels, saveAiSettings, testAi } from '../../../application/aiSettings.js';
 import { IS_CLAUDE, useStore } from '../../../application/store.js';
 import { AI_SERVICES, normalizeAiUrl } from '../../../infrastructure/aiProviders.js';
 import { Field, Message, Panel, hintId } from '../../components/basics.jsx';
@@ -22,31 +22,69 @@ function toConfig({ source, url, model }) {
   return service ? { source, name: service.name, url: normalizeAiUrl(url), model: model.trim() } : { source };
 }
 
+const OTHER_MODEL = '';
+
+/** Lista quando o serviço já respondeu; campo de texto antes disso ou para um modelo fora da lista. */
+function ModelField({ form, change }) {
+  const { aiModels, busy } = useStore();
+  const [isTyping, setIsTyping] = useState(false);
+  const url = normalizeAiUrl(form.url);
+  const models = aiModels.url === url ? aiModels.models : [];
+  const showList = models.length > 0 && !isTyping;
+  const isKnown = models.some(({ id }) => id === form.model);
+  const choose = (event) => {
+    if (event.target.value === OTHER_MODEL) setIsTyping(true);
+    else change({ model: event.target.value });
+  };
+  const load = async () => {
+    setIsTyping(false);
+    await loadModels({ source: form.source, url }, form.key.trim());
+  };
+  return (
+    <Field id="iaModelo" label="Modelo" hint="Carregue a lista com a sua chave ou escreva o nome.">
+      <div className="com-acao">
+        {showList ? (
+          <select id="iaModelo" aria-describedby={hintId('iaModelo')} value={form.model} onChange={choose}>
+            {!isKnown && <option value={form.model}>{form.model || 'Escolha um modelo'}</option>}
+            {models.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name === id ? id : `${name} (${id})`}
+              </option>
+            ))}
+            {form.model && <option value={OTHER_MODEL}>Escrever outro…</option>}
+          </select>
+        ) : (
+          <input
+            id="iaModelo"
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby={hintId('iaModelo')}
+            value={form.model}
+            onChange={(event) => change({ model: event.target.value })}
+          />
+        )}
+        <button type="button" id="bModelos" disabled={!!busy.models} onClick={load}>
+          {models.length ? 'Atualizar lista' : 'Ver modelos'}
+        </button>
+      </div>
+    </Field>
+  );
+}
+
 const ServiceFields = ({ form, change }) => (
   <>
     <p className="s">{AI_SERVICES[form.source].help}</p>
-    <div className="dois">
-      <Field id="iaUrl" label="Endereço da API">
-        <input
-          id="iaUrl"
-          type="url"
-          placeholder="https://"
-          autoComplete="off"
-          spellCheck={false}
-          value={form.url}
-          onChange={(event) => change({ url: event.target.value })}
-        />
-      </Field>
-      <Field id="iaModelo" label="Modelo">
-        <input
-          id="iaModelo"
-          autoComplete="off"
-          spellCheck={false}
-          value={form.model}
-          onChange={(event) => change({ model: event.target.value })}
-        />
-      </Field>
-    </div>
+    <Field id="iaUrl" label="Endereço da API">
+      <input
+        id="iaUrl"
+        type="url"
+        placeholder="https://"
+        autoComplete="off"
+        spellCheck={false}
+        value={form.url}
+        onChange={(event) => change({ url: event.target.value })}
+      />
+    </Field>
     <Field
       id="iaChave"
       label="Chave da API"
@@ -70,6 +108,7 @@ const ServiceFields = ({ form, change }) => (
       />{' '}
       Lembrar a chave neste aparelho
     </label>
+    <ModelField key={form.source} form={form} change={change} />
   </>
 );
 

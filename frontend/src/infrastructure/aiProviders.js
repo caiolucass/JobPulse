@@ -90,26 +90,47 @@ const anthropicProtocol = {
 
 const protocolOf = (url) => (new URL(url).hostname === 'api.anthropic.com' ? anthropicProtocol : openAiProtocol);
 
-export async function callAiService({ url, model, key }, prompt, { signal, fetcher = fetch } = {}) {
-  const base = normalizeAiUrl(url);
-  if (!base || !model) throw { code: 'ai_not_configured' };
-  const protocol = protocolOf(base);
+async function request(address, options, fetcher) {
   let response;
   try {
-    response = await fetcher(base + protocol.path, {
-      method: 'POST',
-      signal,
+    response = await fetcher(address, {
       redirect: 'error',
       referrerPolicy: 'no-referrer',
       credentials: 'omit',
-      headers: { 'content-type': 'application/json', ...protocol.headers(key ?? '') },
-      body: JSON.stringify(protocol.body(model, [{ role: 'user', content: prompt }])),
+      ...options,
     });
   } catch (error) {
     throw { code: error?.name === 'AbortError' ? 'cancelled' : 'ai_unreachable' };
   }
   if (!response.ok) throw { code: ERROR_BY_STATUS[response.status] || 'ai_unavailable', status: response.status };
-  const { text, truncated } = protocol.read(await response.json().catch(() => null));
+  return response.json().catch(() => null);
+}
+
+const MAX_MODELS = 1000;
+/** Modelos que esta chave pode usar, na ordem do serviço: [{ id, name }]. O endereço /models é igual nos dois formatos. */
+export async function listAiModels({ url, key }, { signal, fetcher = fetch } = {}) {
+  const base = normalizeAiUrl(url);
+  if (!base) throw { code: 'ai_not_configured' };
+  const protocol = protocolOf(base);
+  const address = base + '/models' + (protocol === anthropicProtocol ? '?limit=' + MAX_MODELS : '');
+  const data = await request(address, { signal, headers: protocol.headers(key ?? '') }, fetcher);
+  return (Array.isArray(data?.data) ? data.data : [])
+    .filter((model) => typeof model?.id === 'string' && model.id)
+    .slice(0, MAX_MODELS)
+    .map(({ id, display_name: displayName, name }) => ({ id, name: String(displayName || name || id) }));
+}
+
+export async function callAiService({ url, model, key }, prompt, { signal, fetcher = fetch } = {}) {
+  const base = normalizeAiUrl(url);
+  if (!base || !model) throw { code: 'ai_not_configured' };
+  const protocol = protocolOf(base);
+  const options = {
+    method: 'POST',
+    signal,
+    headers: { 'content-type': 'application/json', ...protocol.headers(key ?? '') },
+    body: JSON.stringify(protocol.body(model, [{ role: 'user', content: prompt }])),
+  };
+  const { text, truncated } = protocol.read(await request(base + protocol.path, options, fetcher));
   if (typeof text !== 'string' || !text.trim()) throw { code: 'empty_completion' };
   return { text, truncated };
 }

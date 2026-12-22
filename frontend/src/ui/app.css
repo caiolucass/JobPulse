@@ -361,6 +361,27 @@ input[type='checkbox'] {
   text-align: center;
 }
 
+/* atalhos: instalar e cores */
+.atalhos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cores {
+  position: relative;
+  display: block;
+}
+.cores svg {
+  position: absolute;
+  left: 0.8rem;
+  top: calc(50% - 0.75rem);
+  pointer-events: none;
+}
+.cores select {
+  appearance: none;
+  cursor: pointer;
+  font-weight: 600;
+}
 /* celular: barra de abas embaixo */
 @media (max-width: 899px) {
   .barra {
@@ -369,8 +390,18 @@ input[type='checkbox'] {
     align-items: center;
     justify-content: space-between;
   }
-  .instalar {
-    margin-right: 16px;
+  .atalhos {
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .cores select {
+    width: 3.2rem;
+    color: transparent;
+  }
+  .cores select option {
+    color: var(--ink);
+  }
+  .cores svg {
+    left: 0.85rem;
   }
   body {
     padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom));
@@ -509,9 +540,14 @@ input[type='checkbox'] {
   }
 }
 @media (min-width: 900px) {
-  .instalar {
+  .atalhos {
     order: 1;
     margin-top: auto;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cores select {
+    padding-left: 2.9rem;
   }
 }
 @media (min-width: 900px) and (max-width: 1080px) {
@@ -520,6 +556,16 @@ input[type='checkbox'] {
     gap: 3px;
     padding: 8px 2px;
     font-size: 0.8125rem;
+  }
+  .cores select {
+    color: transparent;
+    padding: 0;
+  }
+  .cores select option {
+    color: var(--ink);
+  }
+  .cores svg {
+    left: calc(50% - 0.75rem);
   }
   #raiz {
     grid-template-columns: 5.6rem minmax(0, 1fr);
@@ -955,6 +1001,16 @@ code {
   font-size: 0.9em;
   overflow-wrap: anywhere;
 }
+.com-acao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.com-acao > :first-child {
+  flex: 1 1 240px;
+  width: auto;
+}
+
 /* botão de arquivo */
 .arquivo {
   position: relative;

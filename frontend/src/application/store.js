@@ -50,6 +50,7 @@ let state = {
   signInNotice: '',
   signIns: null,
   hasDeviceData: false,
+  aiModels: { url: '', models: [] }, // modelos que o serviço listou, e de qual endereço vieram
   kitStatus: '',
   kitBlocked: false,
   installation: {},
