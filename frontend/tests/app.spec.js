@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { renderResumePdf } from '../src/domain/pdf/resumePdf.js';
@@ -178,10 +179,51 @@ test('sessão vencida fecha a tela', async ({ page }) => {
 
 test('sair apaga o que estava no aparelho', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('button', { name: 'Sair', exact: true }).click();
-  await expect(loginHeading(page)).toBeVisible();
+  await page.locator('#conta').getByRole('button', { name: 'Sair', exact: true }).click();
+  const heading = page.getByRole('heading', { name: 'Você saiu' });
+  await expect(heading).toBeFocused();
+  await expect(page.getByText('continuam guardados na conta')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Entrar de novo com Google' })).toHaveAttribute(
+    'href',
+    '/api/login/google',
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
   const databases = await page.evaluate(async () => (await indexedDB.databases()).map(({ name }) => name));
   expect(databases.filter((name) => name.startsWith('radar-account'))).toEqual([]);
+  await page.reload();
+  await expect(loginHeading(page)).toBeVisible();
+});
+
+test('sair pelo menu, de todos os aparelhos e apagar a conta têm a própria despedida', async ({ page }) => {
+  const leave = [
+    ['Você saiu', () => page.locator('.barra').getByRole('button', { name: 'Sair' }).click()],
+    [
+      'Você saiu de todos os aparelhos',
+      async () => {
+        await page.getByRole('button', { name: 'Sair de todos os aparelhos' }).click();
+        await page.click('#okSim');
+      },
+    ],
+    [
+      'Conta apagada',
+      async () => {
+        await page.getByText('Encerrar a conta').click();
+        await page.getByRole('button', { name: 'Apagar conta' }).click();
+        await page.click('#okSim');
+      },
+    ],
+  ];
+  const server = await signIn(page);
+  for (const [title, act] of leave) {
+    await act();
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/saida-${title}.png` });
+    server.user = ANA;
+    await page.goto('/#ajustes');
+    await page.reload();
+    await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  }
 });
 
 test('vagas: validar, adicionar e apagar', async ({ page }) => {
@@ -226,8 +268,8 @@ test('preferências ficam num cookie e sobrevivem à saída', async ({ page, con
   await signIn(page);
   await page.getByRole('button', { name: 'Entendi' }).click();
   await page.selectOption('#tema', 'escuro');
-  await page.getByRole('button', { name: 'Sair', exact: true }).click();
-  await expect(loginHeading(page)).toBeVisible();
+  await page.locator('.barra').getByRole('button', { name: 'Sair' }).click();
+  await expect(page.getByRole('heading', { name: 'Você saiu' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
   await expect(page.getByRole('button', { name: 'Entendi' })).toHaveCount(0);
   const cookie = (await context.cookies()).find(({ name }) => name === 'radar-preferencias');

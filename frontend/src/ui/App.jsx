@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
+import { signOut } from '../application/account.js';
 import { changePreference } from '../application/appearance.js';
+import { guarded } from '../application/feedback.js';
 import { install } from '../application/installation.js';
 import { useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
@@ -15,6 +17,7 @@ import { JobsPage } from './pages/JobsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { ResumePage } from './pages/ResumePage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
+import { SignedOutPage } from './pages/SignedOutPage.jsx';
 
 const PAGES = [
   { id: 'vagas', name: 'Vagas', Page: JobsPage },
@@ -93,6 +96,18 @@ function InstallButton() {
   );
 }
 
+/** No celular, Sair fica só em Ajustes: a barra de cima é estreita. */
+function SignOutButton() {
+  const { account, busy } = useStore();
+  if (!account?.user) return null;
+  return (
+    <button className="sair" disabled={!!busy.signOut} onClick={guarded(signOut)}>
+      <Icon name="signOut" />
+      {busy.signOut ? 'Saindo…' : 'Sair'}
+    </button>
+  );
+}
+
 function Navigation() {
   const { page, alerts } = useStore();
   const unread = alerts.filter((alert) => !alert.lido).length;
@@ -105,6 +120,7 @@ function Navigation() {
       <div className="atalhos">
         <InstallButton />
         <ThemeSelect />
+        <SignOutButton />
       </div>
       <nav aria-label="Principal">
         <ul>
@@ -156,7 +172,7 @@ export function App() {
   usePageTitle(state.page, name);
   return (
     <MotionRoot>
-      {state.mustSignIn ? <LoginPage /> : <MainScreen Page={Page} />}
+      {state.mustSignIn ? state.signedOut ? <SignedOutPage /> : <LoginPage /> : <MainScreen Page={Page} />}
       <ConfirmDialog />
       <Toast />
     </MotionRoot>

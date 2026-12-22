@@ -49,7 +49,9 @@ export function AccountPanel() {
       </div>
       {signIns?.length > 0 && <RecentSignIns signIns={signIns} />}
       <div className="linha">
-        <button onClick={guarded(signOut)}>Sair</button>
+        <button disabled={!!busy.signOut} onClick={guarded(signOut)}>
+          {busy.signOut ? 'Saindo…' : 'Sair'}
+        </button>
         <button onClick={guarded(signOutEverywhere)}>Sair de todos os aparelhos</button>
       </div>
       <Message place="account" id="msgConta" />
