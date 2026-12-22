@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
 
 /** Google, LinkedIn, Gupy, Resend e IA de mentira, num processo local. Os tokens são assinados de verdade. */
 public final class ExternalServices {
@@ -49,6 +50,8 @@ public final class ExternalServices {
         server.createContext("/email", x -> { emails.add(readBody(x)); respond(x, emailStatus, "{}"); });
         server.createContext("/push", x -> { pushes.add(x.getRequestHeaders().getFirst("authorization") + " " + x.getRequestHeaders().getFirst("content-encoding") + " " + readBody(x)); respond(x, pushStatus, ""); });
         server.createContext("/ai/v1/chat/completions", x -> { prompts.add(x.getRequestHeaders().getFirst("authorization") + " " + readBody(x)); respond(x, 200, "{\"choices\":[{\"message\":{\"content\":\"funcionando\"},\"finish_reason\":\"stop\"}]}"); });
+        // Sem executor próprio, uma conexão aberta seguraria todos os serviços de mentira.
+        server.setExecutor(Executors.newCachedThreadPool());
         server.start();
     }
 
