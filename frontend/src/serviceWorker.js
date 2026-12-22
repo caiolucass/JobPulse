@@ -41,6 +41,32 @@ const isAppFile = ({ method, url }) => {
   return method === 'GET' && origin === location.origin && !pathname.startsWith('/api/');
 };
 
+/** Mensagem já decifrada pelo navegador: { title, body, route }. */
+function showNotification(event) {
+  const { title = 'Radar de vagas', body = '', route = 'avisos' } = event.data?.json() ?? {};
+  return self.registration.showNotification(title, {
+    body,
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    lang: 'pt-BR',
+    tag: route,
+    data: { route },
+  });
+}
+
+async function openFromNotification({ data }) {
+  const url = new URL('./#' + (data?.route ?? 'avisos'), self.registration.scope).href;
+  const [open] = await self.clients.matchAll({ type: 'window' });
+  if (!open) return self.clients.openWindow(url);
+  await open.focus();
+  return open.navigate(url);
+}
+
+self.addEventListener('push', (event) => event.waitUntil(showNotification(event)));
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openFromNotification(event.notification));
+});
 self.addEventListener('install', (event) => event.waitUntil(install()));
 self.addEventListener('activate', (event) => event.waitUntil(removeOldVersions()));
 self.addEventListener('fetch', (event) => {

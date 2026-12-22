@@ -3,7 +3,7 @@
 [![CI](https://github.com/caiolucass/radar-vagas/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/radar-vagas/actions/workflows/ci.yml)
 [![Segurança](https://github.com/caiolucass/radar-vagas/actions/workflows/security.yml/badge.svg)](https://github.com/caiolucass/radar-vagas/actions/workflows/security.yml)
 
-Reúne vagas, mostra o quanto cada uma combina com o seu currículo, gera um currículo em PDF por vaga, prepara a candidatura e avisa por e-mail. O envio é sempre seu.
+Reúne vagas, mostra o quanto cada uma combina com o seu currículo, gera um currículo em PDF por vaga, prepara a candidatura e avisa por notificação e e-mail. O envio é sempre seu.
 
 ## Como é feito
 
@@ -58,7 +58,12 @@ Tudo cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend. Contêineres e
 
 Sem uso, o contêiner dorme; o primeiro acesso depois disso demora alguns segundos. O app abre antes, com a cópia que está no aparelho.
 
-O e-mail sai uma vez por dia útil, entre 8h e 9h de Brasília, só quando há vaga compatível. Ligue em Ajustes → Sua conta.
+### Avisos
+
+Uma vez por dia útil, entre 8h e 9h de Brasília, o servidor busca vagas e avisa só quando há alguma compatível. Ligue em Ajustes → Avisos de vagas compatíveis:
+
+- **Notificação neste aparelho:** chega mesmo com o app fechado. Ligue em cada aparelho. Não precisa de conta nem de chave: o servidor cria as dele no primeiro uso. No iPhone e no iPad, só funciona com o app na Tela de Início.
+- **E-mail:** depende do passo 5.
 
 ## Instalar no celular ou no computador
 

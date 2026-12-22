@@ -13,7 +13,7 @@ export function rememberInstallPrompt(event) {
 }
 
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const isAppleMobile = () =>
+export const isAppleMobile = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 function describeInBrowser() {

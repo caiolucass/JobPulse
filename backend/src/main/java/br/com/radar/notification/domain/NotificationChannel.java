@@ -1,0 +1,18 @@
+package br.com.radar.notification.domain;
+
+import br.com.radar.identity.domain.User;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+/** Um jeito de avisar. Cada canal sabe quem o ligou e até quando já avisou: a falha de um não afeta o outro. */
+public interface NotificationChannel {
+
+    List<User> recipients();
+
+    Optional<Instant> lastSentAt(User user);
+
+    void send(User user, List<MatchedJob> matches);
+
+    void markSent(User user, Instant sentAt);
+}

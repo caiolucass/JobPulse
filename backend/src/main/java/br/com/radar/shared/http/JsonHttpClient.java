@@ -45,9 +45,17 @@ public class JsonHttpClient {
     }
 
     public Response post(URI uri, Duration timeout, Map<String, String> headers, Object body) {
+        return post(uri, timeout, headers, "application/json", json.writeValueAsBytes(body));
+    }
+
+    public Response postBytes(URI uri, Duration timeout, Map<String, String> headers, byte[] body) {
+        return post(uri, timeout, headers, "application/octet-stream", body);
+    }
+
+    private Response post(URI uri, Duration timeout, Map<String, String> headers, String contentType, byte[] body) {
         HttpRequest.Builder request = HttpRequest.newBuilder(uri).timeout(timeout)
-                .header("content-type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body)));
+                .header("content-type", contentType)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(body));
         headers.forEach(request::header);
         return send(request);
     }

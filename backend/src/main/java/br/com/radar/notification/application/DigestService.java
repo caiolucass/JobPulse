@@ -2,102 +2,136 @@ package br.com.radar.notification.application;
 
 import br.com.radar.identity.domain.AccessPolicy;
 import br.com.radar.identity.domain.User;
-import br.com.radar.identity.domain.UserRepository;
 import br.com.radar.jobs.application.JobDiscoveryService;
 import br.com.radar.jobs.domain.JobMatcher;
 import br.com.radar.jobs.domain.JobRepository;
 import br.com.radar.jobs.domain.SearchProfile;
 import br.com.radar.notification.domain.EmailDeliveryException;
-import br.com.radar.notification.domain.EmailSender;
 import br.com.radar.notification.domain.MatchedJob;
+import br.com.radar.notification.domain.NotificationChannel;
+import br.com.radar.notification.domain.PushDeliveryException;
 import br.com.radar.shared.security.LockManager;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/** Rodada diária: busca vagas para cada assinante e envia as compatíveis que ele ainda não recebeu. */
+/** Rodada diária: busca vagas para cada assinante e envia, em cada canal ligado, as compatíveis que ele ainda não recebeu ali. */
 @Service
 public class DigestService {
 
-    public record Summary(int subscribers, int jobsSent, int failures) {}
+    /** deliveries: quantos avisos saíram, somando os canais. */
+    public record Summary(int subscribers, int deliveries, int failures) {
+
+        private Summary plus(Summary other) {
+            return new Summary(subscribers + other.subscribers, deliveries + other.deliveries, failures + other.failures);
+        }
+    }
+
+    private record Subscriber(User user, NotificationChannel channel) {}
 
     private static final Logger log = LoggerFactory.getLogger(DigestService.class);
     private static final Duration LOCK = Duration.ofMinutes(10);
     private static final Duration FIRST_DIGEST_RANGE = Duration.ofDays(2);
 
-    private final UserRepository users;
+    private final List<NotificationChannel> channels;
     private final AccessPolicy accessPolicy;
     private final JobDiscoveryService discovery;
     private final JobRepository jobs;
     private final JobMatcher matcher;
-    private final EmailComposer composer;
-    private final EmailSender emailSender;
     private final LockManager locks;
 
-    DigestService(UserRepository users, AccessPolicy accessPolicy, JobDiscoveryService discovery, JobRepository jobs,
-            JobMatcher matcher, EmailComposer composer, EmailSender emailSender, LockManager locks) {
-        this.users = users;
+    DigestService(List<NotificationChannel> channels, AccessPolicy accessPolicy, JobDiscoveryService discovery, JobRepository jobs,
+            JobMatcher matcher, LockManager locks) {
+        this.channels = channels;
         this.accessPolicy = accessPolicy;
         this.discovery = discovery;
         this.jobs = jobs;
         this.matcher = matcher;
-        this.composer = composer;
-        this.emailSender = emailSender;
         this.locks = locks;
     }
 
     public Summary sendAll() {
-        List<User> subscribers = users.findDigestSubscribers().stream().filter(user -> accessPolicy.allows(user.email())).toList();
-        int jobsSent = 0;
-        int failures = 0;
-        for (User user : subscribers) {
-            try {
-                jobsSent += sendOnce(user);
-            } catch (RuntimeException e) {
-                // Uma conta com problema não impede as outras.
-                failures++;
-                log.error("Rodada falhou: {}", e instanceof EmailDeliveryException ? e.getMessage() : e.getClass().getName());
+        Summary total = new Summary(0, 0, 0);
+        for (List<Subscriber> subscriptions : subscriptionsByUser().values()) {
+            total = total.plus(sendOnce(subscriptions));
+        }
+        return total;
+    }
+
+    private Map<UUID, List<Subscriber>> subscriptionsByUser() {
+        Map<UUID, List<Subscriber>> byUser = new LinkedHashMap<>();
+        for (NotificationChannel channel : channels) {
+            for (User user : channel.recipients()) {
+                if (accessPolicy.allows(user.email())) {
+                    byUser.computeIfAbsent(user.id(), id -> new ArrayList<>()).add(new Subscriber(user, channel));
+                }
             }
         }
-        return new Summary(subscribers.size(), jobsSent, failures);
+        return byUser;
     }
 
     /** A Vercel pode chamar a mesma rodada duas vezes: a trava deixa passar só uma. */
-    private int sendOnce(User user) {
-        String lock = "digest:" + user.id();
+    private Summary sendOnce(List<Subscriber> subscriptions) {
+        UUID userId = subscriptions.getFirst().user().id();
+        String lock = "digest:" + userId;
         if (!locks.acquire(lock, LOCK)) {
-            return 0;
+            return new Summary(1, 0, 0);
         }
         try {
-            return send(user, Instant.now().truncatedTo(ChronoUnit.MILLIS));
+            Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+            discovery.discover(userId, now);
+            int deliveries = 0;
+            int failures = 0;
+            for (Subscriber subscriber : subscriptions) {
+                try {
+                    deliveries += send(subscriber.user(), subscriber.channel(), now) ? 1 : 0;
+                } catch (RuntimeException e) {
+                    // Um canal com problema não impede o outro.
+                    failures++;
+                    logWithoutContent(e);
+                }
+            }
+            return new Summary(1, deliveries, failures);
+        } catch (RuntimeException e) {
+            // Uma conta com problema não impede as outras.
+            logWithoutContent(e);
+            return new Summary(1, 0, 1);
         } finally {
             locks.release(lock);
         }
     }
 
-    private int send(User user, Instant now) {
-        discovery.discover(user.id(), now);
-        List<MatchedJob> matches = unsentMatches(user, now);
+    private boolean send(User user, NotificationChannel channel, Instant now) {
+        List<MatchedJob> matches = unsentMatches(user, channel.lastSentAt(user).orElse(now.minus(FIRST_DIGEST_RANGE)));
         if (matches.isEmpty()) {
-            return 0;
+            return false;
         }
-        emailSender.send(composer.digest(user, matches));
+        channel.send(user, matches);
         // Só avança depois do envio: se falhar, amanhã tenta de novo.
-        users.markDigestSent(user.id(), now);
-        return matches.size();
+        channel.markSent(user, now);
+        return true;
     }
 
-    private List<MatchedJob> unsentMatches(User user, Instant now) {
+    private List<MatchedJob> unsentMatches(User user, Instant since) {
         SearchProfile profile = jobs.findProfile(user.id());
-        Instant since = user.digest().lastSentAt().orElse(now.minus(FIRST_DIGEST_RANGE));
         return jobs.findUnreadMatches(user.id(), since).stream()
                 .map(job -> new MatchedJob(job, matcher.match(job, profile).commonTechnologies()))
                 .sorted(Comparator.comparingInt((MatchedJob match) -> match.commonTechnologies().size()).reversed())
                 .toList();
+    }
+
+    /** Só mensagens nossas vão para o log: a de outro erro pode trazer trecho do currículo. */
+    private static void logWithoutContent(RuntimeException e) {
+        boolean isOurs = e instanceof EmailDeliveryException || e instanceof PushDeliveryException;
+        log.error("Rodada falhou: {}", isOurs ? e.getMessage() : e.getClass().getName());
     }
 }

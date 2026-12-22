@@ -10,7 +10,7 @@
 | **Sessão** | No Redis, cifrada. Cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`. Identificador novo a cada login. Acaba com 7 dias sem uso ou 30 no total. Dá para sair de todos os aparelhos e ver os últimos acessos. |
 | **Pedidos** | Token CSRF em toda gravação, limite por endereço e por conta, tamanho máximo, resposta sem cache. |
 | **Dados** | Cada consulta filtra pela conta de quem entrou. Perfil, currículos e candidaturas são cifrados com AES-256-GCM, presos à conta e ao item. A chave fica fora do banco. |
-| **Chamadas externas** | Sem seguir redirecionamento. As chaves da IA e do e-mail não saem do servidor. Tokens do Google e do LinkedIn não são guardados. |
+| **Chamadas externas** | Sem seguir redirecionamento, e push só para os serviços dos navegadores conhecidos. As chaves da IA e do e-mail não saem do servidor. Tokens do Google e do LinkedIn não são guardados. |
 | **Registros** | Erros são registrados só pelo tipo: sem currículo, e-mail ou endereço de quem acessou. |
 | **Contêiner** | Sem root, e funciona com disco só de leitura. |
 | **Código** | CodeQL, revisão de dependências, Dependabot e ações do GitHub presas ao commit exato. |
@@ -20,6 +20,7 @@
 - **Site:** no servidor e no aparelho em que você entrou, para funcionar sem internet. Sair apaga a cópia do aparelho; Apagar conta remove tudo do servidor.
 - **IA:** ao analisar ou gerar, o currículo base e a vaga vão para a IA escolhida.
 - **E-mail:** o Resend recebe seu e-mail e a lista de vagas, nunca o currículo.
+- **Notificação:** passa pelo serviço do navegador (Google, Apple, Mozilla ou Microsoft), cifrada para o seu aparelho (RFC 8291). O serviço entrega sem conseguir ler. Sair da conta desliga as notificações do aparelho.
 - **Dentro do Claude:** no banco do app, na sua conta Claude. Lá, o login é o do Claude.
 - **Kit:** na sua pasta do career-ops.
 

@@ -12,6 +12,7 @@ Pedido em 22/12/2026: currículo em PDF, hospedagem gratuita, e-mail de vagas co
 | R6 | Toda gravação exige token CSRF; há limite por endereço, por conta e de tamanho | `requiresCsrfTokenToWrite`, `rejectsMalformedAndExcessiveRequests` |
 | R7 | Os dados acompanham a pessoa entre aparelhos; sem internet, o app continua e envia depois | tela "sem internet continua, e envia quando volta" |
 | R8 | Um e-mail por dia útil, só com vagas compatíveis e ainda não enviadas, só para quem ligou, com link para parar | `sendsOnlyNewMatchesInDailyDigest` |
+| R12 | A mesma rodada avisa por notificação, com o app fechado, em cada aparelho ligado. Um canal que falha não impede o outro, e aparelho que saiu é esquecido | `sendsPushEvenWithoutEmailAndForgetsDevicesThatLeft`, `acceptsOnlyKnownPushServicesAndEndsPushWithTheSessions`, `WebPushEncryptionTest`, telas "notificação neste aparelho" e "push que chega vira notificação do sistema" |
 | R9 | A chave da IA do servidor nunca chega ao navegador | `relaysPromptsWithoutLeakingTheKey` |
 | R10 | A pessoa apaga a conta e tudo some | `sendsTestEmailAndDeletesAccount` |
 | R11 | Todas as telas passam em WCAG 2.2 AA nas regras automáticas, claro e escuro, de 320 a 1280 px | telas "acessibilidade e encaixe" |

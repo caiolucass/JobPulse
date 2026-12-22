@@ -1,0 +1,45 @@
+package br.com.radar.notification.application;
+
+import br.com.radar.identity.domain.User;
+import br.com.radar.identity.domain.UserRepository;
+import br.com.radar.notification.domain.EmailSender;
+import br.com.radar.notification.domain.MatchedJob;
+import br.com.radar.notification.domain.NotificationChannel;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.stereotype.Component;
+
+@Component
+class EmailChannel implements NotificationChannel {
+
+    private final UserRepository users;
+    private final EmailComposer composer;
+    private final EmailSender sender;
+
+    EmailChannel(UserRepository users, EmailComposer composer, EmailSender sender) {
+        this.users = users;
+        this.composer = composer;
+        this.sender = sender;
+    }
+
+    @Override
+    public List<User> recipients() {
+        return users.findDigestSubscribers();
+    }
+
+    @Override
+    public Optional<Instant> lastSentAt(User user) {
+        return user.digest().lastSentAt();
+    }
+
+    @Override
+    public void send(User user, List<MatchedJob> matches) {
+        sender.send(composer.digest(user, matches));
+    }
+
+    @Override
+    public void markSent(User user, Instant sentAt) {
+        users.markDigestSent(user.id(), sentAt);
+    }
+}

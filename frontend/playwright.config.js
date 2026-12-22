@@ -9,7 +9,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4173',
     screenshot: 'only-on-failure',
-    launchOptions: process.env.CH ? { executablePath: process.env.CH } : {},
+    // O Chrome completo: a edição reduzida que o Playwright usa por padrão não tem notificações.
+    ...(process.env.CH ? { launchOptions: { executablePath: process.env.CH } } : { channel: 'chromium' }),
   },
   webServer: {
     command: 'npx vite preview --port 4173 --strictPort',

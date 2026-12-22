@@ -7,12 +7,13 @@ import { onFileChosen } from '../fileInput.js';
 import { AccountPanel } from './settings/AccountPanel.jsx';
 import { AiPanel } from './settings/AiPanel.jsx';
 import { CareerOpsPanel } from './settings/CareerOpsPanel.jsx';
+import { NotificationsPanel } from './settings/NotificationsPanel.jsx';
 
 function InstallationPanel() {
   const { installation } = useStore();
   const { text, canInstall, canNotify } = installation;
   return (
-    <Panel id="inst" title="Instalar e receber avisos">
+    <Panel id="inst" title={IS_CLAUDE ? 'Instalar e receber avisos' : 'Instalar'}>
       <p>{text}</p>
       {(canInstall || canNotify) && (
         <div className="linha">
@@ -94,6 +95,7 @@ export const SettingsPage = () => (
       Ajustes
     </h1>
     <AccountPanel />
+    <NotificationsPanel />
     <InstallationPanel />
     <AiPanel />
     {IS_CLAUDE && <CareerOpsPanel />}

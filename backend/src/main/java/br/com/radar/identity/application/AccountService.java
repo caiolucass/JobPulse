@@ -1,6 +1,7 @@
 package br.com.radar.identity.application;
 
 import br.com.radar.identity.domain.AccessPolicy;
+import br.com.radar.identity.domain.SessionsEnded;
 import br.com.radar.identity.domain.SignIn;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.domain.UserRepository;
@@ -8,6 +9,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,10 +17,12 @@ public class AccountService {
 
     private final UserRepository users;
     private final AccessPolicy accessPolicy;
+    private final ApplicationEventPublisher events;
 
-    AccountService(UserRepository users, AccessPolicy accessPolicy) {
+    AccountService(UserRepository users, AccessPolicy accessPolicy, ApplicationEventPublisher events) {
         this.users = users;
         this.accessPolicy = accessPolicy;
+        this.events = events;
     }
 
     /** Vazio quando o e-mail não está liberado. */
@@ -41,6 +45,7 @@ public class AccountService {
 
     public void signOutEverywhere(UUID id) {
         users.invalidateSessions(id, Instant.now());
+        events.publishEvent(new SessionsEnded(id));
     }
 
     public void delete(UUID id) {

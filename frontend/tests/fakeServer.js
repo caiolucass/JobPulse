@@ -1,5 +1,6 @@
 // Faz o papel do servidor em Java, com as mesmas respostas, para testar as telas sozinhas.
 const TOKEN = 'token';
+const PUSH_KEY = 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4';
 
 const AI_ANALYSIS = {
   nota: 4.3,
@@ -64,7 +65,16 @@ export const createDocuments = () => ({
 
 /** Devolve o estado do servidor, que o teste pode ler e mudar. */
 export async function fakeServer(page, initial = {}) {
-  const server = { user: null, documents: {}, digestActive: false, isDown: false, writes: [], ...initial };
+  const server = {
+    user: null,
+    documents: {},
+    digestActive: false,
+    pushEndpoints: new Set(),
+    tests: [],
+    isDown: false,
+    writes: [],
+    ...initial,
+  };
 
   const features = { email: true, assistantModel: 'muse-spark-1.3' };
   const me = () => ({
@@ -86,6 +96,19 @@ export async function fakeServer(page, initial = {}) {
     'GET account/sign-ins': () => [{ at: '2026-12-22T13:00:00Z', provider: 'google', device: 'Chrome, Windows' }],
     'PUT digest/subscription': ({ active }) => {
       server.digestActive = active;
+    },
+    'POST digest/test': () => {
+      server.tests.push('email');
+    },
+    'GET push/key': () => ({ publicKey: PUSH_KEY }),
+    'POST push/subscribe': ({ endpoint }) => {
+      server.pushEndpoints.add(endpoint);
+    },
+    'POST push/unsubscribe': ({ endpoint }) => {
+      server.pushEndpoints.delete(endpoint);
+    },
+    'POST push/test': () => {
+      server.tests.push('push');
     },
     'POST logout': signOut,
     'POST account/sign-out-everywhere': signOut,

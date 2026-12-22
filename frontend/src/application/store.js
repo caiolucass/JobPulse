@@ -52,6 +52,7 @@ let state = {
   kitStatus: '',
   kitBlocked: false,
   installation: {},
+  push: '', // situação da notificação neste aparelho
   textSize: deviceStorage.get('text-size'),
 };
 

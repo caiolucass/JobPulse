@@ -30,6 +30,8 @@ public final class ExternalServices {
     public volatile String clientId = "google-id";
     public volatile String jobs = "[]";
     public volatile int emailStatus = 200;
+    public final List<String> pushes = new CopyOnWriteArrayList<>();
+    public volatile int pushStatus = 201;
     public volatile int searches;
     private final RSAKey key;
 
@@ -42,6 +44,7 @@ public final class ExternalServices {
         server.createContext("/userinfo", x -> respond(x, 200, "{\"sub\":\"" + email + "\",\"name\":\"Ana\",\"email\":\"" + email + "\",\"email_verified\":" + emailVerified + "}"));
         server.createContext("/gupy", x -> { searches++; respond(x, 200, "{\"data\":" + jobs + "}"); });
         server.createContext("/email", x -> { emails.add(readBody(x)); respond(x, emailStatus, "{}"); });
+        server.createContext("/push", x -> { pushes.add(x.getRequestHeaders().getFirst("authorization") + " " + x.getRequestHeaders().getFirst("content-encoding") + " " + readBody(x)); respond(x, pushStatus, ""); });
         server.createContext("/ai/v1/chat/completions", x -> { prompts.add(x.getRequestHeaders().getFirst("authorization") + " " + readBody(x)); respond(x, 200, "{\"choices\":[{\"message\":{\"content\":\"funcionando\"},\"finish_reason\":\"stop\"}]}"); });
         server.start();
     }

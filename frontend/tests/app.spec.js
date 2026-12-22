@@ -48,6 +48,66 @@ test('conta: IA do servidor, acessos e e-mail diário', async ({ page }) => {
   await expect.poll(() => server.digestActive).toBe(true);
 });
 
+/** O navegador de teste não fala com o serviço de push do Google: esta parte é de mentira, o resto é o app de verdade. */
+function fakePushService() {
+  let current = null;
+  const createSubscription = () => ({
+    endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
+    toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'x', auth: 'y' } }),
+    unsubscribe: async () => {
+      current = null;
+      return true;
+    },
+  });
+  PushManager.prototype.getSubscription = async () => current;
+  PushManager.prototype.subscribe = async ({ applicationServerKey }) => {
+    if (applicationServerKey.length !== 65) throw new Error('chave');
+    current = createSubscription();
+    return current;
+  };
+  Notification.requestPermission = async () => 'granted';
+}
+
+test('notificação neste aparelho: ligar, testar e desligar', async ({ page, context }) => {
+  await context.grantPermissions(['notifications']);
+  await page.addInitScript(fakePushService);
+  const server = await signIn(page);
+  await page.click('#pushAvisos');
+  await expect(page.locator('#msgNotificacoes')).toHaveText('Notificações ligadas neste aparelho.');
+  await expect(page.locator('#pushAvisos')).toBeChecked();
+  expect(server.pushEndpoints.size).toBe(1);
+  await page.click('#bTestarAviso');
+  await expect(page.locator('#msgNotificacoes')).toHaveText('Enviado: notificação.');
+  expect(server.tests).toEqual(['push']);
+  await page.click('#pushAvisos');
+  await expect(page.locator('#pushAvisos')).not.toBeChecked();
+  await expect.poll(() => server.pushEndpoints.size).toBe(0);
+});
+
+test('push que chega vira notificação do sistema', async ({ page, context, baseURL }) => {
+  await context.grantPermissions(['notifications']);
+  await signIn(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const devtools = await context.newCDPSession(page);
+  const registered = new Promise((resolve) =>
+    devtools.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
+      if (registrations.length) resolve(registrations[0].registrationId);
+    }),
+  );
+  await devtools.send('ServiceWorker.enable');
+  await devtools.send('ServiceWorker.deliverPushMessage', {
+    origin: baseURL,
+    registrationId: await registered,
+    data: JSON.stringify({ title: 'Vaga compatível: Dev Java', body: 'Acme · Remoto', route: 'vaga-v1' }),
+  });
+  const read = () =>
+    page.evaluate(async () => {
+      const list = await (await navigator.serviceWorker.ready).getNotifications();
+      return list.map(({ title, body, data }) => [title, body, data.route]);
+    });
+  await expect.poll(read).toEqual([['Vaga compatível: Dev Java', 'Acme · Remoto', 'vaga-v1']]);
+});
+
 test('análise, currículo em PDF e candidatura', async ({ page }) => {
   const server = await signIn(page);
   await page.selectOption('#iaFonte', 'account');
