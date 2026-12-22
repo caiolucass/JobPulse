@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import * as U from '../docs/js/util.js';
+import { readFileSync } from 'node:fs';
+import * as U from '../frontend/src/lib/util.js';
 
-test('S1 markdown: texto hostil sai escapado', () => {
-  const h = U.md('# <img src=x onerror=alert(1)>\n- **<script>x</script>**\n[a](javascript:alert(1))');
-  assert.ok(!/<img|<script|<a /.test(h)); assert.match(h, /&lt;img/);
-});
 test('S1 links: só https, sem usuário embutido', () => {
   for (const u of ['javascript:alert(1)', 'http://a.com', 'data:text/html,x', 'https://gupy.io@mau.com/', 'x']) assert.equal(U.https(u), '', u);
   assert.equal(U.https('https://a.com/x'), 'https://a.com/x');
@@ -47,4 +44,12 @@ test('cópia de segurança: só entra o que é válido', () => {
 });
 test('extrairJson: aceita cerca e texto em volta', () => {
   assert.deepEqual(U.extrairJson('Claro!\n```json\n{"a":1}\n```'), { a: 1 }); assert.deepEqual(U.extrairJson('ok {"a":{"b":2}} fim'), { a: { b: 2 } }); assert.throws(() => U.extrairJson('nada'));
+});
+
+test('S3 compatibilidade: mesmos casos do servidor em Java', () => {
+  const ler = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8')), c = ler('./casos/compatibilidade.json');
+  for (const v of c.vagas) { const r = U.combina(v, c.minhas, c.minimo); assert.deepEqual([r.comuns, r.outra, r.match], [v.comuns, v.outra, v.match], v.cargo); }
+  for (const [u, id] of c.ids) assert.equal(U.hash(u), id);
+  assert.deepEqual(c, ler('../backend/src/test/resources/compatibilidade.json'));
+  assert.deepEqual(ler('../frontend/src/lib/tecnologias.json'), ler('../backend/src/main/resources/tecnologias.json'));
 });

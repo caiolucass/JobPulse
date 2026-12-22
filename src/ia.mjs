@@ -1,5 +1,5 @@
 // Pergunta a uma IA no formato da OpenAI (Muse, OpenRouter, Ollama...). A chave fica no .env e nunca sai daqui.
-import { chamarServico, urlDaIA } from '../docs/js/ia.js';
+import { chamarServico, urlDaIA } from '../frontend/src/lib/ia.js';
 
 const MOTIVO = {
   ia_config: 'Falta configurar RADAR_IA_URL e RADAR_IA_MODELO no .env do kit.', ia_chave: 'A IA recusou a chave. Confira RADAR_IA_CHAVE no .env do kit.', ia_modelo: 'A IA não conhece esse modelo. Confira RADAR_IA_MODELO no .env do kit.',

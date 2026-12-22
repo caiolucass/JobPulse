@@ -49,6 +49,6 @@ test('R1 R2 R3 servidor MCP contra o career-ops real', { skip: pular, timeout: 1
     assert.match((await c.usar('perguntar_ia', { texto: 'oi' })).content[0].text, /RADAR_IA_URL/);
     assert.ok((await c.usar('status', { extra: 1 })).isError);
     const fuga = (await c.usar('salvar_curriculo', { empresa: '../../..', cargo: '/etc/passwd', markdown: cv })).structuredContent;
-    assert.match(fuga.arquivo, /^output[\\/]radar[\\/][a-z0-9-]+\.md$/);
+    assert.match(fuga.arquivo, /^output[\\/]radar[\\/][a-z0-9-]+\.pdf$/);
   } finally { c.fim(); }
 });

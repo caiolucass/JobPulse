@@ -1,0 +1,75 @@
+{
+  "minhas": [
+    "Java",
+    "Spring",
+    "AWS",
+    "Kafka",
+    "Redis"
+  ],
+  "minimo": 3,
+  "vagas": [
+    {
+      "cargo": "Dev Java Sênior",
+      "descricao": "Spring Boot, AWS e Kafka",
+      "comuns": [
+        "Java",
+        "Spring",
+        "AWS",
+        "Kafka"
+      ],
+      "outra": "",
+      "match": true
+    },
+    {
+      "cargo": "JavaScript Developer",
+      "descricao": "React, aws",
+      "comuns": [
+        "AWS"
+      ],
+      "outra": "",
+      "match": false
+    },
+    {
+      "cargo": "Engenheiro Python",
+      "descricao": "Java, Spring, AWS, Kafka",
+      "comuns": [
+        "Java",
+        "Spring",
+        "AWS",
+        "Kafka"
+      ],
+      "outra": "Python",
+      "match": false
+    },
+    {
+      "cargo": "Backend Go/Java",
+      "descricao": "Google Cloud, redis; springboot",
+      "comuns": [
+        "Java",
+        "Spring",
+        "Redis"
+      ],
+      "outra": "",
+      "match": true
+    },
+    {
+      "cargo": "Desenvolvedor(a) C#",
+      "descricao": "Microsserviços com .NET e AWS",
+      "comuns": [
+        "AWS"
+      ],
+      "outra": ".NET",
+      "match": false
+    }
+  ],
+  "ids": [
+    [
+      "https://acme.gupy.io/job/1",
+      "18cbl3p15cjbnz"
+    ],
+    [
+      "https://www.linkedin.com/jobs/view/4012345678",
+      "1orcqda1dgyn9w"
+    ]
+  ]
+}

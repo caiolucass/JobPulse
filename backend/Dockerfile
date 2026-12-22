@@ -1,0 +1,21 @@
+FROM maven:3.9-eclipse-temurin-21 AS montar
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q -B dependency:go-offline
+COPY src src
+# Os testes rodam no GitHub Actions, com Redis e PostgreSQL de verdade.
+RUN mvn -q -B package -DskipTests && java -Djarmode=tools -jar target/radar.jar extract --layers --launcher --destination camadas
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=montar /app/camadas/dependencies/ ./
+COPY --from=montar /app/camadas/spring-boot-loader/ ./
+COPY --from=montar /app/camadas/snapshot-dependencies/ ./
+COPY --from=montar /app/camadas/application/ ./
+RUN useradd --system --no-create-home radar
+USER radar
+# Na Vercel, a variável PORT do projeto precisa ser 8080: sem root, a porta 80 não é garantida.
+ENV PORT=8080
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Djava.io.tmpdir=/tmp"
+EXPOSE 8080
+CMD ["java", "org.springframework.boot.loader.launch.JarLauncher"]

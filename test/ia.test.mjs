@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { chamarServico, criarIA, urlDaIA } from '../docs/js/ia.js';
+import { chamarServico, criarIA, urlDaIA } from '../frontend/src/lib/ia.js';
 import { perguntarIA, resumoIA } from '../src/ia.mjs';
 
 test('R7 endereço: https, ou http só no próprio computador', () => {

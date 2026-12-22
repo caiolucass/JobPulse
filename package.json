@@ -1,18 +1,17 @@
 {
   "name": "radar-vagas",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Busca de emprego com currículo por vaga: app instalável, kit MCP para o career-ops e qualquer IA.",
+  "description": "Busca de emprego com currículo por vaga: React, Java com Spring Boot, Redis, PostgreSQL e kit MCP para o career-ops.",
   "engines": {
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "node --test",
+    "test": "node --test \"test/*.test.mjs\"",
     "doctor": "node src/radar.mjs doctor",
     "rodada": "node src/radar.mjs rodada",
     "exportar": "node src/radar.mjs exportar",
-    "mcp": "node mcp/server.mjs",
-    "artefato": "node scripts/montar-artefato.mjs"
+    "mcp": "node mcp/server.mjs"
   }
 }

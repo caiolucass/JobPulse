@@ -36,12 +36,12 @@ const FERRAMENTAS = [
   { name: 'importar_linkedin', description: 'Lê o texto de um e-mail de alerta de vagas do LinkedIn e grava as vagas no pipeline. Não acessa o LinkedIn.', annotations: { readOnlyHint: false, destructiveHint: false },
     inputSchema: obj({ texto: texto('Texto do alerta, com os links') }, ['texto']), rodar: async (a) => co.importarLinkedIn(cfg, String(a.texto)) },
   { name: 'ler_curriculo', description: 'Lê o cv.md, a fonte de fatos do career-ops.', inputSchema: obj({}), annotations: ler, rodar: async () => ({ markdown: co.lerCurriculo(cfg) }) },
-  { name: 'salvar_curriculo', description: 'Salva um currículo adaptado em output/radar/, confere os fatos contra o cv.md e notifica.', annotations: { readOnlyHint: false, destructiveHint: false },
+  { name: 'salvar_curriculo', description: 'Salva um currículo adaptado em PDF e Markdown em output/radar/, confere os fatos contra o cv.md e notifica.', annotations: { readOnlyHint: false, destructiveHint: false },
     inputSchema: obj({ empresa: texto('Empresa'), cargo: texto('Cargo'), markdown: texto('Currículo em Markdown') }, ['empresa', 'cargo', 'markdown']),
     rodar: async (a) => {
       const r = await co.salvarCurriculo(cfg, a);
       const aviso = await notificar(cfg, avisoDeCurriculo(`${a.cargo} · ${a.empresa}${r.fatos === 'reprovado' ? ' (revise os fatos)' : ''}`));
-      if (aviso.enviados.length) marcarCurriculo(cfg, r.arquivo.replace(/^output[\\/]/, ''));
+      if (aviso.enviados.length) for (const a2 of [r.arquivo, r.markdown]) marcarCurriculo(cfg, a2.replace(/^output[\\/]/, ''));
       return { ...r, avisos: aviso };
     } },
 ];

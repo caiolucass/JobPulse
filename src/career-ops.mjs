@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
+import { pdfDoMarkdown } from '../frontend/src/lib/pdf.js';
 
 const limpo = (s) => String(s ?? '').replace(/[\r\n|]+/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -172,9 +173,11 @@ export async function salvarCurriculo(cfg, { empresa, cargo, markdown }, agora =
   for (let i = 2; existsSync(join(pasta, nome)); i++) nome = `${base}-v${i}.md`;
   const caminho = join(pasta, nome);
   writeFileSync(caminho, markdown);
-  if (!existsSync(join(cfg.dados, 'cv.md'))) return { arquivo: relative(cfg.dados, caminho), fatos: 'nao_verificado', detalhe: 'Falta o cv.md para comparar.' };
+  const pdf = caminho.replace(/\.md$/, '.pdf'), titulo = /^#\s+(.+)/m.exec(markdown)?.[1].trim() || 'Currículo';
+  writeFileSync(pdf, pdfDoMarkdown(markdown, { titulo, autor: titulo }));
+  if (!existsSync(join(cfg.dados, 'cv.md'))) return { arquivo: relative(cfg.dados, pdf), markdown: relative(cfg.dados, caminho), fatos: 'nao_verificado', detalhe: 'Falta o cv.md para comparar.' };
   const r = await executar(cfg, ['verify-cv-facts.mjs', caminho]);
-  return { arquivo: relative(cfg.dados, caminho), fatos: r.codigo === 0 ? 'ok' : 'reprovado', detalhe: (r.codigo === 0 ? '' : (r.err + r.out).trim().slice(0, 2000)) };
+  return { arquivo: relative(cfg.dados, pdf), markdown: relative(cfg.dados, caminho), fatos: r.codigo === 0 ? 'ok' : 'reprovado', detalhe: (r.codigo === 0 ? '' : (r.err + r.out).trim().slice(0, 2000)) };
 }
 
 /** Currículos (md, pdf) em output/, para avisar os novos. */
@@ -184,5 +187,7 @@ export function listarCurriculos(cfg) {
   return readdirSync(raiz, { recursive: true })
     .filter((n) => /\.(pdf|md)$/i.test(n) && !/readme|overflow|cover/i.test(n))
     .filter((n) => statSync(join(raiz, n)).isFile())
+    // O mesmo currículo sai em .md e .pdf: avisa só o PDF.
+    .filter((n) => !/\.md$/i.test(n) || !existsSync(join(raiz, n.replace(/\.md$/i, '.pdf'))))
     .sort();
 }

@@ -1,0 +1,129 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Back-end (Java)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: radar
+          POSTGRES_DB: radar
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: radar
+      PGSSLMODE: disable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Compilar e testar
+        run: mvn -B -ntp verify
+        working-directory: backend
+      - name: Relatórios de teste
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testes-backend
+          path: backend/target/surefire-reports
+          retention-days: 7
+
+  frontend:
+    name: Front-end (React)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Telas, acessibilidade e segurança no navegador
+        run: npm run test:tela
+      - name: Relatório das telas
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: testes-tela
+          path: frontend/test-results
+          retention-days: 7
+
+  kit:
+    name: Kit (Node)
+    runs-on: ${{ matrix.so }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        so: [ubuntu-24.04, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm test
+
+  imagem:
+    name: Imagem do back-end
+    runs-on: ubuntu-24.04
+    needs: backend
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Montar como a Vercel monta
+        run: docker build -t radar backend
+      - name: Subir e responder
+        run: |
+          docker network create r
+          docker run -d --name pg --network r -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=radar -e POSTGRES_DB=radar postgres:17-alpine
+          docker run -d --name redis --network r redis:7-alpine
+          sleep 6
+          docker run -d --name app --network r --read-only --tmpfs /tmp -p 8080:8080 -m 1g \
+            -e PGHOST=pg -e PGUSER=radar -e PGPASSWORD=radar -e PGSSLMODE=disable -e REDIS_URL=redis://redis:6379 \
+            -e APP_URL=https://radar.exemplo -e DADOS_CHAVE="$(openssl rand -base64 32)" radar
+          for i in $(seq 1 40); do curl -fsS localhost:8080/api/eu && break; sleep 2; done
+          curl -fsS localhost:8080/api/eu | grep '"servidor":true'
+          test "$(docker exec app id -u)" != 0
+          docker logs app 2>&1 | grep "Started RadarApplication"
+      - if: failure()
+        run: docker logs app

@@ -1,0 +1,29 @@
+{
+  "name": "radar-frontend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "artefato": "vite build --mode artefato",
+    "lint": "eslint .",
+    "test": "node --test ../test/util.test.mjs ../test/pdf.test.mjs",
+    "test:tela": "playwright test"
+  },
+  "dependencies": {
+    "pdfjs-dist": "4.10.38",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@vitejs/plugin-react": "6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "vite": "8.4.5"
+  }
+}
