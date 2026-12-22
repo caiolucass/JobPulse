@@ -9,6 +9,7 @@ import br.com.radar.shared.security.RateLimiter;
 import br.com.radar.shared.web.ApiException;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.Objects;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -25,14 +26,20 @@ class PushController {
 
     record Keys(String p256dh, String auth) {}
 
-    /** No formato de PushSubscription.toJSON() do navegador. */
+    /** No formato de PushSubscription.toJSON() do navegador. O que faltar chega vazio, e o domínio recusa. */
     record SubscriptionRequest(String endpoint, Keys keys) {
 
+        SubscriptionRequest {
+            endpoint = Objects.requireNonNullElse(endpoint, "");
+            keys = Objects.requireNonNullElse(keys, new Keys("", ""));
+        }
+
         PushSubscription toSubscription() {
-            if (keys == null || keys.p256dh() == null || keys.auth() == null) {
-                throw new IllegalArgumentException("Faltam as chaves");
-            }
-            return new PushSubscription(endpoint, Base64.getUrlDecoder().decode(keys.p256dh()), Base64.getUrlDecoder().decode(keys.auth()));
+            return new PushSubscription(endpoint, decode(keys.p256dh()), decode(keys.auth()));
+        }
+
+        private static byte[] decode(String base64) {
+            return Base64.getUrlDecoder().decode(Objects.requireNonNullElse(base64, ""));
         }
     }
 
@@ -64,9 +71,7 @@ class PushController {
     @PostMapping("/unsubscribe")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void unsubscribe(@CurrentUser User user, @RequestBody SubscriptionRequest request) {
-        if (request.endpoint() != null) {
-            push.unsubscribe(user.id(), request.endpoint());
-        }
+        push.unsubscribe(user.id(), request.endpoint());
     }
 
     @PostMapping("/test")
