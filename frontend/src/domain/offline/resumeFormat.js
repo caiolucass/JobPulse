@@ -34,7 +34,10 @@ const LISTS = {
     lines
       .join('\n')
       .split(COURSE_END)
-      .map((course) => course.replace('\n', ' · ').replaceAll('\n', ' ')),
+      .map((course) => {
+        const [school, ...rest] = course.split('\n');
+        return [school, rest.join(' ')].filter(Boolean).join(' · ');
+      }),
   certifications: (lines) => joinIf(lines, (line) => CONTINUES.test(line)),
   skills: (lines) => lines,
   languages: (lines) => lines,
