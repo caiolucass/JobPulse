@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findUnsupportedClaims } from '../frontend/src/domain/matching.js';
 import { analyzeOffline, prepareOffline, tailorResume } from '../frontend/src/domain/offline/offlineWriter.js';
+import { formatResume } from '../frontend/src/domain/offline/resumeFormat.js';
 import { readResume } from '../frontend/src/domain/offline/resumeStructure.js';
 
 const PDF_TEXT = `Ana Souza
@@ -83,4 +84,19 @@ test('sem IA: candidatura só com frases do currículo', () => {
   const { carta, confirmar } = prepareOffline(job, profile);
   assert.match(carta, /Banco Azul: Migrei filas para Kafka, com 40% menos atraso\./);
   assert.ok(confirmar.includes('Pretensão salarial'));
+});
+
+test('currículo: organiza o texto do PDF sem perder nem inventar palavra', () => {
+  const text = formatResume(PDF_TEXT + '\nCertifications\nAcme Certified: Cloud\nFundamentals\nRedis para devs');
+  assert.match(text, /^# Ana Souza\n\nEngenheira de Software\n/);
+  assert.match(text, /## Resumo\n\nTrabalho com sistemas de pagamento em Java\.\n\n## Competências técnicas\n\n- Linguagens: Java, Kotlin\.\n- Mensageria: Kafka, SQS\./);
+  assert.match(text, /### Banco Azul \| Engenheira de software plena\n\n\*\*janeiro de 2023 - atual \(3 anos\) · Recife, Pernambuco, Brasil\*\*/);
+  assert.match(text, /- www\.linkedin\.com\/in\/ana-souza-1/);
+  assert.match(text, /## Principais competências\n\n- Java\n/);
+  assert.match(text, /## Certificações\n\n- Acme Certified: Cloud Fundamentals\n- Redis para devs$/);
+  assert.equal(formatResume(text), text);
+  assert.deepEqual(readResume(text).sections.find(({ kind }) => kind === 'experience').entries.map(({ bullets }) => bullets.length), [2, 1]);
+  assert.equal(formatResume('Dev com 5 anos de Java'), 'Dev com 5 anos de Java');
+  const partial = 'Ana\nExperiência\nlinha solta\noutra\nBanco\nDev\nmaio de 2020 - junho de 2021';
+  assert.equal(formatResume(partial), partial);
 });

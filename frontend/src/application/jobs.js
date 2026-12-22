@@ -1,8 +1,16 @@
 // Casos de uso de uma vaga: adicionar, editar, mudar de etapa e apagar.
 import { normalizeJob } from '../domain/documents.js';
-import { findLinkedinUrl, normalizeLinkedinUrl, parseLinkedinAlert, parseLinkedinPage } from '../domain/importers.js';
+import {
+  findCompanyLogo,
+  findLinkedinUrl,
+  normalizeLinkedinUrl,
+  parseLinkedinAlert,
+  parseLinkedinLink,
+  parseLinkedinPage,
+} from '../domain/importers.js';
 import { STAGES, jobId } from '../domain/jobs.js';
 import { hash, nowIso, safeUrl } from '../domain/text.js';
+import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { confirm, plural, toast } from './feedback.js';
 import { getMatch, getResumesOf } from './jobList.js';
@@ -76,8 +84,11 @@ export const openJobForm = (job, mode = 'single') =>
       pageText: '',
       pageHtml: '',
       notice: '',
+      autofilled: {}, // o que o app preencheu pelo link
+      needsPage: false, // só falta o que está na página do LinkedIn
       error: null,
       url: job?.url || '',
+      logo: '',
       cargo: job?.cargo || '',
       empresa: job?.empresa || '',
       local: job?.local || '',
@@ -100,7 +111,7 @@ function validate(form) {
   if (!url) throw invalid('Use um link que comece com https://', 'fUrl');
   if (!job.cargo) throw invalid('Escreva o cargo.', 'fCargo');
   if (!job.empresa) throw invalid('Escreva a empresa.', 'fEmpresa');
-  return { url, ...job };
+  return { url, ...job, ...(form.logo ? { logo: form.logo } : {}) };
 }
 
 /** Lê a página colada e leva ao formulário comum, para a pessoa conferir antes de salvar. */
@@ -117,8 +128,54 @@ function readPage({ url, pageText, pageHtml }) {
   const notice = missing.length
     ? `Vaga lida. Falta preencher ${missing.join(' e ')}.`
     : 'Vaga lida. Confira os campos antes de salvar.';
-  changeJobForm({ ...job, url: link, mode: 'single', notice, error: null });
+  const { cargo, empresa, local } = getState().jobForm;
+  const known = { cargo: job.cargo || cargo, empresa: job.empresa || empresa, local: job.local || local };
+  const logo = findCompanyLogo(pageHtml, known.empresa) || getState().jobForm.logo;
+  changeJobForm({ ...job, ...known, logo, url: link, mode: 'single', notice, needsPage: false, error: null });
 }
+
+/** Colou a página inteira: lê na hora. Se não reconhecer, o texto fica no campo para a pessoa ver. */
+export function pastePage(pageText, pageHtml) {
+  changeJobForm({ pageText, pageHtml });
+  if (!parseLinkedinPage(pageText).descricao) return;
+  readPage(getState().jobForm);
+}
+
+const FOUND = 'Achei a mesma vaga na Gupy e preenchi os campos. Confira antes de salvar.';
+const ONLY_FROM_LINK = 'Preenchi cargo e empresa pelo link. Falta a descrição, que o LinkedIn não deixa apps lerem.';
+const NOTHING_IN_LINK = 'Este link só tem o número da vaga, e o LinkedIn não deixa apps lerem a página.';
+
+export const findSameJob = ({ cargo, empresa }) =>
+  cargo && getState().account?.user
+    ? requestApi('jobs/lookup', { method: 'POST', body: { title: cargo, company: empresa } }).catch(() => null)
+    : null;
+
+/** Troca só o que está vazio ou o que o próprio app preencheu antes: o que a pessoa escreveu fica. */
+function autofill(values, changes) {
+  const form = getState().jobForm;
+  const autofilled = {};
+  for (const field of ['cargo', 'empresa', 'local', 'descricao', 'logo']) {
+    if (!form[field] || form[field] === form.autofilled[field]) autofilled[field] = values[field] ?? '';
+  }
+  changeJobForm({ ...autofilled, autofilled, ...changes });
+}
+
+/** Link do LinkedIn colado: usa o que o endereço diz e procura a mesma vaga na Gupy. O LinkedIn não é acessado. */
+export async function fillFromLink(link) {
+  changeJobForm({ url: link, notice: '', needsPage: false });
+  const parsed = parseLinkedinLink(link);
+  if (!parsed) return;
+  autofill(parsed, { notice: parsed.cargo ? 'Procurando os detalhes da vaga…' : '' });
+  const found = await findSameJob(parsed);
+  if (getState().jobForm?.url !== link) return; // fechou ou trocou o link enquanto procurava
+  if (found?.description) {
+    const { title: cargo, company: empresa, location: local, description: descricao, logo } = found;
+    autofill({ cargo, empresa, local, descricao, logo }, { notice: FOUND });
+    return;
+  }
+  changeJobForm({ notice: parsed.cargo ? ONLY_FROM_LINK : NOTHING_IN_LINK, needsPage: true });
+}
+export const askForPage = () => changeJobForm({ mode: 'page', notice: '', needsPage: false, error: null });
 
 async function importAlert(text) {
   const jobs = parseLinkedinAlert(text);

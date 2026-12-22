@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findLinkedinUrl, normalizeLinkedinUrl, parseLinkedinPage } from '../frontend/src/domain/importers.js';
+import { findCompanyLogo, findLinkedinUrl, normalizeLinkedinUrl, parseLinkedinLink, parseLinkedinPage } from '../frontend/src/domain/importers.js';
 
 const URL_7 = 'https://www.linkedin.com/jobs/view/4012345678';
 const PAGE = `0 notificações
@@ -53,4 +53,22 @@ test('LinkedIn: acha o link da vaga aberta, não o de outra citada', () => {
   assert.equal(findLinkedinUrl(other + mine, 'Dev Java'), URL_7);
   assert.equal(findLinkedinUrl(mine, 'Título diferente'), URL_7);
   assert.equal(findLinkedinUrl(other + mine, 'Nada'), '');
+});
+
+test('link: cargo e empresa saem do endereço, e só de um endereço do LinkedIn', () => {
+  const url = 'https://www.linkedin.com/jobs/view/4012345678';
+  assert.deepEqual(parseLinkedinLink('https://br.linkedin.com/jobs/view/dev-at-scale-at-acme-brasil-4012345678?x=1'), { url, cargo: 'Dev at scale', empresa: 'Acme brasil' });
+  assert.deepEqual(parseLinkedinLink(url), { url, cargo: '', empresa: '' });
+  assert.equal(parseLinkedinLink('https://linkedin.com.mau.com/jobs/view/dev-at-acme-4012345678'), null);
+  assert.equal(parseLinkedinLink('texto'), null);
+});
+
+test('página: logotipo só da empresa da vaga, e só do LinkedIn', () => {
+  const image = (src, alt) => `<img alt="${alt}" src="${src}">`;
+  const logo = 'https://media.licdn.com/dms/image/v2/x/company-logo_100_100/a?e=1&amp;v=beta';
+  const html = image(logo.replace('/x/', '/outra/'), 'Logo da empresa Outra') + image(logo, 'Logo da empresa Acme');
+  assert.equal(findCompanyLogo(html, 'Acme'), logo.replace('&amp;', '&'));
+  assert.equal(findCompanyLogo(html, 'Beta'), '');
+  assert.equal(findCompanyLogo(html, ''), '');
+  assert.equal(findCompanyLogo(image('https://mau.com/company-logo.png', 'Acme'), 'Acme'), '');
 });

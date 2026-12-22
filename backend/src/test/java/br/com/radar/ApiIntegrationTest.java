@@ -97,7 +97,7 @@ class ApiIntegrationTest {
         var eu = n.get("/api/me");
         assertThat(eu.body()).contains("\"google\":true").doesNotContain("\"user\"", "assistantModel");
         assertThat(n.cookies).doesNotContainKey("radar");
-        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/digest/test", "/api/push/subscribe", "/api/push/test", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
+        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/jobs/lookup", "/api/digest/test", "/api/push/subscribe", "/api/push/test", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
         assertThat(eu.headers().firstValue("x-content-type-options")).hasValue("nosniff");
         assertThat(eu.headers().firstValue("content-security-policy").orElse("")).contains("default-src 'none'");
         assertThat(eu.headers().firstValue("cache-control").orElse("")).contains("no-store");

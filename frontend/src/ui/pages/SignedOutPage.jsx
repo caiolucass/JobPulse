@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useStore } from '../../application/store.js';
+import { setState, useStore } from '../../application/store.js';
 import { EntryLayout } from '../components/EntryLayout.jsx';
 import { Providers } from './LoginPage.jsx';
 
@@ -38,6 +38,7 @@ export function SignedOutPage() {
           action={signedOut === 'apagada' ? 'Criar conta nova' : 'Entrar de novo'}
         />
       )}
+      <button onClick={() => setState({ signedOut: '' })}>Ir para a tela de login</button>
       <p className="s">
         Está num computador que outras pessoas usam? Saia também da sua conta do Google: sair daqui não sai dela.
       </p>

@@ -51,6 +51,19 @@ const SHAPES = {
       <path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor" />
     </>
   ),
+  external: (
+    <>
+      <path d="M14 4h6v6M20 4l-9 9" />
+      <path d="M18 14v6H4V6h6" />
+    </>
+  ),
+  switchAccount: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6" />
+      <path d="M15 6h6M18.5 3.5L21 6l-2.5 2.5" />
+    </>
+  ),
   signOut: (
     <>
       <path d="M14 4H5v16h9" />

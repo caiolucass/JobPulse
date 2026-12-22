@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { signOut } from '../application/account.js';
+import { goToLogin, signOut } from '../application/account.js';
 import { changePreference } from '../application/appearance.js';
 import { guarded } from '../application/feedback.js';
-import { install } from '../application/installation.js';
+import { InstallButton } from './components/InstallButton.jsx';
 import { useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
 import { CookieNotice } from './components/CookieNotice.jsx';
@@ -84,27 +84,22 @@ const ThemeSelect = () => {
   );
 };
 
-/** Só aparece quando o navegador deixa instalar com um toque; nos outros, Ajustes explica o caminho. */
-function InstallButton() {
-  const { installation } = useStore();
-  if (!installation.canInstall) return null;
-  return (
-    <button className="instalar" onClick={install}>
-      <Icon name="install" />
-      Instalar
-    </button>
-  );
-}
-
-/** No celular, Sair fica só em Ajustes: a barra de cima é estreita. */
-function SignOutButton() {
+/** Tela de login (para trocar de conta) e tela de saída, em qualquer tamanho de tela. */
+function AccountButtons() {
   const { account, busy } = useStore();
   if (!account?.user) return null;
+  const isLeaving = !!busy.signOut;
   return (
-    <button className="sair" disabled={!!busy.signOut} onClick={guarded(signOut)}>
-      <Icon name="signOut" />
-      {busy.signOut ? 'Saindo…' : 'Sair'}
-    </button>
+    <>
+      <button className="conta" disabled={isLeaving} onClick={guarded(goToLogin)}>
+        <Icon name="switchAccount" />
+        <span>Trocar conta</span>
+      </button>
+      <button className="conta sair" disabled={isLeaving} onClick={guarded(signOut)}>
+        <Icon name="signOut" />
+        <span>{isLeaving ? 'Saindo…' : 'Sair'}</span>
+      </button>
+    </>
   );
 }
 
@@ -120,7 +115,7 @@ function Navigation() {
       <div className="atalhos">
         <InstallButton />
         <ThemeSelect />
-        <SignOutButton />
+        <AccountButtons />
       </div>
       <nav aria-label="Principal">
         <ul>

@@ -129,7 +129,7 @@ async function forgetDevice(reason) {
   await turnPushOff().catch(() => {});
   await runtime.database.forget();
   deviceStorage.set(STORAGE_KEY, '');
-  reload(signOutRoute(reason));
+  reload(reason ? signOutRoute(reason) : '#vagas');
 }
 
 /** Só esquece o aparelho se o servidor confirmar. */
@@ -154,6 +154,13 @@ export const signOut = () =>
   whileBusy('signOut', async () => {
     await runtime.database.sync();
     if (await acceptsLosingPending()) await leave('conta', () => post('logout'));
+  });
+
+/** Sai e cai direto na tela de login, onde o Google deixa escolher outra conta. */
+export const goToLogin = () =>
+  whileBusy('signOut', async () => {
+    await runtime.database.sync();
+    if (await acceptsLosingPending()) await leave(null, () => post('logout'));
   });
 
 export async function signOutEverywhere() {

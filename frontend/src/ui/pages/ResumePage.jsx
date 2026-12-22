@@ -1,7 +1,16 @@
+import { useMemo, useState } from 'react';
 import { importResumeFromCareerOps } from '../../application/careerOps.js';
-import { editProfile, getProfileField, importResumeFile, saveProfile } from '../../application/profile.js';
+import {
+  editProfile,
+  getProfileField,
+  importResumeFile,
+  organizeResume,
+  saveProfile,
+} from '../../application/profile.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
+import { formatResume } from '../../domain/offline/resumeFormat.js';
 import { FilePicker } from '../components/FilePicker.jsx';
+import { Markdown } from '../components/Markdown.jsx';
 import { Field, Message, hintId } from '../components/basics.jsx';
 
 const bind = (field) => ({
@@ -38,6 +47,50 @@ const Preferences = () => (
   </div>
 );
 
+const ResumeEditor = () => (
+  <Field
+    id="cv"
+    label="Currículo completo"
+    hint="Título com #, parte com ##, emprego com ### e item com -. Quanto mais resultados com número, melhor."
+  >
+    <textarea rows="22" aria-describedby={hintId('cv')} {...bind('cv')} />
+  </Field>
+);
+
+const ResumeView = ({ text }) => (
+  <div className="pilha">
+    <h2 id="h-cv">Currículo completo</h2>
+    <div className="cv" tabIndex={0} role="region" aria-labelledby="h-cv">
+      <Markdown text={text} />
+    </div>
+  </div>
+);
+
+/** Abre formatado quando já existe um currículo salvo ou importado; vazio, abre para escrever. */
+function ResumeText() {
+  const { profile, profileDraft } = useStore();
+  const [chosen, setChosen] = useState(null);
+  const text = getProfileField('cv');
+  const isViewing = !!text.trim() && (chosen ?? (profile?.cv ? 'view' : 'edit')) === 'view';
+  const formatted = useMemo(() => (isViewing ? formatResume(text) : ''), [isViewing, text]);
+  const toggle = () => {
+    if (isViewing) organizeResume();
+    setChosen(isViewing ? 'edit' : 'view');
+  };
+  return (
+    <div className="pilha">
+      {isViewing ? <ResumeView text={formatted} /> : <ResumeEditor />}
+      {(text.trim() || profileDraft) && (
+        <div className="linha">
+          <button type="button" id="bVerCv" onClick={toggle}>
+            {isViewing ? 'Editar texto' : 'Ver formatado'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ResumePage() {
   useStore(); // redesenha a cada mudança do rascunho
   const handleSubmit = (event) => {
@@ -62,13 +115,7 @@ export function ResumePage() {
           accept=".pdf,.md,.txt"
           onChoose={importResumeFile}
         />
-        <Field
-          id="cv"
-          label="Currículo completo"
-          hint="Revise e complete aqui. Quanto mais resultados com número, melhor."
-        >
-          <textarea rows="18" aria-describedby={hintId('cv')} {...bind('cv')} />
-        </Field>
+        <ResumeText />
         <Preferences />
         <div className="fixa">
           <button className="p">Salvar currículo</button>

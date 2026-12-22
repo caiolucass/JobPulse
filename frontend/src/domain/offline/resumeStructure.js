@@ -56,7 +56,7 @@ function plainEntries(section) {
     const end = starts[index + 1]?.company ?? lines.length;
     return toEntry(
       `${lines[company]} | ${lines[period - 1]}`,
-      [lines[period], ...(hasPlace ? [lines[period + 1]] : [])],
+      [...(period - company > 2 ? [lines[company + 1]] : []), lines[period], ...(hasPlace ? [lines[period + 1]] : [])],
       joinWrapped(lines.slice(period + (hasPlace ? 2 : 1), end)),
     );
   });
@@ -77,7 +77,7 @@ function markdownEntries(lines) {
 
 function toSection({ kind, title, lines }, isMarkdown) {
   const entries = kind === 'experience' ? (isMarkdown ? markdownEntries : plainEntries)(lines) : [];
-  return { kind, title, entries, items: entries.length ? [] : joinWrapped(lines) };
+  return { kind, title, lines: lines.filter(Boolean), entries, items: entries.length ? [] : joinWrapped(lines) };
 }
 
 const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/;
@@ -95,13 +95,13 @@ function readContact(text) {
 
 /** O PDF do LinkedIn repete as competências na lateral: fica a parte mais completa de cada tipo. */
 function withoutRepeated(sections) {
-  const sizeOf = ({ items, entries }) => JSON.stringify([items, entries]).length;
+  const sizeOf = ({ lines }) => lines.join(' ').length;
   const isSmaller = (section, other) => other.kind === section.kind && sizeOf(other) > sizeOf(section);
   return sections.filter((section) => section.kind === 'other' || !sections.some((other) => isSmaller(section, other)));
 }
 
-/** { name, intro, contact, sections: [{ kind, title, entries, items }] } */
-export function readResume(text) {
+/** { name, intro, contact, sections: [{ kind, title, lines, entries, items }] } */
+export function readResume(text, { keepsRepeated = false } = {}) {
   const source = String(text).replace(/\r/g, '');
   const isMarkdown = /^## /m.test(source);
   // Se o PDF usa •, um traço no começo da linha é só o resto de uma frase quebrada.
@@ -122,11 +122,12 @@ export function readResume(text) {
     else (sections.at(-1)?.lines ?? head).push(line);
   }
   const [name = '', ...intro] = head.filter(Boolean).map((line) => line.replace(/^# /, ''));
+  const parsed = sections.map((section) => toSection(section, isMarkdown));
   return {
     name,
     intro,
     contact: readContact(source),
-    sections: withoutRepeated(sections.map((section) => toSection(section, isMarkdown))),
+    sections: keepsRepeated ? parsed : withoutRepeated(parsed),
   };
 }
 

@@ -4,6 +4,8 @@ import { countMatches, getScore, getVisibleJobs } from '../../application/jobLis
 import { openJobForm } from '../../application/jobs.js';
 import { setState, useStore } from '../../application/store.js';
 import { STAGES } from '../../domain/jobs.js';
+import { CompanyLogo } from '../components/CompanyLogo.jsx';
+import { JobSiteLink } from '../components/JobSiteLink.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { ListItem, Ring } from '../components/motion.jsx';
 import { Radar } from '../components/Radar.jsx';
@@ -23,6 +25,7 @@ function JobCard({ job, match, isCurrent, index }) {
   return (
     <ListItem index={index}>
       <a className="cartao" id={'l-' + job.id} href={'#vaga-' + job.id} aria-current={isCurrent || undefined}>
+        <CompanyLogo job={job} />
         <span className="tx">
           <strong>{job.cargo}</strong>
           <span>{job.empresa}</span>
@@ -36,6 +39,7 @@ function JobCard({ job, match, isCurrent, index }) {
           <span className="unidade">{hasScore ? 'nota de 5' : 'em comum'}</span>
         </span>
       </a>
+      <JobSiteLink job={job} className="externo" />
     </ListItem>
   );
 }

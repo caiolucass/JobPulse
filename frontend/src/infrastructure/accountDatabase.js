@@ -25,9 +25,21 @@ function nextBatch(documents) {
   return batch;
 }
 
+/** Uma operação por vez, na ordem de chegada. A falha de uma não impede a próxima. */
+function createLock() {
+  let last = Promise.resolve();
+  return (action) => {
+    const result = last.then(action);
+    last = result.catch(() => {});
+    return result;
+  };
+}
+
 export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
   const name = 'radar-account-' + hash(email);
   const local = await openLocalDatabase(name);
+  /** Mudança e marca na fila andam juntas: o que chega do servidor não entra no meio e desfaz uma exclusão. */
+  const exclusively = createLock();
   let running = null;
   let runAgain = false;
   let closed = false;
@@ -41,7 +53,9 @@ export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
       await requestApi('documents', { method: 'POST', body: { changes: batch.map(({ change }) => change) } });
       for (const { key, version } of batch) {
         // Se o item mudou durante o envio, a marca é outra e ele vai de novo.
-        if (local.snapshot()[key]?.version === version) await local.doc(key).delete();
+        await exclusively(async () => {
+          if (local.snapshot()[key]?.version === version) await local.doc(key).delete();
+        });
       }
     }
   }
@@ -54,7 +68,7 @@ export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
       after = page.next;
     } while (after);
     const isWaiting = (path) => path.startsWith(QUEUE) || !!local.snapshot()[QUEUE + path];
-    if (!closed) await local.replaceAll(incoming, isWaiting);
+    if (!closed) await exclusively(() => local.replaceAll(incoming, isWaiting));
   }
   function schedule(delay) {
     clearTimeout(timer);
@@ -107,10 +121,11 @@ export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
       const localDoc = local.doc(path);
       const andEnqueue =
         (operation) =>
-        async (...args) => {
-          await operation(...args);
-          await enqueue(path);
-        };
+        (...args) =>
+          exclusively(async () => {
+            await operation(...args);
+            await enqueue(path);
+          });
       return {
         onSnapshot: localDoc.onSnapshot,
         set: andEnqueue(localDoc.set),

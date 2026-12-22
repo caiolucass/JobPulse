@@ -1,6 +1,7 @@
 import { copyBackup, downloadBackup, importFile } from '../../application/backup.js';
 import { enableNotifications, install } from '../../application/installation.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
+import { InstallSteps } from '../components/InstallButton.jsx';
 import { FilePicker } from '../components/FilePicker.jsx';
 import { Message, Panel } from '../components/basics.jsx';
 import { AccessibilityPanel } from './settings/AccessibilityPanel.jsx';
@@ -13,10 +14,11 @@ import { SectionIndex } from './settings/SectionIndex.jsx';
 
 function InstallationPanel() {
   const { installation } = useStore();
-  const { text, canInstall, canNotify } = installation;
+  const { text, steps, canInstall, canNotify } = installation;
   return (
     <Panel id="inst" title={IS_CLAUDE ? 'Instalar e receber avisos' : 'Instalar'}>
       <p>{text}</p>
+      {steps && <InstallSteps steps={steps} />}
       {(canInstall || canNotify) && (
         <div className="linha">
           {canInstall && (

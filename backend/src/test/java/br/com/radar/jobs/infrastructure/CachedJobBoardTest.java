@@ -62,7 +62,7 @@ class CachedJobBoardTest {
             throw new JobBoardUnavailableException("Fonte", 503);
         }
         searches++;
-        return List.of(new Job("https://a.gupy.io/" + searches, "busca " + searches, "Acme", "", null, ""));
+        return List.of(new Job("https://a.gupy.io/" + searches, "busca " + searches, "Acme", "", null, "", ""));
     }
 
     private class TestClock extends Clock {

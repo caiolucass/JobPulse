@@ -1,6 +1,13 @@
 import { useEffect } from 'react';
 import { openResumeOf } from '../../application/assistant.js';
-import { changeJobForm, closeJobForm, submitJobForm } from '../../application/jobs.js';
+import {
+  askForPage,
+  changeJobForm,
+  closeJobForm,
+  fillFromLink,
+  pastePage,
+  submitJobForm,
+} from '../../application/jobs.js';
 import { useStore } from '../../application/store.js';
 import { Dialog } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
@@ -37,14 +44,16 @@ const ModeSwitch = ({ mode }) => (
 
 const SingleJobFields = ({ form }) => (
   <>
-    <Field id="fUrl" label="Link da vaga (obrigatório)">
+    <Field id="fUrl" label="Link da vaga (obrigatório)" hint="Do LinkedIn, o app preenche o que conseguir.">
       <input
+        aria-describedby={hintId('fUrl')}
         type="url"
         placeholder="https://"
         autoComplete="off"
         required
         readOnly={!!form.id}
         {...bind(form, 'url', 'fUrl')}
+        onChange={(event) => fillFromLink(event.target.value)}
       />
     </Field>
     <div className="dois">
@@ -69,14 +78,18 @@ const PageFields = ({ form }) => (
     <ol className="passos">
       <li>No LinkedIn, abra a vaga e toque em Exibir mais na descrição.</li>
       <li>Selecione a página toda (Ctrl + A) e copie (Ctrl + C).</li>
-      <li>Cole abaixo. O app separa cargo, empresa, local e descrição.</li>
+      <li>Cole abaixo. O app lê na hora e preenche cargo, empresa, local e descrição.</li>
       <li>No celular, copie só a descrição e preencha o resto na próxima tela.</li>
     </ol>
     <Field id="fPagina" label="Página da vaga (obrigatório)">
       <textarea
         rows="7"
         {...bind(form, 'pageText', 'fPagina')}
-        onPaste={(event) => changeJobForm({ pageHtml: event.clipboardData.getData('text/html') })}
+        onPaste={(event) => {
+          if (form.pageText) return;
+          event.preventDefault();
+          pastePage(event.clipboardData.getData('text/plain'), event.clipboardData.getData('text/html'));
+        }}
       />
     </Field>
     <Field id="fLink" label="Link da vaga" hint="Só se o app não achar sozinho no que você colou.">
@@ -128,9 +141,14 @@ export function JobFormDialog() {
           </button>
         </div>
         {!form.id && <ModeSwitch mode={form.mode} />}
-        <p className="aviso" role="status">
-          {form.notice}
-        </p>
+        <div className="aviso" role="status">
+          {form.notice && <span>{form.notice}</span>}
+          {form.needsPage && (
+            <button type="button" id="bColarPagina" onClick={askForPage}>
+              Colar a página da vaga
+            </button>
+          )}
+        </div>
         <Fields form={form} />
         <p id="msgVaga" className="erro" role="alert">
           {error?.text}

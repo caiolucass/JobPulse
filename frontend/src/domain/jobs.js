@@ -1,5 +1,5 @@
 // Identidade e etapas de uma vaga.
-import { hash, slug } from './text.js';
+import { hash, slug, safeUrl } from './text.js';
 
 const hostOf = (url) => {
   try {
@@ -22,6 +22,10 @@ export function jobSource(url) {
   const host = hostOf(url);
   return SOURCES.find(([domain]) => belongsTo(host, domain))?.[1] ?? host;
 }
+
+const LOGO_HOSTS = ['attachments.gupy.io', 'media.licdn.com'];
+/** Logotipo só dos endereços que a política de segurança do app libera; '' para o resto. */
+export const safeLogo = (url) => (LOGO_HOSTS.includes(hostOf(url)) ? safeUrl(url) : '');
 
 /** O Indeed troca o link a cada busca; lá a vaga é reconhecida por empresa e cargo. */
 export const jobId = (job) =>

@@ -1,4 +1,5 @@
 import { Icon } from './Icon.jsx';
+import { InstallButton } from './InstallButton.jsx';
 import { Radar } from './Radar.jsx';
 import { Entrance } from './motion.jsx';
 
@@ -12,6 +13,9 @@ export const EntryLayout = ({ blips, children }) => (
       </p>
       <Radar blips={blips} />
     </div>
-    <Entrance className="porta-cartao">{children}</Entrance>
+    <Entrance className="porta-cartao">
+      {children}
+      <InstallButton />
+    </Entrance>
   </main>
 );
