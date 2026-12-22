@@ -6,7 +6,7 @@ RUN npm ci --ignore-scripts
 COPY frontend .
 RUN npm run build
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY --from=site /app/dist /usr/share/nginx/html
 EXPOSE 8080
