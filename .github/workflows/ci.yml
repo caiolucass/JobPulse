@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-
+    branches: [main]
   pull_request:
 
 permissions:
@@ -119,9 +119,14 @@ jobs:
         with:
           persist-credentials: false
       - name: Montar como a Vercel monta
-        run: docker build -t radar backend
+        run: |
+          for i in 1 2 3; do docker build -t radar backend && exit 0; sleep 20; done
+          exit 1
       - name: Subir e responder
         run: |
+          for image in postgres:17-alpine redis:7-alpine; do
+            for i in 1 2 3; do docker pull -q "$image" && break; sleep 10; done
+          done
           docker network create r
           docker run -d --name pg --network r -e POSTGRES_USER=radar -e POSTGRES_PASSWORD=radar -e POSTGRES_DB=radar postgres:17-alpine
           docker run -d --name redis --network r redis:7-alpine

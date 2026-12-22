@@ -3,27 +3,49 @@ import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
-/** O bloco pwa do index.html só vale no site: o artefato do Claude tem regras próprias, e o modo dev precisa de script embutido. */
-const semPwa = () => ({ name: 'sem-pwa', transformIndexHtml: { order: 'pre', handler: (h) => h.replace(/<!-- pwa -->[\s\S]*?<!-- \/pwa -->\n?/, '') } });
+/** O bloco pwa do index.html só vale no site: o Claude tem regras próprias, e o modo dev precisa de script embutido. */
+const removePwaBlock = () => ({
+  name: 'remove-pwa-block',
+  transformIndexHtml: {
+    order: 'pre',
+    handler: (html) => html.replace(/<!-- pwa -->[\s\S]*?<!-- \/pwa -->\n?/, ''),
+  },
+});
+
+const PUBLIC_FILES = ['manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
+/** O leitor de PDF é grande e só faz falta com internet: fica fora da cópia guardada. */
+const isOnDemand = (file) => /pdfReader|pdf\.worker/.test(file);
 
 /** Gera o service worker com a lista exata de arquivos desta versão. */
-const comSw = () => ({
-  name: 'sw', apply: 'build',
-  generateBundle(_, pacote) {
-    const arquivos = ['./', ...Object.keys(pacote).filter((f) => !/lerPdf|pdf\.worker/.test(f)), 'manifest.webmanifest', 'icones/icone.svg', 'icones/icone-192.png'];
-    const versao = createHash('sha256').update(Object.values(pacote).map((x) => x.code ?? x.source).join()).digest('hex').slice(0, 10);
-    this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('src/sw.js', 'utf8').replace('__VERSAO__', versao).replace("'__ARQUIVOS__'", arquivos.map((a) => JSON.stringify(a)).join(', ')) });
+const serviceWorker = () => ({
+  name: 'service-worker',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const files = ['./', ...Object.keys(bundle).filter((file) => !isOnDemand(file)), ...PUBLIC_FILES];
+    const contents = Object.values(bundle).map((file) => file.code ?? file.source);
+    const version = createHash('sha256').update(contents.join()).digest('hex').slice(0, 10);
+    const source = readFileSync('src/serviceWorker.js', 'utf8')
+      .replace('__VERSION__', version)
+      .replace("'__FILES__'", files.map((file) => JSON.stringify(file)).join(', '));
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source });
   },
 });
 
 export default defineConfig(({ mode, command }) => {
-  const artefato = mode === 'artefato';
+  const isForClaude = mode === 'claude';
+  const proxy = { '/api': 'http://localhost:8080' };
   return {
     base: './',
-    plugins: [react(), ...(artefato || command === 'serve' ? [semPwa()] : [comSw()])],
-    publicDir: artefato ? false : 'public',
-    build: { outDir: artefato ? '../dist/artefato' : 'dist', emptyOutDir: true, target: 'es2022', assetsInlineLimit: 0, modulePreload: { polyfill: false } },
-    server: { proxy: { '/api': 'http://localhost:8080' } },
-    preview: { proxy: { '/api': 'http://localhost:8080' } },
+    plugins: [react(), isForClaude || command === 'serve' ? removePwaBlock() : serviceWorker()],
+    publicDir: isForClaude ? false : 'public',
+    build: {
+      outDir: isForClaude ? '../dist/claude' : 'dist',
+      emptyOutDir: true,
+      target: 'es2022',
+      assetsInlineLimit: 0,
+      modulePreload: { polyfill: false },
+    },
+    server: { proxy },
+    preview: { proxy },
   };
 });

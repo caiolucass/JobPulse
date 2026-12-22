@@ -1,9 +1,13 @@
-import './lib/confianca.js';
+import './infrastructure/trustedTypes.js';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.jsx';
-import { iniciar } from './acoes.js';
-import './app.css';
+import { startApp } from './application/startup.js';
+import { App } from './ui/App.jsx';
+import './ui/app.css';
 
-createRoot(document.getElementById('raiz')).render(<StrictMode><App /></StrictMode>);
-iniciar();
+createRoot(document.getElementById('raiz')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);
+startApp();

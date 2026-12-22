@@ -1,0 +1,76 @@
+import { downloadResume, stopWriting, writeResume } from '../../../application/assistant.js';
+import { saveResumeToCareerOps } from '../../../application/careerOps.js';
+import { copyText } from '../../../application/files.js';
+import { getResumesOf } from '../../../application/jobList.js';
+import { IS_CLAUDE, useStore } from '../../../application/store.js';
+import { Markdown } from '../../components/Markdown.jsx';
+import { Message, Notice } from '../../components/basics.jsx';
+import { formatDateTime } from '../../formatting.js';
+import { AiButton, AiRequirements, useAiStatus } from './AiRequirements.jsx';
+
+const LABELS = { first: 'Gerar currículo', again: 'Gerar nova versão', running: 'Escrevendo…' };
+
+function Writing({ job }) {
+  const partial = useStore().partialResumes[job.id];
+  return (
+    <>
+      <div className="cv" aria-busy="true">
+        {partial ? <Markdown text={partial} /> : <p>Escrevendo…</p>}
+      </div>
+      <div className="linha">
+        <button onClick={() => stopWriting(job)}>Parar</button>
+      </div>
+    </>
+  );
+}
+
+const Claims = ({ claims }) =>
+  claims.length ? (
+    <Notice>Confira antes de usar. Não achei no seu currículo base: {claims.join(', ')}.</Notice>
+  ) : (
+    <p className="s">Os números e as tecnologias existem no seu currículo base. Releia o texto mesmo assim.</p>
+  );
+
+const Resume = ({ job, resume, version }) => (
+  <>
+    <Claims claims={resume.conferir} />
+    <div className="linha">
+      <button id="bPdf" className="p" onClick={() => downloadResume(job)}>
+        Baixar PDF
+      </button>
+      <button onClick={() => copyText(resume.markdown)}>Copiar</button>
+      {IS_CLAUDE && <button onClick={() => saveResumeToCareerOps(job)}>Salvar no career-ops</button>}
+    </div>
+    <Message place="resume" id="msgCv" />
+    <div className="cv" tabIndex={0} role="region" aria-label="Currículo gerado">
+      <Markdown text={resume.markdown} />
+    </div>
+    <p className="s">
+      Versão {version}, de {formatDateTime(resume.criado)}
+    </p>
+  </>
+);
+
+export function ResumeTab({ job }) {
+  const { task } = useAiStatus(job);
+  const resumes = getResumesOf(job.id);
+  if (task === 'resume') return <Writing job={job} />;
+  return (
+    <>
+      <AiRequirements job={job} />
+      {resumes.length ? (
+        <Resume job={job} resume={resumes[0]} version={resumes.length} />
+      ) : (
+        <p>Reordena e reescreve sua experiência com os termos da vaga, sem inventar nada.</p>
+      )}
+      <AiButton
+        id="bGerar"
+        job={job}
+        task="resume"
+        hasResult={resumes.length > 0}
+        labels={LABELS}
+        onClick={writeResume}
+      />
+    </>
+  );
+}

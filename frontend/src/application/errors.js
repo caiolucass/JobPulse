@@ -1,0 +1,50 @@
+// Texto de cada falha. O código vem do servidor, da IA, do kit ou do Claude.
+const RETRY = 'Tente de novo em alguns minutos.';
+
+const MESSAGES = {
+  // servidor
+  offline:
+    'Sem conexão com o servidor. Suas mudanças ficam neste aparelho e vão para a conta quando a internet voltar.',
+  sign_in_required: 'Sua sessão acabou. Entre de novo; o que você mudou continua neste aparelho.',
+  internal_error: 'O servidor falhou. ' + RETRY,
+  server_unavailable: 'O serviço não respondeu agora. ' + RETRY,
+  limit_exceeded: 'Limite de uso atingido. Espere alguns minutos e tente de novo.',
+  account_full: 'A conta chegou ao limite de itens. Apague vagas antigas.',
+  email_not_configured: 'Falta configurar o envio de e-mail no servidor.',
+  email_recipient_refused:
+    'O Resend recusou o destinatário. Sem domínio próprio, ele só envia para o e-mail da conta do Resend.',
+  email_failed: 'O e-mail não saiu. Confira a chave do Resend no servidor.',
+  // IA
+  ai_not_configured: 'Falta configurar a IA em Ajustes.',
+  ai_invalid_key: 'A chave da IA foi recusada. Confira em Ajustes.',
+  ai_unknown_model: 'Esse modelo não existe nesse endereço. Confira em Ajustes.',
+  ai_no_credit: 'Sua conta nesse serviço está sem saldo.',
+  ai_unreachable:
+    'Não consegui falar com a IA. Pode ser a internet, ou o serviço não aceita chamadas vindas do navegador. Nesse caso, use a IA da sua conta ou o OpenRouter.',
+  ai_unavailable: 'O serviço de IA respondeu com erro. ' + RETRY,
+  empty_completion: 'A IA respondeu em branco. Tente de novo.',
+  invalid_json: 'A resposta veio incompleta. Tente de novo.',
+  refused: 'A IA não respondeu a este texto. Revise a descrição da vaga.',
+  // Claude e kit
+  not_granted: 'Você não autorizou o app a usar esse recurso. Recarregue a página para decidir de novo.',
+  approval_required: 'Falta autorizar. Toque de novo e escolha Permitir.',
+  rate_limited: 'Limite de uso atingido. Espere alguns minutos e tente de novo.',
+  session_expired: 'Sua sessão expirou. Entre de novo no Claude.',
+  needs_reauth: 'A conexão expirou. Reconecte nas configurações do Claude.',
+  upstream_error: 'O serviço não respondeu agora. ' + RETRY,
+  blocked_by_policy: 'Sua conta não permite essa conexão.',
+  server_not_connected: 'O career-ops só responde no Radar de vagas instalado no computador. Abra-o pelo menu Iniciar.',
+  no_access:
+    'Falta a permissão de acesso ao computador. Toque em Permissões do app, ligue o acesso total e tente de novo.',
+  kit_not_found: 'Não achei o kit em Projects\\radar-vagas, na sua pasta de usuário.',
+  // app
+  cancelled: 'Ação cancelada.',
+  not_loaded: 'Espere as vagas carregarem e tente de novo.',
+};
+
+export function describeError(error, fallback = 'Não consegui salvar. Tente de novo.') {
+  if (MESSAGES[error?.code]) return MESSAGES[error.code];
+  if (error?.code === 'kit_failed') return `Não consegui abrir o kit. ${error.message || ''}`;
+  if (error?.code === 'tool_error' && error.message) return error.message;
+  return fallback;
+}

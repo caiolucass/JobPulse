@@ -1,0 +1,39 @@
+// Tamanho do texto e ícone do app instalado.
+import { deviceStorage } from '../infrastructure/browserStorage.js';
+import { setState } from './store.js';
+
+export function changeTextSize(size) {
+  deviceStorage.set('text-size', size);
+  document.documentElement.dataset.texto = size;
+  setState({ textSize: size });
+}
+
+/** O mesmo desenho de public/icons/icon.svg, em PNG. */
+export function drawAppIcon() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 256;
+  const context = canvas.getContext('2d');
+  const circle = (x, y, radius) => {
+    context.beginPath();
+    context.arc(x, y, radius, 0, 2 * Math.PI);
+  };
+  context.fillStyle = '#2f54eb';
+  context.beginPath();
+  context.roundRect(12, 12, 232, 232, 52);
+  context.fill();
+  context.strokeStyle = '#ffffff';
+  context.lineWidth = 16;
+  context.lineCap = 'round';
+  for (const radius of [34, 72]) {
+    circle(128, 128, radius);
+    context.stroke();
+  }
+  context.beginPath();
+  context.moveTo(128, 128);
+  context.lineTo(186, 70);
+  context.stroke();
+  context.fillStyle = '#c6f24e';
+  circle(186, 70, 20);
+  context.fill();
+  return canvas.toDataURL('image/png');
+}

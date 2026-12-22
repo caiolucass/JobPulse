@@ -1,0 +1,42 @@
+const SHAPES = {
+  vagas: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 12l6-6" />
+    </>
+  ),
+  curriculo: (
+    <>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M9 12h6M9 16h6M9 8h2" />
+    </>
+  ),
+  avisos: (
+    <>
+      <path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z" />
+      <path d="M10 21h4" />
+    </>
+  ),
+  ajustes: (
+    <>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </>
+  ),
+  back: <path d="M15 5l-7 7 7 7" />,
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
+  close: <path d="M6 6l12 12M18 6L6 18" />,
+};
+
+export const Icon = ({ name }) => (
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+    {SHAPES[name]}
+  </svg>
+);

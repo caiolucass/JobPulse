@@ -6,7 +6,7 @@
 |---|---|
 | **Transporte** | HTTPS obrigatório (HSTS). Banco e Redis só por TLS. |
 | **Navegador** | Política de conteúdo que só executa código do próprio site, Trusted Types, bloqueio de iframe, COOP, CORP e permissões desligadas. Texto de fora nunca vira HTML. |
-| **Login** | Google ou LinkedIn por OpenID Connect, com `state`; no Google, também PKCE e `nonce`. O app não vê senha, e a verificação em duas etapas é a da sua conta. Só entram e-mails confirmados e listados em `EMAILS_PERMITIDOS`. |
+| **Login** | Google ou LinkedIn por OpenID Connect, com `state`; no Google, também PKCE e `nonce`. O app não vê senha, e a verificação em duas etapas é a da sua conta. Só entram e-mails confirmados e listados em `ALLOWED_EMAILS`. |
 | **Sessão** | No Redis, cifrada. Cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`. Identificador novo a cada login. Acaba com 7 dias sem uso ou 30 no total. Dá para sair de todos os aparelhos e ver os últimos acessos. |
 | **Pedidos** | Token CSRF em toda gravação, limite por endereço e por conta, tamanho máximo, resposta sem cache. |
 | **Dados** | Cada consulta filtra pela conta de quem entrou. Perfil, currículos e candidaturas são cifrados com AES-256-GCM, presos à conta e ao item. A chave fica fora do banco. |
@@ -35,7 +35,7 @@
 
 ## Trocar segredos
 
-`CRON_SECRET`, Google, LinkedIn, Resend e IA podem ser trocados a qualquer hora, com novo deploy. `DADOS_CHAVE` não: trocar deixa ilegível o que já foi gravado. Baixe uma cópia antes e importe depois.
+`CRON_SECRET`, Google, LinkedIn, Resend e IA podem ser trocados a qualquer hora, com novo deploy. `DATA_KEY` não: trocar deixa ilegível o que já foi gravado. Baixe uma cópia antes e importe depois.
 
 ## Relatar uma falha
 

@@ -1,0 +1,126 @@
+// Busca de vagas novas: pelo Indeed, dentro do Claude; pela Gupy, no servidor.
+import { jobId } from '../domain/jobs.js';
+import { parseIndeedResults } from '../domain/importers.js';
+import { requestApi } from '../infrastructure/apiClient.js';
+import { describeError } from './errors.js';
+import { plural, showError, showMessage, whileBusy } from './feedback.js';
+import { getMatch } from './jobList.js';
+import { addJobs } from './jobs.js';
+import { runtime } from './runtime.js';
+import { IS_CLAUDE, getState } from './store.js';
+
+const PLACE = 'discovery';
+const MAX_TITLES = 3;
+const MAX_DESCRIPTIONS = 20;
+/** Falhas que não adianta repetir com outra busca. */
+const FATAL = [
+  'server_not_connected',
+  'needs_reauth',
+  'not_granted',
+  'approval_required',
+  'blocked_by_policy',
+  'rate_limited',
+];
+
+async function callIndeed(tool, input) {
+  runtime.mcp ??= await window.claude.use('mcp');
+  if (!runtime.mcp) throw { code: 'server_not_connected' };
+  const { content = [], payload } = await runtime.mcp.callTool('Indeed', tool, input);
+  const text = content.filter((part) => part.type === 'text').map((part) => part.text);
+  return text.join('\n') || String(payload?.result ?? payload ?? '');
+}
+
+const searchIndeed = async (title, location) =>
+  parseIndeedResults(await callIndeed('search_jobs', { search: title, location, country_code: 'BR' }));
+
+async function readDescription(job) {
+  try {
+    const details = await callIndeed('get_job_details', { job_id: job.indeedId });
+    return details
+      .replace(/^[\s\S]*?\*\*Compensation:\*\*.*\n/, '')
+      .replace(/^[ \t]+/gm, '')
+      .trim();
+  } catch {
+    return ''; // fica só com o título
+  }
+}
+
+/** Fora do perfil: pede outra linguagem no título ou não cita nada que a pessoa saiba. */
+async function describeIfRelevant(job, canRead) {
+  if (getMatch({ ...job, descricao: '' }).foreignLanguage) return null;
+  if (canRead) showMessage(PLACE, `Lendo ${job.cargo}, ${job.empresa}…`);
+  const descricao = canRead ? await readDescription(job) : '';
+  return descricao && !getMatch({ ...job, descricao }).common.length ? null : { ...job, descricao };
+}
+
+async function discoverOnIndeed() {
+  const { profile, jobs } = getState();
+  const titles = profile.alvo
+    .split(',')
+    .map((title) => title.trim())
+    .filter(Boolean)
+    .slice(0, MAX_TITLES);
+  const locations = [profile.cidade.trim(), 'remote'].filter(Boolean);
+  const searches = titles.flatMap((title) => locations.map((location) => ({ title, location })));
+  const knownIds = new Set(jobs.map((job) => job.id));
+  const relevant = [];
+  const failures = [];
+  let ignored = 0;
+  for (const { title, location } of searches) {
+    showMessage(PLACE, `Buscando ${title}, ${location === 'remote' ? 'remoto' : location}…`);
+    let found;
+    try {
+      found = await searchIndeed(title, location);
+    } catch (error) {
+      failures.push(error);
+      if (!FATAL.includes(error?.code)) continue;
+      if (!relevant.length) throw error;
+      break;
+    }
+    for (const job of found.filter((item) => !knownIds.has(jobId(item)))) {
+      knownIds.add(jobId(job));
+      const described = await describeIfRelevant(job, relevant.length < MAX_DESCRIPTIONS);
+      if (described) relevant.push(described);
+      else ignored++;
+    }
+  }
+  if (failures.length === searches.length) throw failures.at(-1);
+  const { text } = await addJobs(relevant);
+  const ignoredText = ignored
+    ? ` ${plural(ignored, 'fora do seu perfil ficou', 'fora do seu perfil ficaram')} de lado.`
+    : '';
+  return text + ignoredText + partialFailure(failures.length);
+}
+
+async function discoverOnServer() {
+  showMessage(PLACE, 'Buscando na Gupy…');
+  if (!(await runtime.database.sync())) throw { code: 'offline' };
+  const result = await requestApi('jobs/discover', { method: 'POST', body: {}, timeout: 120_000 });
+  if (result.searches && result.failedSearches === result.searches) throw { code: 'server_unavailable' };
+  await runtime.database.sync();
+  const text = result.newJobs
+    ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')} da Gupy.`
+    : 'Nenhuma vaga nova na Gupy.';
+  return text + partialFailure(result.failedSearches);
+}
+
+const partialFailure = (count) => (count ? ' Uma parte da busca falhou; tente de novo mais tarde.' : '');
+
+const describeDiscoveryError = (error) =>
+  IS_CLAUDE && error?.code === 'server_not_connected'
+    ? 'O Indeed não está ligado na sua conta Claude. Ligue em Conectores e tente de novo.'
+    : describeError(error, 'A busca falhou. Tente de novo em alguns minutos.');
+
+export const canDiscover = () => IS_CLAUDE || !!getState().account?.user;
+
+export const discoverJobs = () =>
+  whileBusy(PLACE, async () => {
+    const { profile } = getState();
+    if (!profile) return;
+    if (!profile.alvo.trim()) return showError(PLACE, 'Preencha os cargos que você busca, em Currículo.');
+    try {
+      showMessage(PLACE, await (IS_CLAUDE ? discoverOnIndeed() : discoverOnServer()));
+    } catch (error) {
+      showError(PLACE, describeDiscoveryError(error));
+    }
+  });

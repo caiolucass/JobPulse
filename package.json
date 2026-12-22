@@ -9,9 +9,9 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
-    "doctor": "node src/radar.mjs doctor",
-    "rodada": "node src/radar.mjs rodada",
-    "exportar": "node src/radar.mjs exportar",
+    "doctor": "node kit/daily-scan.mjs doctor",
+    "scan": "node kit/daily-scan.mjs rodada",
+    "export": "node kit/daily-scan.mjs exportar",
     "mcp": "node mcp/server.mjs"
   }
 }

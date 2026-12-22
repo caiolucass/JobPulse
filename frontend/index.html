@@ -1,24 +1,35 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<title>Radar de vagas</title>
-<meta name="claude:search" content="App de busca de emprego em português. Reúne vagas da Gupy, do Indeed, do LinkedIn e do career-ops, compara cada uma com o currículo, gera um currículo por vaga e prepara a candidatura. Tem barra de navegação no celular, menu lateral no computador, funil por etapa e avisos. Visual em azul-cobalto e lima. Também: job tracker, rastreador de candidaturas.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- pwa -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.meta.ai https://openrouter.ai https://api.openai.com http://localhost:* http://127.0.0.1:*; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default">
-<meta name="referrer" content="no-referrer">
-<meta name="description" content="Reúna vagas, veja o quanto combinam com você e gere um currículo para cada uma.">
-<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0f16" media="(prefers-color-scheme: dark)">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icones/icone.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icones/apple-180.png">
-<!-- /pwa -->
-<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","full-access"]}</script>
-</head>
-<body>
-<div id="raiz"><p id="estado" role="status">Carregando suas vagas…</p></div>
-<script type="module" src="/src/main.jsx"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <title>Radar de vagas</title>
+    <meta
+      name="claude:search"
+      content="App de busca de emprego em português. Reúne vagas da Gupy, do Indeed, do LinkedIn e do career-ops, compara cada uma com o currículo, gera um currículo por vaga e prepara a candidatura. Tem barra de navegação no celular, menu lateral no computador, funil por etapa e avisos. Visual em azul-cobalto e lima. Também: job tracker, rastreador de candidaturas."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- pwa -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.meta.ai https://openrouter.ai https://api.openai.com http://localhost:* http://127.0.0.1:*; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Reúna vagas, veja o quanto combinam com você e gere um currículo para cada uma."
+    />
+    <meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0f16" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-180.png" />
+    <!-- /pwa -->
+    <script type="application/json" id="claude-artifacts-manifest">
+      { "permissions": ["notifications", "full-access"] }
+    </script>
+  </head>
+  <body>
+    <div id="raiz"><p id="estado" role="status">Carregando suas vagas…</p></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

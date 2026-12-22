@@ -8,7 +8,7 @@
 - [x] T6 (R4) Rodada com avisos únicos e nova tentativa
 - [x] T7 (R4) Canais desktop e ntfy
 - [x] T8 (R6) Servidor MCP
-- [x] T9 (R2, R3, R5) Skills `analisar-vaga`, `gerar-curriculo`, `candidatar`
+- [x] T9 (R2, R3, R5) Skills `analyze-job`, `write-resume`, `prepare-application`
 - [x] T10 (R6) App
 - [x] T11 (R1) Rodar a varredura real no Windows, pelo app
 - [ ] T12 (R4) Conferir o aviso no sistema operacional dela com `testar-aviso`

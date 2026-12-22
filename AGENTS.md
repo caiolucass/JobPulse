@@ -13,28 +13,34 @@ App de busca de emprego: React no front, Java com Spring Boot no back, Redis, Po
 
 ## Onde está cada coisa
 
-- `frontend/src/`: React. `estado.js` guarda o estado, `acoes.js` faz tudo o que muda algo, `telas/` e `componentes/` só mostram. `lib/` são módulos puros, também usados pelo kit sem compilar.
-- `backend/src/main/java/br/com/radar/`: `conta/` (login, sessão, usuário), `vagas/` (documentos, busca, rodada diária), `email/`, `ia/`, `web/` (limites, cifragem, erros).
-- `tecnologias.json` e `compatibilidade.json` existem no front e no back e precisam ser iguais: há teste para isso.
+- `backend/src/main/java/br/com/radar/`: um pacote por contexto (`identity`, `jobs`, `notification`, `assistant`), cada um com `domain`, `application`, `infrastructure` e `web`. O que é comum fica em `shared`.
+- `frontend/src/`: `domain/` (funções puras, usadas também pelo kit sem compilar), `infrastructure/` (API, IndexedDB, IA, kit), `application/` (estado e casos de uso), `ui/` (só mostra).
+- As dependências apontam para o domínio. `ArchitectureTest` confere isso no back.
+- `technologies.json` existe no front e no back e precisa ser igual. `matching-cases.json`, em `backend/src/test/resources`, roda nos dois lados. Há teste para os dois.
 - `vercel.json`: os dois serviços, cabeçalhos e o horário da rodada.
-- `src/career-ops.mjs`: única porta para o career-ops. Todo acesso novo entra aqui.
+- `kit/career-ops.mjs`: única porta para o career-ops. Todo acesso novo entra aqui.
 - `mcp/server.mjs`: ferramentas MCP `radar-vagas`, usadas pelo app e por qualquer agente compatível com MCP.
-- `src/radar.mjs`: rodada agendada (varrer, pontuar, notificar).
-- `specs/constituicao.md`: princípios. `specs/NNN-nome/`: `spec.md`, `plan.md`, `tasks.md`, `validation.md`.
+- `kit/daily-scan.mjs`: rodada agendada (varrer, pontuar, notificar).
+- `specs/constitution.md`: princípios. `specs/NNN-nome/`: `spec.md`, `plan.md`, `tasks.md`, `validation.md`.
 - Raiz do career-ops: `CAREER_OPS_HOME` no `.env`. Antes de usar um modo dele, leia o `AGENTS.md` de lá.
+
+## Nomes
+
+- Código e arquivos em inglês. Em português ficam os textos da tela e os testes, os ids e classes do HTML, os campos e caminhos gravados (`cargo`, `vagas/`...) e os nomes das ferramentas MCP: os dois últimos são contrato com dados e apps já instalados.
+- Arquivo e função com uma responsabilidade só. Quem fala com o mundo de fora fica atrás de uma porta do domínio.
 
 ## Ao mexer no front
 
 - Texto de fora entra como texto do React. Nada de `dangerouslySetInnerHTML`: a política Trusted Types bloqueia.
-- Sem `style=` nem script embutido. Todo link passa por `https()`; todo dado lido passa pelas funções `norm*`.
+- Sem `style=` nem script embutido. Todo link passa por `safeUrl()`; todo dado lido passa pelas funções `normalize*` de `domain/documents.js`.
 - Alvos de toque de 44 px, foco visível, rótulo em todo campo, contraste AA nos dois temas.
 
 ## Ao mexer no back
 
-- Rota nova: exige login por padrão. Comece por `usuarios.exigir(u)` e use só o id que ele devolve em toda consulta.
-- Dado pessoal novo é gravado pelo `Cofre`. Nunca registre conteúdo em log.
-- Mudança no banco é um arquivo novo em `db/migration`; não edite os antigos.
-- Erro esperado é `Erro(status, "codigo")`; o texto do código fica em `frontend/src/textos.js`.
+- Rota nova exige login por padrão. Receba o `CurrentUser` no controlador e use só o id dele em toda consulta.
+- Dado pessoal novo é gravado pelo `Encryptor`. Nunca registre conteúdo em log.
+- Mudança no banco é um arquivo novo em `db/migration`; não edite os antigos depois do primeiro deploy.
+- Erro esperado é `ApiException` com um código; o texto do código fica em `frontend/src/application/errors.js`.
 
 ## Fluxo SDD
 
@@ -50,6 +56,6 @@ Mudança de comportamento segue: `/sdd-spec` → `/sdd-plan` → `/sdd-implement
 ## Comandos
 
 - `npm test`: kit (com `CAREER_OPS_HOME`, inclui a integração real)
-- `cd frontend && npm run lint && npm run build && npm run test:tela`
+- `cd frontend && npm run lint && npm run build && npm run test:ui`
 - `cd backend && mvn verify` (precisa do `docker compose up -d`)
-- `cd frontend && npm run artefato`: versão para o Claude em `dist/artefato`
+- `cd frontend && npm run build:claude`: versão para o Claude em `dist/claude`
