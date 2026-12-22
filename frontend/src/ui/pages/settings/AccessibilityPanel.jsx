@@ -17,7 +17,7 @@ const Choice = ({ id, label, field, options }) => {
   );
 };
 
-const ISSUES = 'https://github.com/caiolucass/radar-vagas/issues';
+const ISSUES = 'https://github.com/caiolucass/JobPulse/issues';
 const THEMES = [
   ['', 'Igual ao aparelho'],
   ['claro', 'Claro'],

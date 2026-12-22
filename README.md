@@ -1,6 +1,6 @@
 # Radar de vagas
 
-[![CI](https://github.com/caiolucass/radar-vagas/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/radar-vagas/actions/workflows/ci.yml)
+[![CI](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml)
 
 Reúne vagas, mostra o quanto cada uma combina com o seu currículo, gera um currículo em PDF por vaga, prepara a candidatura e avisa por notificação e e-mail. O envio é sempre seu.
 

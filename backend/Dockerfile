@@ -1,7 +1,8 @@
 FROM maven:3.9-eclipse-temurin-25 AS montar
 WORKDIR /app
 COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
+# O Maven Central às vezes recusa por excesso de pedidos (429).
+RUN for wait in 15 45 90 0; do mvn -q -B dependency:go-offline && exit 0; sleep $wait; done; exit 1
 COPY src src
 # Os testes rodam no GitHub Actions, com Redis e PostgreSQL de verdade.
 RUN mvn -q -B package -DskipTests && java -Djarmode=tools -jar target/radar.jar extract --layers --launcher --destination camadas
