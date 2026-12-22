@@ -80,6 +80,18 @@ class JsonHttpClientTest {
     }
 
     @Test
+    void aFailingServiceDoesNotSilenceAnotherOnTheSameServer() {
+        failures = 5;
+        failureStatus = 500;
+        for (int i = 0; i < 9; i++) {
+            http.post(uri.resolve("/push/a"), TIMEOUT, Map.of(), Map.of());
+        }
+        assertThat(requests).as("o disjuntor do push abriu").hasValue(5);
+        assertThat(http.post(uri.resolve("/jobicy"), TIMEOUT, Map.of(), Map.of()).isSuccess()).isTrue();
+        assertThat(http.post(uri.resolve("/push/b"), TIMEOUT, Map.of(), Map.of()).status()).isEqualTo(JsonHttpClient.NO_RESPONSE);
+    }
+
+    @Test
     void refusedRequestsDoNotOpenTheCircuit() {
         failures = 20;
         failureStatus = 401;

@@ -71,6 +71,8 @@ class ApiIntegrationTest {
         SERVICES.email = "ana@exemplo.com";
         SERVICES.emailVerified = "true";
         SERVICES.jobs = "[]";
+        SERVICES.remoteJobs = "[]";
+        SERVICES.mcpCalls.clear();
         SERVICES.emailStatus = 200;
         SERVICES.pushes.clear();
         SERVICES.pushStatus = 201;

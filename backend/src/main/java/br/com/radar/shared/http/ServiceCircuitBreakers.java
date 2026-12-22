@@ -39,11 +39,23 @@ class ServiceCircuitBreakers {
     }
 
     JsonHttpClient.Response call(URI service, Supplier<JsonHttpClient.Response> request) {
-        CircuitBreaker breaker = registry.circuitBreaker(service.getRawAuthority());
+        CircuitBreaker breaker = registry.circuitBreaker(nameOf(service));
         try {
             return breaker.executeSupplier(request);
         } catch (CallNotPermittedException e) {
             return JsonHttpClient.Response.none();
         }
+    }
+
+    /**
+     * O serviço é o endereço mais o primeiro pedaço do caminho: o mesmo servidor pode abrigar
+     * serviços diferentes (o MCP e as páginas do Jobicy, por exemplo), e a falha de um não
+     * pode calar o outro. Endereços de push de um mesmo provedor compartilham esse pedaço.
+     */
+    private static String nameOf(URI service) {
+        String path = service.getRawPath();
+        int secondSlash = path == null ? -1 : path.indexOf('/', 1);
+        String firstPart = path == null || path.isEmpty() ? "" : secondSlash < 0 ? path : path.substring(0, secondSlash);
+        return service.getRawAuthority() + firstPart;
     }
 }
