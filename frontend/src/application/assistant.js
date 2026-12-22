@@ -8,7 +8,7 @@ import { hash, nowIso, slug } from '../domain/text.js';
 import { createAccountAi, createClaudeAi, createKitAi, createServiceAi } from '../infrastructure/aiProviders.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
-import { saveFile } from './files.js';
+import { copyText, saveFile } from './files.js';
 import { celebrate, showError, showMessage, toast } from './feedback.js';
 import { getResumesOf } from './jobList.js';
 import { createAlert, updateJob } from './jobs.js';
@@ -43,35 +43,41 @@ const offlineWriter = {
   writeResume: (job, profile) => ({ text: tailorResume(job, profile) }),
   prepare: (job, profile) => prepareOffline(job, profile),
 };
+/** Resposta cortada ou fora do formato conta como falha da IA. */
+const accept = (answer, isValid) => {
+  if (!isValid) throw { code: 'invalid_json' };
+  return answer;
+};
 const createAiWriter = (ai) => ({
-  analyze: (job, profile) => ai.json(analysisPrompt(job, profile)),
-  writeResume: (job, profile, options) => ai.text(resumePrompt(job, profile), options),
-  prepare: (job, profile) => ai.json(applicationPrompt(job, profile)),
+  async analyze(job, profile) {
+    const answer = await ai.json(analysisPrompt(job, profile));
+    return accept(answer, normalizeAnalysis(answer));
+  },
+  async writeResume(job, profile, options) {
+    const answer = await ai.text(resumePrompt(job, profile), options);
+    return accept(answer, !answer.truncated && answer.text?.trim());
+  },
+  async prepare(job, profile) {
+    const answer = await ai.json(applicationPrompt(job, profile));
+    return accept(answer, normalizeApplication(answer)?.carta);
+  },
 });
 
-/** Falhas que não dependem da vaga: sem saldo, sem chave válida, fora do ar. */
-const AI_DOWN = [
-  'ai_no_credit',
-  'ai_invalid_key',
-  'ai_unknown_model',
-  'ai_unreachable',
-  'ai_unavailable',
-  'rate_limited',
-  'limit_exceeded',
-  'server_unavailable',
-  'offline',
-];
+/** Só a pessoa resolve: até ela mudar algo em Ajustes, não adianta chamar a IA de novo. */
+const NEEDS_THE_PERSON = ['ai_no_credit', 'ai_invalid_key', 'ai_unknown_model'];
 
-/** Se a IA não puder responder, o app faz a própria versão e conta o motivo. */
+/** Nenhuma falha da IA impede o resultado: o app escreve a própria versão e guarda o motivo, que a tela conta. */
 async function write(task, job, options) {
-  const { profile } = getState();
-  const ai = getAi();
+  const { profile, aiFallback } = getState();
+  const ai = NEEDS_THE_PERSON.includes(aiFallback) ? null : getAi();
   if (!ai) return offlineWriter[task](job, profile);
   try {
-    return await createAiWriter(ai)[task](job, profile, options);
+    const answer = await createAiWriter(ai)[task](job, profile, options);
+    setState({ aiFallback: null });
+    return answer;
   } catch (error) {
-    if (!AI_DOWN.includes(error?.code)) throw error;
-    setEntry('failures', job.id, `${describeError(error)} Fiz esta versão sem IA.`);
+    if (error?.code === 'cancelled') throw error;
+    setState({ aiFallback: error?.code || 'ai_unavailable' });
     return offlineWriter[task](job, profile);
   }
 }
@@ -112,28 +118,43 @@ export const analyzeJob = (job) =>
 
 const withoutCodeFence = (text) => text.replace(/^```(?:markdown)?\n?|\n?```\s*$/g, '').trim();
 
+/** Todo currículo passa por aqui: confere os fatos contra o currículo base e avisa que ficou pronto. */
+async function storeResume(job, text) {
+  const markdown = withoutCodeFence(answer.text);
+  const conferir = findUnsupportedClaims(markdown, getState().profile.cv).slice(0, MAX_CLAIMS);
+  await documentAt('curriculos/' + hash(job.id + nowIso())).set({
+    vagaId: job.id,
+    markdown,
+    conferir,
+    criado: nowIso(),
+  
+}
+
 export const writeResume = (job) =>
   run(job, 'resume', async () => {
-    const { profile } = getState();
     const controller = new AbortController();
     abortControllers.set(job.id, controller);
     const answer = await write('writeResume', job, {
       signal: controller.signal,
       onText: ({ text }) => setEntry('partialResumes', job.id, text),
     });
-    if (answer.truncated) throw { code: 'invalid_json' };
-    const markdown = withoutCodeFence(answer.text);
-    const conferir = findUnsupportedClaims(markdown, profile.cv).slice(0, MAX_CLAIMS);
-    await documentAt('curriculos/' + hash(job.id + nowIso())).set({
-      vagaId: job.id,
-      markdown,
-      conferir,
-      criado: nowIso(),
-    });
+    await storeResume(job, answer.text);
+  });
     celebrate('resume');
     if (['nova', 'analisada'].includes(job.status)) await updateJob(job, { status: 'curriculo' });
     await createAlert('cv', `${job.cargo} · ${job.empresa}`, job.id);
   });
+
+/* ---------- a IA que a pessoa já usa no site dela, sem chave: o app monta o pedido e recebe a resposta colada ---------- */
+export const copyResumeRequest = (job) => copyText(resumePrompt(job, getState().profile));
+
+const MIN_ANSWER = 200;
+/** Devolve false quando o texto colado não parece um currículo. */
+export async function acceptResumeAnswer(job, text) {
+  if (text.trim().length < MIN_ANSWER) return false;
+  await run(job, 'resume', () => storeResume(job, text));
+  return true;
+}
 
 /** Vaga recém-salva: abre na aba do currículo e já começa a escrever, se houver currículo base. */
 export function openResumeOf(job) {

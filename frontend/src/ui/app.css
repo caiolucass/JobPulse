@@ -1792,3 +1792,18 @@ dialog[open] {
 .lendo .radar {
   width: 11rem;
 }
+
+.minha-ia {
+  padding: 4px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.minha-ia summary {
+  min-height: 44px;
+  align-content: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.minha-ia[open] {
+  padding-bottom: 16px;
+}

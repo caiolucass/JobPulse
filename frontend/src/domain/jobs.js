@@ -24,6 +24,10 @@ export function jobSource(url) {
   return SOURCES.find(([domain]) => belongsTo(host, domain))?.[1] ?? host;
 }
 
+/** Sites em que o servidor lê o anúncio pelo link. Mesma lista de PublicJobPages, no back-end. */
+const READABLE_HOSTS = ['gupy.io', 'greenhouse.io', 'lever.co', 'ashbyhq.com', 'jobicy.com'];
+export const isReadableLink = (url) => READABLE_HOSTS.some((domain) => belongsTo(hostOf(url), domain));
+
 const LOGO_HOSTS = ['attachments.gupy.io', 'jobicy.com', 'media.licdn.com'];
 /** Logotipo só dos endereços que a política de segurança do app libera; '' para o resto. */
 export const safeLogo = (url) => (LOGO_HOSTS.includes(hostOf(url)) ? safeUrl(url) : '');

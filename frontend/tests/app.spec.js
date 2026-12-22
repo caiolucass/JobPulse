@@ -468,7 +468,7 @@ test('modelos: a lista vem do serviço, com a chave da pessoa', async ({ page, c
   await signIn(page);
   await page.selectOption('#iaFonte', 'anthropic');
   await page.click('#bModelos');
-  await expect(page.locator('#msgIA')).toHaveText('Cole a chave da API para ver os modelos disponíveis.');
+  await expect(page.locator('#msgIA')).toContainText('Sem chave, o próprio app faz tudo, de graça.');
   let key;
   await context.route('https://api.anthropic.com/v1/models**', (route) => {
     key = route.request().headers()['x-api-key'];
@@ -498,4 +498,23 @@ test('cores mudam pelo atalho, em qualquer tela', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
   await goTo(page, 'ajustes');
   await expect(page.locator('#tema')).toHaveValue('escuro');
+});
+
+test('adicionar vaga: colar o link preenche os outros campos', async ({ page }) => {
+  await signIn(page);
+  await goTo(page, 'vagas');
+  await page.click('#bNova');
+  const notice = page.locator('#fVaga [role=status]');
+  await page.fill('#fLocal', 'BH');
+  await page.fill('#fUrl', 'https://acme.gupy.io/job/1');
+  await expect(notice).toContainText('Preenchi os campos');
+  await expect(page.locator('#fCargo')).toHaveValue('Dev Kotlin');
+  await expect(page.locator('#fEmpresa')).toHaveValue('Acme');
+  await expect(page.locator('#fDesc')).toHaveValue('Kotlin e Kafka.');
+  await expect(page.locator('#fLocal')).toHaveValue('BH'); // o que a pessoa escreveu fica
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/adicionar.png` });
+  await page.fill('#fUrl', 'https://outra.gupy.io/job/2');
+  await expect(notice).toContainText('Não consegui ler');
+  await page.fill('#fUrl', 'https://exemplo.com/vaga/3');
+  await expect(notice).toContainText('ainda não lê vagas deste site');
 });

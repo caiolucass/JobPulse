@@ -9,10 +9,17 @@ export function useAiStatus(job) {
   return { task, isBlocked: !!task || !profile?.cv };
 }
 
+const FALLBACK_REASONS = {
+  ai_no_credit: 'a IA escolhida está sem saldo',
+  ai_invalid_key: 'a chave da IA foi recusada',
+  ai_unknown_model: 'o modelo escolhido não existe nesse serviço',
+};
+
 /** O que falta ou o que falhou, com o caminho para resolver, e se o texto sai sem IA. */
 export function AiRequirements({ job }) {
-  const { failures, profile, running } = useStore();
-  const isOffline = profile?.cv && !getAi() && !failures[job.id] && !running[job.id];
+  const { aiFallback, failures, profile, running } = useStore();
+  const isIdle = profile?.cv && !failures[job.id] && !running[job.id];
+  const isOffline = isIdle && !aiFallback && !getAi();
   return (
     <>
       {failures[job.id] && <Notice>{failures[job.id]}</Notice>}
@@ -26,6 +33,12 @@ export function AiRequirements({ job }) {
         >
           Falta seu currículo base para analisar e gerar textos.
         </Notice>
+      )}
+      {isIdle && aiFallback && (
+        <p className="s">
+          Feito pelo próprio app, de graça, porque {FALLBACK_REASONS[aiFallback] ?? 'a IA escolhida não respondeu'}.
+          Para usar a IA, veja <a href="#ajustes">Ajustes</a>.
+        </p>
       )}
       {isOffline && (
         <p className="s">

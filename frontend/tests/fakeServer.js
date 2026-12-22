@@ -114,6 +114,10 @@ export async function fakeServer(page, initial = {}) {
     'POST account/sign-out-everywhere': signOut,
     'DELETE account': signOut,
     'POST assistant': ({ prompt }) => ({ text: answerPrompt(prompt), truncated: false }),
+    'POST jobs/read': ({ url }) =>
+      url.includes('acme')
+        ? { title: 'Dev Kotlin', company: 'Acme', location: 'Remoto', description: 'Kotlin e Kafka.', logo: '' }
+        : undefined,
     'POST jobs/lookup': ({ company }) =>
       company === 'Beta'
         ? { title: 'Dev Java Sênior', company, location: 'Remoto', description: 'Java, Spring e AWS.' }

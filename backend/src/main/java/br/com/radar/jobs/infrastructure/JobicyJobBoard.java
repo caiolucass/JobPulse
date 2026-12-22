@@ -2,6 +2,7 @@ package br.com.radar.jobs.infrastructure;
 
 import static br.com.radar.jobs.infrastructure.JobFields.date;
 import static br.com.radar.jobs.infrastructure.JobFields.join;
+import static br.com.radar.jobs.infrastructure.JobFields.logo;
 import static br.com.radar.jobs.infrastructure.JobFields.plainText;
 import static br.com.radar.jobs.infrastructure.JobFields.text;
 
@@ -28,7 +29,6 @@ import tools.jackson.databind.JsonNode;
 public class JobicyJobBoard implements JobBoard {
 
     private static final String JOBS = "https://jobicy.com/jobs/";
-    private static final String LOGOS = "https://jobicy.com/data/";
     private static final int MAX_RESULTS = 50;
 
     private final McpClient mcp;
@@ -59,7 +59,6 @@ public class JobicyJobBoard implements JobBoard {
         String title = HtmlUtils.htmlUnescape(text(node, "jobTitle", 300));
         String company = HtmlUtils.htmlUnescape(text(node, "companyName", 200));
         String region = text(node, "jobGeo", 150).replaceAll("\\s+", " ").replace("Anywhere", "qualquer país").replace("Brazil", "Brasil");
-        String logo = text(node, "companyLogo", 500);
-        return Optional.of(new Job(url, title, company, join(" · ", "Remoto", region), date(text(node, "pubDate", 40)), plainText(node, "jobDescription"), logo.startsWith(LOGOS) ? logo : ""));
+        return Optional.of(new Job(url, title, company, join(" · ", "Remoto", region), date(text(node, "pubDate", 40)), plainText(node, "jobDescription"), logo(node, "companyLogo")));
     }
 }

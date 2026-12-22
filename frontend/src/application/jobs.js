@@ -8,7 +8,7 @@ import {
   parseLinkedinLink,
   parseLinkedinPage,
 } from '../domain/importers.js';
-import { STAGES, jobId } from '../domain/jobs.js';
+import { STAGES, jobId, isReadableLink } from '../domain/jobs.js';
 import { hash, nowIso, safeUrl } from '../domain/text.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
@@ -164,11 +164,27 @@ function autofill(values, changes) {
   changeJobForm({ ...autofilled, autofilled, ...changes });
 }
 
+const TYPING_PAUSE = 400;
+const READ = 'Preenchi os campos com os dados do anúncio. Confira antes de salvar.';
+const NOT_READ = 'Não consegui ler este anúncio. Preencha os campos abaixo.';
+const UNKNOWN_SITE = 'O app ainda não lê vagas deste site. Copie os dados do anúncio para os campos abaixo.';
+
+/** O servidor abre o anúncio; o que ele publica vai para os campos. */
+async function fillFromPage(link) {
+  await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE)); // quem digita não dispara uma leitura por letra
+  const isCurrent = () => getState().jobForm?.url === link;
+  if (!isCurrent()) return;
+  if (!isReadableLink(link) || !getState().account?.user) return changeJobForm({ notice: UNKNOWN_SITE });
+  changeJobForm({ notice: 'Lendo o anúncio…' });
+  const found = await requestApi('jobs/read', { method: 'POST', body: { url: link.trim() } }).catch(() => null);
+  if (!isCurrent()) return;
+  if (!found) return changeJobForm({ notice: NOT_READ });
+  const { title: cargo, company: empresa, location: local, description: descricao, logo } = found;
+  autofill({ cargo, empresa, local, descricao, logo }, { notice: READ });
+}
+
 /** Link do LinkedIn colado: usa o que o endereço diz e procura a mesma vaga na Gupy. O LinkedIn não é acessado. */
-export async function fillFromLink(link) {
-  changeJobForm({ url: link, notice: '', needsPage: false });
-  const parsed = parseLinkedinLink(link);
-  if (!parsed) return;
+async function fillFromLinkedin(link, parsed) {
   autofill(parsed, { notice: parsed.cargo ? 'Procurando os detalhes da vaga…' : '' });
   const found = await findSameJob(parsed);
   if (getState().jobForm?.url !== link) return; // fechou ou trocou o link enquanto procurava
@@ -178,6 +194,13 @@ export async function fillFromLink(link) {
     return;
   }
   changeJobForm({ notice: parsed.cargo ? ONLY_FROM_LINK : NOTHING_IN_LINK, needsPage: true });
+}
+/** Link colado ou digitado em Adicionar vaga: preenche sozinho o que der. */
+export async function fillFromLink(link) {
+  changeJobForm({ url: link, notice: '', needsPage: false });
+  const linkedin = parseLinkedinLink(link);
+  if (linkedin) return fillFromLinkedin(link, linkedin);
+  if (new URL(safeUrl(link.trim()) || 'https://x').pathname.length > 1) return fillFromPage(link);
 }
 export const askForPage = () => changeJobForm({ mode: 'page', notice: '', needsPage: false, error: null });
 

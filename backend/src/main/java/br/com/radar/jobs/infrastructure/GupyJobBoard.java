@@ -2,8 +2,10 @@ package br.com.radar.jobs.infrastructure;
 
 import static br.com.radar.jobs.infrastructure.JobFields.date;
 import static br.com.radar.jobs.infrastructure.JobFields.join;
+import static br.com.radar.jobs.infrastructure.JobFields.logo;
 import static br.com.radar.jobs.infrastructure.JobFields.plainText;
 import static br.com.radar.jobs.infrastructure.JobFields.text;
+import static br.com.radar.jobs.infrastructure.JobFields.workplace;
 
 import br.com.radar.jobs.domain.Job;
 import br.com.radar.jobs.domain.JobBoard;
@@ -15,7 +17,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -26,9 +27,6 @@ import tools.jackson.databind.JsonNode;
 public class GupyJobBoard implements JobBoard {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
-    /** O único endereço de imagens da Gupy que a política de segurança do app libera. */
-    private static final String LOGOS = "https://attachments.gupy.io/";
-    private static final Map<String, String> WORKPLACE = Map.of("remote", "Remoto", "hybrid", "Híbrido", "on-site", "Presencial");
 
     private final JsonHttpClient http;
     private final String url;
@@ -58,18 +56,13 @@ public class GupyJobBoard implements JobBoard {
             return Optional.empty();
         }
         String city = join(", ", text(node, "city", 80), text(node, "state", 80));
-        String location = join(" · ", WORKPLACE.getOrDefault(text(node, "workplaceType", 20), ""), city);
+        String location = join(" · ", workplace(text(node, "workplaceType", 20)), city);
         String description = plainText(node, "description");
-        return Optional.of(new Job(jobUrl, text(node, "name", 300), company, location, date(text(node, "publishedDate", 40)), description, logo(node)));
+        return Optional.of(new Job(jobUrl, text(node, "name", 300), company, location, date(text(node, "publishedDate", 40)), description, logo(node, "careerPageLogo")));
     }
 
     /** Domínio parecido não passa por oficial. */
     private static boolean isGupyUrl(String url) {
         return Job.isSafeUrl(url) && ("." + URI.create(url).getHost()).endsWith(".gupy.io");
-    }
-
-    private static String logo(JsonNode node) {
-        String logo = text(node, "careerPageLogo", 500);
-        return logo.startsWith(LOGOS) ? logo : "";
     }
 }

@@ -8,6 +8,7 @@ import { Markdown } from '../../components/Markdown.jsx';
 import { Message, Notice } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
 import { AiButton, AiRequirements, useAiStatus } from './AiRequirements.jsx';
+import { OwnAi } from './OwnAi.jsx';
 import { GapNotice } from './SkillGap.jsx';
 
 const LABELS = { first: 'Gerar currículo', again: 'Gerar nova versão', running: 'Escrevendo…' };
@@ -74,6 +75,7 @@ export function ResumeTab({ job }) {
         labels={LABELS}
         onClick={writeResume}
       />
+      <OwnAi job={job} />
     </>
   );
 }

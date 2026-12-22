@@ -98,7 +98,7 @@ class ApiIntegrationTest {
         var eu = n.get("/api/me");
         assertThat(eu.body()).contains("\"google\":true").doesNotContain("\"user\"", "assistantModel");
         assertThat(n.cookies).doesNotContainKey("radar");
-        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/jobs/lookup", "/api/digest/test", "/api/push/subscribe", "/api/push/test", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
+        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/jobs/lookup", "/api/jobs/read", "/api/digest/test", "/api/push/subscribe", "/api/push/test", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
         assertThat(eu.headers().firstValue("x-content-type-options")).hasValue("nosniff");
         assertThat(eu.headers().firstValue("content-security-policy").orElse("")).contains("default-src 'none'");
         assertThat(eu.headers().firstValue("cache-control").orElse("")).contains("no-store");
@@ -296,7 +296,16 @@ class ApiIntegrationTest {
             SERVICES.remoteJobs = "[]";
         }
         assertThat(SERVICES.mcpCalls.getFirst()).startsWith("application/json, text/event-stream").contains("\"tools/call\"", "\"get_jobs\"", "\"brazil\"");
-        assertThat(n.get("/api/documents").body()).contains("jobicy.com/jobs/1-dev", "Remota & Co", "\"fonte\":\"Jobicy\"").doesNotContain("jobs/2-dev");
+        assertThat(n.get("/api/documents").body()).contains("jobicy.com/jobs/1-dev", "Remota & Co", "\"fonte\": \"Jobicy\"").doesNotContain("jobs/2-dev");
+    }
+
+    @Test
+    void readsOnlyLinksFromKnownSites() throws Exception {
+        var n = signedIn("ana@exemplo.com");
+        for (String url : new String[] {SERVICES.url + "/gupy", "https://localhost/job/1", "https://gupy.io.mau.com/job/1", "https://a.gupy.io:8443/job/1", "https://www.linkedin.com/jobs/view/4012345678"}) {
+            assertThat(n.post("/api/jobs/read", "{\"url\":\"" + url + "\"}").statusCode()).as(url).isEqualTo(204);
+        }
+        assertThat(n.post("/api/jobs/read", "{}").statusCode()).isEqualTo(400);
     }
 
     @Test

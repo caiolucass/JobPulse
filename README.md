@@ -88,6 +88,10 @@ Portal novo: uma classe que implementa `JobBoard`, listada em `JobsConfig`. Se e
 
 A estrela em cada vaga a guarda no filtro **Favoritas**.
 
+## Adicionar pelo link
+
+Cole o link em Adicionar e o app preenche cargo, empresa, local e descrição. Funciona com Gupy, Greenhouse, Lever, Ashby e Jobicy. A lista fica em `PublicJobPages`: o servidor não abre outros endereços.
+
 ## Vagas do LinkedIn
 
 O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.
@@ -103,7 +107,7 @@ Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com
 
 O app funciona **sem IA, sem chave e sem custo**: por regras, no próprio aparelho, ele dá a nota, mostra o que falta, põe na frente o que a vaga pede e monta o rascunho da candidatura, sempre com as suas palavras.
 
-Em Ajustes → Inteligência artificial dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou uma IA local, como o Ollama. A API é cobrada pelo serviço, e o plano Pro do Claude não a inclui. Se a IA falhar ou ficar sem saldo, o app entrega a versão sem IA e diz o motivo.
+Em Ajustes → Inteligência artificial dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou uma IA local, como o Ollama. A API é cobrada pelo serviço, e o plano Pro do Claude não a inclui. A chave é opcional: sem ela, sem saldo ou com a IA fora do ar, o app entrega a própria versão e diz o motivo. Em cada vaga, **Usar a minha IA, sem chave** copia o pedido para você colar no site do Muse, do Claude ou do ChatGPT e trazer a resposta de volta.
 
 ## Kit do career-ops
 
