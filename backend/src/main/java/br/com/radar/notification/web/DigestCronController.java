@@ -2,8 +2,6 @@ package br.com.radar.notification.web;
 
 import br.com.radar.notification.application.DigestService;
 import br.com.radar.notification.application.DigestService.Summary;
-import br.com.radar.notification.domain.EmailDeliveryException;
-import br.com.radar.notification.domain.EmailSender;
 import br.com.radar.shared.web.ApiException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -20,12 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 class DigestCronController {
 
     private final DigestService digests;
-    private final EmailSender emailSender;
     private final String secret;
 
-    DigestCronController(DigestService digests, EmailSender emailSender, @Value("${radar.cron-secret}") String secret) {
+    DigestCronController(DigestService digests, @Value("${radar.cron-secret}") String secret) {
         this.digests = digests;
-        this.emailSender = emailSender;
         this.secret = secret;
     }
 
@@ -33,9 +29,6 @@ class DigestCronController {
     ResponseEntity<Summary> run(@RequestHeader(name = "authorization", defaultValue = "") String authorization) {
         if (!isAuthorized(authorization)) {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "sign_in_required");
-        }
-        if (!emailSender.isConfigured()) {
-            throw new EmailDeliveryException(EmailDeliveryException.Reason.NOT_CONFIGURED);
         }
         Summary summary = digests.sendAll();
         return ResponseEntity.status(summary.failures() > 0 ? HttpStatus.INTERNAL_SERVER_ERROR : HttpStatus.OK).body(summary);

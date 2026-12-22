@@ -37,6 +37,7 @@ class ApiIntegrationTest {
         r.add("radar.jobs.gupy-url", () -> SERVICES.url + "/gupy");
         r.add("radar.email.url", () -> SERVICES.url + "/email");
         r.add("radar.email.api-key", () -> "re_teste");
+        r.add("radar.push.allowed-origins", () -> SERVICES.url.replace(".", "\\."));
         r.add("radar.assistant.url", () -> SERVICES.url + "/ai/v1");
         r.add("radar.assistant.model", () -> "muse-spark-1.3");
         r.add("radar.assistant.api-key", () -> "ai-key");
@@ -69,6 +70,8 @@ class ApiIntegrationTest {
         SERVICES.emailVerified = "true";
         SERVICES.jobs = "[]";
         SERVICES.emailStatus = 200;
+        SERVICES.pushes.clear();
+        SERVICES.pushStatus = 201;
         SERVICES.searches = 0;
     }
 
@@ -93,7 +96,7 @@ class ApiIntegrationTest {
         var eu = n.get("/api/me");
         assertThat(eu.body()).contains("\"google\":true").doesNotContain("\"user\"", "assistantModel");
         assertThat(n.cookies).doesNotContainKey("radar");
-        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/digest/test", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
+        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/digest/test", "/api/push/subscribe", "/api/push/test", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
         assertThat(eu.headers().firstValue("x-content-type-options")).hasValue("nosniff");
         assertThat(eu.headers().firstValue("content-security-policy").orElse("")).contains("default-src 'none'");
         assertThat(eu.headers().firstValue("cache-control").orElse("")).contains("no-store");
@@ -220,8 +223,8 @@ class ApiIntegrationTest {
         SERVICES.emailStatus = 500;
         assertThat(n.get("/api/cron", auth).statusCode()).isEqualTo(500);
         SERVICES.emailStatus = 200;
-        assertThat(n.get("/api/cron", auth).body()).contains("\"jobsSent\":1");
-        assertThat(n.get("/api/cron", auth).body()).contains("\"jobsSent\":0");
+        assertThat(n.get("/api/cron", auth).body()).contains("\"deliveries\":1");
+        assertThat(n.get("/api/cron", auth).body()).contains("\"deliveries\":0");
         assertThat(SERVICES.emails).hasSize(2);
         assertThat(SERVICES.emails.get(1)).contains("ana@exemplo.com", "&lt;b&gt;Java", "job/1", "List-Unsubscribe").doesNotContain("job/2", "job/3", "2443c4\\\">Dev <b>Java");
         assertThat(n.get("/api/documents").body()).contains("job/1", "job/3", "avisos/m-").doesNotContain("job/2");
@@ -244,6 +247,74 @@ class ApiIntegrationTest {
         n.post("/api/assistant", "{\"prompt\":\"oi\"}");
         n.post("/api/assistant", "{\"prompt\":\"oi\"}");
         assertThat(n.post("/api/assistant", "{\"prompt\":\"oi\"}").statusCode()).isEqualTo(429);
+    }
+
+    static String device(String endpoint) {
+        return "{\"endpoint\":\"" + endpoint + "\",\"expirationTime\":null,\"keys\":{\"p256dh\":\"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4\",\"auth\":\"BTBZMqHH6r4Tts7J_aSIgg\"}}";
+    }
+
+    int devices() {
+        return sql.sql("select count(*) from push_subscription").query(Integer.class).single();
+    }
+
+    @Test
+    void sendsPushEvenWithoutEmailAndForgetsDevicesThatLeft() throws Exception {
+        var n = signedIn("ana@exemplo.com");
+        String key = n.get("/api/push/key").body();
+        assertThat(n.get("/api/push/key").body()).isEqualTo(key);
+        assertThat(n.post("/api/push/subscribe", device(SERVICES.url + "/push/a")).statusCode()).isEqualTo(204);
+        assertThat(n.post("/api/push/subscribe", device(SERVICES.url + "/push/a")).statusCode()).isEqualTo(204);
+        assertThat(devices()).isEqualTo(1);
+        assertThat(new String(sql.sql("select content from push_subscription").query(byte[].class).single(), java.nio.charset.StandardCharsets.ISO_8859_1)).doesNotContain("/push/a");
+
+        n.post("/api/documents", save("config/perfil", PROFILE));
+        SERVICES.jobs = "[" + ExternalServices.job(1, "Dev Java", "Java, Spring, AWS e Kafka") + "]";
+        var auth = new String[] {"authorization", "Bearer cron-secret-123"};
+        SERVICES.pushStatus = 500;
+        assertThat(n.get("/api/cron", auth).statusCode()).isEqualTo(500);
+        SERVICES.pushStatus = 201;
+        SERVICES.pushes.clear();
+        assertThat(n.get("/api/cron", auth).body()).contains("\"deliveries\":1");
+        assertThat(n.get("/api/cron", auth).body()).contains("\"deliveries\":0");
+        assertThat(SERVICES.emails).isEmpty();
+        assertThat(SERVICES.pushes).singleElement().asString().startsWith("vapid t=").contains(" aes128gcm ").doesNotContain("Dev Java");
+        assertSignedBy(key, SERVICES.pushes.getFirst());
+
+        SERVICES.pushStatus = 410;
+        assertThat(n.post("/api/push/test", "{}").body()).contains("push_failed");
+        assertThat(devices()).isZero();
+    }
+
+    void assertSignedBy(String keyResponse, String push) throws Exception {
+        String key = keyResponse.replaceAll(".*\"publicKey\":\"([^\"]+)\".*", "$1");
+        assertThat(push).contains(", k=" + key);
+        byte[] point = java.util.Base64.getUrlDecoder().decode(key);
+        var x = com.nimbusds.jose.util.Base64URL.encode(java.util.Arrays.copyOfRange(point, 1, 33));
+        var y = com.nimbusds.jose.util.Base64URL.encode(java.util.Arrays.copyOfRange(point, 33, 65));
+        var token = com.nimbusds.jwt.SignedJWT.parse(push.replaceAll("(?s)^vapid t=([^,]+),.*", "$1"));
+        var publicKey = new com.nimbusds.jose.jwk.ECKey.Builder(com.nimbusds.jose.jwk.Curve.P_256, x, y).build();
+        assertThat(token.verify(new com.nimbusds.jose.crypto.ECDSAVerifier(publicKey))).isTrue();
+        assertThat(token.getJWTClaimsSet().getAudience()).containsExactly(SERVICES.url);
+    }
+
+    @Test
+    void acceptsOnlyKnownPushServicesAndEndsPushWithTheSessions() throws Exception {
+        var n = signedIn("ana@exemplo.com");
+        for (String endpoint : new String[] {"http://169.254.169.254/latest", SERVICES.url + "@mau.com/", "https://mau.com/" + SERVICES.url, "", "::"}) {
+            assertThat(n.post("/api/push/subscribe", device(endpoint)).body()).as(endpoint).contains("push_unsupported");
+        }
+        assertThat(n.post("/api/push/subscribe", "{\"endpoint\":\"" + SERVICES.url + "/push\"}").statusCode()).isEqualTo(400);
+
+        n.post("/api/push/subscribe", device(SERVICES.url + "/push/a"));
+        assertThat(n.post("/api/push/test", "{}").statusCode()).isEqualTo(204);
+        // Outra pessoa entra no mesmo navegador: o aparelho passa a ser dela.
+        var bia = signedIn("bia@exemplo.com");
+        bia.post("/api/push/subscribe", device(SERVICES.url + "/push/a"));
+        assertThat(n.post("/api/push/test", "{}").body()).contains("push_failed");
+        n.post("/api/push/unsubscribe", device(SERVICES.url + "/push/a"));
+        assertThat(devices()).isEqualTo(1);
+        assertThat(bia.post("/api/account/sign-out-everywhere", "{}").statusCode()).isEqualTo(204);
+        assertThat(devices()).isZero();
     }
 
     @Test
