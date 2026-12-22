@@ -28,7 +28,7 @@ Para entrar, crie um cliente OAuth no Google com o retorno `http://localhost:517
 
 Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 
-1. Importe o repositório em [vercel.com/new](https://vercel.com/new) e anote o endereço do site.
+1. Importe o repositório em [vercel.com/new](https://vercel.com/new). Em Build and Deployment, o Framework Preset deve ser **Services** e a Root Directory, vazia: com outra opção, só o site sobe, sem login. Anote o endereço.
 2. Em Storage, crie um **Neon** e um **Upstash for Redis** na mesma região e conecte ao projeto. As variáveis deles entram sozinhas.
 3. No [Google Cloud](https://console.cloud.google.com), crie um cliente OAuth do tipo Aplicativo da Web com o retorno `https://SEU-ENDERECO/api/callback/google`. LinkedIn é opcional: [crie um app](https://www.linkedin.com/developers/apps) com OpenID Connect e o retorno `https://SEU-ENDERECO/api/callback/linkedin`.
 4. No [Resend](https://resend.com), crie a conta com o e-mail que vai receber as vagas (sem domínio próprio, ele só entrega para esse) e gere uma chave.
