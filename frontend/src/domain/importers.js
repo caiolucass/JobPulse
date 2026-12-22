@@ -1,7 +1,7 @@
 // Leitura de textos vindos de fora: alerta do LinkedIn, resposta do Indeed e pipeline do career-ops.
 import { safeUrl } from './text.js';
 
-const LINKEDIN_JOB = /linkedin\.com\/(?:comm\/)?jobs\/view/;
+const LINKEDIN_JOB = /^https?:\/\/(?:www\.)?linkedin\.com\/(?:comm\/)?jobs\/view(?:[/?#]|$)/;
 const LINKEDIN_JOB_IDS = /linkedin\.com\/(?:comm\/)?jobs\/view\/(?:[^\s/?]*-)?(\d{6,})/g;
 const NOT_A_DETAIL = /https?:|linkedin\.com|^(ver vaga|view job|candidatura simplificada|easy apply)/i;
 
