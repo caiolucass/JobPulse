@@ -120,14 +120,17 @@ const withoutCodeFence = (text) => text.replace(/^```(?:markdown)?\n?|\n?```\s*$
 
 /** Todo currículo passa por aqui: confere os fatos contra o currículo base e avisa que ficou pronto. */
 async function storeResume(job, text) {
-  const markdown = withoutCodeFence(answer.text);
+  const markdown = withoutCodeFence(text);
   const conferir = findUnsupportedClaims(markdown, getState().profile.cv).slice(0, MAX_CLAIMS);
   await documentAt('curriculos/' + hash(job.id + nowIso())).set({
     vagaId: job.id,
     markdown,
     conferir,
     criado: nowIso(),
-  
+  });
+  celebrate('resume');
+  if (['nova', 'analisada'].includes(job.status)) await updateJob(job, { status: 'curriculo' });
+  await createAlert('cv', `${job.cargo} · ${job.empresa}`, job.id);
 }
 
 export const writeResume = (job) =>
@@ -139,10 +142,6 @@ export const writeResume = (job) =>
       onText: ({ text }) => setEntry('partialResumes', job.id, text),
     });
     await storeResume(job, answer.text);
-  });
-    celebrate('resume');
-    if (['nova', 'analisada'].includes(job.status)) await updateJob(job, { status: 'curriculo' });
-    await createAlert('cv', `${job.cargo} · ${job.empresa}`, job.id);
   });
 
 /* ---------- a IA que a pessoa já usa no site dela, sem chave: o app monta o pedido e recebe a resposta colada ---------- */
