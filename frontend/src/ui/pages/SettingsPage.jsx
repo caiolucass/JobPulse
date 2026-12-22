@@ -1,0 +1,103 @@
+import { changeTextSize } from '../../application/appearance.js';
+import { copyBackup, downloadBackup, importFile } from '../../application/backup.js';
+import { enableNotifications, install } from '../../application/installation.js';
+import { IS_CLAUDE, useStore } from '../../application/store.js';
+import { Field, Message, Panel, hintId } from '../components/basics.jsx';
+import { onFileChosen } from '../fileInput.js';
+import { AccountPanel } from './settings/AccountPanel.jsx';
+import { AiPanel } from './settings/AiPanel.jsx';
+import { CareerOpsPanel } from './settings/CareerOpsPanel.jsx';
+
+function InstallationPanel() {
+  const { installation } = useStore();
+  const { text, canInstall, canNotify } = installation;
+  return (
+    <Panel id="inst" title="Instalar e receber avisos">
+      <p>{text}</p>
+      {(canInstall || canNotify) && (
+        <div className="linha">
+          {canInstall && (
+            <button className="p" onClick={install}>
+              Instalar
+            </button>
+          )}
+          {canNotify && (
+            <button className="p" onClick={enableNotifications}>
+              Ligar notificações
+            </button>
+          )}
+        </div>
+      )}
+      <Message place="installation" id="msgInst" />
+    </Panel>
+  );
+}
+
+function ReadingPanel() {
+  const { textSize } = useStore();
+  return (
+    <Panel id="tela" title="Leitura">
+      <Field id="tamanho" label="Tamanho do texto" className="estreito">
+        <select id="tamanho" value={textSize} onChange={(event) => changeTextSize(event.target.value)}>
+          <option value="">Padrão</option>
+          <option value="g">Grande</option>
+          <option value="gg">Muito grande</option>
+        </select>
+      </Field>
+    </Panel>
+  );
+}
+
+function whereDataLives(account) {
+  if (IS_CLAUDE) {
+    return 'Ficam na sua conta Claude e aparecem em todos os aparelhos. Quem você convidar para este app também vê o seu currículo.';
+  }
+  return account?.user
+    ? 'Ficam na sua conta e em cada aparelho em que você entrou. Sair apaga a cópia deste aparelho.'
+    : 'Ficam só neste aparelho. Para levar a outro, baixe uma cópia aqui e importe lá. Apagar os dados do navegador apaga tudo.';
+}
+
+const IMPORT_HINT = (
+  <>
+    Uma cópia baixada daqui, o <code>pipeline.md</code> do career-ops ou o JSON do kit. Nada do que já existe é apagado.
+  </>
+);
+
+function DataPanel() {
+  const { account } = useStore();
+  return (
+    <Panel id="dados" title="Seus dados">
+      <p>{whereDataLives(account)}</p>
+      <div className="linha">
+        <button id="bExportar" onClick={downloadBackup}>
+          Baixar cópia
+        </button>
+        <button onClick={copyBackup}>Copiar como texto</button>
+      </div>
+      <Field id="arquivo" label="Importar arquivo" hint={IMPORT_HINT}>
+        <input
+          id="arquivo"
+          type="file"
+          accept=".json,.md,.txt"
+          aria-describedby={hintId('arquivo')}
+          onChange={onFileChosen(importFile)}
+        />
+      </Field>
+      <Message place="backup" id="msgDados" />
+    </Panel>
+  );
+}
+
+export const SettingsPage = () => (
+  <section className="pagina" aria-labelledby="h-ajustes">
+    <h1 id="h-ajustes" tabIndex={-1}>
+      Ajustes
+    </h1>
+    <AccountPanel />
+    <InstallationPanel />
+    <AiPanel />
+    {IS_CLAUDE && <CareerOpsPanel />}
+    <ReadingPanel />
+    <DataPanel />
+  </section>
+);

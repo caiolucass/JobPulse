@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+import { callAiService, createServiceAi, normalizeAiUrl } from '../frontend/src/infrastructure/aiProviders.js';
+import { askAi, describeAi } from '../kit/ai.mjs';
+
+test('R7 endereço: https, ou http só no próprio computador', () => {
+  assert.equal(normalizeAiUrl('https://api.meta.ai/v1/'), 'https://api.meta.ai/v1'); assert.equal(normalizeAiUrl('http://localhost:11434/v1'), 'http://localhost:11434/v1');
+  for (const u of ['http://api.meta.ai/v1', 'https://a:b@api.meta.ai', 'ftp://x', '', 'http://localhost.mau.com']) assert.equal(normalizeAiUrl(u), '', u);
+});
+test('R7 chamada real no formato da OpenAI', async () => {
+  let visto; const s = createServer((q, r) => { let b = ''; q.on('data', (d) => (b += d)); q.on('end', () => { visto = { url: q.url, auth: q.headers.authorization, corpo: JSON.parse(b) }; r.setHeader('content-type', 'application/json'); r.end(JSON.stringify({ choices: [{ message: { content: '{"nota":4}' }, finish_reason: 'stop' }] })); }); }).listen(0, '127.0.0.1');
+  await new Promise((ok) => s.once('listening', ok)); const url = `http://127.0.0.1:${s.address().port}/v1`;
+  try {
+    const ia = createServiceAi({ url, model: 'muse-spark-1.3', key: 'k' });
+    assert.deepEqual(await ia.json('oi'), { nota: 4 }); assert.equal(visto.url, '/v1/chat/completions'); assert.equal(visto.auth, 'Bearer k'); assert.equal(visto.corpo.model, 'muse-spark-1.3'); assert.equal(visto.corpo.messages[0].content, 'oi');
+    assert.equal((await askAi({ ia: { url, modelo: 'm', chave: '' } }, 'oi')).texto, '{"nota":4}'); assert.equal(visto.auth, undefined);
+  } finally { s.close(); }
+});
+test('R7 cada falha tem causa própria', async () => {
+  const c = { url: 'https://a.com/v1', model: 'm' }, com = (status) => async () => ({ ok: false, status });
+  for (const [s, k] of [[401, 'ai_invalid_key'], [404, 'ai_unknown_model'], [429, 'rate_limited'], [402, 'ai_no_credit'], [500, 'ai_unavailable']]) await assert.rejects(callAiService(c, 'x', { fetcher: com(s) }), (e) => e.code === k);
+  await assert.rejects(callAiService(c, 'x', { fetcher: async () => { throw new TypeError('CORS'); } }), (e) => e.code === 'ai_unreachable');
+  await assert.rejects(callAiService(c, 'x', { fetcher: async () => ({ ok: true, json: async () => ({ choices: [] }) }) }), (e) => e.code === 'empty_completion');
+  assert.equal(createServiceAi({ url: 'http://a.com', model: 'm' }), null);
+});
+test('R7 a chave nunca aparece em erro nem no resumo', async () => {
+  const cfg = { ia: { url: 'https://a.com/v1', modelo: 'm', chave: 'SEGREDO' } };
+  await assert.rejects(askAi(cfg, 'x', async () => { throw new Error('falhou com SEGREDO'); }), (e) => !e.message.includes('SEGREDO')); assert.ok(!JSON.stringify(describeAi(cfg)).includes('SEGREDO'));
+});

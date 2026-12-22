@@ -1,0 +1,52 @@
+// Endereço da página ↔ estado. As rotas são #vagas, #vaga-<id>, #curriculo, #avisos e #ajustes.
+import { toast } from './feedback.js';
+import { getState, setState } from './store.js';
+
+const PAGES = ['vagas', 'curriculo', 'avisos', 'ajustes'];
+const JOB_ROUTE = 'vaga-';
+const LOGIN_ROUTE = 'login-';
+
+const LOGIN_NOTICES = {
+  expired: 'A entrada demorou demais. Tente de novo.',
+  cancelled: 'Você cancelou a entrada.',
+  failed: 'O login não respondeu. Tente de novo.',
+  'email-not-verified': 'Essa conta não tem um e-mail confirmado.',
+  'not-allowed':
+    'Este e-mail não tem acesso a este app. Quem administra pode liberar na variável ALLOWED_EMAILS do servidor.',
+};
+
+let justSignedIn = false;
+export const hasJustSignedIn = () => justSignedIn;
+
+function finishLogin(result) {
+  justSignedIn = result === 'ok';
+  setState({ signInNotice: LOGIN_NOTICES[result] || '' });
+  if (justSignedIn) toast('Você entrou. Seus dados agora acompanham você em qualquer aparelho.');
+  history.replaceState(null, '', '#ajustes');
+}
+
+export function syncRoute() {
+  let route = location.hash.slice(1);
+  if (route === 'conteudo') return;
+  if (route.startsWith(LOGIN_ROUTE)) {
+    finishLogin(route.slice(LOGIN_ROUTE.length));
+    route = 'ajustes';
+  }
+  const jobId = route.startsWith(JOB_ROUTE) ? route.slice(JOB_ROUTE.length) : null;
+  const page = PAGES.includes(route) ? route : 'vagas';
+  setState((state) => {
+    const leavesJob = page === 'vagas' && !state.isWide;
+    return {
+      page,
+      tab: jobId && jobId !== state.selectedJobId ? 'analysis' : state.tab,
+      selectedJobId: jobId || (leavesJob ? null : state.selectedJobId),
+    };
+  });
+}
+
+export function navigate(route) {
+  if (location.hash.slice(1) === route) syncRoute();
+  else location.hash = route;
+}
+export const openJob = (id) => navigate(JOB_ROUTE + id);
+export const getSelectedJob = () => getState().jobs.find((job) => job.id === getState().selectedJobId);

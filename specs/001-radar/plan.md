@@ -3,14 +3,14 @@
 ```
 Gupy · portais · alerta LinkedIn
             │
-      career-ops (checkout)  ←── src/career-ops.mjs ──→  src/radar.mjs → desktop / ntfy
+      career-ops (checkout)  ←── kit/career-ops.mjs ──→  kit/daily-scan.mjs → desktop / ntfy
             │                          │
          cv.md, pipeline.md      mcp/server.mjs
                                        │
                        Claude (skills) ┴ app Radar de Vagas
 ```
 
-- **Adaptador único** (`src/career-ops.mjs`): chama `scan.mjs`, `prescore.mjs`, `linkedin-import.mjs`, `verify-cv-facts.mjs` como processos, com dados por stdin ou argumento.
+- **Adaptador único** (`kit/career-ops.mjs`): chama `scan.mjs`, `prescore.mjs`, `linkedin-import.mjs`, `verify-cv-facts.mjs` como processos, com dados por stdin ou argumento.
 - **MCP por stdio, escrito à mão.** São quatro métodos do protocolo; o SDK oficial traria dependências para pouco ganho.
 - **Nota para avisar:** `prescore.mjs`, sem gastar tokens. A análise completa fica para quando a pessoa pede.
 - **App:** página publicada no Claude. Instalada no computador, abre o servidor direto; o registro em `host:radar-vagas` é a alternativa.

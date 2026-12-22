@@ -1,0 +1,117 @@
+// Faz o papel do servidor em Java, com as mesmas respostas, para testar as telas sozinhas.
+const TOKEN = 'token';
+
+const AI_ANALYSIS = {
+  nota: 4.3,
+  resumo: 'Vale <img src=x onerror=window.XSS=1>',
+  requisitos: [
+    { item: 'Java', status: 'atende', evidencia: '5 anos' },
+    { item: 'Kafka', status: 'falta', evidencia: '' },
+  ],
+  alertas: ['Só um resumo.'],
+  perguntas: ['Qual o time?'],
+};
+const AI_APPLICATION = {
+  carta: 'Olá <b>time</b>',
+  respostas: [{ pergunta: 'Por que esta vaga?', resposta: 'Porque.' }],
+  confirmar: ['Pretensão salarial'],
+};
+const AI_RESUME = '# Ana Souza\n\n## Experiência\n\n### Dev, X\n- Reduziu **77%** com Kafka';
+
+function answerPrompt(prompt) {
+  if (/funcionando/.test(prompt)) return 'funcionando';
+  if (/uma candidatura/.test(prompt)) return JSON.stringify(AI_APPLICATION);
+  if (/Escreva um curr/.test(prompt)) return AI_RESUME;
+  return '```json\n' + JSON.stringify(AI_ANALYSIS) + '\n```';
+}
+
+const createJob = (number, cargo, extra = {}) => ({
+  url: `https://acme.gupy.io/job/${number}`,
+  cargo,
+  empresa: 'Acme',
+  local: 'Remoto',
+  publicada: '2026-12-1' + number,
+  descricao: 'Java, Spring, AWS e Kafka para sistemas de pagamento. '.repeat(12),
+  status: 'nova',
+  criada: `2026-12-1${number}T10:00:00.000Z`,
+  ...extra,
+});
+
+export const ANA = { email: 'ana@exemplo.com', name: 'Ana' };
+export const createDocuments = () => ({
+  'config/perfil': {
+    cv: 'Dev com 5 anos de Java, Spring e AWS',
+    alvo: 'Dev Java',
+    tecs: 'Java, Spring, AWS',
+    cidade: 'Recife',
+    pref: '',
+    minimo: 3,
+  },
+  'vagas/v1': createJob(1, 'Dev Java Sênior <script>window.XSS=1</script>'),
+  'vagas/v2': createJob(2, 'Dev Python Pleno'),
+  'vagas/v3': createJob(3, 'Dev Java Pleno', {
+    status: 'enviada',
+    analise: { nota: 3.2, resumo: 'Fraca.', requisitos: [], alertas: [], perguntas: [] },
+  }),
+  'avisos/a1': {
+    tipo: 'match',
+    texto: 'Dev Java Sênior · Acme',
+    vagaId: 'v1',
+    criado: '2026-12-21T10:00:00.000Z',
+    lido: false,
+  },
+});
+
+/** Devolve o estado do servidor, que o teste pode ler e mudar. */
+export async function fakeServer(page, initial = {}) {
+  const server = { user: null, documents: {}, digestActive: false, isDown: false, writes: [], ...initial };
+
+  const features = { email: true, assistantModel: 'muse-spark-1.3' };
+  const me = () => ({
+    providers: { google: true, linkedin: true },
+    ...(server.user && { user: server.user, digestActive: server.digestActive, features }),
+  });
+  const signOut = () => {
+    server.user = null;
+  };
+  const routes = {
+    'GET documents': () => ({ documents: server.documents, next: null }),
+    'POST documents': ({ changes }) => {
+      for (const { action, path, data } of changes) {
+        if (action === 'delete') delete server.documents[path];
+        else server.documents[path] = data;
+      }
+      return { rejected: 0 };
+    },
+    'GET account/sign-ins': () => [{ at: '2026-12-22T13:00:00Z', provider: 'google', device: 'Chrome, Windows' }],
+    'PUT digest/subscription': ({ active }) => {
+      server.digestActive = active;
+    },
+    'POST logout': signOut,
+    'POST account/sign-out-everywhere': signOut,
+    'DELETE account': signOut,
+    'POST assistant': ({ prompt }) => ({ text: answerPrompt(prompt), truncated: false }),
+    'POST jobs/discover': () => {
+      server.documents['vagas/g1'] = createJob(9, 'Dev Java da Gupy');
+      return { newJobs: 1, searches: 1, failedSearches: 0 };
+    },
+  };
+
+  await page.context().route('**/api/**', async (route) => {
+    if (server.isDown) return route.abort();
+    const request = route.request();
+    const method = request.method();
+    const path = new URL(request.url()).pathname.slice('/api/'.length);
+    const token = request.headers()['x-xsrf-token'];
+    const reply = (status, body, headers) =>
+      body === undefined ? route.fulfill({ status: 204 }) : route.fulfill({ status, json: body, headers });
+
+    if (path === 'me') return reply(200, me(), { 'set-cookie': `XSRF-TOKEN=${TOKEN}; Path=/` });
+    if (method !== 'GET') server.writes.push({ path, token });
+    if (method !== 'GET' && token !== TOKEN) return reply(403, { error: 'forbidden' });
+    if (!server.user) return reply(401, { error: 'sign_in_required' });
+    const handler = routes[`${method} ${path}`];
+    return handler ? reply(200, handler(request.postDataJSON())) : reply(404, { error: 'invalid_request' });
+  });
+  return server;
+}

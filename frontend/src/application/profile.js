@@ -1,0 +1,45 @@
+// Currículo base e preferências. O que a pessoa digita fica em profileDraft até ela salvar.
+import { normalizeProfile } from '../domain/documents.js';
+import { showMessage } from './feedback.js';
+import { documentAt } from './runtime.js';
+import { getState, setState } from './store.js';
+
+const PLACE = 'profile';
+const MAX_FILE_BYTES = 15e6;
+const MIN_TEXT = 80;
+
+export const getProfileField = (field) => getState().profileDraft?.[field] ?? getState().profile?.[field] ?? '';
+
+export function editProfile(change) {
+  setState((state) => ({ profileDraft: { ...state.profileDraft, ...change } }));
+  showMessage(PLACE, 'Alterações não salvas.');
+}
+
+export async function saveProfile() {
+  const { profile, profileDraft } = getState();
+  try {
+    await documentAt('config/perfil').set(normalizeProfile({ ...profile, ...profileDraft }));
+    setState({ profileDraft: null });
+    showMessage(PLACE, 'Salvo.');
+  } catch {
+    showMessage(PLACE, 'Não consegui salvar. Seu texto continua aqui; tente de novo.');
+  }
+}
+
+async function readText(file) {
+  if (file.size > MAX_FILE_BYTES) return '';
+  if (!/\.pdf$/i.test(file.name)) return file.text();
+  const { readPdfText } = await import('../infrastructure/pdfReader.js');
+  return readPdfText(file);
+}
+
+export async function importResumeFile(file) {
+  showMessage(PLACE, 'Lendo o arquivo…');
+  const text = await readText(file).catch(() => '');
+  if (text.trim().length < MIN_TEXT) {
+    return showMessage(PLACE, 'Não consegui ler esse arquivo. Se for escaneado, cole o texto.');
+  }
+  const current = getProfileField('cv').trim();
+  editProfile({ cv: current ? `${current}\n\n---\n\n${text}` : text });
+  showMessage(PLACE, current ? 'Texto incluído no fim. Apague o que repetir e salve.' : 'Texto lido. Revise e salve.');
+}

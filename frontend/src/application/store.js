@@ -1,0 +1,78 @@
+// Estado do app inteiro, num lugar só. As telas leem com useStore(); quem muda são os casos de uso desta pasta.
+import { useSyncExternalStore } from 'react';
+import { deviceStorage, tabStorage } from '../infrastructure/browserStorage.js';
+
+export const IS_CLAUDE = !!window.claude?.use;
+export const wideScreen = matchMedia('(min-width:900px)');
+
+function loadAiConfig() {
+  const config = IS_CLAUDE ? { source: 'claude' } : { source: 'muse' };
+  try {
+    return { ...config, ...JSON.parse(deviceStorage.get('ai') || '{}') };
+  } catch {
+    return config;
+  }
+}
+
+let state = {
+  page: 'vagas',
+  selectedJobId: null,
+  tab: 'analysis',
+  stageFilter: '',
+  search: '',
+  order: 'match',
+  isWide: wideScreen.matches,
+
+  jobs: [],
+  resumes: [],
+  applications: {},
+  alerts: [],
+  profile: null,
+  loaded: {},
+  loadingText: 'Carregando suas vagas…',
+
+  running: {}, // tarefa da IA em andamento, por vaga
+  failures: {}, // última falha, por vaga
+  partialResumes: {}, // currículo sendo escrito, por vaga
+  busy: {}, // botões ocupados
+  messages: {}, // { [lugar]: { text, isError } }
+  toast: null,
+  question: null,
+
+  profileDraft: null,
+  jobForm: null,
+
+  aiConfig: loadAiConfig(),
+  aiKey: IS_CLAUDE ? '' : tabStorage.get('ai-key') || deviceStorage.get('ai-key'),
+  account: null, // resposta de /api/me; .expired quando a sessão acabou
+  mustSignIn: false,
+  signInNotice: '',
+  signIns: null,
+  hasDeviceData: false,
+  kitStatus: '',
+  kitBlocked: false,
+  installation: {},
+  textSize: deviceStorage.get('text-size'),
+};
+
+const listeners = new Set();
+const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+export const getState = () => state;
+export function setState(change) {
+  state = { ...state, ...(typeof change === 'function' ? change(state) : change) };
+  listeners.forEach((listener) => listener());
+}
+export const useStore = () => useSyncExternalStore(subscribe, getState);
+
+/** Muda uma chave dentro de um dos mapas do estado; undefined remove. */
+export const setEntry = (map, key, value) =>
+  setState((current) => {
+    const next = { ...current[map] };
+    if (value === undefined) delete next[key];
+    else next[key] = value;
+    return { [map]: next };
+  });

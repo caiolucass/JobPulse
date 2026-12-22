@@ -1,0 +1,38 @@
+import { useEffect, useRef } from 'react';
+import { toast as showToast } from '../../application/feedback.js';
+import { setState, useStore } from '../../application/store.js';
+
+const DURATION = 5000;
+const DURATION_WITH_UNDO = 10_000;
+const close = () => setState({ toast: null });
+
+export function Toast() {
+  const { toast } = useStore();
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!toast) return;
+    let timer;
+    const closeUnlessInUse = () => {
+      if (ref.current?.matches(':hover,:focus-within')) timer = setTimeout(closeUnlessInUse, 2000);
+      else close();
+    };
+    timer = setTimeout(closeUnlessInUse, toast.undo ? DURATION_WITH_UNDO : DURATION);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const undo = async () => {
+    close();
+    try {
+      await toast.undo();
+    } catch {
+      showToast('Não consegui desfazer.');
+    }
+  };
+  // O elemento fica sempre na página: leitores de tela só anunciam mudanças em algo que já existia.
+  return (
+    <div id="recado" ref={ref} role="status" className={toast ? '' : 'some'}>
+      <span>{toast?.text}</span>
+      {toast?.undo && <button onClick={undo}>Desfazer</button>}
+    </div>
+  );
+}

@@ -1,0 +1,77 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  shutdown: graceful
+  error:
+    whitelabel:
+      enabled: false
+spring:
+  application:
+    name: radar
+  main:
+    banner-mode: "off"
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    # Nomes que a integração do Neon com a Vercel já preenche. Conexão direta: o Flyway não funciona pelo pool.
+    url: jdbc:postgresql://${PGHOST_UNPOOLED:${PGHOST:localhost}}:${PGPORT:5432}/${PGDATABASE:radar}?sslmode=${PGSSLMODE:require}
+    username: ${PGUSER:radar}
+    password: ${PGPASSWORD:}
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 0
+      idle-timeout: 60000
+  data:
+    redis:
+      url: ${REDIS_URL:${KV_URL:redis://localhost:6379}}
+      timeout: 5s
+  session:
+    # Sem uso por 7 dias, a sessão acaba; com uso, dura no máximo 30 (AccessPolicy).
+    timeout: 7d
+    data:
+      redis:
+        namespace: radar:session
+  cache:
+    type: redis
+
+radar:
+  cron-secret: ${CRON_SECRET:}
+  app:
+    url: ${APP_URL:http://localhost:5173}
+    # 32 bytes em base64. Cifra currículos no banco e sessões no Redis. Se for perdida, esses dados não voltam.
+    data-key: ${DATA_KEY:}
+    # A cada 5 minutos.
+    requests-per-address: 450
+  jobs:
+    gupy-url: https://portal.gupy.io/api/job-search/jobs
+  email:
+    url: https://api.resend.com/emails
+    api-key: ${RESEND_API_KEY:}
+    from: ${EMAIL_FROM:Radar de vagas <onboarding@resend.dev>}
+  assistant:
+    url: ${AI_URL:}
+    model: ${AI_MODEL:}
+    api-key: ${AI_API_KEY:}
+    daily-limit: ${AI_DAILY_LIMIT:60}
+  identity:
+    allowed-emails: ${ALLOWED_EMAILS:}
+    providers:
+      google:
+        client-id: ${GOOGLE_CLIENT_ID:}
+        client-secret: ${GOOGLE_CLIENT_SECRET:}
+        authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+        token-uri: https://oauth2.googleapis.com/token
+        jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+        user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
+        issuer: https://accounts.google.com
+        nonce: true
+      linkedin:
+        client-id: ${LINKEDIN_CLIENT_ID:}
+        client-secret: ${LINKEDIN_CLIENT_SECRET:}
+        authorization-uri: https://www.linkedin.com/oauth/v2/authorization
+        token-uri: https://www.linkedin.com/oauth/v2/accessToken
+        jwk-set-uri: https://www.linkedin.com/oauth/openid/jwks
+        user-info-uri: https://api.linkedin.com/v2/userinfo
+        issuer: ""
+        nonce: false

@@ -1,0 +1,65 @@
+package br.com.radar.jobs.infrastructure;
+
+import br.com.radar.jobs.domain.DocumentPath;
+import br.com.radar.jobs.domain.DocumentRepository;
+import br.com.radar.jobs.domain.Job;
+import br.com.radar.jobs.domain.JobRepository;
+import br.com.radar.jobs.domain.SearchProfile;
+import java.time.Instant;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+/** Lê e grava vagas nos mesmos itens que o app sincroniza. */
+@Repository
+class DocumentJobRepository implements JobRepository {
+
+    /** Diferencia o aviso da busca automática do que o app cria quando a própria pessoa adiciona uma vaga. */
+    private static final String AUTOMATIC_ALERT = DocumentPath.ALERTS + "m-";
+
+    private final DocumentRepository documents;
+    private final JobDocumentMapper mapper;
+    private final JdbcClient jdbc;
+
+    DocumentJobRepository(DocumentRepository documents, JobDocumentMapper mapper, JdbcClient jdbc) {
+        this.documents = documents;
+        this.mapper = mapper;
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public SearchProfile findProfile(UUID userId) {
+        return documents.find(userId, DocumentPath.PROFILE).map(mapper::toProfile).orElseGet(SearchProfile::empty);
+    }
+
+    @Override
+    public Set<String> findJobIds(UUID userId) {
+        return new HashSet<>(jdbc.sql("select substr(path, 7) from document where user_id = :user and path like 'vagas/%'").param("user", userId).query(String.class).list());
+    }
+
+    @Override
+    public void add(UUID userId, Job job, Instant foundAt) {
+        documents.save(userId, new DocumentPath(DocumentPath.JOBS + job.id()), mapper.toJobDocument(job, foundAt));
+    }
+
+    @Override
+    public void addMatchAlert(UUID userId, Job job, Instant foundAt) {
+        documents.save(userId, new DocumentPath(AUTOMATIC_ALERT + job.id()), mapper.toAlertDocument(job, foundAt));
+    }
+
+    @Override
+    public List<Job> findUnreadMatches(UUID userId, Instant since) {
+        return jdbc.sql("""
+                select job.content::text from document alert
+                join document job on job.user_id = alert.user_id and job.path = 'vagas/' || (alert.content ->> 'vagaId')
+                where alert.user_id = :user and alert.path like :prefix
+                  and alert.content ->> 'lido' = 'false' and alert.content ->> 'criado' > :since
+                  and coalesce(job.content ->> 'status', '') <> 'arquivada'
+                order by alert.path limit 200""")
+                .param("user", userId).param("prefix", AUTOMATIC_ALERT + "%").param("since", since.toString())
+                .query(String.class).list().stream().map(mapper::toJob).toList();
+    }
+}

@@ -1,0 +1,24 @@
+name: Production check
+
+# A Vercel publica sozinha a cada push na main. Quando ela avisa que terminou, confere se o site e o servidor respondem.
+on:
+  deployment_status:
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Site, servidor e cabeçalhos
+        env:
+          SITE: ${{ vars.APP_URL }}
+        run: |
+          if [ -z "$SITE" ]; then echo "::notice::Defina a variável APP_URL em Settings > Secrets and variables > Actions > Variables."; exit 0; fi
+          curl -fsSI --max-time 30 "$SITE/" | tee headers
+          grep -qi '^content-security-policy:' headers && grep -qi '^strict-transport-security:' headers
+          for i in 1 2 3 4; do curl -fsS --max-time 60 "$SITE/api/me" | tee me && break; sleep 5; done
+          grep -q '"providers"' me
+          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$SITE/api/documents")" = 401

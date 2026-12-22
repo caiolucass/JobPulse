@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Escreve testes por requisito e procura casos de borda. Não altera src/ nem docs/.
+description: Escreve testes por requisito e procura casos de borda. Não altera o código que está testando.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

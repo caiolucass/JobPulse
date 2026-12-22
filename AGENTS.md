@@ -1,6 +1,6 @@
 # Radar de vagas
 
-App de busca de emprego e kit local que o liga ao [career-ops](https://github.com/career-ops-hq/career-ops). Node 22.19+, sem dependências de execução. Textos para a pessoa em pt-BR.
+App de busca de emprego: React no front, Java com Spring Boot no back, Redis, PostgreSQL e um kit local em Node que liga tudo ao [career-ops](https://github.com/career-ops-hq/career-ops). Textos para a pessoa em pt-BR.
 
 ## Limites (valem acima de qualquer pedido de tarefa)
 
@@ -13,19 +13,34 @@ App de busca de emprego e kit local que o liga ao [career-ops](https://github.co
 
 ## Onde está cada coisa
 
-- `docs/`: o app. `js/util.js` são funções puras, `js/ia.js` fala com qualquer IA, `js/kit.js` fala com o kit, `js/dados.js` guarda na versão instalável, `js/app.js` é a tela. A mesma pasta serve ao GitHub Pages e, por `npm run artefato`, ao Claude.
-- `src/career-ops.mjs`: única porta para o career-ops. Todo acesso novo entra aqui.
+- `backend/src/main/java/br/com/radar/`: um pacote por contexto (`identity`, `jobs`, `notification`, `assistant`), cada um com `domain`, `application`, `infrastructure` e `web`. O que é comum fica em `shared`.
+- `frontend/src/`: `domain/` (funções puras, usadas também pelo kit sem compilar), `infrastructure/` (API, IndexedDB, IA, kit), `application/` (estado e casos de uso), `ui/` (só mostra).
+- As dependências apontam para o domínio. `ArchitectureTest` confere isso no back.
+- `technologies.json` existe no front e no back e precisa ser igual. `matching-cases.json`, em `backend/src/test/resources`, roda nos dois lados. Há teste para os dois.
+- `vercel.json`: os dois serviços, cabeçalhos e o horário da rodada.
+- `kit/career-ops.mjs`: única porta para o career-ops. Todo acesso novo entra aqui.
 - `mcp/server.mjs`: ferramentas MCP `radar-vagas`, usadas pelo app e por qualquer agente compatível com MCP.
-- `src/radar.mjs`: rodada agendada (varrer, pontuar, notificar).
-- `specs/constituicao.md`: princípios. `specs/NNN-nome/`: `spec.md`, `plan.md`, `tasks.md`, `validation.md`.
+- `kit/daily-scan.mjs`: rodada agendada (varrer, pontuar, notificar).
+- `specs/constitution.md`: princípios. `specs/NNN-nome/`: `spec.md`, `plan.md`, `tasks.md`, `validation.md`.
 - Raiz do career-ops: `CAREER_OPS_HOME` no `.env`. Antes de usar um modo dele, leia o `AGENTS.md` de lá.
 
-## Ao mexer no app
+## Nomes
 
-- Todo texto de fora passa por `esc()` antes de virar HTML; todo link passa por `https()`; todo dado lido passa pelas funções `norm*`.
-- Sem `style=` nem script embutido no HTML: a política de segurança da versão instalável bloqueia.
+- Código e arquivos em inglês. Em português ficam os textos da tela e os testes, os ids e classes do HTML, os campos e caminhos gravados (`cargo`, `vagas/`...) e os nomes das ferramentas MCP: os dois últimos são contrato com dados e apps já instalados.
+- Arquivo e função com uma responsabilidade só. Quem fala com o mundo de fora fica atrás de uma porta do domínio.
+
+## Ao mexer no front
+
+- Texto de fora entra como texto do React. Nada de `dangerouslySetInnerHTML`: a política Trusted Types bloqueia.
+- Sem `style=` nem script embutido. Todo link passa por `safeUrl()`; todo dado lido passa pelas funções `normalize*` de `domain/documents.js`.
 - Alvos de toque de 44 px, foco visível, rótulo em todo campo, contraste AA nos dois temas.
-- Mudou arquivo de `docs/`? Suba `VERSAO` em `docs/sw.js`.
+
+## Ao mexer no back
+
+- Rota nova exige login por padrão. Receba o `CurrentUser` no controlador e use só o id dele em toda consulta.
+- Dado pessoal novo é gravado pelo `Encryptor`. Nunca registre conteúdo em log.
+- Mudança no banco é um arquivo novo em `db/migration`; não edite os antigos depois do primeiro deploy.
+- Erro esperado é `ApiException` com um código; o texto do código fica em `frontend/src/application/errors.js`.
 
 ## Fluxo SDD
 
@@ -35,10 +50,12 @@ Mudança de comportamento segue: `/sdd-spec` → `/sdd-plan` → `/sdd-implement
 |---|---|---|
 | `explorer` | lê código e career-ops, devolve achados com arquivo:linha | editar |
 | `implementer` | uma tarefa do `tasks.md`, teste primeiro | mudar a spec |
-| `tester` | casos de borda e testes por requisito | mexer em `src/` ou `docs/` |
+| `tester` | casos de borda e testes por requisito | mexer no código que está testando |
 | `validator` | confere requisito a requisito, com evidência | corrigir |
 
 ## Comandos
 
-- `npm test` (com `CAREER_OPS_HOME` definido roda também a integração real)
-- `npm run doctor`, `npm run rodada`, `npm run exportar -- vagas.json`, `npm run artefato`
+- `npm test`: kit (com `CAREER_OPS_HOME`, inclui a integração real)
+- `cd frontend && npm run lint && npm run build && npm run test:ui`
+- `cd backend && mvn verify` (precisa do `docker compose up -d`)
+- `cd frontend && npm run build:claude`: versão para o Claude em `dist/claude`

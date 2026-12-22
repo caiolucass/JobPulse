@@ -7,3 +7,6 @@ dados/
 .radar/
 diagnostico.json
 *.log
+target/
+test-results/
+playwright-report/

@@ -1,0 +1,59 @@
+package br.com.radar.identity.web;
+
+import br.com.radar.assistant.application.AssistantService;
+import br.com.radar.identity.application.AccountService;
+import br.com.radar.identity.domain.User;
+import br.com.radar.identity.infrastructure.AuthenticatedUser;
+import br.com.radar.identity.infrastructure.IdentityProperties;
+import br.com.radar.notification.domain.EmailSender;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/** O que o app precisa saber ao abrir: quem entrou e o que este servidor oferece. */
+@RestController
+class MeController {
+
+    record Providers(boolean google, boolean linkedin) {}
+
+    record Profile(String email, String name) {}
+
+    record Features(boolean email, String assistantModel) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Response(Providers providers, Profile user, Boolean digestActive, Features features) {
+
+        static Response visitor(Providers providers) {
+            return new Response(providers, null, null, null);
+        }
+    }
+
+    private final AccountService accounts;
+    private final IdentityProperties identity;
+    private final EmailSender emailSender;
+    private final AssistantService assistant;
+
+    MeController(AccountService accounts, IdentityProperties identity, EmailSender emailSender, AssistantService assistant) {
+        this.accounts = accounts;
+        this.identity = identity;
+        this.emailSender = emailSender;
+        this.assistant = assistant;
+    }
+
+    @GetMapping("/api/me")
+    Response me(@AuthenticationPrincipal AuthenticatedUser session) {
+        var providers = new Providers(identity.isConfigured("google"), identity.isConfigured("linkedin"));
+        if (session == null) {
+            return Response.visitor(providers);
+        }
+        return accounts.findActive(session.accountId(), session.signedInAt())
+                .map(user -> signedIn(providers, session, user))
+                .orElseGet(() -> Response.visitor(providers));
+    }
+
+    private Response signedIn(Providers providers, AuthenticatedUser session, User user) {
+        var features = new Features(emailSender.isConfigured(), assistant.model().orElse(null));
+        return new Response(providers, new Profile(user.email(), session.displayName()), user.digest().active(), features);
+    }
+}
