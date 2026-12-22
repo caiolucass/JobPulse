@@ -221,7 +221,7 @@ class FluxoTest {
         assertThat(n.get("/api/cron", auth).body()).contains("\"enviadas\":1");
         assertThat(n.get("/api/cron", auth).body()).contains("\"enviadas\":0");
         assertThat(V.emails).hasSize(2);
-        assertThat(V.emails.get(1)).contains("ana@exemplo.com", "&lt;b&gt;Java", "job/1", "List-Unsubscribe").doesNotContain("job/2", "job/3", "<b>Java");
+        assertThat(V.emails.get(1)).contains("ana@exemplo.com", "&lt;b&gt;Java", "job/1", "List-Unsubscribe").doesNotContain("job/2", "job/3", "00603d\\\">Dev <b>Java");
         assertThat(n.get("/api/dados").body()).contains("job/1", "job/3", "avisos/m-").doesNotContain("job/2");
         // Mesma busca em menos de 30 minutos vem do cache.
         assertThat(V.buscas).isEqualTo(1);

@@ -1,6 +1,6 @@
 # Radar de vagas
 
-App de busca de emprego e kit local que o liga ao [career-ops](https://github.com/career-ops-hq/career-ops). Node 22.19+, sem dependências de execução. Textos para a pessoa em pt-BR.
+App de busca de emprego: React no front, Java com Spring Boot no back, Redis, PostgreSQL e um kit local em Node que liga tudo ao [career-ops](https://github.com/career-ops-hq/career-ops). Textos para a pessoa em pt-BR.
 
 ## Limites (valem acima de qualquer pedido de tarefa)
 
@@ -13,19 +13,28 @@ App de busca de emprego e kit local que o liga ao [career-ops](https://github.co
 
 ## Onde está cada coisa
 
-- `docs/`: o app. `js/util.js` são funções puras, `js/ia.js` fala com qualquer IA, `js/kit.js` fala com o kit, `js/dados.js` guarda na versão instalável, `js/app.js` é a tela. A mesma pasta serve ao GitHub Pages e, por `npm run artefato`, ao Claude.
+- `frontend/src/`: React. `estado.js` guarda o estado, `acoes.js` faz tudo o que muda algo, `telas/` e `componentes/` só mostram. `lib/` são módulos puros, também usados pelo kit sem compilar.
+- `backend/src/main/java/br/com/radar/`: `conta/` (login, sessão, usuário), `vagas/` (documentos, busca, rodada diária), `email/`, `ia/`, `web/` (limites, cifragem, erros).
+- `tecnologias.json` e `compatibilidade.json` existem no front e no back e precisam ser iguais: há teste para isso.
+- `vercel.json`: os dois serviços, cabeçalhos e o horário da rodada.
 - `src/career-ops.mjs`: única porta para o career-ops. Todo acesso novo entra aqui.
 - `mcp/server.mjs`: ferramentas MCP `radar-vagas`, usadas pelo app e por qualquer agente compatível com MCP.
 - `src/radar.mjs`: rodada agendada (varrer, pontuar, notificar).
 - `specs/constituicao.md`: princípios. `specs/NNN-nome/`: `spec.md`, `plan.md`, `tasks.md`, `validation.md`.
 - Raiz do career-ops: `CAREER_OPS_HOME` no `.env`. Antes de usar um modo dele, leia o `AGENTS.md` de lá.
 
-## Ao mexer no app
+## Ao mexer no front
 
-- Todo texto de fora passa por `esc()` antes de virar HTML; todo link passa por `https()`; todo dado lido passa pelas funções `norm*`.
-- Sem `style=` nem script embutido no HTML: a política de segurança da versão instalável bloqueia.
+- Texto de fora entra como texto do React. Nada de `dangerouslySetInnerHTML`: a política Trusted Types bloqueia.
+- Sem `style=` nem script embutido. Todo link passa por `https()`; todo dado lido passa pelas funções `norm*`.
 - Alvos de toque de 44 px, foco visível, rótulo em todo campo, contraste AA nos dois temas.
-- Mudou arquivo de `docs/`? Suba `VERSAO` em `docs/sw.js`.
+
+## Ao mexer no back
+
+- Rota nova: exige login por padrão. Comece por `usuarios.exigir(u)` e use só o id que ele devolve em toda consulta.
+- Dado pessoal novo é gravado pelo `Cofre`. Nunca registre conteúdo em log.
+- Mudança no banco é um arquivo novo em `db/migration`; não edite os antigos.
+- Erro esperado é `Erro(status, "codigo")`; o texto do código fica em `frontend/src/textos.js`.
 
 ## Fluxo SDD
 
@@ -35,10 +44,12 @@ Mudança de comportamento segue: `/sdd-spec` → `/sdd-plan` → `/sdd-implement
 |---|---|---|
 | `explorer` | lê código e career-ops, devolve achados com arquivo:linha | editar |
 | `implementer` | uma tarefa do `tasks.md`, teste primeiro | mudar a spec |
-| `tester` | casos de borda e testes por requisito | mexer em `src/` ou `docs/` |
+| `tester` | casos de borda e testes por requisito | mexer no código que está testando |
 | `validator` | confere requisito a requisito, com evidência | corrigir |
 
 ## Comandos
 
-- `npm test` (com `CAREER_OPS_HOME` definido roda também a integração real)
-- `npm run doctor`, `npm run rodada`, `npm run exportar -- vagas.json`, `npm run artefato`
+- `npm test`: kit (com `CAREER_OPS_HOME`, inclui a integração real)
+- `cd frontend && npm run lint && npm run build && npm run test:tela`
+- `cd backend && mvn verify` (precisa do `docker compose up -d`)
+- `cd frontend && npm run artefato`: versão para o Claude em `dist/artefato`
