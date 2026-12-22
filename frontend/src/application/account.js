@@ -95,6 +95,40 @@ export async function openDatabase() {
 /* ---------- ações ---------- */
 export const syncAccount = () => whileBusy(PLACE, () => runtime.database.sync());
 
+/* ---------- quem pode entrar (só o dono) ---------- */
+export async function loadAllowedEmails() {
+  try {
+    setState({ allowedEmails: await requestApi('account/allowed-emails') });
+  } catch (error) {
+    showError('access', describeError(error, SERVER_DOWN));
+  }
+}
+
+export async function addAllowedEmail(email) {
+  try {
+    const entry = await requestApi('account/allowed-emails', { method: 'POST', body: { email } });
+    setState((state) => ({ allowedEmails: [...(state.allowedEmails || []), entry] }));
+    toast('E-mail liberado. A pessoa já pode entrar.');
+    return true;
+  } catch (error) {
+    showError('access', describeError(error, SERVER_DOWN));
+    return false;
+  }
+}
+
+export async function removeAllowedEmail(email) {
+  const warning =
+    'A pessoa perde o acesso na hora, inclusive se estiver com o app aberto. As vagas e os textos dela continuam guardados.';
+  if (!(await confirm('Remover este e-mail?', warning, 'Remover'))) return;
+  try {
+    await requestApi('account/allowed-emails/' + encodeURIComponent(email), { method: 'DELETE' });
+    setState((state) => ({ allowedEmails: (state.allowedEmails || []).filter((entry) => entry.email !== email) }));
+    toast('E-mail removido da lista.');
+  } catch (error) {
+    showError('access', describeError(error, SERVER_DOWN));
+  }
+}
+
 export async function loadSignIns() {
   try {
     setState({ signIns: await requestApi('account/sign-ins') });

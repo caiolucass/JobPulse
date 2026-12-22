@@ -5,6 +5,7 @@ import { InstallSteps } from '../components/InstallButton.jsx';
 import { FilePicker } from '../components/FilePicker.jsx';
 import { Message, Panel } from '../components/basics.jsx';
 import { AccessibilityPanel } from './settings/AccessibilityPanel.jsx';
+import { AccessPanel } from './settings/AccessPanel.jsx';
 import { AccountPanel } from './settings/AccountPanel.jsx';
 import { AiPanel } from './settings/AiPanel.jsx';
 import { CareerOpsPanel } from './settings/CareerOpsPanel.jsx';
@@ -77,9 +78,10 @@ function DataPanel() {
   );
 }
 
-const getSections = (isSignedIn) =>
+const getSections = (isSignedIn, isOwner) =>
   [
     isSignedIn && ['conta', 'Conta'],
+    isOwner && ['acesso', 'Quem pode entrar'],
     isSignedIn && ['notificacoes', 'Avisos'],
     ['inst', 'Instalar'],
     ['ia', 'Inteligência artificial'],
@@ -96,9 +98,10 @@ export function SettingsPage() {
       <h1 id="h-ajustes" tabIndex={-1}>
         Ajustes
       </h1>
-      <SectionIndex sections={getSections(!!account?.user)} />
+      <SectionIndex sections={getSections(!!account?.user, !!account?.user?.owner)} />
       <div className="pagina">
         <AccountPanel />
+        <AccessPanel />
         <NotificationsPanel />
         <InstallationPanel />
         <AiPanel />
