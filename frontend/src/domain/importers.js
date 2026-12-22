@@ -90,6 +90,8 @@ export function parseLinkedinAlert(email) {
 const POSTED =
   /(?:^|·\s*)(?:anunciada |republicada |publicada |reposted |posted )?(?:há )?\d+ (?:minutos?|horas?|dias?|semanas?|m[eê]s(?:es)?|minutes?|hours?|days?|weeks?|months?)(?: ago)?\b/i;
 const DESCRIPTION_START = /^(sobre a vaga|about the job)$/i;
+/** A página inteira de uma vaga, e não um trecho qualquer. */
+export const isLinkedinPage = (text) => text.split('\n').some((line) => DESCRIPTION_START.test(line.trim()));
 const DESCRIPTION_END =
   /^(definir alerta|set alert|sobre a empresa|about the company|candidatos? também|people also viewed|vagas semelhantes|similar jobs|mais vagas|more jobs|insights? (exclusivos|for)|exibir insights|ver menos|show less|\S* ?exibir menos|procurando talento|looking for talent)/i;
 const PAGE_CONTROL =

@@ -10,6 +10,7 @@ import {
 } from '../domain/importers.js';
 import { STAGES, jobId, isReadableLink } from '../domain/jobs.js';
 import { hash, nowIso, safeUrl } from '../domain/text.js';
+import { readClipboard } from '../infrastructure/clipboard.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { celebrate, confirm, plural, toast } from './feedback.js';
@@ -79,17 +80,15 @@ export async function deleteJob(job) {
 }
 
 /* ---------- formulário ---------- */
-export const openJobForm = (job, mode = 'single') =>
+export const openJobForm = (job) =>
   setState({
     jobForm: {
       id: job?.id || '',
-      mode,
+      mode: 'single',
       alertText: '',
-      pageText: '',
-      pageHtml: '',
       notice: '',
       autofilled: {}, // o que o app preencheu pelo link
-      needsPage: false, // só falta o que está na página do LinkedIn
+      showsPageField: false, // o navegador não deixou ler a área de transferência
       error: null,
       url: job?.url || '',
       logo: '',
@@ -113,41 +112,62 @@ function validate(form) {
     descricao: form.descricao.trim().slice(0, 20000),
   };
   if (!url) throw invalid('Use um link que comece com https://', 'fUrl');
+  if (!job.cargo && needsLinkedinPage(form))
+    throw invalid('Falta trazer a vaga: siga os 3 passos acima.', 'bPreencher');
   if (!job.cargo) throw invalid('Escreva o cargo.', 'fCargo');
   if (!job.empresa) throw invalid('Escreva a empresa.', 'fEmpresa');
   return { url, ...job, ...(form.logo ? { logo: form.logo } : {}) };
 }
 
-/** Lê a página colada e leva ao formulário comum, para a pessoa conferir antes de salvar. */
-function readPage({ url, pageText, pageHtml }) {
-  const job = parseLinkedinPage(pageText);
-  if (!job.descricao) {
-    throw invalid(
-      'Não achei "Sobre a vaga" no texto. Na página da vaga, selecione tudo, copie e cole aqui.',
-      'fPagina',
-    );
-  }
-  const link = normalizeLinkedinUrl(url) || findLinkedinUrl(pageHtml, job.cargo) || url;
-  const missing = [!link && 'o link', !job.cargo && 'o cargo', !job.empresa && 'a empresa'].filter(Boolean);
-  const notice = missing.length
-    ? `Vaga lida. Falta preencher ${missing.join(' e ')}.`
-    : 'Vaga lida. Confira os campos antes de salvar.';
-  const { cargo, empresa, local } = getState().jobForm;
-  const known = { cargo: job.cargo || cargo, empresa: job.empresa || empresa, local: job.local || local };
-  const logo = findCompanyLogo(pageHtml, known.empresa) || getState().jobForm.logo;
-  changeJobForm({ ...job, ...known, logo, url: link, mode: 'single', notice, needsPage: false, error: null });
+const isLinkedinJob = (url) => !!normalizeLinkedinUrl(url) || /^https:\/\/lnkd\.in\//.test(url);
+
+/** O link é do LinkedIn e ainda falta a descrição, que só vem da página copiada pela pessoa. */
+export const needsLinkedinPage = (form) => !form.id && !form.descricao && isLinkedinJob(form.url.trim());
+
+/** Preenche o formulário com a página que a pessoa copiou. Devolve false se o texto não for de uma vaga. */
+export function fillFromCopiedPage(text, html) {
+  const job = parseLinkedinPage(text);
+  if (!job.descricao) return false;
+  const form = getState().jobForm;
+  const known = {
+    cargo: job.cargo || form.cargo,
+    empresa: job.empresa || form.empresa,
+    local: job.local || form.local,
+  };
+  const url = normalizeLinkedinUrl(form.url) || findLinkedinUrl(html, job.cargo) || form.url;
+  const missing = [!url && 'o link', !known.cargo && 'o cargo', !known.empresa && 'a empresa'].filter(Boolean);
+  changeJobForm({
+    ...job,
+    ...known,
+    url,
+    logo: findCompanyLogo(html, known.empresa) || form.logo,
+    mode: 'single',
+    notice: missing.length
+      ? `Vaga lida. Falta preencher ${missing.join(' e ')}.`
+      : 'Vaga lida. Confira os campos antes de salvar.',
+    error: null,
+  });
+  return true;
 }
 
-/** Colou a página inteira: lê na hora. Se não reconhecer, o texto fica no campo para a pessoa ver. */
-export function pastePage(pageText, pageHtml) {
-  changeJobForm({ pageText, pageHtml });
-  if (!parseLinkedinPage(pageText).descricao) return;
-  readPage(getState().jobForm);
+const NOT_A_JOB =
+  'O que está copiado não é a página da vaga. Na página do LinkedIn, aperte Ctrl + A, depois Ctrl + C, e volte aqui.';
+const CLIPBOARD_BLOCKED = 'O navegador não deixou ler o que você copiou. Cole no campo abaixo com Ctrl + V.';
+
+/** Um clique no lugar de colar. Se o navegador não deixar, aparece o campo para colar. */
+export async function fillFromClipboard() {
+  changeJobForm({ error: null });
+  let copied;
+  try {
+    copied = await readClipboard();
+  } catch {
+    return changeJobForm({ showsPageField: true, error: { text: CLIPBOARD_BLOCKED, field: 'fPagina' } });
+  }
+  if (!fillFromCopiedPage(copied.text, copied.html)) changeJobForm({ error: { text: NOT_A_JOB } });
 }
 
 const FOUND = 'Achei a mesma vaga na Gupy e preenchi os campos. Confira antes de salvar.';
-const ONLY_FROM_LINK = 'Preenchi cargo e empresa pelo link. Falta a descrição, que o LinkedIn não deixa apps lerem.';
-const NOTHING_IN_LINK = 'Este link só tem o número da vaga, e o LinkedIn não deixa apps lerem a página.';
+const ONLY_FROM_LINK = 'Preenchi cargo e empresa pelo link. A descrição vem da página da vaga.';
 
 export const findSameJob = ({ cargo, empresa }) =>
   cargo && getState().account?.user
@@ -193,16 +213,15 @@ async function fillFromLinkedin(link, parsed) {
     autofill({ cargo, empresa, local, descricao, logo }, { notice: FOUND });
     return;
   }
-  changeJobForm({ notice: parsed.cargo ? ONLY_FROM_LINK : NOTHING_IN_LINK, needsPage: true });
+  changeJobForm({ notice: parsed.cargo ? ONLY_FROM_LINK : '' });
 }
 /** Link colado ou digitado em Adicionar vaga: preenche sozinho o que der. */
 export async function fillFromLink(link) {
-  changeJobForm({ url: link, notice: '', needsPage: false });
+  changeJobForm({ url: link, notice: '', error: null });
   const linkedin = parseLinkedinLink(link);
   if (linkedin) return fillFromLinkedin(link, linkedin);
   if (new URL(safeUrl(link.trim()) || 'https://x').pathname.length > 1) return fillFromPage(link);
 }
-export const askForPage = () => changeJobForm({ mode: 'page', notice: '', needsPage: false, error: null });
 
 async function importAlert(text) {
   const jobs = parseLinkedinAlert(text);
@@ -227,7 +246,7 @@ async function saveSingle(form) {
   return result.last;
 }
 
-const SUBMIT = { single: saveSingle, page: readPage, alert: ({ alertText }) => importAlert(alertText) };
+const SUBMIT = { single: saveSingle, alert: ({ alertText }) => importAlert(alertText) };
 
 /** Devolve a vaga quando uma nova foi salva. */
 export async function submitJobForm() {
@@ -245,6 +264,6 @@ export function receiveSharedJob() {
   if (!shared.has('text') && !shared.has('url')) return;
   const [link = ''] = `${shared.get('url') ?? ''} ${shared.get('text') ?? ''}`.match(/https:\/\/\S+/) ?? [];
   history.replaceState(null, '', location.pathname + '#vagas');
-  const isLinkedin = !!normalizeLinkedinUrl(link) || /^https:\/\/lnkd\.in\//.test(link);
-  openJobForm({ url: normalizeLinkedinUrl(link) || safeUrl(link) }, isLinkedin ? 'page' : 'single');
+  openJobForm();
+  fillFromLink(normalizeLinkedinUrl(link) || safeUrl(link));
 }
