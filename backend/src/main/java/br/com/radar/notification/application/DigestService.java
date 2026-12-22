@@ -20,6 +20,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -39,6 +42,8 @@ public class DigestService {
     private record Subscriber(User user, NotificationChannel channel) {}
 
     private static final Logger log = LoggerFactory.getLogger(DigestService.class);
+    /** Menos que o tamanho do pool do banco, para sobrar conexão a quem está usando o app. */
+    private static final int PARALLEL_USERS = 3;
     private static final Duration LOCK = Duration.ofMinutes(10);
     private static final Duration FIRST_DIGEST_RANGE = Duration.ofDays(2);
 
@@ -60,11 +65,22 @@ public class DigestService {
     }
 
     public Summary sendAll() {
-        Summary total = new Summary(0, 0, 0);
-        for (List<Subscriber> subscriptions : subscriptionsByUser().values()) {
-            total = total.plus(sendOnce(subscriptions));
+        var slots = new Semaphore(PARALLEL_USERS);
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            List<CompletableFuture<Summary>> running = subscriptionsByUser().values().stream()
+                    .map(subscriptions -> CompletableFuture.supplyAsync(() -> sendWithin(slots, subscriptions), executor))
+                    .toList();
+            return running.stream().map(CompletableFuture::join).reduce(new Summary(0, 0, 0), Summary::plus);
         }
-        return total;
+    }
+
+    private Summary sendWithin(Semaphore slots, List<Subscriber> subscriptions) {
+        slots.acquireUninterruptibly();
+        try {
+            return sendOnce(subscriptions);
+        } finally {
+            slots.release();
+        }
     }
 
     private Map<UUID, List<Subscriber>> subscriptionsByUser() {
@@ -83,8 +99,13 @@ public class DigestService {
     private Summary sendOnce(List<Subscriber> subscriptions) {
         UUID userId = subscriptions.getFirst().user().id();
         String lock = "digest:" + userId;
-        if (!locks.acquire(lock, LOCK)) {
-            return new Summary(1, 0, 0);
+        try {
+            if (!locks.acquire(lock, LOCK)) {
+                return new Summary(1, 0, 0);
+            }
+        } catch (RuntimeException e) {
+            logWithoutContent(e);
+            return new Summary(1, 0, 1);
         }
         try {
             Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);

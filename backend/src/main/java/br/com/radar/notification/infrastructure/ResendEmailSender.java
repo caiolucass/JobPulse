@@ -37,7 +37,11 @@ class ResendEmailSender implements EmailSender {
         if (!isConfigured()) {
             throw new EmailDeliveryException(Reason.NOT_CONFIGURED);
         }
-        var response = http.post(URI.create(properties.url()), TIMEOUT, headers(email), body(email));
+        URI service = URI.create(properties.url());
+        // Com a chave de repetição, o Resend não entrega duas vezes.
+        var response = email.idempotencyKey().isPresent()
+                ? http.postIdempotent(service, TIMEOUT, headers(email), body(email))
+                : http.post(service, TIMEOUT, headers(email), body(email));
         if (!response.isSuccess()) {
             // Sem domínio próprio, o Resend responde 403 para destinatário que não seja o dono da conta.
             throw new EmailDeliveryException(response.status() == FORBIDDEN ? Reason.RECIPIENT_REFUSED : Reason.UNAVAILABLE);

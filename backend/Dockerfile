@@ -1,4 +1,4 @@
-FROM maven:3.10.2-eclipse-temurin-27 AS montar
+FROM maven:3.9-eclipse-temurin-25 AS montar
 WORKDIR /app
 COPY pom.xml .
 RUN mvn -q -B dependency:go-offline

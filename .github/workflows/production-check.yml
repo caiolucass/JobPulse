@@ -21,4 +21,5 @@ jobs:
           grep -qi '^content-security-policy:' headers && grep -qi '^strict-transport-security:' headers
           for i in 1 2 3 4; do curl -fsS --max-time 60 "$SITE/api/me" | tee me && break; sleep 5; done
           grep -q '"providers"' me
+          curl -fsS --max-time 60 "$SITE/api/health"
           test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$SITE/api/documents")" = 401
