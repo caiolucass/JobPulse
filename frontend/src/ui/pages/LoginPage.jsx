@@ -1,6 +1,8 @@
 import { useStore } from '../../application/store.js';
 import { CookieNotice } from '../components/CookieNotice.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { Radar } from '../components/Radar.jsx';
+import { Entrance } from '../components/motion.jsx';
 
 const EXPIRED = 'Sua sessão acabou. Entre de novo; o que você mudou continua neste aparelho.';
 const NOT_CONFIGURED = 'O login ainda não foi configurado no servidor. O passo a passo está no README do projeto.';
@@ -44,20 +46,25 @@ export function LoginPage() {
   const notice = signInNotice || (account?.expired && EXPIRED);
   return (
     <main id="conteudo" className="porta" tabIndex={-1}>
-      <p className="marca">
-        <Icon name="vagas" />
-        JobPulse
-      </p>
-      <h1>Entre para ver suas vagas</h1>
-      <p>
-        Use a mesma conta no celular e no computador. Só e-mails liberados por quem administra o app conseguem entrar.
-      </p>
-      {notice && <Problem>{notice}</Problem>}
-      {account?.providers ? <Providers providers={account.providers} /> : <ServerUnreachable />}
-      <p className="s">
-        Não pedimos nem guardamos senha. Do Google ou do LinkedIn, recebemos só seu nome e seu e-mail.
-      </p>
-      <CookieNotice />
+      <div className="porta-arte">
+        <p className="marca">
+          <Icon name="vagas" />
+          JobPulse
+        </p>
+        <Radar blips={5} />
+      </div>
+      <Entrance className="porta-cartao">
+        <h1>Entre para ver suas vagas</h1>
+        <p>
+          Use a mesma conta no celular e no computador. Só e-mails liberados por quem administra o app conseguem entrar.
+        </p>
+        {notice && <Problem>{notice}</Problem>}
+        {account?.providers ? <Providers providers={account.providers} /> : <ServerUnreachable />}
+        <p className="s">
+          Não pedimos nem guardamos senha. Do Google ou do LinkedIn, recebemos só seu nome e seu e-mail.
+        </p>
+        <CookieNotice />
+      </Entrance>
     </main>
   );
 }

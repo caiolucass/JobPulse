@@ -1,18 +1,23 @@
 import { analyzeJob } from '../../../application/assistant.js';
 import { Heading, ScreenReaderText } from '../../components/basics.jsx';
+import { Ring } from '../../components/motion.jsx';
 import { formatScore } from '../../formatting.js';
 import { AiButton, AiRequirements } from './AiRequirements.jsx';
 
 const GOOD_SCORE = 4;
+const MAX_SCORE = 5;
 const SHORT_DESCRIPTION = 500;
 const LABELS = { first: 'Analisar vaga', again: 'Analisar de novo', running: 'Analisando…' };
 const STATUS = { atende: 'Atende', parcial: 'Parcial', falta: 'Falta' };
 
 const Score = ({ analysis }) => (
   <div className={'nota' + (analysis.nota < GOOD_SCORE ? ' baixa' : '')}>
-    <b>
-      {formatScore(analysis.nota)}
-      <ScreenReaderText> de 5</ScreenReaderText>
+    <b className="medidor">
+      <Ring fraction={analysis.nota / MAX_SCORE} />
+      <span>
+        {formatScore(analysis.nota)}
+        <ScreenReaderText> de 5</ScreenReaderText>
+      </span>
     </b>
     <p>{analysis.resumo}</p>
   </div>

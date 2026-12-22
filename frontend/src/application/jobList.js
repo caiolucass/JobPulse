@@ -38,6 +38,9 @@ export function getVisibleJobs() {
     .sort(order === 'data' ? byDate : byMatch);
 }
 
+export const countMatches = () =>
+  getState().jobs.filter((job) => job.status !== 'arquivada' && getMatch(job).isMatch).length;
+
 export const getResumesOf = (jobId) =>
   getState()
     .resumes.filter((resume) => resume.vagaId === jobId)

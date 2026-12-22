@@ -4,7 +4,12 @@ import { deviceStorage } from './browserStorage.js';
 
 export const COOKIE_NAME = 'radar-preferencias';
 const ONE_YEAR = 365 * 24 * 60 * 60;
-const FIELDS = { theme: ['', 'claro', 'escuro', 'contraste'], textSize: ['', 'g', 'gg'], noticeSeen: ['', '1'] };
+const FIELDS = {
+  theme: ['', 'claro', 'escuro', 'contraste'],
+  textSize: ['', 'g', 'gg'],
+  motion: ['', 'menos'],
+  noticeSeen: ['', '1'],
+};
 
 const isInClaude = () => !!window.claude?.use;
 

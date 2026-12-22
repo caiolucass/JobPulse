@@ -1,10 +1,10 @@
-// Cores, tamanho do texto e ícone do app instalado.
+// Cores, tamanho do texto, movimento e ícone do app instalado.
 import { writePreferences } from '../infrastructure/preferences.js';
 import { getState, setState } from './store.js';
 
 export function applyPreferences() {
-  const { theme, textSize } = getState().preferences;
-  Object.assign(document.documentElement.dataset, { tema: theme, texto: textSize });
+  const { theme, textSize, motion } = getState().preferences;
+  Object.assign(document.documentElement.dataset, { tema: theme, texto: textSize, movimento: motion });
 }
 
 export function changePreference(field, value) {

@@ -12,7 +12,7 @@ import { showError, showMessage, toast } from './feedback.js';
 import { getResumesOf } from './jobList.js';
 import { createAlert, updateJob } from './jobs.js';
 import { documentAt, runtime } from './runtime.js';
-import { getState, setEntry } from './store.js';
+import { getState, setEntry, setState } from './store.js';
 
 const GOOD_SCORE = 4;
 const MAX_CLAIMS = 20;
@@ -90,6 +90,12 @@ export const writeResume = (job) =>
     if (['nova', 'analisada'].includes(job.status)) await updateJob(job, { status: 'curriculo' });
     await createAlert('cv', `${job.cargo} · ${job.empresa}`, job.id);
   });
+
+/** Vaga recém-salva: abre na aba do currículo e já começa a escrever, se houver IA e currículo base. */
+export function openResumeOf(job) {
+  setState({ selectedJobId: job.id, tab: 'resume' });
+  if (getState().profile?.cv && getAi()) return writeResume(job);
+}
 
 export const stopWriting = (job) => abortControllers.get(job.id)?.abort();
 

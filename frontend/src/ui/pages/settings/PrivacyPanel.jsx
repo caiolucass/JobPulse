@@ -18,7 +18,7 @@ const STORED = [
   {
     name: 'Preferências',
     detail: 'radar-preferencias',
-    purpose: 'Lembra tema, tamanho do texto e se você já viu o aviso de cookies.',
+    purpose: 'Lembra tema, tamanho do texto, animações e se você já viu o aviso de cookies.',
     duration: '1 ano',
   },
 ];

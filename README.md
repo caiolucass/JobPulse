@@ -4,7 +4,7 @@
 
 Reúne vagas, mostra o quanto cada uma combina com o seu currículo, gera um currículo em PDF por vaga, prepara a candidatura e avisa por notificação e e-mail. O envio é sempre seu.
 
-React 19 (PWA) · Java 21 com Spring Boot 4 · Redis · PostgreSQL · kit Node para o [career-ops](https://github.com/career-ops-hq/career-ops)
+React 19 com [Motion](https://motion.dev) (PWA) · Java 21 com Spring Boot 4 · Redis · PostgreSQL · kit Node para o [career-ops](https://github.com/career-ops-hq/career-ops)
 
 ## Rodar no computador
 
@@ -26,13 +26,13 @@ Para entrar, crie um cliente OAuth no Google com o retorno `http://localhost:517
 
 ## Publicar
 
-Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
+Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend. Em produção: [jobpulse-caio.vercel.app](https://jobpulse-caio.vercel.app), com entrada só para e-mails liberados.
 
 1. Importe o repositório em [vercel.com/new](https://vercel.com/new). Em Build and Deployment, o Framework Preset deve ser **Services** e a Root Directory, vazia: com outra opção, só o site sobe, sem login. Anote o endereço.
-2. Em Storage, crie um **Neon** e um **Upstash for Redis** na mesma região e conecte ao projeto. As variáveis deles entram sozinhas.
-3. No [Google Cloud](https://console.cloud.google.com), crie um cliente OAuth do tipo Aplicativo da Web com o retorno `https://SEU-ENDERECO/api/callback/google`. LinkedIn é opcional: [crie um app](https://www.linkedin.com/developers/apps) com OpenID Connect e o retorno `https://SEU-ENDERECO/api/callback/linkedin`.
-4. No [Resend](https://resend.com), crie a conta com o e-mail que vai receber as vagas (sem domínio próprio, ele só entrega para esse) e gere uma chave.
-5. Em Settings → Environment Variables, ambiente Production, preencha e faça Redeploy:
+2. No Marketplace da Vercel, instale o [Neon](https://vercel.com/marketplace/neon) e o [Upstash for Redis](https://vercel.com/marketplace/upstash) no plano Free, na região `iad1`, e conecte ao projeto só em Production. As variáveis deles entram sozinhas.
+3. No [Google Cloud](https://console.cloud.google.com), crie um cliente OAuth do tipo Aplicativo da Web com o retorno `https://SEU-ENDERECO/api/callback/google`. Enquanto ele estiver em teste, inclua seu e-mail em Público-alvo → Usuários de teste. LinkedIn é opcional: [crie um app](https://www.linkedin.com/developers/apps) com OpenID Connect e o retorno `https://SEU-ENDERECO/api/callback/linkedin`.
+4. No [Resend](https://resend.com), crie a conta com o e-mail que vai receber as vagas (sem domínio próprio, ele só entrega para esse) e gere uma chave com permissão Sending access. A instalação pelo Marketplace da Vercel exige domínio.
+5. Em Settings → Environment Variables, preencha só em Production, com chaves e segredos no tipo **Secret**, e faça Redeploy:
 
 | Variável | Valor |
 |---|---|
@@ -47,7 +47,7 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 | `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
 | `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
 
-Para conferir, abra `https://SEU-ENDERECO/api/me`: deve aparecer `"google":true`.
+Para conferir, abra `/api/health` (banco e Redis em `true`) e `/api/me` (`"google":true`).
 
 ### Em servidor próprio
 
@@ -60,10 +60,21 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 ## Instalar e receber avisos
 
-- **Computador e Android (Chrome, Edge):** Ajustes → Instalar.
+- **Computador (Chrome, Edge):** botão Instalar no menu, ou o ícone de instalar na barra de endereço.
+- **Android (Chrome):** botão Instalar no topo, ou menu ⋮ → Instalar app.
 - **iPhone e iPad (Safari):** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
 
 Depois, ligue em Ajustes → Avisos de vagas compatíveis, em cada aparelho.
+
+## Vagas do LinkedIn
+
+O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.
+
+- **Computador:** abra a vaga, copie a página toda e cole em Adicionar → Vaga do LinkedIn. O app separa cargo, empresa, local e descrição.
+- **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
+- **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
+
+Em **Salvar e gerar currículo**, a IA escreve um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF.
 
 ## Kit do career-ops
 
@@ -73,4 +84,4 @@ Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `
 
 [Segurança e privacidade](SECURITY.md) · [Arquitetura e regras do projeto](AGENTS.md) · [Especificações](specs/)
 
-Terceiros: PDF.js (Apache 2.0) e [Schibsted Grotesk](frontend/src/ui/fonts/LICENSE-schibsted.txt) (OFL).
+Terceiros: PDF.js (Apache 2.0), Motion (MIT) e [Schibsted Grotesk](frontend/src/ui/fonts/LICENSE-schibsted.txt) (OFL).

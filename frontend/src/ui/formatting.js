@@ -35,3 +35,10 @@ export function formatDateTime(text) {
 
 export const formatScore = (score) => score.toFixed(1).replace('.', ',');
 export const joinParts = (...parts) => parts.filter(Boolean).join(' · ');
+
+/** "Boa tarde, Caio"; sem conta, só o cumprimento. */
+export function formatGreeting(fullName = '', hour = new Date().getHours()) {
+  const greeting = hour >= 5 && hour < 12 ? 'Bom dia' : hour >= 12 && hour < 18 ? 'Boa tarde' : 'Boa noite';
+  const [firstName] = fullName.trim().split(/\s+/);
+  return firstName ? `${greeting}, ${firstName}` : greeting;
+}

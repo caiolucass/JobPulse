@@ -1,13 +1,14 @@
 import { markAllAsRead, markAsRead } from '../../application/alerts.js';
 import { guarded } from '../../application/feedback.js';
 import { useStore } from '../../application/store.js';
+import { ListItem } from '../components/motion.jsx';
 import { ScreenReaderText } from '../components/basics.jsx';
 import { formatDateTime } from '../formatting.js';
 
 const MAX_ALERTS = 100;
 
-const Alert = ({ alert, hasJob }) => (
-  <li className={'recado-aviso' + (alert.lido ? '' : ' novo')}>
+const Alert = ({ alert, hasJob, index }) => (
+  <ListItem index={index} className={'recado-aviso' + (alert.lido ? '' : ' novo')}>
     <div>
       <strong>{alert.tipo === 'cv' ? 'Novo currículo' : 'Possível match'}</strong>
       {!alert.lido && <ScreenReaderText>, não lido</ScreenReaderText>}
@@ -19,7 +20,7 @@ const Alert = ({ alert, hasJob }) => (
         Ver vaga<ScreenReaderText>: {alert.texto}</ScreenReaderText>
       </a>
     )}
-  </li>
+  </ListItem>
 );
 
 const NoAlerts = () => (
@@ -46,8 +47,8 @@ export function AlertsPage() {
         {alerts.some((alert) => !alert.lido) && <button onClick={readAll}>Marcar todos como lidos</button>}
       </div>
       <ul id="avisos" className="cartoes">
-        {newest.map((alert) => (
-          <Alert key={alert.id} alert={alert} hasJob={jobIds.has(alert.vagaId)} />
+        {newest.map((alert, index) => (
+          <Alert key={alert.id} index={index} alert={alert} hasJob={jobIds.has(alert.vagaId)} />
         ))}
         {!newest.length && loaded.avisos && <NoAlerts />}
       </ul>
