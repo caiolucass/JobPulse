@@ -51,6 +51,12 @@ const SHAPES = {
       <path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor" />
     </>
   ),
+  signOut: (
+    <>
+      <path d="M14 4H5v16h9" />
+      <path d="M10 12h10M16.5 8.5L20 12l-3.5 3.5" />
+    </>
+  ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
 };
 

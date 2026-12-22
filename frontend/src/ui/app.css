@@ -402,6 +402,11 @@ input[type='checkbox'] {
   cursor: pointer;
   font-weight: 600;
 }
+@media (max-width: 899px) {
+  .sair {
+    display: none;
+  }
+}
 /* celular: barra de abas embaixo */
 @media (max-width: 899px) {
   .barra {
@@ -587,7 +592,8 @@ input[type='checkbox'] {
   }
 }
 @media (min-width: 900px) and (max-width: 1080px) {
-  .instalar {
+  .instalar,
+  .sair {
     flex-direction: column;
     gap: 3px;
     padding: 8px 2px;

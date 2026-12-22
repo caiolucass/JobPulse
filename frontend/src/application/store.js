@@ -48,6 +48,7 @@ let state = {
   account: null, // resposta de /api/me; .expired quando a sessão acabou
   mustSignIn: false,
   signInNotice: '',
+  signedOut: '', // por que a pessoa acabou de sair: 'conta', 'todos' ou 'apagada'
   signIns: null,
   hasDeviceData: false,
   aiModels: { url: '', models: [] }, // modelos que o serviço listou, e de qual endereço vieram

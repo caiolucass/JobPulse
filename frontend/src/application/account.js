@@ -5,7 +5,7 @@ import { deviceStorage } from '../infrastructure/browserStorage.js';
 import { openLocalDatabase } from '../infrastructure/localDatabase.js';
 import { describeError } from './errors.js';
 import { confirm, plural, showError, showMessage, toast, whileBusy } from './feedback.js';
-import { hasJustSignedIn } from './navigation.js';
+import { hasJustSignedIn, signOutRoute } from './navigation.js';
 import { turnPushOff } from './notifications.js';
 import { documentAt, runtime } from './runtime.js';
 import { getState, setState } from './store.js';
@@ -27,8 +27,8 @@ function recall() {
     return null;
   }
 }
-function reload() {
-  history.replaceState(null, '', '#ajustes');
+function reload(route = '#ajustes') {
+  history.replaceState(null, '', route);
   location.reload();
 }
 
@@ -125,21 +125,21 @@ export async function importDeviceData() {
   );
 }
 
-async function forgetDevice() {
+async function forgetDevice(reason) {
   await turnPushOff().catch(() => {});
   await runtime.database.forget();
   deviceStorage.set(STORAGE_KEY, '');
-  reload();
+  reload(signOutRoute(reason));
 }
 
 /** Só esquece o aparelho se o servidor confirmar. */
-async function leave(request) {
+async function leave(reason, request) {
   try {
     await request();
   } catch (error) {
     return showError(PLACE, describeError(error, SERVER_DOWN));
   }
-  await forgetDevice();
+  await forgetDevice(reason);
 }
 
 async function acceptsLosingPending() {
@@ -150,22 +150,23 @@ async function acceptsLosingPending() {
   return confirm('Sair sem sincronizar?', `${changes} para a conta e ${lost}.`, 'Sair mesmo assim');
 }
 
-export async function signOut() {
-  await runtime.database.sync();
-  if (await acceptsLosingPending()) await leave(() => post('logout'));
-}
+export const signOut = () =>
+  whileBusy('signOut', async () => {
+    await runtime.database.sync();
+    if (await acceptsLosingPending()) await leave('conta', () => post('logout'));
+  });
 
 export async function signOutEverywhere() {
   const warning =
     'Todas as sessões abertas acabam agora, inclusive esta. Use se perdeu um aparelho ou não reconhece um acesso.';
   if (!(await confirm('Sair de todos os aparelhos?', warning, 'Sair de todos'))) return;
   await runtime.database.sync();
-  if (await acceptsLosingPending()) await leave(() => post('account/sign-out-everywhere'));
+  if (await acceptsLosingPending()) await leave('todos', () => post('account/sign-out-everywhere'));
 }
 
 export async function deleteAccount() {
   const warning =
     'Vagas, currículos, textos e avisos serão apagados do servidor e deste aparelho. Não dá para desfazer. Se quiser guardar, cancele e baixe uma cópia antes.';
   if (!(await confirm('Apagar sua conta?', warning, 'Apagar tudo'))) return;
-  await leave(() => requestApi('account', { method: 'DELETE' }));
+  await leave('apagada', () => requestApi('account', { method: 'DELETE' }));
 }
