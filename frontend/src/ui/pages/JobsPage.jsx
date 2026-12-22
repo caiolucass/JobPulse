@@ -1,23 +1,27 @@
 import { canDiscover, discoverJobs } from '../../application/discovery.js';
 import { plural } from '../../application/feedback.js';
-import { getScore, getVisibleJobs } from '../../application/jobList.js';
+import { countMatches, getScore, getVisibleJobs } from '../../application/jobList.js';
 import { openJobForm } from '../../application/jobs.js';
 import { setState, useStore } from '../../application/store.js';
 import { STAGES } from '../../domain/jobs.js';
 import { Icon } from '../components/Icon.jsx';
+import { ListItem, Ring } from '../components/motion.jsx';
+import { Radar } from '../components/Radar.jsx';
 import { Message } from '../components/basics.jsx';
-import { formatAge, formatScore, joinParts } from '../formatting.js';
+import { formatAge, formatGreeting, formatScore, joinParts } from '../formatting.js';
 import { JobDetails } from './JobDetails.jsx';
 import { SetupGuide } from './SetupGuide.jsx';
 
 const GOOD_SCORE = 4;
+const MAX_SCORE = 5;
 
-function JobCard({ job, match, isCurrent }) {
+function JobCard({ job, match, isCurrent, index }) {
   const score = getScore(job);
   const hasScore = score != null;
   const stands = hasScore ? score >= GOOD_SCORE : match.isMatch;
+  const fraction = hasScore ? score / MAX_SCORE : match.common.length / (match.all.length || 1);
   return (
-    <li>
+    <ListItem index={index}>
       <a className="cartao" id={'l-' + job.id} href={'#vaga-' + job.id} aria-current={isCurrent || undefined}>
         <span className="tx">
           <strong>{job.cargo}</strong>
@@ -25,11 +29,14 @@ function JobCard({ job, match, isCurrent }) {
           <span className="s">{joinParts(job.local, job.fonte, formatAge(job.publicada))}</span>
         </span>
         <span className={'selo' + (stands ? ' m' : '')}>
-          <b>{hasScore ? formatScore(score) : match.common.length}</b>
-          <span>{hasScore ? 'nota de 5' : 'em comum'}</span>
+          <b className="medidor">
+            <Ring fraction={fraction} />
+            <span>{hasScore ? formatScore(score) : match.common.length}</span>
+          </b>
+          <span className="unidade">{hasScore ? 'nota de 5' : 'em comum'}</span>
         </span>
       </a>
-    </li>
+    </ListItem>
   );
 }
 
@@ -55,14 +62,15 @@ const LoadingCards = () => (
 );
 
 function JobList() {
-  const { jobs, loaded, selectedJobId } = useStore();
+  const { jobs, loaded, busy, selectedJobId } = useStore();
+  const isWaiting = !loaded.vagas || !!busy.discovery;
   const visible = getVisibleJobs();
   return (
     <ul id="lista" className="cartoes">
-      {visible.map(({ job, match }) => (
-        <JobCard key={job.id} job={job} match={match} isCurrent={selectedJobId === job.id} />
+      {visible.map(({ job, match }, index) => (
+        <JobCard key={job.id} index={index} job={job} match={match} isCurrent={selectedJobId === job.id} />
       ))}
-      {!loaded.vagas && !jobs.length && <LoadingCards />}
+      {isWaiting && !jobs.length && <LoadingCards />}
       {!visible.length && jobs.length > 0 && <NothingFound />}
     </ul>
   );
@@ -86,25 +94,49 @@ function StageFilter() {
   );
 }
 
-function Toolbar() {
+function describeMatches(jobs) {
+  if (!jobs.length) return 'As vagas que combinam com você aparecem aqui.';
+  const total = countMatches();
+  if (!total) return 'Nenhuma vaga combina com o seu perfil por enquanto.';
+  return plural(total, 'vaga combina com o seu perfil.', 'vagas combinam com o seu perfil.');
+}
+
+function Actions() {
   const { busy } = useStore();
   const showDiscover = canDiscover();
+  const isSearching = !!busy.discovery;
   return (
-    <div className="cab">
-      <h1 id="h-vagas" tabIndex={-1}>
-        Vagas
-      </h1>
-      <div className="acoes">
-        {showDiscover && (
-          <button className="p" id="bBuscar" disabled={!!busy.discovery} onClick={discoverJobs}>
-            Buscar novas
-          </button>
-        )}
-        <button id="bNova" className={showDiscover ? '' : 'p'} onClick={() => openJobForm()}>
-          Adicionar
+    <div className="acoes">
+      {showDiscover && (
+        <button className="p" id="bBuscar" disabled={isSearching} onClick={discoverJobs}>
+          <Icon name="search" />
+          {isSearching ? 'Buscando…' : 'Buscar novas'}
         </button>
-      </div>
+      )}
+      <button id="bNova" className={showDiscover ? '' : 'p'} onClick={() => openJobForm()}>
+        Adicionar
+      </button>
     </div>
+  );
+}
+
+function Header() {
+  const { account, jobs, busy } = useStore();
+  return (
+    <header className="destaque">
+      <div className="pilha">
+        <div>
+          <p className="saudacao">{formatGreeting(account?.user?.name)}</p>
+          <h1 id="h-vagas" tabIndex={-1}>
+            Vagas
+          </h1>
+          <p>{describeMatches(jobs)}</p>
+        </div>
+        <Actions />
+        <Message place="discovery" id="msgBusca" />
+      </div>
+      <Radar blips={countMatches()} isSearching={!!busy.discovery} />
+    </header>
   );
 }
 
@@ -159,9 +191,8 @@ export function JobsPage() {
   const hasJobs = useStore().jobs.length > 0;
   return (
     <section id="v-vagas" className={hasJobs ? '' : 'sem-vagas'} aria-labelledby="h-vagas">
+      <Header />
       <div className="lado">
-        <Toolbar />
-        <Message place="discovery" id="msgBusca" />
         <SetupGuide />
         {hasJobs && <Filters />}
         <JobList />

@@ -58,6 +58,31 @@ const ERROR_BY_STATUS = {
   429: 'rate_limited',
 };
 
+const MAX_DETAIL = 300;
+/** Sem saldo, a Anthropic responde 400, e a OpenAI, 429: só o texto diferencia de outras falhas. */
+const NO_CREDIT = /credit balance|insufficient_quota|billing/i;
+
+function parseError(body) {
+  try {
+    return JSON.parse(body)?.error;
+  } catch {
+    return undefined; // página de erro de um proxy, por exemplo
+  }
+}
+
+/** Código da falha e o que o serviço explicou, para a pessoa saber o que fazer. */
+async function readFailure(response) {
+  const body = await Promise.resolve(response.text?.()).catch(() => '');
+  const error = parseError(body);
+  const detail = String(error?.message ?? '').slice(0, MAX_DETAIL);
+  const hasNoCredit = NO_CREDIT.test([error?.type, error?.code, detail].join(' '));
+  return {
+    code: hasNoCredit ? 'ai_no_credit' : ERROR_BY_STATUS[response.status] || 'ai_unavailable',
+    status: response.status,
+    detail,
+  };
+}
+
 /* ---------- cada formato sabe montar o pedido e ler a resposta ---------- */
 const joinText = (parts) => parts.map((part) => part?.text ?? '').join('');
 
@@ -102,7 +127,7 @@ async function request(address, options, fetcher) {
   } catch (error) {
     throw { code: error?.name === 'AbortError' ? 'cancelled' : 'ai_unreachable' };
   }
-  if (!response.ok) throw { code: ERROR_BY_STATUS[response.status] || 'ai_unavailable', status: response.status };
+  if (!response.ok) throw await readFailure(response);
   return response.json().catch(() => null);
 }
 

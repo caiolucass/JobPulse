@@ -2,6 +2,7 @@ import { openJobForm } from '../../application/jobs.js';
 import { getSetupSteps } from '../../application/onboarding.js';
 import { useStore } from '../../application/store.js';
 import { Icon } from '../components/Icon.jsx';
+import { Progress } from '../components/motion.jsx';
 import { ScreenReaderText } from '../components/basics.jsx';
 
 const STEPS = {
@@ -51,6 +52,7 @@ export function SetupGuide() {
         <p className="s">
           {done} de {steps.length} prontos
         </p>
+        <Progress fraction={done / steps.length} />
       </div>
       <ol>
         {steps.map(({ id, isDone }) => (

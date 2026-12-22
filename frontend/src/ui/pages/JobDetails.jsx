@@ -5,6 +5,7 @@ import { getSelectedJob } from '../../application/navigation.js';
 import { setState, useStore } from '../../application/store.js';
 import { STAGES } from '../../domain/jobs.js';
 import { Icon } from '../components/Icon.jsx';
+import { CurrentMarker, Entrance } from '../components/motion.jsx';
 import { ScreenReaderText } from '../components/basics.jsx';
 import { formatDate, joinParts } from '../formatting.js';
 import { AnalysisTab } from './jobTabs/AnalysisTab.jsx';
@@ -78,6 +79,7 @@ function TabList({ current }) {
           onClick={() => setState({ tab: id })}
         >
           {label}
+          {current === id && <CurrentMarker group="abas" />}
         </button>
       ))}
     </div>
@@ -118,7 +120,9 @@ export function JobDetails() {
       <JobActions job={job} />
       <TabList current={tab} />
       <div role="tabpanel" id="painel" aria-labelledby={tabId(tab)} key={job.id + tab}>
-        <Content job={job} />
+        <Entrance className="pilha">
+          <Content job={job} />
+        </Entrance>
       </div>
     </article>
   );

@@ -22,7 +22,8 @@ const MESSAGES = {
   ai_not_configured: 'Falta configurar a IA em Ajustes.',
   ai_invalid_key: 'A chave da IA foi recusada. Confira em Ajustes.',
   ai_unknown_model: 'Esse modelo não existe nesse endereço. Confira em Ajustes.',
-  ai_no_credit: 'Sua conta nesse serviço está sem saldo.',
+  ai_no_credit:
+    'Sua conta nesse serviço está sem saldo. Adicione créditos no site dele; a assinatura do Claude não vale para a API.',
   ai_unreachable:
     'Não consegui falar com a IA. Pode ser a internet, ou o serviço não aceita chamadas vindas do navegador. Nesse caso, use a IA da sua conta ou o OpenRouter.',
   ai_unavailable: 'O serviço de IA respondeu com erro. ' + RETRY,
@@ -47,6 +48,7 @@ const MESSAGES = {
 };
 
 export function describeError(error, fallback = 'Não consegui salvar. Tente de novo.') {
+  if (error?.code === 'ai_unavailable' && error.detail) return `O serviço de IA recusou o pedido: ${error.detail}`;
   if (MESSAGES[error?.code]) return MESSAGES[error.code];
   if (error?.code === 'kit_failed') return `Não consegui abrir o kit. ${error.message || ''}`;
   if (error?.code === 'tool_error' && error.message) return error.message;

@@ -24,12 +24,17 @@ const TEXT_SIZES = [
   ['g', 'Grande'],
   ['gg', 'Muito grande'],
 ];
+const MOTION = [
+  ['', 'Como no aparelho'],
+  ['menos', 'Menos movimento'],
+];
 
 export const AccessibilityPanel = () => (
   <Panel id="acessibilidade" title="Acessibilidade">
     <div className="dois">
       <Choice id="tema" label="Cores" field="theme" options={THEMES} />
       <Choice id="tamanho" label="Tamanho do texto" field="textSize" options={TEXT_SIZES} />
+      <Choice id="movimento" label="Animações" field="motion" options={MOTION} />
     </div>
     <p>
       O app funciona só com o teclado: Tab avança, Shift + Tab volta, Enter ativa e Esc fecha janelas. Nas abas de uma

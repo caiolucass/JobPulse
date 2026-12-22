@@ -24,6 +24,13 @@ test('R7 cada falha tem causa própria', async () => {
   await assert.rejects(callAiService(c, 'x', { fetcher: async () => ({ ok: true, json: async () => ({ choices: [] }) }) }), (e) => e.code === 'empty_completion');
   assert.equal(createServiceAi({ url: 'http://a.com', model: 'm' }), null);
 });
+test('R7 falta de saldo e motivo do serviço chegam à pessoa', async () => {
+  const c = { url: 'https://api.anthropic.com/v1', model: 'm', key: 'k' }, com = (status, error) => async () => ({ ok: false, status, text: async () => JSON.stringify({ type: 'error', error }) });
+  await assert.rejects(callAiService(c, 'x', { fetcher: com(400, { type: 'invalid_request_error', message: 'Your credit balance is too low to access the Anthropic API.' }) }), (e) => e.code === 'ai_no_credit');
+  await assert.rejects(callAiService(c, 'x', { fetcher: com(429, { code: 'insufficient_quota', message: 'x' }) }), (e) => e.code === 'ai_no_credit');
+  await assert.rejects(callAiService(c, 'x', { fetcher: com(400, { type: 'invalid_request_error', message: 'max_tokens: too large' }) }), (e) => e.code === 'ai_unavailable' && e.detail === 'max_tokens: too large');
+  await assert.rejects(callAiService(c, 'x', { fetcher: async () => ({ ok: false, status: 502, text: async () => '<html>' }) }), (e) => e.code === 'ai_unavailable' && e.detail === '');
+});
 test('R7 a chave nunca aparece em erro nem no resumo', async () => {
   const cfg = { ia: { url: 'https://a.com/v1', modelo: 'm', chave: 'SEGREDO' } };
   await assert.rejects(askAi(cfg, 'x', async () => { throw new Error('falhou com SEGREDO'); }), (e) => !e.message.includes('SEGREDO')); assert.ok(!JSON.stringify(describeAi(cfg)).includes('SEGREDO'));

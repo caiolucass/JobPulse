@@ -87,6 +87,7 @@ for (const [screen, options] of SCREENS) {
 
 test('alto contraste cumpre 7:1 em todas as telas', async ({ context }) => {
   const page = await openSignedIn(context);
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // cor no meio de uma transição não conta
   await page.selectOption('#tema', 'contraste');
   for (const name of ['ajustes', 'curriculo', 'avisos', 'vagas']) {
     await page.click(`nav a[href="#${name}"]`);

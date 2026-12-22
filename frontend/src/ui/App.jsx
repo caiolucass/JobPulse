@@ -6,6 +6,7 @@ import { ConfirmDialog } from './components/ConfirmDialog.jsx';
 import { CookieNotice } from './components/CookieNotice.jsx';
 import { Icon } from './components/Icon.jsx';
 import { JobFormDialog } from './components/JobFormDialog.jsx';
+import { CurrentMarker, Entrance, MotionRoot } from './components/motion.jsx';
 import { Toast } from './components/Toast.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
 import { THEMES } from './themes.js';
@@ -110,6 +111,7 @@ function Navigation() {
           {PAGES.map(({ id, name }) => (
             <li key={id}>
               <a href={'#' + id} aria-current={page === id ? 'page' : undefined}>
+                {page === id && <CurrentMarker group="menu" />}
                 <Icon name={id} />
                 <span>{name}</span>
                 {id === 'avisos' && unread > 0 && (
@@ -128,7 +130,7 @@ function Navigation() {
 }
 
 function MainScreen({ Page }) {
-  const { loadingText } = useStore();
+  const { loadingText, page } = useStore();
   return (
     <>
       <SkipLink />
@@ -138,7 +140,9 @@ function MainScreen({ Page }) {
           {loadingText}
         </p>
         <CookieNotice />
-        <Page />
+        <Entrance key={page}>
+          <Page />
+        </Entrance>
       </main>
       <JobFormDialog />
     </>
@@ -151,10 +155,10 @@ export function App() {
   useFocusOnNavigation(state);
   usePageTitle(state.page, name);
   return (
-    <>
+    <MotionRoot>
       {state.mustSignIn ? <LoginPage /> : <MainScreen Page={Page} />}
       <ConfirmDialog />
       <Toast />
-    </>
+    </MotionRoot>
   );
 }

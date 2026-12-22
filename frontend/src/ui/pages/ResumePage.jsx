@@ -53,7 +53,7 @@ export function ResumePage() {
         Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como
         experiência.
       </p>
-      <form id="fPerfil" className="pilha" onSubmit={handleSubmit}>
+      <form id="fPerfil" className="perfil" onSubmit={handleSubmit}>
         <FilePicker
           id="pdf"
           label="Enviar arquivo"
