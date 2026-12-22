@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "radar-vagas": { "command": "node", "args": ["mcp/server.mjs"] }
+  }
+}

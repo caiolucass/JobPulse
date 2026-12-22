@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Radar de vagas</title>
+<meta name="claude:search" content="App de busca de emprego em português. Reúne vagas da Gupy, do Indeed, do LinkedIn e do career-ops, compara cada uma com o currículo, gera um currículo por vaga e prepara a candidatura. Tem barra de navegação no celular, menu lateral no computador, funil por etapa e avisos. Visual em verde-esmeralda, rosa claro e preto. Também: job tracker, rastreador de candidaturas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- pwa -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; manifest-src 'self'; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Reúna vagas, veja o quanto combinam com você e gere um currículo para cada uma.">
+<meta name="theme-color" content="#00a86b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/apple-180.png">
+<!-- /pwa -->
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["notifications","full-access"]}</script>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="pular" href="#conteudo" id="pular">Pular para o conteúdo</a>
+<svg hidden aria-hidden="true" focusable="false">
+<symbol id="i-vagas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></symbol>
+<symbol id="i-cv" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6M9 8h2"/></symbol>
+<symbol id="i-avisos" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-volta" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+<symbol id="i-fecha" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<header class="barra">
+ <p class="marca"><svg aria-hidden="true"><use href="#i-vagas"/></svg>Radar de vagas</p>
+ <nav aria-label="Principal"><ul>
+  <li><a href="#vagas"><svg aria-hidden="true"><use href="#i-vagas"/></svg><span>Vagas</span></a></li>
+  <li><a href="#curriculo"><svg aria-hidden="true"><use href="#i-cv"/></svg><span>Currículo</span></a></li>
+  <li><a href="#avisos"><svg aria-hidden="true"><use href="#i-avisos"/></svg><span>Avisos</span><b id="nAvisos" hidden></b></a></li>
+  <li><a href="#ajustes"><svg aria-hidden="true"><use href="#i-ajustes"/></svg><span>Ajustes</span></a></li>
+ </ul></nav>
+</header>
+<main id="conteudo" tabindex="-1">
+<p id="estado" role="status">Carregando suas vagas…</p>
+
+<section id="v-vagas" aria-labelledby="h-vagas">
+ <div class="lado">
+  <div class="cab"><h1 id="h-vagas" tabindex="-1">Vagas</h1>
+   <div class="acoes"><button class="p" data-a="buscarNovas" id="bBuscar">Buscar novas</button><button data-a="nova">Adicionar</button></div></div>
+  <p id="msgBusca" class="msg" role="status"></p>
+  <div class="campo-busca"><svg aria-hidden="true"><use href="#i-busca"/></svg><label class="so-leitor" for="busca">Buscar cargo, empresa ou tecnologia</label><input id="busca" type="search" placeholder="Cargo, empresa ou tecnologia" autocomplete="off"></div>
+  <div id="funil" role="group" aria-label="Filtrar por etapa"></div>
+  <div class="linha entre"><p id="conta" class="s" role="status"></p><label class="ordem" for="ordem"><span class="s">Ordenar</span><select id="ordem"><option value="match">Mais combinam</option><option value="data">Mais recentes</option></select></label></div>
+  <ul id="lista" class="cartoes"></ul>
+ </div>
+ <article id="detalhe" aria-label="Detalhes da vaga"></article>
+</section>
+
+<section id="v-curriculo" class="pagina" aria-labelledby="h-curriculo" hidden>
+ <h1 id="h-curriculo" tabindex="-1">Seu currículo base</h1>
+ <p class="abre">Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como experiência.</p>
+ <form id="fPerfil" class="pilha">
+  <div class="campo"><label for="pdf">Enviar arquivo</label><p class="s" id="d-pdf">PDF, .md ou .txt. No LinkedIn, abra seu perfil, toque em Mais e em Salvar como PDF.</p><input id="pdf" type="file" accept=".pdf,.md,.txt" aria-describedby="d-pdf"></div>
+  <div class="campo"><label for="cv">Currículo completo</label><p class="s" id="d-cv">Revise e complete aqui. Quanto mais resultados com número, melhor.</p><textarea id="cv" rows="18" aria-describedby="d-cv"></textarea></div>
+  <div class="dois">
+   <div class="campo"><label for="alvo">Cargos que você busca</label><p class="s" id="d-alvo">Separe por vírgula</p><input id="alvo" aria-describedby="d-alvo" placeholder="Desenvolvedor Java Sênior, Backend Sênior"></div>
+   <div class="campo"><label for="tecs">Suas tecnologias principais</label><p class="s" id="d-tecs">Separe por vírgula</p><input id="tecs" aria-describedby="d-tecs" placeholder="Java, Spring, AWS"></div>
+   <div class="campo"><label for="cidade">Cidade</label><p class="s" id="d-cid">Vagas remotas entram sempre</p><input id="cidade" aria-describedby="d-cid" autocomplete="address-level2"></div>
+   <div class="campo"><label for="pref">Preferências</label><p class="s" id="d-pref">Modelo de trabalho, idioma, setor</p><input id="pref" aria-describedby="d-pref"></div>
+   <div class="campo"><label for="minimo">Avisar a partir de quantas tecnologias em comum</label><input id="minimo" type="number" inputmode="numeric" min="1" max="15"></div>
+  </div>
+  <div class="fixa"><button class="p">Salvar currículo</button><button type="button" data-a="lerCv" data-kit>Trazer do career-ops</button><span id="msgPerfil" class="s" role="status"></span></div>
+ </form>
+</section>
+
+<section id="v-avisos" class="pagina" aria-labelledby="h-avisos" hidden>
+ <div class="cab"><h1 id="h-avisos" tabindex="-1">Avisos</h1><button data-a="lerTodos" id="bLidos">Marcar todos como lidos</button></div>
+ <ul id="avisos" class="cartoes"></ul>
+</section>
+
+<section id="v-ajustes" class="pagina" aria-labelledby="h-ajustes" hidden>
+ <h1 id="h-ajustes" tabindex="-1">Ajustes</h1>
+ <section class="bloco" aria-labelledby="h-inst"><h2 id="h-inst">Instalar e receber avisos</h2><p id="txInst"></p><div class="linha"><button class="p" data-a="instalar" id="bInst" hidden>Instalar</button><button class="p" data-a="notificar" id="bNot" hidden>Ligar notificações</button></div><p id="msgInst" class="msg" role="status"></p></section>
+ <section class="bloco" aria-labelledby="h-ia"><h2 id="h-ia">Inteligência artificial</h2><p>Escolha quem analisa as vagas e escreve os textos. Seu currículo e a vaga são enviados para essa IA.</p>
+  <form id="fIA" class="pilha"><div class="campo"><label for="iaFonte">Usar</label><select id="iaFonte"></select></div>
+   <div id="iaServico" class="pilha" hidden><p id="iaAjuda" class="s"></p><div class="dois"><div class="campo"><label for="iaUrl">Endereço da API</label><input id="iaUrl" type="url" placeholder="https://" autocomplete="off" spellcheck="false"></div><div class="campo"><label for="iaModelo">Modelo</label><input id="iaModelo" autocomplete="off" spellcheck="false"></div></div><div class="campo"><label for="iaChave">Chave da API</label><p class="s" id="d-chave">Fica só neste aparelho e vai apenas para o endereço acima. Use uma chave com limite de gasto.</p><input id="iaChave" type="password" autocomplete="off" aria-describedby="d-chave"></div><label class="marca-caixa" for="iaLembrar"><input id="iaLembrar" type="checkbox"> Lembrar a chave neste aparelho</label></div>
+   <p id="iaKit" class="s" hidden>A chave fica no arquivo <code>.env</code> da pasta radar-vagas, no computador. O README do projeto mostra como preencher, com o exemplo do Muse.</p>
+   <div class="linha"><button class="p">Salvar</button><button type="button" data-a="testarIA">Testar</button></div><p id="msgIA" class="msg" role="status"></p></form></section>
+ <section class="bloco" aria-labelledby="h-kit" data-claude><h2 id="h-kit">career-ops no computador</h2><p id="kitSt" class="s" role="status"></p><div class="linha"><button data-a="sincronizar">Sincronizar</button><button data-a="varrer">Varrer portais</button><button data-a="permissoes" id="bPerm" hidden>Permissões do app</button></div><p id="msgCo" class="msg" role="status"></p>
+  <form id="fGupy" class="pilha"><h3>Buscar na Gupy</h3><div class="linha"><div class="campo cresce"><label for="termo">Cargo</label><input id="termo" placeholder="java sênior" required></div><div class="campo"><label for="modo">Modelo</label><select id="modo"><option value="">Qualquer</option><option value="remote">Remoto</option><option value="hybrid">Híbrido</option><option value="on-site">Presencial</option></select></div><button>Buscar</button></div><p id="msgGupy" class="msg" role="status"></p></form></section>
+ <section class="bloco" aria-labelledby="h-tela"><h2 id="h-tela">Leitura</h2><div class="campo estreito"><label for="tamanho">Tamanho do texto</label><select id="tamanho"><option value="">Padrão</option><option value="g">Grande</option><option value="gg">Muito grande</option></select></div></section>
+ <section class="bloco" aria-labelledby="h-dados"><h2 id="h-dados">Seus dados</h2><p id="txDados"></p><div class="linha"><button data-a="exportar">Baixar cópia</button><button data-a="copiarTudo">Copiar como texto</button></div><div class="campo"><label for="arquivo">Importar arquivo</label><p class="s" id="d-arq">Uma cópia baixada daqui, o <code>pipeline.md</code> do career-ops ou o JSON do kit. Nada do que já existe é apagado.</p><input id="arquivo" type="file" accept=".json,.md,.txt" aria-describedby="d-arq"></div><p id="msgDados" class="msg" role="status"></p></section>
+</section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT"><form id="fVaga" class="pilha" novalidate><div class="cab"><h2 id="dlgT">Adicionar vaga</h2><button type="button" class="icone" data-a="fechar" aria-label="Fechar"><svg aria-hidden="true"><use href="#i-fecha"/></svg></button></div>
+ <div id="modos" role="group" aria-label="Como adicionar" class="segmento"><button type="button" data-m="uma" aria-pressed="true">Uma vaga</button><button type="button" data-m="alerta" aria-pressed="false">Alerta do LinkedIn</button></div>
+ <div id="mUma" class="pilha"><div class="campo"><label for="fUrl">Link da vaga</label><input id="fUrl" type="url" placeholder="https://" autocomplete="off"></div>
+ <div class="dois"><div class="campo"><label for="fCargo">Cargo</label><input id="fCargo" autocomplete="off"></div><div class="campo"><label for="fEmpresa">Empresa</label><input id="fEmpresa" autocomplete="off"></div></div>
+ <div class="campo"><label for="fLocal">Local e modelo de trabalho</label><input id="fLocal" autocomplete="off"></div>
+ <div class="campo"><label for="fDesc">Descrição completa</label><p class="s" id="d-desc">Copie do anúncio. Sem ela, a análise fica superficial.</p><textarea id="fDesc" rows="7" aria-describedby="d-desc"></textarea></div></div>
+ <div id="mAlerta" class="campo" hidden><label for="fTexto">Texto do alerta</label><p class="s" id="d-texto">Abra o e-mail de alerta de vagas, selecione tudo, copie e cole aqui.</p><textarea id="fTexto" rows="10" aria-describedby="d-texto"></textarea></div>
+ <p id="msgVaga" class="erro" role="alert"></p><div class="linha"><button class="p">Salvar</button><button type="button" data-a="fechar">Cancelar</button></div></form></dialog>
+<dialog id="dlgOk" aria-labelledby="okT" aria-describedby="okX"><div class="pilha"><h2 id="okT"></h2><p id="okX"></p><div class="linha"><button class="perigo" id="okSim"></button><button id="okNao">Cancelar</button></div></div></dialog>
+<div id="recado" role="status" hidden><span></span><button hidden>Desfazer</button></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

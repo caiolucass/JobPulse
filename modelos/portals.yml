@@ -1,0 +1,15 @@
+# Portais que o career-ops varre. Ajuste os termos ao seu perfil.
+title_filter:
+  positive: ["java", "kotlin", "backend", "back-end", "software"]
+  negative: ["word:júnior", "word:junior", "estágio", "estagiário", "trainee"]
+
+tracked_companies: []
+
+job_boards:
+  - name: Gupy
+    provider: gupy
+    gupy:
+      keywords: ["java sênior", "backend sênior"]
+      since_days: 14
+      workplace_types: [remote, hybrid]
+    enabled: true
