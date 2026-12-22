@@ -38,9 +38,9 @@ test('login, análise, currículo em PDF e candidatura', async ({ page }) => {
 test('sem internet continua, e envia quando volta', async ({ page }) => {
   const s = await servidor(page, { usuario: ANA, docs: DOCS() }); await page.goto('/#conta-ok'); await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(500);
-  s.cai = true; await page.context().setOffline(true); await page.goto('/#vagas'); await page.reload(); await page.click('#l-v2'); await page.selectOption('#etapa', 'arquivada'); await expect(page.locator('#recado')).toContainText('Arquivada');
-  s.cai = false; s.vistos = []; await page.context().setOffline(false);
-  await expect.poll(async () => s.docs['vagas/v2'].status === 'arquivada' || JSON.stringify([s.vistos, await page.evaluate(async () => [navigator.onLine, document.visibilityState, document.cookie, (await fetch('/api/eu').then((r) => r.status + ' ' + r.headers.get('content-type'), (e) => String(e)))]), await page.locator('#recado').textContent()]), { timeout: 15_000 }).toBe(true);
+  s.cai = true; await page.context().setOffline(true); await page.goto('/#vagas'); await page.reload(); await page.click('#l-v2'); await expect(page.locator('#tituloVaga')).toHaveText('Dev Python Pleno'); await page.selectOption('#etapa', 'arquivada'); await expect(page.locator('#recado')).toContainText('Arquivada');
+  s.cai = false; await page.context().setOffline(false);
+  await expect.poll(() => s.docs['vagas/v2'].status, { timeout: 15_000 }).toBe('arquivada');
 });
 test('sessão vencida fecha a tela; sair apaga o que estava no aparelho', async ({ page }) => {
   const s = await servidor(page, { usuario: ANA, docs: DOCS() }); await page.goto('/#conta-ok'); await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
