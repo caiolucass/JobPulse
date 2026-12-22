@@ -53,7 +53,7 @@ radar:
   email:
     url: https://api.resend.com/emails
     api-key: ${RESEND_API_KEY:}
-    from: ${EMAIL_FROM:Radar de vagas <onboarding@resend.dev>}
+    from: ${EMAIL_FROM:JobPulse <onboarding@resend.dev>}
   push:
     # Serviços de push de Chrome, Edge, Firefox e Safari. O servidor não chama nenhum outro endereço que o navegador mande.
     allowed-origins: 'https://(fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)'

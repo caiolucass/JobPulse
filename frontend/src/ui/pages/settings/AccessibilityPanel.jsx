@@ -1,6 +1,7 @@
 import { changePreference } from '../../../application/appearance.js';
 import { useStore } from '../../../application/store.js';
 import { Field, Panel, ScreenReaderText } from '../../components/basics.jsx';
+import { THEMES } from '../../themes.js';
 
 const Choice = ({ id, label, field, options }) => {
   const { preferences } = useStore();
@@ -18,12 +19,6 @@ const Choice = ({ id, label, field, options }) => {
 };
 
 const ISSUES = 'https://github.com/caiolucass/JobPulse/issues';
-const THEMES = [
-  ['', 'Igual ao aparelho'],
-  ['claro', 'Claro'],
-  ['escuro', 'Escuro'],
-  ['contraste', 'Alto contraste'],
-];
 const TEXT_SIZES = [
   ['', 'Padrão'],
   ['g', 'Grande'],

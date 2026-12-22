@@ -37,7 +37,7 @@ const MESSAGES = {
   needs_reauth: 'A conexão expirou. Reconecte nas configurações do Claude.',
   upstream_error: 'O serviço não respondeu agora. ' + RETRY,
   blocked_by_policy: 'Sua conta não permite essa conexão.',
-  server_not_connected: 'O career-ops só responde no Radar de vagas instalado no computador. Abra-o pelo menu Iniciar.',
+  server_not_connected: 'O career-ops só responde no JobPulse instalado no computador. Abra-o pelo menu Iniciar.',
   no_access:
     'Falta a permissão de acesso ao computador. Toque em Permissões do app, ligue o acesso total e tente de novo.',
   kit_not_found: 'Não achei o kit em Projects\\radar-vagas, na sua pasta de usuário.',

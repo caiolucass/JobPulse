@@ -1,4 +1,4 @@
-# Radar de vagas
+# JobPulse
 
 App de busca de emprego: React no front, Java com Spring Boot no back, Redis, PostgreSQL e um kit local em Node que liga tudo ao [career-ops](https://github.com/career-ops-hq/career-ops). Textos para a pessoa em pt-BR.
 

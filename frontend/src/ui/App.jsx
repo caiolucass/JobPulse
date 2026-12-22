@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { changePreference } from '../application/appearance.js';
+import { install } from '../application/installation.js';
 import { useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
 import { CookieNotice } from './components/CookieNotice.jsx';
@@ -6,6 +8,7 @@ import { Icon } from './components/Icon.jsx';
 import { JobFormDialog } from './components/JobFormDialog.jsx';
 import { Toast } from './components/Toast.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
+import { THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
 import { JobsPage } from './pages/JobsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -37,7 +40,7 @@ function useFocusOnNavigation({ page, selectedJobId, isWide }) {
 
 function usePageTitle(page, name) {
   useEffect(() => {
-    document.title = (page === 'vagas' ? '' : name + ' · ') + 'Radar de vagas';
+    document.title = (page === 'vagas' ? '' : name + ' · ') + 'JobPulse';
   }, [page, name]);
 }
 
@@ -53,6 +56,42 @@ function SkipLink() {
   );
 }
 
+/** Atalho para as cores. É a mesma preferência de Ajustes → Acessibilidade. */
+const ThemeSelect = () => {
+  const { preferences } = useStore();
+  return (
+    <span className="cores">
+      <Icon name="theme" />
+      <label className="so-leitor" htmlFor="coresAtalho">
+        Cores
+      </label>
+      <select
+        id="coresAtalho"
+        value={preferences.theme}
+        onChange={(event) => changePreference('theme', event.target.value)}
+      >
+        {THEMES.map(([value, name]) => (
+          <option key={value} value={value}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+};
+
+/** Só aparece quando o navegador deixa instalar com um toque; nos outros, Ajustes explica o caminho. */
+function InstallButton() {
+  const { installation } = useStore();
+  if (!installation.canInstall) return null;
+  return (
+    <button className="instalar" onClick={install}>
+      <Icon name="install" />
+      Instalar
+    </button>
+  );
+}
+
 function Navigation() {
   const { page, alerts } = useStore();
   const unread = alerts.filter((alert) => !alert.lido).length;
@@ -60,8 +99,12 @@ function Navigation() {
     <header className="barra">
       <p className="marca">
         <Icon name="vagas" />
-        Radar de vagas
+        JobPulse
       </p>
+      <div className="atalhos">
+        <InstallButton />
+        <ThemeSelect />
+      </div>
       <nav aria-label="Principal">
         <ul>
           {PAGES.map(({ id, name }) => (

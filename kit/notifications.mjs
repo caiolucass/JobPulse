@@ -8,7 +8,7 @@ export function desktopCommand(plataforma, titulo, corpo) {
     args: ['-NoProfile', '-Command', 'Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $n=New-Object System.Windows.Forms.NotifyIcon; $n.Icon=[System.Drawing.SystemIcons]::Information; $n.Visible=$true; $n.ShowBalloonTip(8000,$env:RADAR_T,$env:RADAR_C,"Info"); Start-Sleep 9; $n.Dispose()'],
     env: { RADAR_T: titulo, RADAR_C: corpo },
   };
-  return { cmd: 'notify-send', args: ['--app-name=Radar de Vagas', '--', titulo, corpo] };
+  return { cmd: 'notify-send', args: ['--app-name=JobPulse', '--', titulo, corpo] };
 }
 
 function desktop(titulo, corpo) {

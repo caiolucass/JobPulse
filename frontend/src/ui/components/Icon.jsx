@@ -39,6 +39,18 @@ const SHAPES = {
       <path d="M4 15v4h16v-4" />
     </>
   ),
+  install: (
+    <>
+      <path d="M12 4v10M7.5 10l4.5 4.5L16.5 10" />
+      <path d="M4 16v4h16v-4" />
+    </>
+  ),
+  theme: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor" />
+    </>
+  ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
 };
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Servidor MCP local (stdio, sem dependências). Liga o app Radar de Vagas e o Claude ao career-ops.
+// Servidor MCP local (stdio, sem dependências). Liga o app JobPulse e o Claude ao career-ops.
 import { createInterface } from 'node:readline';
 import { config } from '../kit/config.mjs';
 import * as co from '../kit/career-ops.mjs';
