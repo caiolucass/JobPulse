@@ -10,3 +10,4 @@ Liberar alguém hoje exige editar a configuração do servidor e republicar. Que
 4. Inclusões ficam no banco e valem no próximo login, sem republicar. Remover vale na hora, inclusive para sessões abertas.
 5. Usuário comum e visitante não veem a lista nem a tela; a API recusa com erro genérico, sem detalhe interno.
 6. E-mail inválido ou já liberado é recusado com mensagem clara em pt-BR.
+7. Na subida, os e-mails da reserva (menos o dono) são espelhados na lista do app. Assim o dono pode enxugar a reserva para só o e-mail dele e passar a gerenciar essas pessoas pelo painel, sem ninguém perder acesso no caminho.
