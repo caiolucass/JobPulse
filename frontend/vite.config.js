@@ -10,7 +10,7 @@ const semPwa = () => ({ name: 'sem-pwa', transformIndexHtml: { order: 'pre', han
 const comSw = () => ({
   name: 'sw', apply: 'build',
   generateBundle(_, pacote) {
-    const arquivos = ['./', ...Object.keys(pacote).filter((f) => !/pdfjs|pdf\.worker|\.map$/.test(f)), 'manifest.webmanifest', 'icones/icone.svg', 'icones/icone-192.png'];
+    const arquivos = ['./', ...Object.keys(pacote).filter((f) => !/lerPdf|pdf\.worker/.test(f)), 'manifest.webmanifest', 'icones/icone.svg', 'icones/icone-192.png'];
     const versao = createHash('sha256').update(Object.values(pacote).map((x) => x.code ?? x.source).join()).digest('hex').slice(0, 10);
     this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('src/sw.js', 'utf8').replace('__VERSAO__', versao).replace("'__ARQUIVOS__'", arquivos.map((a) => JSON.stringify(a)).join(', ')) });
   },
