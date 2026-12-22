@@ -1,4 +1,5 @@
 // Leitura de textos vindos de fora: alerta e página de vaga do LinkedIn, resposta do Indeed e pipeline do career-ops.
+import { safeLogo } from './jobs.js';
 import { safeUrl } from './text.js';
 
 const LINKS = /https?:\/\/[^\s<>"')\]]+/g;
@@ -22,6 +23,37 @@ const linkedinJobUrl = (id) => 'https://www.linkedin.com/jobs/view/' + id;
 export function normalizeLinkedinUrl(link) {
   const id = linkedinJobId(String(link).trim());
   return id ? linkedinJobUrl(id) : '';
+}
+
+const SLUG = /\/jobs\/view\/(.+)-at-(.+)-\d{6,}\/?$/;
+const fromSlug = (slug) => {
+  const text = slug.replace(/-+/g, ' ').trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/** Só o que o próprio endereço diz: { url, cargo, empresa }, ou null se não for uma vaga do LinkedIn. Nada é acessado. */
+export function parseLinkedinLink(link) {
+  const url = normalizeLinkedinUrl(link);
+  if (!url) return null;
+  let path = '';
+  try {
+    path = decodeURIComponent(new URL(String(link).trim()).pathname);
+  } catch {
+    // endereço com código inválido: fica só o link
+  }
+  const [, cargo = '', empresa = ''] = SLUG.exec(path) ?? [];
+  return { url, cargo: fromSlug(cargo), empresa: fromSlug(empresa) };
+}
+
+/** O logotipo que veio na página colada, só se a imagem disser que é desta empresa. */
+export function findCompanyLogo(html, company) {
+  const name = company.trim().toLowerCase();
+  if (!name) return '';
+  const image = (String(html).match(/<img\b[^>]*>/gi) ?? []).find((tag) => {
+    const alt = /\balt="([^"]*)"/i.exec(tag)?.[1] ?? '';
+    return tag.includes('company-logo') && alt.replaceAll('&amp;', '&').toLowerCase().includes(name);
+  });
+  return safeLogo(/\bsrc="([^"]+)"/i.exec(image ?? '')?.[1].replaceAll('&amp;', '&'));
 }
 
 const linkedinJobIds = (line) => (line.match(LINKS) || []).map(linkedinJobId).filter(Boolean);

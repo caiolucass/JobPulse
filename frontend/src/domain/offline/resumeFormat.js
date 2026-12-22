@@ -1,0 +1,89 @@
+// Organiza o texto que sai de um PDF em títulos e listas. Só mexe na forma: as palavras são as mesmas.
+import { readResume } from './resumeStructure.js';
+
+const TITLES = {
+  summary: 'Resumo profissional',
+  skills: 'Competências técnicas',
+  experience: 'Experiência profissional',
+  education: 'Formação acadêmica',
+  certifications: 'Certificações',
+  languages: 'Idiomas',
+  contact: 'Contato',
+};
+const ENGLISH_TITLE =
+  /^(summary|about|(top )?skills|(work |professional )?experience|education|certifications|languages|contact)$/i;
+/** Primeiro vem a escola, numa linha; o curso termina no ano de conclusão, entre parênteses. */
+const COURSE_END = /(?<=\d{4}\))\s+/;
+const CONTINUES = /^([-–\p{Ll}]|\S+$)/u;
+
+const bullet = (text) => '- ' + text;
+
+function joinIf(lines, isContinuation, glue = ' ') {
+  const joined = [];
+  for (const line of lines) {
+    if (joined.length && isContinuation(line, joined.at(-1))) joined.push(joined.pop() + glue + line);
+    else joined.push(line);
+  }
+  return joined;
+}
+
+/** Listas sem marcador no PDF: cada tipo de parte quebra as linhas do seu jeito. */
+const LISTS = {
+  contact: (lines) => joinIf(lines, (line, previous) => previous.endsWith('-'), ''),
+  education: (lines) =>
+    lines
+      .join('\n')
+      .split(COURSE_END)
+      .map((course) => course.replace('\n', ' · ').replaceAll('\n', ' ')),
+  certifications: (lines) => joinIf(lines, (line) => CONTINUES.test(line)),
+  skills: (lines) => lines,
+  languages: (lines) => lines,
+};
+
+const formatEntry = ({ heading, details, paragraphs, bullets }) => [
+  `### ${heading}`,
+  `**${details.join(' · ')}**`,
+  ...paragraphs,
+  bullets.map(bullet).join('\n'),
+];
+
+function formatBody({ kind, lines, entries, items }) {
+  if (entries.length) return entries.flatMap(formatEntry);
+  const isPlainList = LISTS[kind] && !items.some(({ isBullet }) => isBullet);
+  if (isPlainList) return [LISTS[kind](lines).map(bullet).join('\n')];
+  return [
+    ...items.filter(({ isBullet }) => !isBullet).map(({ text }) => text),
+    items
+      .filter(({ isBullet }) => isBullet)
+      .map(({ text }) => bullet(text))
+      .join('\n'),
+  ];
+}
+
+const formatSection = (section) => [
+  `## ${ENGLISH_TITLE.test(section.title) ? TITLES[section.kind] : section.title}`,
+  ...formatBody(section),
+];
+
+const wordsOf = (lines) => (lines.join('\n').match(/[\p{L}\p{N}]+/gu) ?? []).sort().join(' ');
+
+/** Se a leitura deixou alguma palavra de fora, é melhor o texto torto do que incompleto. */
+function keepsEveryWord({ name, intro, sections }, blocks) {
+  const original = [name, ...intro, ...sections.flatMap(({ lines }) => lines)];
+  return wordsOf(original) === wordsOf(blocks.filter((block) => !block.startsWith('## ')));
+}
+
+/** Acerta o que o PDF estraga: frase colada na anterior e "Present" no meio do português. */
+const polish = (text) =>
+  text
+    .replace(/(\p{Ll}{3}[.!?])(?=\p{Lu}\p{Ll}+ )/gu, '$1 ')
+    .replace(/(\d{4}) - (?:Present|o momento)\b/g, '$1 - atual');
+
+/** Devolve Markdown. O que já está organizado, ou não dá para reconhecer, volta como veio. */
+export function formatResume(text) {
+  if (/^## /m.test(text)) return text;
+  const resume = readResume(text, { keepsRepeated: true });
+  if (!resume.sections.length) return text;
+  const blocks = [`# ${resume.name}`, ...resume.intro, ...resume.sections.flatMap(formatSection)].filter(Boolean);
+  return keepsEveryWord(resume, blocks) ? polish(blocks.join('\n\n')) : text;
+}

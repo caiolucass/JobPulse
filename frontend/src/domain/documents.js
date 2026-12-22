@@ -1,5 +1,5 @@
 // Formato gravado do app. Os nomes dos campos são em português e não podem mudar sem migração.
-import { STAGES, jobSource } from './jobs.js';
+import { STAGES, jobSource, safeLogo } from './jobs.js';
 import { nowIso, safeUrl } from './text.js';
 
 // Dados salvos podem vir de outra versão, da tarefa agendada ou de um arquivo: nada é confiável na leitura.
@@ -27,6 +27,7 @@ export function normalizeJob(v) {
   const url = safeUrl(v?.url);
   if (!url) return null;
   const a = normalizeAnalysis(v.analise);
+  const logo = safeLogo(v.logo);
   return {
     url,
     cargo: text(v.cargo, 300) || 'Vaga sem título',
@@ -37,6 +38,7 @@ export function normalizeJob(v) {
     descricao: text(v.descricao, 20_000),
     status: STAGES.some(([k]) => k === v.status) ? v.status : 'nova',
     criada: timestamp(v.criada) || nowIso(),
+    ...(logo ? { logo } : {}),
     ...(a ? { analise: a } : {}),
     ...(timestamp(v.enviadaEm) ? { enviadaEm: v.enviadaEm } : {}),
   };

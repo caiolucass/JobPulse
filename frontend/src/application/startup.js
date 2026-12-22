@@ -11,7 +11,7 @@ import { openDatabase } from './account.js';
 import { notifyNewAlerts } from './alerts.js';
 import { applyPreferences, drawAppIcon } from './appearance.js';
 import { refreshKitStatus } from './careerOps.js';
-import { refreshInstallation, rememberInstallPrompt } from './installation.js';
+import { markInstalled, refreshInstallation, rememberInstallPrompt } from './installation.js';
 import { getScore, selectFirstJob } from './jobList.js';
 import { receiveSharedJob } from './jobs.js';
 import { syncRoute } from './navigation.js';
@@ -40,7 +40,7 @@ function handleResize() {
 function listenToWindow() {
   addEventListener('hashchange', syncRoute);
   addEventListener('beforeinstallprompt', rememberInstallPrompt);
-  addEventListener('appinstalled', () => rememberInstallPrompt(null));
+  addEventListener('appinstalled', markInstalled);
   addEventListener('claude:export', exportJobs);
   wideScreen.addEventListener('change', handleResize);
 }

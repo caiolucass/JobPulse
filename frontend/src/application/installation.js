@@ -5,25 +5,69 @@ import { IS_CLAUDE, setState } from './store.js';
 
 const PLACE = 'installation';
 let installPrompt = null;
+let wasInstalled = false;
 
 export function rememberInstallPrompt(event) {
-  event?.preventDefault();
+  event.preventDefault();
   installPrompt = event;
   refreshInstallation();
 }
 
-const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+export function markInstalled() {
+  installPrompt = null;
+  wasInstalled = true;
+  refreshInstallation();
+}
+
+const isInstalled = () => wasInstalled || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 export const isAppleMobile = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+const OPEN_IN_CHROME = [
+  'Copie o endereço desta página.',
+  'Abra o Chrome ou o Edge e cole o endereço.',
+  'Entre e clique em Instalar.',
+];
+/** O primeiro que combinar vale. A ordem importa: quase todo navegador também se diz Chrome ou Safari. */
+const GUIDES = [
+  { matches: () => /Electron|Claude\//.test(navigator.userAgent), steps: OPEN_IN_CHROME },
+  {
+    matches: isAppleMobile,
+    steps: ['Abra esta página no Safari.', 'Toque em Compartilhar.', 'Toque em Adicionar à Tela de Início.'],
+  },
+  {
+    matches: () => /Android/.test(navigator.userAgent),
+    steps: [
+      'Abra esta página no Chrome.',
+      'Toque no menu ⋮, no canto de cima.',
+      'Toque em Instalar app ou Adicionar à tela inicial.',
+    ],
+  },
+  {
+    matches: () => /Edg\//.test(navigator.userAgent),
+    steps: ['Abra o menu … do Edge, no canto de cima.', 'Escolha Aplicativos.', 'Clique em Instalar JobPulse.'],
+  },
+  {
+    matches: () => /Chrome\//.test(navigator.userAgent),
+    steps: [
+      'Abra o menu ⋮ do Chrome, no canto de cima.',
+      'Escolha Transmitir, salvar e compartilhar.',
+      'Clique em Instalar página como app.',
+    ],
+  },
+  {
+    matches: () => /Macintosh.*Safari\//.test(navigator.userAgent),
+    steps: ['No Safari, abra o menu Arquivo.', 'Escolha Adicionar ao Dock.'],
+  },
+  { matches: () => true, steps: OPEN_IN_CHROME },
+];
+
+/** Com canInstall, um toque instala. Sem ele, steps ensina o caminho neste navegador. */
 function describeInBrowser() {
   if (isInstalled()) return { text: 'Este app já está instalado.' };
-  if (installPrompt)
-    return { text: 'Instale para abrir direto da tela inicial, mesmo sem internet.', canInstall: true };
-  if (isAppleMobile()) {
-    return { text: 'No iPhone ou iPad, abra no Safari, toque em Compartilhar e em Adicionar à Tela de Início.' };
-  }
-  return { text: 'No menu do navegador, escolha Instalar app ou Adicionar à tela inicial.' };
+  const text = 'Instale para abrir direto da tela inicial, mesmo sem internet.';
+  if (installPrompt) return { text, canInstall: true };
+  return { text, steps: GUIDES.find(({ matches }) => matches()).steps };
 }
 
 async function describeInClaude() {
@@ -54,7 +98,8 @@ async function requestInstallation() {
   installPrompt.prompt();
   const { outcome } = await installPrompt.userChoice;
   installPrompt = null;
-  return outcome === 'accepted' ? 'Instalando…' : 'Instalação cancelada.';
+  wasInstalled = outcome === 'accepted';
+  return wasInstalled ? 'Instalando…' : 'Instalação cancelada.';
 }
 export async function install() {
   const failed = 'Não foi possível instalar aqui.';

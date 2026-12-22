@@ -1,16 +1,17 @@
 // Busca de vagas novas: pelo Indeed, dentro do Claude; pela Gupy, no servidor.
-import { jobId } from '../domain/jobs.js';
+import { jobId, safeLogo } from '../domain/jobs.js';
 import { parseIndeedResults } from '../domain/importers.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { plural, showError, showMessage, whileBusy } from './feedback.js';
 import { getMatch } from './jobList.js';
-import { addJobs } from './jobs.js';
+import { addJobs, findSameJob, updateJob } from './jobs.js';
 import { runtime } from './runtime.js';
 import { IS_CLAUDE, getState } from './store.js';
 
 const PLACE = 'discovery';
 const MAX_TITLES = 3;
+const MAX_LOGOS = 10;
 const MAX_DESCRIPTIONS = 20;
 /** Falhas que não adianta repetir com outra busca. */
 const FATAL = [
@@ -92,12 +93,22 @@ async function discoverOnIndeed() {
   return text + ignoredText + partialFailure(failures.length);
 }
 
+/** Vagas guardadas antes dos logotipos ganham o delas, poucas por busca. */
+async function fillMissingLogos() {
+  const missing = getState().jobs.filter((job) => !job.logo && job.empresa && job.fonte === 'Gupy');
+  for (const job of missing.slice(0, MAX_LOGOS)) {
+    const found = await findSameJob(job);
+    if (safeLogo(found?.logo)) await updateJob(job, { logo: found.logo });
+  }
+}
+
 async function discoverOnServer() {
   showMessage(PLACE, 'Buscando na Gupy…');
   if (!(await runtime.database.sync())) throw { code: 'offline' };
   const result = await requestApi('jobs/discover', { method: 'POST', body: {}, timeout: 120_000 });
   if (result.searches && result.failedSearches === result.searches) throw { code: 'server_unavailable' };
   await runtime.database.sync();
+  await fillMissingLogos();
   const text = result.newJobs
     ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')} da Gupy.`
     : 'Nenhuma vaga nova na Gupy.';

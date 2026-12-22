@@ -1,5 +1,6 @@
 // Currículo base e preferências. O que a pessoa digita fica em profileDraft até ela salvar.
 import { normalizeProfile } from '../domain/documents.js';
+import { formatResume } from '../domain/offline/resumeFormat.js';
 import { showMessage } from './feedback.js';
 import { documentAt } from './runtime.js';
 import { getState, setState } from './store.js';
@@ -13,6 +14,13 @@ export const getProfileField = (field) => getState().profileDraft?.[field] ?? ge
 export function editProfile(change) {
   setState((state) => ({ profileDraft: { ...state.profileDraft, ...change } }));
   showMessage(PLACE, 'Alterações não salvas.');
+}
+
+/** Texto torto de um PDF vira títulos e listas antes de a pessoa mexer nele. */
+export function organizeResume() {
+  const cv = getProfileField('cv');
+  const organized = formatResume(cv);
+  if (organized !== cv) editProfile({ cv: organized });
 }
 
 export async function saveProfile() {
@@ -39,7 +47,8 @@ export async function importResumeFile(file) {
   if (text.trim().length < MIN_TEXT) {
     return showMessage(PLACE, 'Não consegui ler esse arquivo. Se for escaneado, cole o texto.');
   }
-  const current = getProfileField('cv').trim();
-  editProfile({ cv: current ? `${current}\n\n---\n\n${text}` : text });
+  const current = formatResume(getProfileField('cv').trim());
+  const imported = formatResume(text);
+  editProfile({ cv: current ? `${current}\n\n---\n\n${imported}` : imported });
   showMessage(PLACE, current ? 'Texto incluído no fim. Apague o que repetir e salve.' : 'Texto lido. Revise e salve.');
 }

@@ -279,6 +279,7 @@ input[type='checkbox'] {
   min-height: 44px;
 }
 .pilha {
+  align-content: start;
   display: grid;
   gap: 18px;
   grid-template-columns: minmax(0, 1fr);
@@ -403,8 +404,21 @@ input[type='checkbox'] {
   font-weight: 600;
 }
 @media (max-width: 899px) {
-  .sair {
-    display: none;
+  .atalhos {
+    flex-wrap: wrap;
+  }
+  /* só o ícone à vista; o nome continua para leitores de tela */
+  .conta {
+    width: 3.2rem;
+    padding: 9px;
+  }
+  .conta span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 /* celular: barra de abas embaixo */
@@ -416,7 +430,7 @@ input[type='checkbox'] {
     justify-content: space-between;
   }
   .atalhos {
-    padding-right: max(16px, env(safe-area-inset-right));
+    padding: 0 max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left));
   }
   .cores select {
     width: 3.2rem;
@@ -593,7 +607,7 @@ input[type='checkbox'] {
 }
 @media (min-width: 900px) and (max-width: 1080px) {
   .instalar,
-  .sair {
+  .conta {
     flex-direction: column;
     gap: 3px;
     padding: 8px 2px;
@@ -759,10 +773,10 @@ body:has(.porta) {
 }
 .cartao {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 4px 14px;
   align-items: center;
-  padding: 14px 16px;
+  padding: 14px 16px max(3.2rem, 52px);
   border: 1px solid var(--line);
   border-radius: 14px;
   color: var(--ink);
@@ -843,6 +857,56 @@ body:has(.porta) {
 .cartao[aria-current='true'] .s,
 .cartao[aria-current='true'] .selo {
   color: var(--ink);
+}
+
+.cartao.esqueleto {
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: 14px;
+}
+.cartoes > li {
+  position: relative;
+}
+.externo {
+  position: absolute;
+  left: 16px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.externo svg,
+.btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.logo {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--tinta);
+  color: var(--ink);
+  font-weight: 700;
+}
+/* logotipos são feitos para fundo branco, também no tema escuro */
+.logo.foto {
+  background: #fff;
+}
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.topo.com-logo {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
 }
 
 #detalhe {
@@ -990,6 +1054,13 @@ body:has(.porta) {
   border-radius: 12px;
   padding: 20px;
   overflow-wrap: anywhere;
+}
+#h-cv {
+  font-size: 1rem;
+}
+#h-cv + .cv {
+  max-height: 42rem;
+  overflow-y: auto;
 }
 .cv h3 {
   font-size: 1.4rem;

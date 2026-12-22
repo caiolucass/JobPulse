@@ -28,7 +28,7 @@ class JobDocumentMapper {
 
     Job toJob(String document) {
         JsonNode node = json.readTree(document);
-        return new Job(text(node, "url"), text(node, "cargo"), text(node, "empresa"), text(node, "local"), date(text(node, "publicada")), text(node, "descricao"));
+        return new Job(text(node, "url"), text(node, "cargo"), text(node, "empresa"), text(node, "local"), date(text(node, "publicada")), text(node, "descricao"), text(node, "logo"));
     }
 
     String toJobDocument(Job job, Instant foundAt) {
@@ -38,6 +38,7 @@ class JobDocumentMapper {
         document.put("empresa", job.company());
         document.put("local", job.location());
         document.put("publicada", job.publishedOn() == null ? "" : job.publishedOn().toString());
+        document.put("logo", job.logo());
         document.put("fonte", "Gupy");
         document.put("descricao", job.description());
         document.put("status", "nova");

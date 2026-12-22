@@ -4,9 +4,10 @@ import java.io.Serializable;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.LocalDate;
+import java.util.Objects;
 
-/** Uma vaga anunciada. Só existe com link seguro. */
-public record Job(String url, String title, String company, String location, LocalDate publishedOn, String description) implements Serializable {
+/** Uma vaga anunciada. Só existe com link seguro. Sem logotipo, logo é vazio. */
+public record Job(String url, String title, String company, String location, LocalDate publishedOn, String description, String logo) implements Serializable {
 
     private static final long UNSIGNED_INT = 0xffffffffL;
 
@@ -14,6 +15,7 @@ public record Job(String url, String title, String company, String location, Loc
         if (!isSafeUrl(url)) {
             throw new IllegalArgumentException("Link de vaga inválido");
         }
+        logo = Objects.requireNonNullElse(logo, "");
     }
 
     public static boolean isSafeUrl(String url) {

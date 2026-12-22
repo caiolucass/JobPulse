@@ -25,6 +25,8 @@ import tools.jackson.databind.JsonNode;
 public class GupyJobBoard implements JobBoard {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
+    /** O único endereço de imagens da Gupy que a política de segurança do app libera. */
+    private static final String LOGOS = "https://attachments.gupy.io/";
     private static final Map<String, String> WORKPLACE = Map.of("remote", "Remoto", "hybrid", "Híbrido", "on-site", "Presencial");
 
     private final JsonHttpClient http;
@@ -57,12 +59,17 @@ public class GupyJobBoard implements JobBoard {
         String city = join(", ", text(node, "city", 80), text(node, "state", 80));
         String location = join(" · ", WORKPLACE.getOrDefault(text(node, "workplaceType", 20), ""), city);
         String description = plainText(node.path("description").asString(""));
-        return Optional.of(new Job(jobUrl, text(node, "name", 300), company, location, date(text(node, "publishedDate", 40)), description));
+        return Optional.of(new Job(jobUrl, text(node, "name", 300), company, location, date(text(node, "publishedDate", 40)), description, logo(node)));
     }
 
     /** Domínio parecido não passa por oficial. */
     private static boolean isGupyUrl(String url) {
         return Job.isSafeUrl(url) && ("." + URI.create(url).getHost()).endsWith(".gupy.io");
+    }
+
+    private static String logo(JsonNode node) {
+        String logo = text(node, "careerPageLogo", 500);
+        return logo.startsWith(LOGOS) ? logo : "";
     }
 
     private static String text(JsonNode node, String field, int max) {

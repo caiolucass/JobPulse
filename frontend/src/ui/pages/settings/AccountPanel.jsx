@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import {
   deleteAccount,
+  goToLogin,
   importDeviceData,
   loadSignIns,
   signOut,
@@ -51,6 +52,9 @@ export function AccountPanel() {
       <div className="linha">
         <button disabled={!!busy.signOut} onClick={guarded(signOut)}>
           {busy.signOut ? 'Saindo…' : 'Sair'}
+        </button>
+        <button disabled={!!busy.signOut} onClick={guarded(goToLogin)}>
+          Trocar conta
         </button>
         <button onClick={guarded(signOutEverywhere)}>Sair de todos os aparelhos</button>
       </div>

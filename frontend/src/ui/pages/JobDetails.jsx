@@ -4,9 +4,10 @@ import { changeStage } from '../../application/jobs.js';
 import { getSelectedJob } from '../../application/navigation.js';
 import { setState, useStore } from '../../application/store.js';
 import { STAGES } from '../../domain/jobs.js';
+import { CompanyLogo } from '../components/CompanyLogo.jsx';
+import { JobSiteLink } from '../components/JobSiteLink.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { CurrentMarker, Entrance } from '../components/motion.jsx';
-import { ScreenReaderText } from '../components/basics.jsx';
 import { formatDate, joinParts } from '../formatting.js';
 import { AnalysisTab } from './jobTabs/AnalysisTab.jsx';
 import { ApplicationTab } from './jobTabs/ApplicationTab.jsx';
@@ -25,23 +26,24 @@ function JobHeader({ job }) {
   const { isWide } = useStore();
   const Title = isWide ? 'h2' : 'h1'; // no celular a lista some e este vira o título da tela
   return (
-    <div className="topo">
-      <Title id="tituloVaga" tabIndex={-1}>
-        {job.cargo}
-      </Title>
-      <p>{joinParts(job.empresa, job.local)}</p>
-      <p className="s">
-        {[job.fonte, job.publicada && 'publicada em ' + formatDate(job.publicada)].filter(Boolean).join(', ')}
-      </p>
+    <div className="topo com-logo">
+      <CompanyLogo job={job} />
+      <div className="topo">
+        <Title id="tituloVaga" tabIndex={-1}>
+          {job.cargo}
+        </Title>
+        <p>{joinParts(job.empresa, job.local)}</p>
+        <p className="s">
+          {[job.fonte, job.publicada && 'publicada em ' + formatDate(job.publicada)].filter(Boolean).join(', ')}
+        </p>
+      </div>
     </div>
   );
 }
 
 const JobActions = ({ job }) => (
   <div className="linha">
-    <a className="btn" href={job.url} target="_blank" rel="noopener noreferrer">
-      Abrir anúncio<ScreenReaderText> em outra janela</ScreenReaderText>
-    </a>
+    <JobSiteLink job={job} className="btn" />
     <span className="etapa">
       <label htmlFor="etapa">Etapa</label>
       <select id="etapa" value={job.status} onChange={guarded((event) => changeStage(job, event.target.value))}>

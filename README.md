@@ -60,7 +60,7 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 ## Instalar e receber avisos
 
-- **Computador (Chrome, Edge):** botão Instalar no menu, ou o ícone de instalar na barra de endereço.
+- **Computador (Chrome, Edge):** botão Instalar no menu. Se o navegador não instalar na hora, o botão mostra o passo a passo.
 - **Android (Chrome):** botão Instalar no topo, ou menu ⋮ → Instalar app.
 - **iPhone e iPad (Safari):** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
 
@@ -70,7 +70,8 @@ Depois, ligue em Ajustes → Avisos de vagas compatíveis, em cada aparelho.
 
 O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.
 
-- **Computador:** abra a vaga, copie a página toda e cole em Adicionar → Vaga do LinkedIn. O app separa cargo, empresa, local e descrição.
+- **Só o link:** cole em Adicionar. O app tira cargo e empresa do endereço, quando ele traz, e procura a mesma vaga na Gupy para preencher o resto.
+- **Computador:** abra a vaga, copie a página toda e cole em Adicionar → Vaga do LinkedIn. O app preenche tudo na hora.
 - **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
 - **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
 

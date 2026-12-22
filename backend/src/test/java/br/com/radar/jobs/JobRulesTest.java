@@ -53,7 +53,7 @@ class JobRulesTest {
     }
 
     private static Job job(String url, String title, String description) {
-        return new Job(url, title, "", "", null, description);
+        return new Job(url, title, "", "", null, description, "");
     }
 
     private static List<String> texts(JsonNode array) {

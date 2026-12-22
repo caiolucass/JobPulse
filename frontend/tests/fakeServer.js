@@ -114,6 +114,10 @@ export async function fakeServer(page, initial = {}) {
     'POST account/sign-out-everywhere': signOut,
     'DELETE account': signOut,
     'POST assistant': ({ prompt }) => ({ text: answerPrompt(prompt), truncated: false }),
+    'POST jobs/lookup': ({ company }) =>
+      company === 'Beta'
+        ? { title: 'Dev Java Sênior', company, location: 'Remoto', description: 'Java, Spring e AWS.' }
+        : undefined,
     'POST jobs/discover': () => {
       server.documents['vagas/g1'] = createJob(9, 'Dev Java da Gupy');
       return { newJobs: 1, searches: 1, failedSearches: 0 };

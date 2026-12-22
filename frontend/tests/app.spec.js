@@ -16,8 +16,8 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(errors).toEqual([]));
 
 const goTo = (page, name) => page.click(`nav a[href="#${name}"]`);
-async function signIn(page) {
-  const server = await fakeServer(page, { user: ANA, documents: createDocuments() });
+async function signIn(page, documents = createDocuments()) {
+  const server = await fakeServer(page, { user: ANA, documents });
   await page.goto('/#login-ok');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   return server;
@@ -148,7 +148,7 @@ test('busca vagas novas no servidor', async ({ page }) => {
   await goTo(page, 'vagas');
   await page.click('#bBuscar');
   await expect(page.locator('#msgBusca')).toHaveText('1 vaga nova da Gupy.');
-  await expect(page.getByText('Dev Java da Gupy')).toBeVisible();
+  await expect(page.locator('strong', { hasText: 'Dev Java da Gupy' })).toBeVisible();
 });
 
 test('sem internet continua, e envia quando volta', async ({ page }) => {
@@ -261,6 +261,8 @@ test('currículo base: editar, salvar e ler PDF', async ({ page }) => {
   const buffer = Buffer.from(renderResumePdf(resume));
   await page.setInputFiles('#pdf', { name: 'x.pdf', mimeType: 'application/pdf', buffer });
   await expect(page.locator('#msgPerfil')).toContainText('Texto incluído');
+  await expect(page.getByRole('region', { name: 'Currículo completo' })).toContainText('migração de sistemas');
+  await page.getByRole('button', { name: 'Editar texto' }).click();
   await expect(page.locator('#cv')).toHaveValue(/migração de sistemas para Kubernetes/);
 });
 
@@ -283,7 +285,7 @@ test('limpar o cache mantém as vagas', async ({ page }) => {
   await page.waitForLoadState();
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await goTo(page, 'vagas');
-  await expect(page.getByText('Dev Python Pleno')).toBeVisible();
+  await expect(page.locator('strong', { hasText: 'Dev Python Pleno' })).toBeVisible();
 });
 
 test('Claude vem preenchido e chama a API da Anthropic', async ({ page, context }) => {
@@ -303,6 +305,44 @@ test('Claude vem preenchido e chama a API da Anthropic', async ({ page, context 
   await page.click('#bTestarIA');
   await expect(page.locator('#msgIA')).toHaveText('Claude (Anthropic) respondeu: funcionando');
   expect(request.headers()['x-api-key']).toBe('chave-de-teste');
+});
+
+test('currículo tirado de PDF aparece organizado e continua editável', async ({ page }) => {
+  await signIn(page, {
+    'config/perfil': {
+      alvo: 'Dev',
+      cv: 'Ana\nDev\nResumo\nTrabalho com pagamentos em\nJava.\nExperiência\nBanco Azul\nDev pleno\njaneiro de 2023 - Present (3 anos)\n• Migrei filas\npara Kafka.',
+    },
+  });
+  await goTo(page, 'curriculo');
+  const resume = page.getByRole('region', { name: 'Currículo completo' });
+  await expect(resume.getByRole('heading', { name: 'Banco Azul | Dev pleno' })).toBeVisible();
+  await expect(resume.getByRole('listitem')).toHaveText('Migrei filas para Kafka.');
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/cv.png` });
+  await page.getByRole('button', { name: 'Editar texto' }).click();
+  await expect(page.locator('#cv')).toHaveValue(/## Resumo\n\nTrabalho com pagamentos em Java\./);
+});
+
+test('vagas: logotipo da empresa e link para o site de origem', async ({ page }) => {
+  const logo = 'https://attachments.gupy.io/production/logo.png';
+  const pixel = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  );
+  await page.context().route(logo, (route) => route.fulfill({ contentType: 'image/png', body: pixel }));
+  const job = { cargo: 'Dev Java', empresa: 'Banco Azul', status: 'nova', descricao: 'Java' };
+  await signIn(page, {
+    'config/perfil': createDocuments()['config/perfil'],
+    'vagas/v1': { ...job, url: 'https://acme.gupy.io/1', logo },
+    'vagas/v2': { ...job, url: 'https://www.linkedin.com/jobs/view/4012345678', logo: 'https://mau.com/x.png' },
+  });
+  await goTo(page, 'vagas');
+  const list = page.locator('#lista');
+  await expect(list.locator('.logo img')).toHaveCount(1);
+  await expect(list.locator('.logo', { hasText: 'BA' })).toHaveCount(1);
+  await expect(list.getByRole('link', { name: 'Abrir na Gupy' })).toHaveAttribute('href', 'https://acme.gupy.io/1');
+  await expect(list.getByRole('link', { name: 'Abrir no LinkedIn' })).toHaveAttribute('target', '_blank');
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/logos.png` });
 });
 
 test('primeiros passos guiam quem está começando', async ({ page }) => {
@@ -336,11 +376,14 @@ test('dá para instalar: o próprio Chrome confere', async ({ page, context }) =
   expect(errors).toEqual([]);
 });
 
-test('o botão Instalar aparece quando o navegador oferece', async ({ page }) => {
+test('o botão Instalar ensina o caminho, e instala quando o navegador oferece', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
   const button = page.getByRole('banner').getByRole('button', { name: 'Instalar' });
-  await expect(button).toHaveCount(0);
+  await button.click();
+  const guide = page.getByRole('dialog', { name: 'Instalar o JobPulse' });
+  await expect(guide.getByRole('listitem')).toHaveCount(3);
+  await guide.getByRole('button', { name: 'Entendi' }).click();
   await page.evaluate(() => {
     const offer = new Event('beforeinstallprompt', { cancelable: true });
     offer.prompt = () => (window.prompted = true);
@@ -351,6 +394,15 @@ test('o botão Instalar aparece quando o navegador oferece', async ({ page }) =>
   await button.click();
   expect(await page.evaluate(() => window.prompted)).toBe(true);
   await expect(button).toHaveCount(0);
+});
+
+test('trocar de conta sai e cai na tela de login', async ({ page }) => {
+  await signIn(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const bar = page.locator('.barra');
+  await expect(bar.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
+  await bar.getByRole('button', { name: 'Trocar conta' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entre para ver suas vagas');
 });
 
 test('modelos: a lista vem do serviço, com a chave da pessoa', async ({ page, context }) => {

@@ -17,6 +17,14 @@ class GupyJobBoardTest {
     }
 
     @Test
+    void acceptsLogosOnlyFromGupy() {
+        String job = "{\"jobUrl\":\"https://a.gupy.io/1\",\"name\":\"Dev\",\"careerPageLogo\":\"%s\"}";
+        String logo = "https://attachments.gupy.io/production/logo.png";
+        assertThat(GupyJobBoard.toJob(json.readTree(job.formatted(logo))).orElseThrow().logo()).isEqualTo(logo);
+        assertThat(GupyJobBoard.toJob(json.readTree(job.formatted("https://attachments.gupy.io.mau.com/x.png"))).orElseThrow().logo()).isEmpty();
+    }
+
+    @Test
     void removesHtmlFromTheDescription() {
         var job = GupyJobBoard.toJob(json.readTree("{\"jobUrl\":\"https://a.gupy.io/1\",\"name\":\"Dev\",\"careerPageName\":\"Acme\",\"description\":\"<p>Java</p>\",\"publishedDate\":\"2026-12-01T00:00:00Z\"}")).orElseThrow();
         assertThat(job.description()).isEqualTo("Java");
