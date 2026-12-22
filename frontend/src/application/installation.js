@@ -23,6 +23,14 @@ const isInstalled = () => wasInstalled || matchMedia('(display-mode: standalone)
 export const isAppleMobile = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
+const isWindows = () => /Windows/.test(navigator.userAgent);
+/** Todo Windows tem o Edge, que instala com um clique; este endereço abre a página nele. */
+const edgeLink = () => 'microsoft-edge:' + location.origin + location.pathname;
+const OPEN_IN_EDGE = [
+  'Clique em Abrir no Edge e confirme, se o navegador perguntar.',
+  'No Edge, entre com a sua conta.',
+  'Clique em Instalar.',
+];
 const OPEN_IN_CHROME = [
   'Copie o endereço desta página.',
   'Abra o Chrome ou o Edge e cole o endereço.',
@@ -30,6 +38,11 @@ const OPEN_IN_CHROME = [
 ];
 /** O primeiro que combinar vale. A ordem importa: quase todo navegador também se diz Chrome ou Safari. */
 const GUIDES = [
+  {
+    matches: () => isWindows() && /Electron|Claude\/|Firefox\//.test(navigator.userAgent),
+    steps: OPEN_IN_EDGE,
+    edgeLink,
+  },
   { matches: () => /Electron|Claude\//.test(navigator.userAgent), steps: OPEN_IN_CHROME },
   {
     matches: isAppleMobile,
@@ -67,7 +80,8 @@ function describeInBrowser() {
   if (isInstalled()) return { text: 'Este app já está instalado.' };
   const text = 'Instale para abrir direto da tela inicial, mesmo sem internet.';
   if (installPrompt) return { text, canInstall: true };
-  return { text, steps: GUIDES.find(({ matches }) => matches()).steps };
+  const { steps, edgeLink: createLink } = GUIDES.find(({ matches }) => matches());
+  return { text, steps, edgeUrl: createLink?.() };
 }
 
 async function describeInClaude() {

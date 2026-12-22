@@ -4,13 +4,21 @@ import { useStore } from '../../application/store.js';
 import { Dialog } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
 
-export const InstallSteps = ({ steps }) => (
+export const InstallSteps = ({ steps, edgeUrl }) => (
   <>
     <ol className="passos">
       {steps.map((step) => (
         <li key={step}>{step}</li>
       ))}
     </ol>
+    {edgeUrl && (
+      <p>
+        <a className="btn" href={edgeUrl}>
+          Abrir no Edge
+          <Icon name="external" />
+        </a>
+      </p>
+    )}
     <p className="s">Não achou a opção? Talvez o JobPulse já esteja instalado: procure o ícone dele no aparelho.</p>
   </>
 );
@@ -18,7 +26,7 @@ export const InstallSteps = ({ steps }) => (
 /** Some só quando o app já está instalado. Se o navegador não instala com um toque, abre o passo a passo. */
 export function InstallButton() {
   const { installation } = useStore();
-  const { text, canInstall, steps } = installation;
+  const { text, canInstall, steps, edgeUrl } = installation;
   const [isGuideOpen, setGuideOpen] = useState(false);
   if (!canInstall && !steps) return null;
   const closeGuide = () => setGuideOpen(false);
@@ -33,7 +41,7 @@ export function InstallButton() {
           <div className="pilha">
             <h2 id="dlgInstalarT">Instalar o JobPulse</h2>
             <p>{text}</p>
-            <InstallSteps steps={steps} />
+            <InstallSteps steps={steps} edgeUrl={edgeUrl} />
             <div className="linha">
               <button className="p" onClick={closeGuide}>
                 Entendi

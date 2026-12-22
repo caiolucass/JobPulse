@@ -60,11 +60,15 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 ## Instalar e receber avisos
 
-- **Computador (Chrome, Edge):** botão Instalar no menu. Se o navegador não instalar na hora, o botão mostra o passo a passo.
+- **Computador (Chrome, Edge):** botão Instalar no menu. No Firefox do Windows, o botão leva ao Edge; nos outros navegadores, mostra o passo a passo.
 - **Android (Chrome):** botão Instalar no topo, ou menu ⋮ → Instalar app.
 - **iPhone e iPad (Safari):** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
 
 Depois, ligue em Ajustes → Avisos de vagas compatíveis, em cada aparelho.
+
+## O que a vaga pede
+
+Cada vaga mostra o que você já tem, o que dá para destacar e o que falta, pela mesma regra do `jd-skill-gap` do career-ops. Funciona sem IA. O que falta nunca entra no currículo sozinho.
 
 ## Vagas do LinkedIn
 

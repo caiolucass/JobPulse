@@ -3,6 +3,7 @@ import { Heading, ScreenReaderText } from '../../components/basics.jsx';
 import { Ring } from '../../components/motion.jsx';
 import { formatScore } from '../../formatting.js';
 import { AiButton, AiRequirements } from './AiRequirements.jsx';
+import { SkillGap } from './SkillGap.jsx';
 
 const GOOD_SCORE = 4;
 const MAX_SCORE = 5;
@@ -78,6 +79,7 @@ export const AnalysisTab = ({ job }) => (
   <>
     <AiRequirements job={job} />
     {job.analise ? <Analysis analysis={job.analise} /> : <Introduction job={job} />}
+    <SkillGap job={job} />
     <AiButton id="bAnalisar" job={job} task="analysis" hasResult={!!job.analise} labels={LABELS} onClick={analyzeJob} />
   </>
 );

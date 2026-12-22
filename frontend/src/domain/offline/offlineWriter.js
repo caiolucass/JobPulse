@@ -1,13 +1,13 @@
 // Análise, currículo e candidatura sem IA: só regras, no próprio aparelho.
 // Compara e reorganiza o que a pessoa escreveu. Nunca reescreve um fato.
 import { findTechnologies, matchJob } from '../matching.js';
+import { groupRequirements, sentencesOf, shorten } from './requirements.js';
 import { listStatements, readResume } from './resumeStructure.js';
+import { classifySkills } from './skillGap.js';
 
 const MAX_REQUIREMENTS = 12;
 const MAX_EVIDENCE = 180;
 const SHORT_DESCRIPTION = 500;
-const OPTIONAL = /diferencia|desej[aá]ve|ser[aá] um plus|nice to have|b[oô]nus/i;
-const ALTERNATIVE_LIST = /\b(?:como|especialmente|preferencialmente|such as|like)\b:?(.+)$/i;
 
 const GOOD_SCORE = 4;
 const FAIR_SCORE = 3;
@@ -15,34 +15,10 @@ const FOREIGN_LANGUAGE_CAP = 2;
 const VAGUE_CAP = 3;
 const MIN_TECHNOLOGIES = 3;
 
-const shorten = (text, max) => (text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text);
 const listOf = (items) => new Intl.ListFormat('pt-BR').format(items);
-const sentencesOf = (text) => text.split(/\n|(?<=[.;!?])\s+|•/).filter((sentence) => sentence.trim());
 const knownBy = (profile) => [...new Set([...findTechnologies(profile.tecs), ...findTechnologies(profile.cv)])];
 
 /* ---------- análise ---------- */
-/** "ferramentas como Datadog, Grafana ou Kibana": basta uma, então contam como um requisito só. */
-function findAlternatives(sentence) {
-  const list = ALTERNATIVE_LIST.exec(sentence)?.[1] ?? sentence;
-  return /\b(ou|or)\b/i.test(list) ? findTechnologies(list) : [];
-}
-
-function groupTechnologies(technologies, sentences) {
-  const groups = [];
-  const seen = new Set();
-  for (const technology of technologies) {
-    if (seen.has(technology)) continue;
-    const sentence = sentences.find((text) => findTechnologies(text).includes(technology)) ?? '';
-    const alternatives = findAlternatives(sentence);
-    const options = alternatives.includes(technology)
-      ? alternatives.filter((option) => !seen.has(option))
-      : [technology];
-    options.forEach((option) => seen.add(option));
-    groups.push({ options, isOptional: OPTIONAL.test(sentence) });
-  }
-  return groups;
-}
-
 function toRequirement({ options, isOptional }, known, statements) {
   const item = options.join(' ou ') + (isOptional ? ' (diferencial)' : '');
   const owned = options.find((option) => known.includes(option));
@@ -110,7 +86,7 @@ export function analyzeOffline(job, profile) {
   const match = matchJob(job, knownBy(profile));
   const resume = readResume(profile.cv);
   const sentences = sentencesOf(`${job.cargo}\n${job.descricao}`);
-  const requirements = groupTechnologies(match.all, sentences)
+  const requirements = groupRequirements(match.all, sentences, findTechnologies)
     .map((group) => toRequirement(group, match.common, listStatements(resume)))
     .sort((a, b) => a.isOptional - b.isOptional);
   const nota = scoreOf(requirements, match);
@@ -164,6 +140,7 @@ const HEADINGS = {
   certifications: 'Certificações',
   languages: 'Idiomas',
 };
+const EXTRA_SKILLS = 'Também nas experiências: ';
 const ORDER = ['summary', 'skills', 'experience', 'other', 'education', 'certifications', 'languages'];
 
 export function tailorResume(job, profile) {
@@ -171,6 +148,10 @@ export function tailorResume(job, profile) {
   const relevance = relevanceTo(job);
   const byRelevance = (items) => items.toSorted((a, b) => relevance(b) - relevance(a));
   const bullet = (text) => '- ' + text;
+  // A vaga pede, uma experiência conta, e faltava estar na lista. Certificado não prova uso.
+  const supported = classifySkills(job, profile)
+    .supported.filter(({ isFromExperience }) => isFromExperience)
+    .map(({ name }) => name);
   const renderEntry = ({ heading, details, paragraphs, bullets }) =>
     [`### ${heading}`, details.join(' · '), ...paragraphs, byRelevance(bullets).map(bullet).join('\n')]
       .filter(Boolean)
@@ -178,10 +159,16 @@ export function tailorResume(job, profile) {
   const renderSection = ({ kind, title, entries, items }) => {
     const bullets = items.filter(({ isBullet }) => isBullet).map(({ text }) => text);
     const paragraphs = items.filter(({ isBullet }) => !isBullet).map(({ text }) => text);
+    const withExtras = kind === 'skills' && supported.length > 0;
     return [
       `## ${HEADINGS[kind] ?? title}`,
       ...paragraphs,
-      (kind === 'skills' ? byRelevance(bullets) : bullets).map(bullet).join('\n'),
+      [
+        ...(kind === 'skills' ? byRelevance(bullets) : bullets),
+        ...(withExtras ? [EXTRA_SKILLS + listOf(supported)] : []),
+      ]
+        .map(bullet)
+        .join('\n'),
       ...entries.map(renderEntry),
     ]
       .filter(Boolean)

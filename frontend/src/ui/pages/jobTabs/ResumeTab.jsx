@@ -7,6 +7,7 @@ import { Markdown } from '../../components/Markdown.jsx';
 import { Message, Notice } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
 import { AiButton, AiRequirements, useAiStatus } from './AiRequirements.jsx';
+import { GapNotice } from './SkillGap.jsx';
 
 const LABELS = { first: 'Gerar currículo', again: 'Gerar nova versão', running: 'Escrevendo…' };
 
@@ -58,6 +59,7 @@ export function ResumeTab({ job }) {
   return (
     <>
       <AiRequirements job={job} />
+      <GapNotice job={job} />
       {resumes.length ? (
         <Resume job={job} resume={resumes[0]} version={resumes.length} />
       ) : (

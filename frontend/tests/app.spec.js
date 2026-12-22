@@ -121,7 +121,7 @@ test('análise, currículo em PDF e candidatura', async ({ page }) => {
 
   await page.click('#t-resume');
   await page.click('#bGerar');
-  await expect(page.locator('#painel .aviso')).toContainText('número 77%, Kafka');
+  await expect(page.locator('#painel .aviso', { hasText: 'Confira antes de usar' })).toContainText('número 77%, Kafka');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bPdf')]);
   expect(download.suggestedFilename()).toMatch(/^curriculo-ana-souza-acme-.*\.pdf$/);
   expect((await readFile(await download.path())).subarray(0, 5).toString()).toBe('%PDF-');
@@ -395,6 +395,16 @@ test('o botão Instalar ensina o caminho, e instala quando o navegador oferece',
   await button.click();
   expect(await page.evaluate(() => window.prompted)).toBe(true);
   await expect(button).toHaveCount(0);
+});
+
+test('no Firefox do Windows, o passo a passo abre a página no Edge', async ({ browser, baseURL }) => {
+  const userAgent = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:148.0) Gecko/20100101 Firefox/148.0';
+  const page = await (await browser.newContext({ userAgent, baseURL })).newPage();
+  await signIn(page);
+  await page.getByRole('banner').getByRole('button', { name: 'Instalar' }).click();
+  const link = page.getByRole('dialog').getByRole('link', { name: 'Abrir no Edge' });
+  await expect(link).toHaveAttribute('href', `microsoft-edge:${baseURL}/`);
+  await page.context().close();
 });
 
 test('trocar de conta sai e cai na tela de login', async ({ page }) => {
