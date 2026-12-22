@@ -28,7 +28,8 @@ test('sem login só aparece a porta', async ({ page }) => {
   await fakeServer(page);
   await page.goto('/#login-not-allowed');
   await expect(loginHeading(page)).toBeVisible();
-  await expect(page.getByRole('alert')).toContainText('não tem acesso');
+  await expect(page.getByRole('alert')).toContainText('acesso ainda não foi liberado');
+  await expect(page.getByRole('alert')).not.toContainText('ALLOWED_EMAILS');
   await expect(page.getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute('href', '/api/login/google');
   await expect(page.getByRole('navigation')).toHaveCount(0);
 });
