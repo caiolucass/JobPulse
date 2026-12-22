@@ -46,7 +46,7 @@ class RequestGuardFilter extends OncePerRequestFilter {
             countRequest(request);
         } catch (RateLimitExceededException e) {
             response.setHeader("Retry-After", String.valueOf(WINDOW.toSeconds()));
-            ErrorBody.write(response, 429, e.getMessage());
+            ErrorBody.write(response, 429, RateLimitExceededException.CODE);
             return;
         }
         chain.doFilter(request, response);

@@ -20,12 +20,12 @@ class ApiExceptionHandler {
 
     @ExceptionHandler
     ResponseEntity<ErrorBody> handle(ApiException e) {
-        return respond(e.status(), e.getMessage());
+        return respond(e.status(), e.code());
     }
 
     @ExceptionHandler
     ResponseEntity<ErrorBody> handle(RateLimitExceededException e) {
-        return respond(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+        return respond(HttpStatus.TOO_MANY_REQUESTS, RateLimitExceededException.CODE);
     }
 
     @ExceptionHandler

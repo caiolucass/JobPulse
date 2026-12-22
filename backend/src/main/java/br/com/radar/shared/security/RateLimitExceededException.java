@@ -2,7 +2,9 @@ package br.com.radar.shared.security;
 
 public class RateLimitExceededException extends RuntimeException {
 
+    public static final String CODE = "limit_exceeded";
+
     public RateLimitExceededException() {
-        super("limit_exceeded", null, false, false);
+        super(CODE, null, false, false);
     }
 }

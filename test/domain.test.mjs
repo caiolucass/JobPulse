@@ -62,3 +62,6 @@ test('S3 compatibilidade: mesmos casos do servidor em Java', () => {
   for (const [url, id] of cases.ids) assert.equal(hash(url), id);
   assert.deepEqual(read('../frontend/src/domain/technologies.json'), read('../backend/src/main/resources/technologies.json'));
 });
+test('S1 LinkedIn: endereço que só parece do LinkedIn fica de fora', () => {
+  assert.deepEqual(importers.parseLinkedinAlert('Dev\nhttps://linkedin.com.mau.com/jobs/view/4012345678\nhttps://mau.com/linkedin.com/jobs/view/4012345678'), []);
+});

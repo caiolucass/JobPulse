@@ -4,18 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** Lê KEY=valor de um .env. Variáveis já definidas no ambiente vencem. */
-export function parseEnv(texto) {
-  const out = {};
-  for (const linha of texto.split(/\r?\n/)) {
-    const m = linha.match(/^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
-    if (m) out[m[1]] = m[2].replace(/^(["'])(.*)\1$/, '$2');
-  }
-  return out;
-}
-
-export function config(env = process.env, arquivo = join(ROOT, '.env')) {
-  const e = { ...(existsSync(arquivo) ? parseEnv(readFileSync(arquivo, 'utf8')) : {}), ...env };
+/** Lê o ambiente e o .env. O que já está definido no ambiente vence. */
+export function config(env = process.env, envFile = join(ROOT, '.env')) {
+  if (env === process.env && existsSync(envFile)) process.loadEnvFile(envFile);
+  const e = env;
   const num = (v, padrao) => (Number.isFinite(Number(v)) && v !== undefined && v !== '' ? Number(v) : padrao);
   const home = e.CAREER_OPS_HOME ? resolve(e.CAREER_OPS_HOME) : resolve(ROOT, '..', 'career-ops');
   return {

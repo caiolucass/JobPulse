@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { config, parseEnv } from '../kit/config.mjs';
+import { config } from '../kit/config.mjs';
 import { parsePipeline, slug, safeUrl } from '../kit/career-ops.mjs';
 import { searchGupy, toJob } from '../kit/gupy.mjs';
 import { matchNotification, desktopCommand, notify } from '../kit/notifications.mjs';
@@ -63,7 +63,6 @@ test('R4 notificar: texto da vaga nunca entra no script', () => {
 test('avisos, slug e config', () => {
   assert.equal(matchNotification([{ ...vaga(1), nota: 4.2 }]).titulo, 'Possível match');
   assert.equal(slug('Engenharia & Ção / ../x'), 'engenharia-cao-x');
-  assert.deepEqual(parseEnv('A=1\n#B=2\nC="x y"'), { A: '1', C: 'x y' });
   assert.equal(config({ CAREER_OPS_HOME: '/tmp/co', RADAR_NOTA_MINIMA: '' }, '/nao-existe').notaMinima, 4);
 });
 test('R4 rodada: estado corrompido não derruba nem repete avisos antigos', async () => {
@@ -72,3 +71,10 @@ test('R4 rodada: estado corrompido não derruba nem repete avisos antigos', asyn
   assert.equal(env.length, 0); assert.equal(r.erroVarredura, '');
 });
 test('S3 ntfy: servidor sem https é ignorado', () => { assert.equal(config({ RADAR_NTFY_SERVIDOR: 'http://mau' }, '/x').ntfyServidor, 'https://ntfy.sh'); });
+test('config: lê o .env e o ambiente vence', () => {
+  const pasta = mkdtempSync(join(tmpdir(), 'env-')); const arquivo = join(pasta, '.env');
+  writeFileSync(arquivo, 'RADAR_DIAS=3\nRADAR_NOTA_MINIMA=2\n');
+  process.env.RADAR_NOTA_MINIMA = '5';
+  try { const c = config(process.env, arquivo); assert.equal(c.dias, 3); assert.equal(c.notaMinima, 5); }
+  finally { delete process.env.RADAR_NOTA_MINIMA; delete process.env.RADAR_DIAS; }
+});
