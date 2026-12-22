@@ -18,7 +18,7 @@ export const nomeDoBanco = (email) => 'radar-conta-' + hash(email);
 const FILA = 'fila/';
 
 export async function abrirConta(email, { aoMudar = () => {} } = {}) {
-  const loc = await abrirLocal(nomeDoBanco(email)); let rodando = null, denovo = false, fim = false;
+  const loc = await abrirLocal(nomeDoBanco(email)); let rodando = null, denovo = false, fim = false, espera = 3000, t;
   const fila = () => Object.entries(loc.tudo()).filter(([k]) => k.startsWith(FILA));
   async function enviar() {
     for (let l = fila(); l.length && !fim; l = fila()) {
@@ -39,16 +39,21 @@ export async function abrirConta(email, { aoMudar = () => {} } = {}) {
   }
   function sincronizar() {
     if (rodando) { denovo = true; return rodando; }
-    rodando = (async () => { aoMudar('indo'); try { do { denovo = false; await enviar(); await receber(); } while (denovo && !fim); aoMudar('ok'); return true; } catch (e) { aoMudar(e?.code || 'servidor_erro'); return false; } finally { rodando = null; } })();
+    rodando = (async () => { aoMudar('indo'); try { do { denovo = false; await enviar(); await receber(); } while (denovo && !fim); espera = 3000; aoMudar('ok'); return true; } catch (e) {
+      aoMudar(e?.code || 'servidor_erro');
+      // Falhou com algo na fila: tenta de novo sozinho, cada vez com mais intervalo. Sessão vencida só volta com login.
+      if (!fim && fila().length && e?.code !== 'conta_expirou') { clearTimeout(t); t = setTimeout(sincronizar, denovo ? 500 : espera); espera = Math.min(espera * 2, 60_000); }
+      return false;
+    } finally { rodando = null; } })();
     return rodando;
   }
-  let t; const logo = () => { clearTimeout(t); t = setTimeout(sincronizar, 800); };
+  const logo = () => { clearTimeout(t); t = setTimeout(sincronizar, 800); };
   const marcar = async (p) => { await loc.doc(FILA + p).set({ v: crypto.randomUUID() }); logo(); };
   const ver = () => { if (document.visibilityState === 'visible') sincronizar(); };
   addEventListener('online', sincronizar); document.addEventListener('visibilitychange', ver);
   return {
     collection: loc.collection, sincronizar, pendentes: () => fila().length,
     doc: (p) => { const d = loc.doc(p); return { onSnapshot: d.onSnapshot, set: async (x) => { await d.set(x); await marcar(p); }, update: async (x) => { await d.update(x); await marcar(p); }, delete: async () => { await d.delete(); await marcar(p); } }; },
-    async esquecer() { fim = true; clearTimeout(t); removeEventListener('online', sincronizar); document.removeEventListener('visibilitychange', ver); await rodando; loc.fechar(); await new Promise((ok) => { const r = indexedDB.deleteDatabase(nomeDoBanco(email)); r.onsuccess = r.onerror = r.onblocked = ok; }); },
+    async esquecer() { fim = true; clearTimeout(t); removeEventListener('online', sincronizar); document.removeEventListener('visibilitychange', ver); await rodando; clearTimeout(t); loc.fechar(); await new Promise((ok) => { const r = indexedDB.deleteDatabase(nomeDoBanco(email)); r.onsuccess = r.onerror = r.onblocked = ok; }); },
   };
 }
