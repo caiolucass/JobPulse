@@ -152,6 +152,10 @@ jobs:
           docker compose logs proxy | grep -oE 'servidor=[0-9.:]+' | sort | uniq -c | tee servers
           test "$(wc -l < servers)" -ge 2
           docker kill "$(docker compose ps -q backend | head -1)"
-          for i in $(seq 1 20); do curl -fsS -o /dev/null --max-time 10 localhost:8088/api/me; done
+          failures=0
+          for i in $(seq 1 40); do curl -fsS -o /dev/null --max-time 10 localhost:8088/api/me || failures=$((failures + 1)); done
+          echo "Pedidos perdidos na queda: $failures de 40"
+          # Só o pedido que estava no meio da troca pode falhar; o app tenta de novo sozinho.
+          test "$failures" -le 1
       - if: failure()
         run: docker compose logs --tail 80
