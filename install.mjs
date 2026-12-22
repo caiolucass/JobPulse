@@ -1,7 +1,7 @@
 // Instala o career-ops ao lado desta pasta e deixa o kit pronto.
 // Pode rodar de novo sem medo: não sobrescreve arquivos seus.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { constants, copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -14,11 +14,27 @@ const parar = (t) => { console.error(`\nParei: ${t}`); process.exit(1); };
 // No Windows npm é um .cmd e só abre pelo shell; os argumentos aqui são todos fixos.
 const rodar = (cmd, args, cwd, shell = false) => spawnSync(cmd, args, { cwd, stdio: 'inherit', shell }).status === 0;
 
+// Criação exclusiva: conferir antes e escrever depois abriria uma janela para
+// trocarem o caminho no meio (alerta js/file-system-race). Se já existe, mantém.
 export function copyIfMissing(de, para) {
-  if (existsSync(para)) return false;
   mkdirSync(dirname(para), { recursive: true });
-  copyFileSync(de, para);
-  return true;
+  try {
+    copyFileSync(de, para, constants.COPYFILE_EXCL);
+    return true;
+  } catch (erro) {
+    if (erro.code === 'EEXIST') return false;
+    throw erro;
+  }
+}
+
+export function writeIfMissing(para, conteudo) {
+  try {
+    writeFileSync(para, conteudo, { flag: 'wx' });
+    return true;
+  } catch (erro) {
+    if (erro.code === 'EEXIST') return false;
+    throw erro;
+  }
 }
 
 function principal() {
@@ -46,8 +62,7 @@ function principal() {
     console.log(!origem ? `  falta criar: ${nome}` : copyIfMissing(origem, join(home, ...para)) ? `  criado: ${nome}` : `  mantido o seu: ${nome}`);
   }
 
-  const env = join(AQUI, '.env');
-  if (!existsSync(env)) writeFileSync(env, `CAREER_OPS_HOME=${home}\nRADAR_NOTA_MINIMA=4\nRADAR_DIAS=7\nRADAR_DESKTOP=1\n`);
+  writeIfMissing(join(AQUI, '.env'), `CAREER_OPS_HOME=${home}\nRADAR_NOTA_MINIMA=4\nRADAR_DIAS=7\nRADAR_DESKTOP=1\n`);
 
   passo('Conferindo a instalação');
   const completo = rodar(process.execPath, ['kit/daily-scan.mjs', 'doctor'], AQUI);
