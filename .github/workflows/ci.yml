@@ -43,8 +43,15 @@ jobs:
           java-version: 21
           cache: maven
       - name: Compilar e testar
-        run: mvn -B -ntp verify
+        run: |
+          set -o pipefail
+          mvn -B -ntp verify | tee saida.log
         working-directory: backend
+      - name: Resumo da falha
+        if: failure()
+        working-directory: backend
+        run: |
+          echo "::error title=Back-end::$(grep -E '^\[ERROR\]|Caused by|APPLICATION FAILED|Description:|Reason:' saida.log | cut -c1-400 | awk '!v[$0]++' | head -45 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')"
       - name: Relatórios de teste
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
