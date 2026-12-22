@@ -1,9 +1,9 @@
 // Escolha da IA. No site, a chave fica na aba aberta, ou no aparelho se a pessoa pedir.
-import { AI_SERVICES } from '../infrastructure/aiProviders.js';
+import { AI_SERVICES, listAiModels } from '../infrastructure/aiProviders.js';
 import { deviceStorage, tabStorage } from '../infrastructure/browserStorage.js';
 import { getAi } from './assistant.js';
 import { describeError } from './errors.js';
-import { showError, showMessage, whileBusy } from './feedback.js';
+import { plural, showError, showMessage, whileBusy } from './feedback.js';
 import { IS_CLAUDE, setState } from './store.js';
 
 const PLACE = 'ai';
@@ -27,6 +27,21 @@ export function saveAiSettings(config, key, rememberKey) {
   }
   showMessage(PLACE, 'Salvo.');
 }
+
+/** Os modelos vêm do próprio serviço, com a chave da pessoa. */
+export const loadModels = ({ source, url }, key) =>
+  whileBusy('models', async () => {
+    if (!key && source !== 'local') return showError(PLACE, 'Cole a chave da API para ver os modelos disponíveis.');
+    showMessage(PLACE, 'Buscando os modelos…');
+    try {
+      const models = await listAiModels({ url, key });
+      setState({ aiModels: { url, models } });
+      if (models.length) showMessage(PLACE, plural(models.length, 'modelo disponível', 'modelos disponíveis') + '.');
+      else showError(PLACE, 'O serviço não listou modelos. Escreva o nome do modelo.');
+    } catch (error) {
+      showError(PLACE, describeError(error, 'Não consegui listar os modelos.'));
+    }
+  });
 
 export const testAi = (config, key) =>
   whileBusy(PLACE, async () => {

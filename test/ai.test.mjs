@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { callAiService, createServiceAi, normalizeAiUrl } from '../frontend/src/infrastructure/aiProviders.js';
+import { callAiService, createServiceAi, listAiModels, normalizeAiUrl } from '../frontend/src/infrastructure/aiProviders.js';
 import { askAi, describeAi } from '../kit/ai.mjs';
 
 test('R7 endereço: https, ou http só no próprio computador', () => {
@@ -35,4 +35,13 @@ test('R7 Claude: formato próprio da Anthropic', async () => {
   assert.equal(visto.url, 'https://api.anthropic.com/v1/messages'); assert.equal(visto.headers['x-api-key'], 'k'); assert.equal(visto.headers.authorization, undefined);
   assert.equal(visto.headers['anthropic-version'], '2023-06-01'); assert.ok(visto.corpo.max_tokens > 0); assert.deepEqual(visto.corpo.messages, [{ role: 'user', content: 'oi' }]);
   await assert.rejects(callAiService(claude, 'x', { fetcher: async () => ({ ok: true, json: async () => ({ content: [] }) }) }), (e) => e.code === 'empty_completion');
+});
+test('R7 modelos: mesma leitura para Claude e formato OpenAI', async () => {
+  const vistos = []; const fetcher = async (url, pedido) => { vistos.push([url, pedido.headers]); return { ok: true, json: async () => ({ data: [{ id: 'a', display_name: 'A' }, { id: 'b' }, { id: 7 }, null] }) }; };
+  assert.deepEqual(await listAiModels({ url: 'https://api.anthropic.com/v1', key: 'k' }, { fetcher }), [{ id: 'a', name: 'A' }, { id: 'b', name: 'b' }]);
+  await listAiModels({ url: 'http://localhost:11434/v1/', key: '' }, { fetcher });
+  assert.equal(vistos[0][0], 'https://api.anthropic.com/v1/models?limit=1000'); assert.equal(vistos[0][1]['x-api-key'], 'k');
+  assert.equal(vistos[1][0], 'http://localhost:11434/v1/models'); assert.equal(vistos[1][1].authorization, undefined);
+  await assert.rejects(listAiModels({ url: 'https://a.com/v1', key: 'k' }, { fetcher: async () => ({ ok: false, status: 401 }) }), (e) => e.code === 'ai_invalid_key');
+  assert.deepEqual(await listAiModels({ url: 'https://a.com/v1' }, { fetcher: async () => ({ ok: true, json: async () => ({}) }) }), []);
 });

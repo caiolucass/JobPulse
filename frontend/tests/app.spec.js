@@ -313,3 +313,38 @@ test('o botão Instalar aparece quando o navegador oferece', async ({ page }) =>
   expect(await page.evaluate(() => window.prompted)).toBe(true);
   await expect(button).toHaveCount(0);
 });
+
+test('modelos: a lista vem do serviço, com a chave da pessoa', async ({ page, context }) => {
+  await signIn(page);
+  await page.click('#bModelos');
+  await expect(page.locator('#msgIA')).toHaveText('Cole a chave da API para ver os modelos disponíveis.');
+  let key;
+  await context.route('https://api.anthropic.com/v1/models**', (route) => {
+    key = route.request().headers()['x-api-key'];
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    const data = [
+      { id: 'claude-opus-5-6', display_name: 'Claude Opus 5.6' },
+      { id: 'claude-sonnet-5-6', display_name: 'Claude Sonnet 5.6' },
+    ];
+    return route.fulfill({ headers, json: { data } });
+  });
+  await page.fill('#iaChave', 'chave-de-teste');
+  await page.click('#bModelos');
+  await expect(page.locator('#msgIA')).toHaveText('2 modelos disponíveis.');
+  expect(key).toBe('chave-de-teste');
+  await expect(page.locator('#iaModelo')).toHaveValue('claude-sonnet-5-6');
+  if (process.env.SCREENSHOTS) await page.locator('#ia').screenshot({ path: `${process.env.SCREENSHOTS}/modelos.png` });
+  await page.selectOption('#iaModelo', 'claude-opus-5-6');
+  await page.locator('#fIA button.p').click();
+  await page.reload();
+  await expect(page.locator('#iaModelo')).toHaveValue('claude-opus-5-6');
+});
+
+test('cores mudam pelo atalho, em qualquer tela', async ({ page }) => {
+  await signIn(page);
+  await goTo(page, 'vagas');
+  await page.selectOption('#coresAtalho', 'escuro');
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+  await goTo(page, 'ajustes');
+  await expect(page.locator('#tema')).toHaveValue('escuro');
+});
