@@ -178,6 +178,7 @@ test('sessão vencida fecha a tela', async ({ page }) => {
 });
 
 test('sair apaga o que estava no aparelho', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // cor no meio de uma animação não conta
   await signIn(page);
   await page.locator('#conta').getByRole('button', { name: 'Sair', exact: true }).click();
   const heading = page.getByRole('heading', { name: 'Você saiu' });

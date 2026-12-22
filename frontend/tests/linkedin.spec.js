@@ -31,6 +31,7 @@ const paste = (page, text, html) =>
   );
 
 test('LinkedIn: cola a página, confere, salva e já gera o currículo em PDF', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // cor no meio de uma animação não conta
   await open(page);
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await page.selectOption('#iaFonte', 'account');
@@ -91,6 +92,7 @@ test('LinkedIn: colar o link preenche tudo quando a mesma vaga está na Gupy', a
 });
 
 test('LinkedIn: link só com número leva a colar a página, sem perder o link', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // cor no meio de uma animação não conta
   await openForm(page);
   await page.fill('#fUrl', LINK);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/link.png` });
