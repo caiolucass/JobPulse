@@ -25,7 +25,7 @@ class CachedJobBoardTest {
     private boolean isSourceDown;
     private boolean isLockedElsewhere;
 
-    private final CachedJobBoard board = new CachedJobBoard(this::searchSource, new MemoryCache(), new TestLocks(), new TestClock());
+    private final CachedJobBoard board = new CachedJobBoard("teste", this::searchSource, Duration.ofMinutes(30), new MemoryCache(), new TestLocks(), new TestClock());
 
     @Test
     void searchesTheSourceOnlyWhenTheCopyIsOld() {

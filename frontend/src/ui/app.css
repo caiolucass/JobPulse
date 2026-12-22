@@ -882,6 +882,31 @@ body:has(.porta) {
   width: 1.1rem;
   height: 1.1rem;
 }
+.favorita {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+}
+.favorita span:first-child {
+  display: grid;
+}
+.favorita svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.favorita[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.favorita.no-cartao {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  border-color: transparent;
+  background: none;
+  color: var(--cor);
+}
 .logo {
   display: grid;
   place-items: center;
@@ -1733,6 +1758,11 @@ dialog[open] {
 .festa .folha {
   fill: var(--tinta);
   stroke: var(--line);
+  stroke-width: 2;
+}
+.festa .papel {
+  fill: var(--sup);
+  stroke: var(--soft);
   stroke-width: 2;
 }
 .festa .traco {

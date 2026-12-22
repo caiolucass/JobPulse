@@ -1,10 +1,11 @@
 import { canDiscover, discoverJobs } from '../../application/discovery.js';
 import { plural } from '../../application/feedback.js';
-import { countMatches, getScore, getVisibleJobs } from '../../application/jobList.js';
+import { FAVORITES, countMatches, getScore, getVisibleJobs } from '../../application/jobList.js';
 import { openJobForm } from '../../application/jobs.js';
 import { setState, useStore } from '../../application/store.js';
 import { STAGES } from '../../domain/jobs.js';
 import { CompanyLogo } from '../components/CompanyLogo.jsx';
+import { FavoriteButton } from '../components/FavoriteButton.jsx';
 import { JobSiteLink } from '../components/JobSiteLink.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { ListItem, Ring } from '../components/motion.jsx';
@@ -40,14 +41,15 @@ function JobCard({ job, match, isCurrent, index }) {
         </span>
       </a>
       <JobSiteLink job={job} className="externo" />
+      <FavoriteButton job={job} className="no-cartao" />
     </ListItem>
   );
 }
 
-const NothingFound = () => (
+const NothingFound = ({ hint }) => (
   <li className="vazio">
     <h2>Nenhuma vaga aqui</h2>
-    <p>Mude a etapa ou a busca para ver as outras.</p>
+    <p>{hint}</p>
     <button onClick={() => setState({ stageFilter: '', search: '' })}>Ver todas</button>
   </li>
 );
@@ -66,16 +68,21 @@ const LoadingCards = () => (
 );
 
 function JobList() {
-  const { jobs, loaded, busy, selectedJobId } = useStore();
+  const { jobs, loaded, busy, selectedJobId, stageFilter } = useStore();
   const isWaiting = !loaded.vagas || !!busy.discovery;
   const visible = getVisibleJobs();
+  const hasFavorites = jobs.some((job) => job.favorita);
+  const hint =
+    stageFilter === FAVORITES && !hasFavorites
+      ? 'Toque na estrela de uma vaga para guardar aqui.'
+      : 'Mude a etapa ou a busca para ver as outras.';
   return (
     <ul id="lista" className="cartoes">
       {visible.map(({ job, match }, index) => (
         <JobCard key={job.id} index={index} job={job} match={match} isCurrent={selectedJobId === job.id} />
       ))}
       {isWaiting && !jobs.length && <LoadingCards />}
-      {!visible.length && jobs.length > 0 && <NothingFound />}
+      {!visible.length && jobs.length > 0 && <NothingFound hint={hint} />}
     </ul>
   );
 }
@@ -85,10 +92,11 @@ function StageFilter() {
   const count = (stage) => jobs.filter((job) => job.status === stage).length;
   const options = [
     ['', 'Todas', jobs.length - count('arquivada')],
+    [FAVORITES, 'Favoritas', jobs.filter((job) => job.favorita).length],
     ...STAGES.map(([stage, , name]) => [stage, name, count(stage)]),
   ];
   return (
-    <div id="funil" role="group" aria-label="Filtrar por etapa">
+    <div id="funil" role="group" aria-label="Filtrar vagas">
       {options.map(([stage, name, total]) => (
         <button key={stage} aria-pressed={stageFilter === stage} onClick={() => setState({ stageFilter: stage })}>
           {name} <b>{total}</b>

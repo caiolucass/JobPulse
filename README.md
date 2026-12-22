@@ -75,6 +75,19 @@ Depois, ligue em Ajustes → Avisos de vagas compatíveis, em cada aparelho.
 
 Cada vaga mostra o que você já tem, o que dá para destacar e o que falta, pela mesma regra do `jd-skill-gap` do career-ops. Funciona sem IA. O que falta nunca entra no currículo sozinho.
 
+## Sites de vagas
+
+**Buscar novas** e a busca diária procuram pelos cargos do seu perfil:
+
+- **Gupy:** portal público.
+- **Jobicy:** servidor MCP oficial, sem login. Traz vagas remotas abertas a quem mora no Brasil, quase sempre em inglês. Só busca cargos que citam uma tecnologia ("Desenvolvedor Java") e só guarda as que combinam com você.
+
+No Claude Code, o `.mcp.json` também liga a Gupy, o Jobicy e o Himalayas, pelos MCPs oficiais, para você pesquisar conversando.
+
+Portal novo: uma classe que implementa `JobBoard`, listada em `JobsConfig`. Se ele tiver MCP, use o `McpClient`.
+
+A estrela em cada vaga a guarda no filtro **Favoritas**.
+
 ## Vagas do LinkedIn
 
 O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.

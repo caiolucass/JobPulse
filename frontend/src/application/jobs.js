@@ -50,6 +50,9 @@ function describeAdded(count, matches) {
   return plural(count, 'vaga adicionada', 'vagas adicionadas') + (matches ? `, ${matches} com possível match.` : '.');
 }
 
+/** Favorita é uma marca da pessoa: não muda a etapa nem a nota. */
+export const toggleFavorite = (job) => updateJob(job, { favorita: !job.favorita });
+
 export async function changeStage(job, status) {
   const previous = job.status;
   if (previous === status) return;

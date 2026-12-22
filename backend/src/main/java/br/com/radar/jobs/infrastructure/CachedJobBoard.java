@@ -19,25 +19,29 @@ import org.slf4j.LoggerFactory;
 /**
  * Cache-aside da busca de vagas, com cópia de reserva.
  *
- * <p>Até {@link #FRESH_FOR}, responde do cache. Depois, só uma instância por vez renova; as outras usam a cópia antiga.
+ * <p>Até {@code freshFor}, responde do cache. Depois, só uma instância por vez renova; as outras usam a cópia antiga.
  * Se a fonte estiver fora do ar, a cópia antiga também serve.
  */
 class CachedJobBoard implements JobBoard {
 
     private static final Logger log = LoggerFactory.getLogger(CachedJobBoard.class);
-    private static final Duration FRESH_FOR = Duration.ofMinutes(30);
     private static final Duration KEPT_FOR = Duration.ofHours(24);
     private static final Duration LOCK = Duration.ofSeconds(90);
 
     record CachedSearch(Instant loadedAt, List<Job> jobs) {}
 
+    private final String name;
     private final JobBoard source;
+    private final Duration freshFor;
     private final CacheStore cache;
     private final LockManager locks;
     private final Clock clock;
 
-    CachedJobBoard(JobBoard source, CacheStore cache, LockManager locks, Clock clock) {
+    /** @param freshFor por quanto tempo não vale a pena perguntar de novo a este portal */
+    CachedJobBoard(String name, JobBoard source, Duration freshFor, CacheStore cache, LockManager locks, Clock clock) {
+        this.name = name;
         this.source = source;
+        this.freshFor = freshFor;
         this.cache = cache;
         this.locks = locks;
         this.clock = clock;
@@ -51,7 +55,7 @@ class CachedJobBoard implements JobBoard {
             return load(title, key);
         }
         List<Job> known = cached.get().jobs();
-        boolean isFresh = cached.get().loadedAt().plus(FRESH_FOR).isAfter(clock.instant());
+        boolean isFresh = cached.get().loadedAt().plus(freshFor).isAfter(clock.instant());
         return isFresh || !locks.acquire(key, LOCK) ? known : refresh(title, key, known);
     }
 
@@ -76,8 +80,8 @@ class CachedJobBoard implements JobBoard {
         return jobs;
     }
 
-    private static String keyOf(String title) {
+    private String keyOf(String title) {
         String normalized = title.strip().toLowerCase(Locale.ROOT);
-        return "jobs:" + UUID.nameUUIDFromBytes(normalized.getBytes(StandardCharsets.UTF_8));
+        return "jobs:" + name + ":" + UUID.nameUUIDFromBytes(normalized.getBytes(StandardCharsets.UTF_8));
     }
 }

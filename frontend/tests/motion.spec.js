@@ -80,6 +80,11 @@ test('match, não match, currículo e envio têm a própria animação, que some
   await expect(scene).toHaveText('Candidatura enviada');
   await shot('enviada');
   await expect(scene).toHaveCount(0);
+  await page.click('nav a[href="#curriculo"]');
+  await page.getByRole('button', { name: 'Salvar currículo' }).click();
+  await expect(scene).toHaveText('Currículo salvo');
+  await shot('salvo');
+  await expect(scene).toHaveCount(0);
 });
 
 test('menos movimento: nenhuma animação de resultado, só o aviso', async ({ page }) => {
@@ -89,4 +94,27 @@ test('menos movimento: nenhuma animação de resultado, só o aviso', async ({ p
   await page.click('#bAnalisar');
   await expect(page.locator('#recado')).toHaveText('Análise pronta.');
   await expect(page.locator('.festa')).toHaveCount(0);
+});
+
+test('baixar PDF e copiar têm o próprio pop', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openJobs(page);
+  const scene = page.locator('.festa');
+  await page.click('#l-v1');
+  await page.click('#t-resume');
+  await page.click('#bGerar');
+  await expect(scene).toHaveText('Currículo pronto');
+  for (const [button, text] of [
+    ['Baixar PDF', 'PDF baixado'],
+    ['Copiar', 'Copiado'],
+  ]) {
+    await page.locator('#painel').getByRole('button', { name: button, exact: true }).click();
+    await expect(scene.last()).toHaveText(text);
+    if (process.env.SCREENSHOTS) {
+      await page.waitForTimeout(1100);
+      await page.screenshot({ path: `${process.env.SCREENSHOTS}/festa-${text}.png` });
+    }
+    await expect(scene).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('##');
 });

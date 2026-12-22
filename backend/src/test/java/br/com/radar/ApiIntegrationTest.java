@@ -36,6 +36,7 @@ class ApiIntegrationTest {
         r.add("radar.app.data-key", () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
         r.add("radar.cron-secret", () -> "cron-secret-123");
         r.add("radar.jobs.gupy-url", () -> SERVICES.url + "/gupy");
+        r.add("radar.jobs.jobicy-mcp-url", () -> SERVICES.url + "/jobicy");
         r.add("radar.email.url", () -> SERVICES.url + "/email");
         r.add("radar.email.api-key", () -> "re_teste");
         r.add("radar.push.allowed-origins", () -> SERVICES.url.replace(".", "\\."));
@@ -280,6 +281,22 @@ class ApiIntegrationTest {
         assertThat(visitor.get("/api/unsubscribe?token=" + UUID.randomUUID()).body()).doesNotContain("<form");
         assertThat(visitor.send("POST", "/api/unsubscribe?token=" + t, "List-Unsubscribe=One-Click", "content-type", "application/x-www-form-urlencoded").statusCode()).isEqualTo(200);
         assertThat(n.get("/api/me").body()).contains("\"digestActive\":false");
+    }
+
+    @Test
+    void findsRemoteJobsThroughMcp() throws Exception {
+        var n = signedIn("ana@exemplo.com");
+        n.post("/api/documents", save("config/perfil", PROFILE));
+        SERVICES.jobs = "[]";
+        SERVICES.mcpCalls.clear();
+        SERVICES.remoteJobs = "[" + ExternalServices.remoteJob(1, "Senior Java Engineer", "Java, Spring, AWS and Kafka") + "," + ExternalServices.remoteJob(2, "Support Engineer", "Some Java") + "]";
+        try {
+            assertThat(n.post("/api/jobs/discover", "{}").body()).contains("\"newJobs\":1", "\"failedSearches\":0");
+        } finally {
+            SERVICES.remoteJobs = "[]";
+        }
+        assertThat(SERVICES.mcpCalls.getFirst()).startsWith("application/json, text/event-stream").contains("\"tools/call\"", "\"get_jobs\"", "\"brazil\"");
+        assertThat(n.get("/api/documents").body()).contains("jobicy.com/jobs/1-dev", "Remota & Co", "\"fonte\":\"Jobicy\"").doesNotContain("jobs/2-dev");
     }
 
     @Test

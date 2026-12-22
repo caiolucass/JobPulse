@@ -1,4 +1,4 @@
-// Busca de vagas novas: pelo Indeed, dentro do Claude; pela Gupy, no servidor.
+// Busca de vagas novas: pelo Indeed, dentro do Claude; pela Gupy e pelo MCP do Jobicy, no servidor.
 import { jobId, safeLogo } from '../domain/jobs.js';
 import { parseIndeedResults } from '../domain/importers.js';
 import { requestApi } from '../infrastructure/apiClient.js';
@@ -103,15 +103,15 @@ async function fillMissingLogos() {
 }
 
 async function discoverOnServer() {
-  showMessage(PLACE, 'Buscando na Gupy…');
+  showMessage(PLACE, 'Buscando na Gupy e no Jobicy…');
   if (!(await runtime.database.sync())) throw { code: 'offline' };
   const result = await requestApi('jobs/discover', { method: 'POST', body: {}, timeout: 120_000 });
   if (result.searches && result.failedSearches === result.searches) throw { code: 'server_unavailable' };
   await runtime.database.sync();
   await fillMissingLogos();
   const text = result.newJobs
-    ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')} da Gupy.`
-    : 'Nenhuma vaga nova na Gupy.';
+    ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')}.`
+    : 'Nenhuma vaga nova na Gupy nem no Jobicy.';
   return text + partialFailure(result.failedSearches);
 }
 

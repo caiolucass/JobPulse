@@ -160,7 +160,9 @@ export async function downloadResume(job) {
   const name = `curriculo-${slug([author, job.empresa, job.cargo].join(' ')).slice(0, 80)}.pdf`;
   try {
     const saved = await saveFile(name, renderResumePdf(markdown, { title, author }), 'application/pdf');
-    if (saved) showMessage('resume', 'PDF baixado.');
+    if (!saved) return;
+    showMessage('resume', 'PDF baixado.');
+    celebrate('downloaded');
   } catch {
     showError('resume', 'Não consegui baixar aqui. Use Copiar.');
   }

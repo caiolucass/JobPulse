@@ -13,6 +13,7 @@ const belongsTo = (host, domain) => host === domain || host.endsWith('.' + domai
 const SOURCES = [
   ['linkedin.com', 'LinkedIn'],
   ['gupy.io', 'Gupy'],
+  ['jobicy.com', 'Jobicy'],
   ['indeed.com', 'Indeed'],
   ['greenhouse.io', 'Greenhouse'],
   ['lever.co', 'Lever'],
@@ -23,7 +24,7 @@ export function jobSource(url) {
   return SOURCES.find(([domain]) => belongsTo(host, domain))?.[1] ?? host;
 }
 
-const LOGO_HOSTS = ['attachments.gupy.io', 'media.licdn.com'];
+const LOGO_HOSTS = ['attachments.gupy.io', 'jobicy.com', 'media.licdn.com'];
 /** Logotipo só dos endereços que a política de segurança do app libera; '' para o resto. */
 export const safeLogo = (url) => (LOGO_HOSTS.includes(hostOf(url)) ? safeUrl(url) : '');
 

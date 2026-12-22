@@ -147,7 +147,7 @@ test('busca vagas novas no servidor', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
   await page.click('#bBuscar');
-  await expect(page.locator('#msgBusca')).toHaveText('1 vaga nova da Gupy.');
+  await expect(page.locator('#msgBusca')).toHaveText('1 vaga nova.');
   await expect(page.locator('strong', { hasText: 'Dev Java da Gupy' })).toBeVisible();
 });
 
@@ -344,6 +344,31 @@ test('vagas: logotipo da empresa e link para o site de origem', async ({ page })
   await expect(list.getByRole('link', { name: 'Abrir na Gupy' })).toHaveAttribute('href', 'https://acme.gupy.io/1');
   await expect(list.getByRole('link', { name: 'Abrir no LinkedIn' })).toHaveAttribute('target', '_blank');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/logos.png` });
+});
+
+test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', async ({ page }) => {
+  const server = await signIn(page);
+  await goTo(page, 'vagas');
+  const list = page.locator('#lista');
+  const filter = page.getByRole('group', { name: 'Filtrar vagas' }).getByRole('button', { name: 'Favoritas' });
+  await filter.click();
+  await expect(list).toContainText('Toque na estrela');
+  await list.getByRole('button', { name: 'Ver todas' }).click();
+  const total = await list.locator('.cartao').count();
+  const star = list.locator('li', { has: page.locator('#l-v2') }).getByRole('button', { name: 'Favorita' });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/favoritas.png` });
+  await filter.click();
+  await expect(list.locator('.cartao')).toHaveCount(1);
+  await expect.poll(() => server.documents['vagas/v2'].favorita).toBe(true);
+  await page.reload();
+  await expect(filter).toContainText('1');
+  // desmarcar pela tela da vaga
+  await page.click('#l-v2');
+  await page.locator('#detalhe').getByRole('button', { name: 'Favorita' }).click();
+  await expect(filter).toContainText('0');
+  await expect(list.locator('.cartao')).toHaveCount(total);
 });
 
 test('primeiros passos guiam quem está começando', async ({ page }) => {
