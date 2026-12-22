@@ -1,12 +1,13 @@
 // Estado do app inteiro, num lugar só. As telas leem com useStore(); quem muda são os casos de uso desta pasta.
 import { useSyncExternalStore } from 'react';
 import { deviceStorage, tabStorage } from '../infrastructure/browserStorage.js';
+import { readPreferences } from '../infrastructure/preferences.js';
 
 export const IS_CLAUDE = !!window.claude?.use;
 export const wideScreen = matchMedia('(min-width:900px)');
 
 function loadAiConfig() {
-  const config = IS_CLAUDE ? { source: 'claude' } : { source: 'muse' };
+  const config = IS_CLAUDE ? { source: 'claude' } : { source: 'anthropic' };
   try {
     return { ...config, ...JSON.parse(deviceStorage.get('ai') || '{}') };
   } catch {
@@ -53,7 +54,7 @@ let state = {
   kitBlocked: false,
   installation: {},
   push: '', // situação da notificação neste aparelho
-  textSize: deviceStorage.get('text-size'),
+  preferences: readPreferences(),
 };
 
 const listeners = new Set();

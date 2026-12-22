@@ -1,8 +1,14 @@
 // Uma interface só para qualquer IA: { name, text(prompt, options), json(prompt, options) }.
 import { extractJson } from '../domain/prompts.js';
 
-/** Serviços no formato da OpenAI que o navegador pode chamar direto. A política de conteúdo do site só libera estes. */
+/** Serviços que o navegador pode chamar direto. A política de conteúdo do site só libera estes. */
 export const AI_SERVICES = {
+  anthropic: {
+    name: 'Claude (Anthropic)',
+    url: 'https://api.anthropic.com/v1',
+    model: 'claude-sonnet-5-6',
+    help: 'Crie a chave em platform.claude.com. A API é cobrada por uso, separada da assinatura do Claude.',
+  },
   muse: {
     name: 'Muse (Meta)',
     url: 'https://api.meta.ai/v1',
@@ -52,33 +58,60 @@ const ERROR_BY_STATUS = {
   429: 'rate_limited',
 };
 
-const contentOf = (choice) => {
-  const content = choice?.message?.content;
-  return Array.isArray(content) ? content.map((part) => part?.text ?? '').join('') : content;
+/* ---------- cada formato sabe montar o pedido e ler a resposta ---------- */
+const joinText = (parts) => parts.map((part) => part?.text ?? '').join('');
+
+const openAiProtocol = {
+  path: '/chat/completions',
+  headers: (key) => (key ? { authorization: 'Bearer ' + key } : {}),
+  body: (model, messages) => ({ model, messages }),
+  read(data) {
+    const choice = data?.choices?.[0];
+    const content = choice?.message?.content;
+    return {
+      text: Array.isArray(content) ? joinText(content) : content,
+      truncated: choice?.finish_reason === 'length',
+    };
+  },
 };
+
+const MAX_ANSWER_TOKENS = 16_000;
+const anthropicProtocol = {
+  path: '/messages',
+  headers: (key) => ({
+    'x-api-key': key,
+    'anthropic-version': '2023-06-01',
+    // Sem isto a Anthropic recusa chamadas do navegador. A chave é da própria pessoa e só ela a usa.
+    'anthropic-dangerous-direct-browser-access': 'true',
+  }),
+  body: (model, messages) => ({ model, messages, max_tokens: MAX_ANSWER_TOKENS }),
+  read: (data) => ({ text: joinText(data?.content ?? []), truncated: data?.stop_reason === 'max_tokens' }),
+};
+
+const protocolOf = (url) => (new URL(url).hostname === 'api.anthropic.com' ? anthropicProtocol : openAiProtocol);
 
 export async function callAiService({ url, model, key }, prompt, { signal, fetcher = fetch } = {}) {
   const base = normalizeAiUrl(url);
   if (!base || !model) throw { code: 'ai_not_configured' };
+  const protocol = protocolOf(base);
   let response;
   try {
-    response = await fetcher(base + '/chat/completions', {
+    response = await fetcher(base + protocol.path, {
       method: 'POST',
       signal,
       redirect: 'error',
       referrerPolicy: 'no-referrer',
       credentials: 'omit',
-      headers: { 'content-type': 'application/json', ...(key ? { authorization: 'Bearer ' + key } : {}) },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }] }),
+      headers: { 'content-type': 'application/json', ...protocol.headers(key ?? '') },
+      body: JSON.stringify(protocol.body(model, [{ role: 'user', content: prompt }])),
     });
   } catch (error) {
     throw { code: error?.name === 'AbortError' ? 'cancelled' : 'ai_unreachable' };
   }
   if (!response.ok) throw { code: ERROR_BY_STATUS[response.status] || 'ai_unavailable', status: response.status };
-  const choice = (await response.json().catch(() => null))?.choices?.[0];
-  const text = contentOf(choice);
+  const { text, truncated } = protocol.read(await response.json().catch(() => null));
   if (typeof text !== 'string' || !text.trim()) throw { code: 'empty_completion' };
-  return { text, truncated: choice.finish_reason === 'length' };
+  return { text, truncated };
 }
 
 /** Transforma "manda um texto, recebe um texto" na interface completa. */

@@ -10,8 +10,11 @@ const MODES = [
   ['alert', 'Alerta do LinkedIn'],
 ];
 
-const bind = (form, field) => ({
+/** O erro fica ligado ao campo: o leitor de tela diz qual é e por quê. */
+const bind = (form, field, id) => ({
+  id,
   value: form[field],
+  ...(form.error?.field === id && { 'aria-invalid': true, 'aria-errormessage': 'msgVaga' }),
   onChange: (event) => changeJobForm({ [field]: event.target.value }),
 });
 
@@ -32,29 +35,29 @@ const ModeSwitch = ({ mode }) => (
 
 const SingleJobFields = ({ form }) => (
   <>
-    <Field id="fUrl" label="Link da vaga">
+    <Field id="fUrl" label="Link da vaga (obrigatório)">
       <input
-        id="fUrl"
         type="url"
         placeholder="https://"
         autoComplete="off"
+        required
         readOnly={!!form.id}
-        {...bind(form, 'url')}
+        {...bind(form, 'url', 'fUrl')}
       />
     </Field>
     <div className="dois">
-      <Field id="fCargo" label="Cargo">
-        <input id="fCargo" autoComplete="off" {...bind(form, 'cargo')} />
+      <Field id="fCargo" label="Cargo (obrigatório)">
+        <input autoComplete="off" required {...bind(form, 'cargo', 'fCargo')} />
       </Field>
       <Field id="fEmpresa" label="Empresa">
-        <input id="fEmpresa" autoComplete="off" {...bind(form, 'empresa')} />
+        <input autoComplete="off" {...bind(form, 'empresa', 'fEmpresa')} />
       </Field>
     </div>
     <Field id="fLocal" label="Local e modelo de trabalho">
-      <input id="fLocal" autoComplete="off" {...bind(form, 'local')} />
+      <input autoComplete="off" {...bind(form, 'local', 'fLocal')} />
     </Field>
     <Field id="fDesc" label="Descrição completa" hint="Copie do anúncio. Sem ela, a análise fica superficial.">
-      <textarea id="fDesc" rows="7" aria-describedby={hintId('fDesc')} {...bind(form, 'descricao')} />
+      <textarea rows="7" aria-describedby={hintId('fDesc')} {...bind(form, 'descricao', 'fDesc')} />
     </Field>
   </>
 );
@@ -65,7 +68,7 @@ const AlertField = ({ form }) => (
     label="Texto do alerta"
     hint="Abra o e-mail de alerta de vagas, selecione tudo, copie e cole aqui."
   >
-    <textarea id="fTexto" rows="10" aria-describedby={hintId('fTexto')} {...bind(form, 'alertText')} />
+    <textarea rows="10" aria-describedby={hintId('fTexto')} {...bind(form, 'alertText', 'fTexto')} />
   </Field>
 );
 

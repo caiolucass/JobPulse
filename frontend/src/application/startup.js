@@ -9,7 +9,7 @@ import {
 import { createCareerOpsKit } from '../infrastructure/careerOpsKit.js';
 import { openDatabase } from './account.js';
 import { notifyNewAlerts } from './alerts.js';
-import { changeTextSize, drawAppIcon } from './appearance.js';
+import { applyPreferences, drawAppIcon } from './appearance.js';
 import { refreshKitStatus } from './careerOps.js';
 import { refreshInstallation, rememberInstallPrompt } from './installation.js';
 import { getScore, selectFirstJob } from './jobList.js';
@@ -133,7 +133,7 @@ function watchData(timer) {
 }
 
 export async function startApp() {
-  changeTextSize(getState().textSize);
+  applyPreferences();
   listenToWindow();
   preserveInputAcrossUpdates();
   syncRoute();

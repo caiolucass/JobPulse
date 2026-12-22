@@ -191,6 +191,7 @@ test('vagas: validar, adicionar e apagar', async ({ page }) => {
   await page.locator('#fVaga button.p').click();
   await expect(page.locator('#msgVaga')).toContainText('https');
   await expect(page.locator('#fUrl')).toBeFocused();
+  await expect(page.locator('#fUrl')).toHaveAttribute('aria-invalid', 'true');
   await page.fill('#fUrl', 'https://a.gupy.io/7');
   await page.fill('#fCargo', 'Nova vaga');
   await page.fill('#fEmpresa', 'Beta');
@@ -219,4 +220,45 @@ test('currículo base: editar, salvar e ler PDF', async ({ page }) => {
   await page.setInputFiles('#pdf', { name: 'x.pdf', mimeType: 'application/pdf', buffer });
   await expect(page.locator('#msgPerfil')).toContainText('Texto incluído');
   await expect(page.locator('#cv')).toHaveValue(/migração de sistemas para Kubernetes/);
+});
+
+test('preferências ficam num cookie e sobrevivem à saída', async ({ page, context }) => {
+  await signIn(page);
+  await page.getByRole('button', { name: 'Entendi' }).click();
+  await page.selectOption('#tema', 'escuro');
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
+  await expect(loginHeading(page)).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
+  await expect(page.getByRole('button', { name: 'Entendi' })).toHaveCount(0);
+  const cookie = (await context.cookies()).find(({ name }) => name === 'radar-preferencias');
+  expect(cookie).toMatchObject({ value: 'theme=escuro&noticeSeen=1', sameSite: 'Lax', path: '/' });
+});
+
+test('limpar o cache mantém as vagas', async ({ page }) => {
+  await signIn(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.click('#bLimparCache');
+  await page.waitForLoadState();
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  await goTo(page, 'vagas');
+  await expect(page.getByText('Dev Python Pleno')).toBeVisible();
+});
+
+test('Claude vem pronto para usar e chama a API da Anthropic', async ({ page, context }) => {
+  await signIn(page);
+  await expect(page.locator('#iaFonte')).toHaveValue('anthropic');
+  await expect(page.locator('#iaModelo')).toHaveValue('claude-sonnet-5-6');
+  let request;
+  await context.route('https://api.anthropic.com/v1/messages', (route) => {
+    request = route.request();
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    return route.fulfill({
+      headers,
+      json: { content: [{ type: 'text', text: 'funcionando' }], stop_reason: 'end_turn' },
+    });
+  });
+  await page.fill('#iaChave', 'chave-de-teste');
+  await page.click('#bTestarIA');
+  await expect(page.locator('#msgIA')).toHaveText('Claude (Anthropic) respondeu: funcionando');
+  expect(request.headers()['x-api-key']).toBe('chave-de-teste');
 });

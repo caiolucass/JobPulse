@@ -22,8 +22,15 @@ async function fromCache(request) {
   return cached || (request.mode === 'navigate' && (await caches.match('index.html'))) || Response.error();
 }
 
-/** Rede primeiro, para a atualização chegar logo; sem rede, a cópia guardada. */
+/** O nome destes arquivos muda quando o conteúdo muda: a cópia guardada nunca fica velha. */
+const isVersioned = ({ url }) => new URL(url).pathname.includes('/assets/');
+
+/** Arquivo com versão: cópia primeiro, abre na hora. O resto: rede primeiro, para a atualização chegar logo. */
 async function respond(event) {
+  if (isVersioned(event.request)) {
+    const cached = await caches.match(event.request, { ignoreVary: true });
+    if (cached) return cached;
+  }
   try {
     const response = await fetch(event.request);
     if (response.ok && response.type === 'basic') {

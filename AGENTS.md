@@ -33,6 +33,7 @@ App de busca de emprego: React no front, Java com Spring Boot no back, Redis, Po
 
 - Texto de fora entra como texto do React. Nada de `dangerouslySetInnerHTML`: a política Trusted Types bloqueia.
 - Sem `style=` nem script embutido. Todo link passa por `safeUrl()`; todo dado lido passa pelas funções `normalize*` de `domain/documents.js`.
+- Acessibilidade: WCAG 2.2 AA e os requisitos da ABNT NBR 17225. Tamanhos de texto e de caixas com texto em `rem`. Os testes conferem regras automáticas, alto contraste 7:1, texto ampliado e espaçado, teclado e 320 px.
 - Alvos de toque de 44 px, foco visível, rótulo em todo campo, contraste AA nos dois temas.
 
 ## Ao mexer no back

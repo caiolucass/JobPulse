@@ -1,11 +1,17 @@
-// Tamanho do texto e ícone do app instalado.
-import { deviceStorage } from '../infrastructure/browserStorage.js';
-import { setState } from './store.js';
+// Cores, tamanho do texto e ícone do app instalado.
+import { writePreferences } from '../infrastructure/preferences.js';
+import { getState, setState } from './store.js';
 
-export function changeTextSize(size) {
-  deviceStorage.set('text-size', size);
-  document.documentElement.dataset.texto = size;
-  setState({ textSize: size });
+export function applyPreferences() {
+  const { theme, textSize } = getState().preferences;
+  Object.assign(document.documentElement.dataset, { tema: theme, texto: textSize });
+}
+
+export function changePreference(field, value) {
+  const preferences = { ...getState().preferences, [field]: value };
+  setState({ preferences });
+  writePreferences(preferences);
+  applyPreferences();
 }
 
 /** O mesmo desenho de public/icons/icon.svg, em PNG. */

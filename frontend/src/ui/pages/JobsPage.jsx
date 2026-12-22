@@ -148,16 +148,25 @@ function OrderField() {
   );
 }
 
-export const JobsPage = () => (
-  <section id="v-vagas" aria-labelledby="h-vagas">
-    <div className="lado">
-      <Toolbar />
-      <Message place="discovery" id="msgBusca" />
-      <SearchField />
-      <StageFilter />
-      <OrderField />
-      <JobList />
-    </div>
-    <JobDetails />
-  </section>
+const Filters = () => (
+  <>
+    <SearchField />
+    <StageFilter />
+    <OrderField />
+  </>
 );
+
+export function JobsPage() {
+  const hasJobs = useStore().jobs.length > 0;
+  return (
+    <section id="v-vagas" className={hasJobs ? '' : 'sem-vagas'} aria-labelledby="h-vagas">
+      <div className="lado">
+        <Toolbar />
+        <Message place="discovery" id="msgBusca" />
+        {hasJobs && <Filters />}
+        <JobList />
+      </div>
+      <JobDetails />
+    </section>
+  );
+}

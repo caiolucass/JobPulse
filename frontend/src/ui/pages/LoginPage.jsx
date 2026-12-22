@@ -1,4 +1,5 @@
 import { useStore } from '../../application/store.js';
+import { CookieNotice } from '../components/CookieNotice.jsx';
 import { Icon } from '../components/Icon.jsx';
 
 const EXPIRED = 'Sua sessão acabou. Entre de novo; o que você mudou continua neste aparelho.';
@@ -56,6 +57,7 @@ export function LoginPage() {
       <p className="s">
         Não pedimos nem guardamos senha. Do Google ou do LinkedIn, recebemos só seu nome e seu e-mail.
       </p>
+      <CookieNotice />
     </main>
   );
 }

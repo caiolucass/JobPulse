@@ -44,7 +44,7 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | passo 3, opcional |
 | `RESEND_API_KEY` | passo 4 |
-| `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta, no formato da OpenAI |
+| `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
 
 Para conferir, abra `https://SEU-ENDERECO/api/me`: deve aparecer `"google":true`.
 

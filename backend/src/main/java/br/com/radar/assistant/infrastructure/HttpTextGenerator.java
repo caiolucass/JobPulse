@@ -5,24 +5,21 @@ import br.com.radar.assistant.domain.TextGenerationException;
 import br.com.radar.assistant.domain.TextGenerationException.Reason;
 import br.com.radar.assistant.domain.TextGenerator;
 import br.com.radar.shared.http.JsonHttpClient;
+import java.net.URI;
 import java.time.Duration;
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
-import tools.jackson.databind.JsonNode;
 
-/** Fala com qualquer serviço no formato da OpenAI, como o Muse e o OpenRouter. A chave não sai do servidor. */
+/** Fala com o Claude ou com qualquer serviço no formato da OpenAI. A chave não sai do servidor. */
 @Component
-class OpenAiCompatibleTextGenerator implements TextGenerator {
+class HttpTextGenerator implements TextGenerator {
 
     private static final Duration TIMEOUT = Duration.ofSeconds(280);
 
     private final JsonHttpClient http;
     private final AssistantProperties properties;
 
-    OpenAiCompatibleTextGenerator(JsonHttpClient http, AssistantProperties properties) {
+    HttpTextGenerator(JsonHttpClient http, AssistantProperties properties) {
         this.http = http;
         this.properties = properties;
     }
@@ -34,24 +31,17 @@ class OpenAiCompatibleTextGenerator implements TextGenerator {
 
     @Override
     public GeneratedText generate(String prompt) {
-        Map<String, Object> body = Map.of("model", properties.model(), "messages", List.of(Map.of("role", "user", "content", prompt)));
-        var response = http.post(properties.completionsUri(), TIMEOUT, headers(), body);
+        URI service = properties.baseUri();
+        ChatProtocol protocol = ChatProtocol.of(service.getHost());
+        var response = http.post(URI.create(service + protocol.path()), TIMEOUT, protocol.headers(properties.trimmedKey()), protocol.body(properties.model(), prompt));
         if (!response.isSuccess()) {
             throw new TextGenerationException(reason(response.status()));
         }
-        return read(response.body().path("choices").path(0));
-    }
-
-    private Map<String, String> headers() {
-        return StringUtils.hasText(properties.apiKey()) ? Map.of("authorization", "Bearer " + properties.apiKey().strip()) : Map.of();
-    }
-
-    private static GeneratedText read(JsonNode choice) {
-        String text = choice.path("message").path("content").asString("");
-        if (text.isBlank()) {
+        GeneratedText generated = protocol.read(response.body());
+        if (generated.text().isBlank()) {
             throw new TextGenerationException(Reason.EMPTY);
         }
-        return new GeneratedText(text, "length".equals(choice.path("finish_reason").asString("")));
+        return generated;
     }
 
     private static Reason reason(int status) {

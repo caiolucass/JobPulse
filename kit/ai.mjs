@@ -1,4 +1,4 @@
-// Pergunta a uma IA no formato da OpenAI (Muse, OpenRouter, Ollama...). A chave fica no .env e nunca sai daqui.
+// Pergunta ao Claude ou a uma IA no formato da OpenAI (Muse, OpenRouter, Ollama...). A chave fica no .env e nunca sai daqui.
 import { callAiService, normalizeAiUrl } from '../frontend/src/infrastructure/aiProviders.js';
 
 const TIMEOUT = 5 * 60_000;

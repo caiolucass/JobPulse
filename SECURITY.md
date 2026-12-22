@@ -15,6 +15,16 @@
 | **Contêiner** | Sem root, e funciona com disco só de leitura. |
 | **Código** | CodeQL, revisão de dependências, Dependabot e ações do GitHub presas ao commit exato. |
 
+## Cookies e cache
+
+| O quê | Para quê | Duração |
+|---|---|---|
+| `__Host-radar` | sessão; `HttpOnly`, `Secure`, `SameSite=Lax` | 7 dias sem uso, 30 no máximo |
+| `XSRF-TOKEN` | proteção de gravação | até fechar o navegador |
+| `radar-preferencias` | tema, tamanho do texto e aviso visto; sem dado pessoal | 1 ano |
+
+São todos necessários e deste site. O navegador guarda só os arquivos do app; a API responde sempre `no-store`. No servidor, as buscas da Gupy ficam 30 minutos no Redis, cifradas.
+
 ## Para onde vão os seus dados
 
 - **Site:** no servidor e no aparelho em que você entrou, para funcionar sem internet. Sair apaga a cópia do aparelho; Apagar conta remove tudo do servidor.
