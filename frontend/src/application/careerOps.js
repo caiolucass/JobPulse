@@ -45,7 +45,7 @@ export async function refreshKitStatus() {
   const permission = await runtime.kit.permission();
   let kitStatus = permission === 'granted' ? 'Pronto neste computador.' : NOT_ASKED;
   if (!runtime.kit.isDirect) {
-    kitStatus = 'Funciona no Radar de vagas instalado no computador, com o kit radar-vagas.';
+    kitStatus = 'Funciona no JobPulse instalado no computador, com o kit radar-vagas.';
   }
   setState({ kitStatus, kitBlocked: permission === 'denied' });
 }

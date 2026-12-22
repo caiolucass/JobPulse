@@ -117,7 +117,7 @@ async function saveSingle(form) {
     return;
   }
   const result = await addJobs([{ url, ...job }]);
-  if (!result.count) throw invalid('Essa vaga já está no radar.', 'fUrl');
+  if (!result.count) throw invalid('Essa vaga já está na sua lista.', 'fUrl');
   closeJobForm();
   openJob(result.lastId);
 }

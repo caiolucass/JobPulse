@@ -20,7 +20,7 @@ class EmailComposer {
 
     private static final int MAX_JOBS = 15;
     private static final int MAX_SUBJECT = 200;
-    private static final String FOOTER = "Você recebe este e-mail porque ligou os avisos no Radar de vagas.";
+    private static final String FOOTER = "Você recebe este e-mail porque ligou os avisos no JobPulse.";
     private static final String BUTTON = "display:inline-block;background:#2f54eb;color:#ffffff;font-weight:bold;padding:12px 20px;border-radius:10px;text-decoration:none";
 
     private final String appUrl;
@@ -31,7 +31,7 @@ class EmailComposer {
 
     Email test(User user) {
         String message = "É por aqui que chegam as vagas compatíveis com você.";
-        return compose(user, "Teste do Radar de vagas", "<h1 style=\"font-size:22px\">Funcionou</h1><p>" + message + "</p>", "Funcionou. " + message, Optional.empty());
+        return compose(user, "Teste do JobPulse", "<h1 style=\"font-size:22px\">Funcionou</h1><p>" + message + "</p>", "Funcionou. " + message, Optional.empty());
     }
 
     Email digest(User user, List<MatchedJob> matches) {
@@ -53,7 +53,7 @@ class EmailComposer {
         return "<h1 style=\"font-size:22px;margin:0 0 16px\">" + (matches.size() == 1 ? "Uma vaga compatível com você" : subject) + "</h1>"
                 + shown.stream().map(EmailComposer::htmlCard).collect(Collectors.joining())
                 + (hidden > 0 ? "<p>E mais " + hidden + " no app.</p>" : "")
-                + "<p><a href=\"" + appUrl + "/\" style=\"" + BUTTON + "\">Abrir o Radar</a></p>";
+                + "<p><a href=\"" + appUrl + "/\" style=\"" + BUTTON + "\">Abrir o JobPulse</a></p>";
     }
 
     private String digestText(List<MatchedJob> shown, String subject) {

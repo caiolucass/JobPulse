@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { install } from '../application/installation.js';
 import { useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
 import { CookieNotice } from './components/CookieNotice.jsx';
@@ -37,7 +38,7 @@ function useFocusOnNavigation({ page, selectedJobId, isWide }) {
 
 function usePageTitle(page, name) {
   useEffect(() => {
-    document.title = (page === 'vagas' ? '' : name + ' · ') + 'Radar de vagas';
+    document.title = (page === 'vagas' ? '' : name + ' · ') + 'JobPulse';
   }, [page, name]);
 }
 
@@ -53,6 +54,18 @@ function SkipLink() {
   );
 }
 
+/** Só aparece quando o navegador deixa instalar com um toque; nos outros, Ajustes explica o caminho. */
+function InstallButton() {
+  const { installation } = useStore();
+  if (!installation.canInstall) return null;
+  return (
+    <button className="instalar" onClick={install}>
+      <Icon name="install" />
+      Instalar
+    </button>
+  );
+}
+
 function Navigation() {
   const { page, alerts } = useStore();
   const unread = alerts.filter((alert) => !alert.lido).length;
@@ -60,8 +73,9 @@ function Navigation() {
     <header className="barra">
       <p className="marca">
         <Icon name="vagas" />
-        Radar de vagas
+        JobPulse
       </p>
+      <InstallButton />
       <nav aria-label="Principal">
         <ul>
           {PAGES.map(({ id, name }) => (

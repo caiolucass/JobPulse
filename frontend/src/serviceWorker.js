@@ -50,7 +50,7 @@ const isAppFile = ({ method, url }) => {
 
 /** Mensagem já decifrada pelo navegador: { title, body, route }. */
 function showNotification(event) {
-  const { title = 'Radar de vagas', body = '', route = 'avisos' } = event.data?.json() ?? {};
+  const { title = 'JobPulse', body = '', route = 'avisos' } = event.data?.json() ?? {};
   return self.registration.showNotification(title, {
     body,
     icon: 'icons/icon-192.png',

@@ -285,3 +285,31 @@ test('primeiros passos guiam quem está começando', async ({ page }) => {
   await expect(page.locator('#tituloVaga')).toHaveText('Dev');
   await expect(guide).toHaveCount(0);
 });
+
+test('dá para instalar: o próprio Chrome confere', async ({ page, context }) => {
+  await signIn(page);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const devtools = await context.newCDPSession(page);
+  const { installabilityErrors } = await devtools.send('Page.getInstallabilityErrors');
+  // Os testes rodam em janela anônima, onde o Chrome nunca instala nada.
+  expect(installabilityErrors.map(({ errorId }) => errorId).filter((id) => id !== 'in-incognito')).toEqual([]);
+  const { errors } = await devtools.send('Page.getAppManifest');
+  expect(errors).toEqual([]);
+});
+
+test('o botão Instalar aparece quando o navegador oferece', async ({ page }) => {
+  await signIn(page);
+  await goTo(page, 'vagas');
+  const button = page.getByRole('banner').getByRole('button', { name: 'Instalar' });
+  await expect(button).toHaveCount(0);
+  await page.evaluate(() => {
+    const offer = new Event('beforeinstallprompt', { cancelable: true });
+    offer.prompt = () => (window.prompted = true);
+    offer.userChoice = Promise.resolve({ outcome: 'accepted' });
+    dispatchEvent(offer);
+  });
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/instalar.png` });
+  await button.click();
+  expect(await page.evaluate(() => window.prompted)).toBe(true);
+  await expect(button).toHaveCount(0);
+});

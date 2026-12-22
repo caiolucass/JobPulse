@@ -363,6 +363,15 @@ input[type='checkbox'] {
 
 /* celular: barra de abas embaixo */
 @media (max-width: 899px) {
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .instalar {
+    margin-right: 16px;
+  }
   body {
     padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom));
   }
@@ -499,7 +508,19 @@ input[type='checkbox'] {
     bottom: 0;
   }
 }
+@media (min-width: 900px) {
+  .instalar {
+    order: 1;
+    margin-top: auto;
+  }
+}
 @media (min-width: 900px) and (max-width: 1080px) {
+  .instalar {
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 2px;
+    font-size: 0.8125rem;
+  }
   #raiz {
     grid-template-columns: 5.6rem minmax(0, 1fr);
   }
