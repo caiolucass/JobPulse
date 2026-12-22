@@ -6,7 +6,7 @@ COPY src src
 # Os testes rodam no GitHub Actions, com Redis e PostgreSQL de verdade.
 RUN mvn -q -B package -DskipTests && java -Djarmode=tools -jar target/radar.jar extract --layers --launcher --destination camadas
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY --from=montar /app/camadas/dependencies/ ./
 COPY --from=montar /app/camadas/spring-boot-loader/ ./
