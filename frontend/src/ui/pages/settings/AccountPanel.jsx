@@ -51,11 +51,15 @@ export function AccountPanel() {
       <div className="linha">
         <button onClick={guarded(signOut)}>Sair</button>
         <button onClick={guarded(signOutEverywhere)}>Sair de todos os aparelhos</button>
+      </div>
+      <Message place="account" id="msgConta" />
+      <details>
+        <summary>Encerrar a conta</summary>
+        <p>Apaga do servidor e deste aparelho suas vagas, currículos, textos e avisos.</p>
         <button className="perigo" onClick={guarded(deleteAccount)}>
           Apagar conta
         </button>
-      </div>
-      <Message place="account" id="msgConta" />
+      </details>
     </Panel>
   );
 }

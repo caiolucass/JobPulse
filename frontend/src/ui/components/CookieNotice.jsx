@@ -7,7 +7,7 @@ export function CookieNotice() {
   if (IS_CLAUDE || preferences.noticeSeen) return null;
   return (
     <section className="aviso aviso-cookies" aria-label="Aviso de cookies">
-      <span>Usamos só os cookies necessários para você entrar com segurança e para lembrar suas preferências.</span>
+      <span>Só cookies necessários: login seguro e suas preferências.</span>
       <button onClick={() => changePreference('noticeSeen', '1')}>Entendi</button>
     </section>
   );

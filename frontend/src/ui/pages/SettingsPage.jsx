@@ -1,14 +1,15 @@
 import { copyBackup, downloadBackup, importFile } from '../../application/backup.js';
 import { enableNotifications, install } from '../../application/installation.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
-import { Field, Message, Panel, hintId } from '../components/basics.jsx';
-import { onFileChosen } from '../fileInput.js';
+import { FilePicker } from '../components/FilePicker.jsx';
+import { Message, Panel } from '../components/basics.jsx';
 import { AccessibilityPanel } from './settings/AccessibilityPanel.jsx';
 import { AccountPanel } from './settings/AccountPanel.jsx';
 import { AiPanel } from './settings/AiPanel.jsx';
 import { CareerOpsPanel } from './settings/CareerOpsPanel.jsx';
 import { NotificationsPanel } from './settings/NotificationsPanel.jsx';
 import { PrivacyPanel } from './settings/PrivacyPanel.jsx';
+import { SectionIndex } from './settings/SectionIndex.jsx';
 
 function InstallationPanel() {
   const { installation } = useStore();
@@ -61,32 +62,49 @@ function DataPanel() {
         </button>
         <button onClick={copyBackup}>Copiar como texto</button>
       </div>
-      <Field id="arquivo" label="Importar arquivo" hint={IMPORT_HINT}>
-        <input
-          id="arquivo"
-          type="file"
-          accept=".json,.md,.txt"
-          aria-describedby={hintId('arquivo')}
-          onChange={onFileChosen(importFile)}
-        />
-      </Field>
+      <FilePicker
+        id="arquivo"
+        label="Importar arquivo"
+        hint={IMPORT_HINT}
+        action="Importar"
+        accept=".json,.md,.txt"
+        onChoose={importFile}
+      />
       <Message place="backup" id="msgDados" />
     </Panel>
   );
 }
 
-export const SettingsPage = () => (
-  <section className="pagina" aria-labelledby="h-ajustes">
-    <h1 id="h-ajustes" tabIndex={-1}>
-      Ajustes
-    </h1>
-    <AccountPanel />
-    <NotificationsPanel />
-    <InstallationPanel />
-    <AiPanel />
-    {IS_CLAUDE && <CareerOpsPanel />}
-    <AccessibilityPanel />
-    <DataPanel />
-    {!IS_CLAUDE && <PrivacyPanel />}
-  </section>
-);
+const getSections = (isSignedIn) =>
+  [
+    isSignedIn && ['conta', 'Conta'],
+    isSignedIn && ['notificacoes', 'Avisos'],
+    ['inst', 'Instalar'],
+    ['ia', 'Inteligência artificial'],
+    IS_CLAUDE && ['kit', 'career-ops'],
+    ['acessibilidade', 'Acessibilidade'],
+    ['dados', 'Seus dados'],
+    !IS_CLAUDE && ['cookies', 'Cookies e cache'],
+  ].filter(Boolean);
+
+export function SettingsPage() {
+  const { account } = useStore();
+  return (
+    <section className="ajustes" aria-labelledby="h-ajustes">
+      <h1 id="h-ajustes" tabIndex={-1}>
+        Ajustes
+      </h1>
+      <SectionIndex sections={getSections(!!account?.user)} />
+      <div className="pagina">
+        <AccountPanel />
+        <NotificationsPanel />
+        <InstallationPanel />
+        <AiPanel />
+        {IS_CLAUDE && <CareerOpsPanel />}
+        <AccessibilityPanel />
+        <DataPanel />
+        {!IS_CLAUDE && <PrivacyPanel />}
+      </div>
+    </section>
+  );
+}

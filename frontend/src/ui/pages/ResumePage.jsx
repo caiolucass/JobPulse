@@ -1,8 +1,8 @@
 import { importResumeFromCareerOps } from '../../application/careerOps.js';
 import { editProfile, getProfileField, importResumeFile, saveProfile } from '../../application/profile.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
+import { FilePicker } from '../components/FilePicker.jsx';
 import { Field, Message, hintId } from '../components/basics.jsx';
-import { onFileChosen } from '../fileInput.js';
 
 const bind = (field) => ({
   id: field,
@@ -54,19 +54,14 @@ export function ResumePage() {
         experiência.
       </p>
       <form id="fPerfil" className="pilha" onSubmit={handleSubmit}>
-        <Field
+        <FilePicker
           id="pdf"
           label="Enviar arquivo"
           hint="PDF, .md ou .txt. No LinkedIn, abra seu perfil, toque em Mais e em Salvar como PDF."
-        >
-          <input
-            id="pdf"
-            type="file"
-            accept=".pdf,.md,.txt"
-            aria-describedby={hintId('pdf')}
-            onChange={onFileChosen(importResumeFile)}
-          />
-        </Field>
+          action="Escolher arquivo"
+          accept=".pdf,.md,.txt"
+          onChoose={importResumeFile}
+        />
         <Field
           id="cv"
           label="Currículo completo"

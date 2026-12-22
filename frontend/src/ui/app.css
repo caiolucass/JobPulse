@@ -934,6 +934,179 @@ code {
   font-size: 0.9em;
   overflow-wrap: anywhere;
 }
+/* botão de arquivo */
+.arquivo {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 16px;
+  border: 2px dashed var(--borda);
+  border-radius: 14px;
+  background: var(--sup);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.arquivo > svg {
+  color: var(--link);
+}
+.arquivo > div {
+  flex: 1 1 220px;
+}
+.arquivo .rotulo {
+  font-weight: 700;
+}
+.arquivo.sobre {
+  border-color: var(--cor);
+  background: var(--tinta);
+}
+.arquivo:has(input:focus-visible) {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+/* primeiros passos */
+.guia {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--cor);
+  border-radius: 16px;
+  background: var(--sup);
+}
+.guia ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+.guia li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.guia .marcador {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--borda);
+  border-radius: 50%;
+}
+.guia .feito .marcador {
+  background: var(--lima);
+  border-color: var(--lima);
+  color: var(--on);
+}
+.guia .marcador svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 3;
+}
+.guia .feito strong {
+  color: var(--soft);
+  font-weight: 600;
+}
+
+/* carregando */
+.esqueleto {
+  pointer-events: none;
+}
+.esqueleto i {
+  display: block;
+  height: 1rem;
+  width: 70%;
+  border-radius: 6px;
+  background: var(--line);
+  animation: pulsar 1.2s ease-in-out infinite alternate;
+}
+.esqueleto i + i {
+  width: 45%;
+}
+@keyframes pulsar {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* ajustes com índice */
+.ajustes {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.indice ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.indice button {
+  padding: 6px 14px;
+  border-radius: 22px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+.bloco {
+  scroll-margin-top: 20px;
+}
+@media (min-width: 1180px) {
+  .ajustes {
+    grid-template-columns: minmax(0, 820px) 13rem;
+    gap: 20px 36px;
+  }
+  .ajustes h1 {
+    grid-column: 1 / -1;
+  }
+  .ajustes .pagina {
+    grid-area: 2 / 1;
+  }
+  .indice {
+    grid-area: 2 / 2;
+    position: sticky;
+    top: 28px;
+    align-self: start;
+  }
+  .indice ul {
+    display: grid;
+    gap: 2px;
+    border-left: 2px solid var(--line);
+  }
+  .indice button {
+    width: 100%;
+    justify-content: start;
+    text-align: left;
+    border-color: transparent;
+    border-radius: 0 10px 10px 0;
+    background: transparent;
+  }
+}
+details {
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 650;
+}
+summary::before {
+  content: '›' / '';
+  font-size: 1.3em;
+  transition: rotate 0.15s;
+}
+details[open] summary::before {
+  rotate: 90deg;
+}
+details > p {
+  margin: 6px 0 12px;
+}
 dialog {
   border: 1px solid var(--line);
   border-radius: 18px;

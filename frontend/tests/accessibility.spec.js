@@ -132,12 +132,14 @@ test('só com o teclado: o foco passa por tudo, sempre visível e descoberto', a
   for (let step = 0; step < 60; step++) {
     await page.keyboard.press('Tab');
     const focused = await page.evaluate(() => {
-      const element = document.activeElement;
-      if (!element || element === document.body) return null;
+      if (document.activeElement === document.body) return null;
+      // No campo de arquivo, quem mostra o foco é a caixa inteira.
+      const focused = document.activeElement;
+      const element = focused.closest('.arquivo') ?? focused;
       const { left, top, width, height } = element.getBoundingClientRect();
       const onTop = document.elementFromPoint(left + width / 2, top + height / 2);
       return {
-        key: element.id || element.textContent.trim().slice(0, 40),
+        key: focused.id || element.textContent.trim().slice(0, 40),
         hasOutline: getComputedStyle(element).outlineStyle !== 'none',
         isVisible: !!onTop && (element.contains(onTop) || onTop.contains(element)),
       };

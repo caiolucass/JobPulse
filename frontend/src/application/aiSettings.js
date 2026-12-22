@@ -32,7 +32,7 @@ export const testAi = (config, key) =>
   whileBusy(PLACE, async () => {
     setState({ aiConfig: config, aiKey: key });
     const ai = getAi();
-    if (!ai) return showError(PLACE, UNAVAILABLE[config.source] || 'Preencha o endereço (https) e o modelo.');
+    if (!ai) return showError(PLACE, UNAVAILABLE[config.source] || 'Preencha o endereço (https), o modelo e a chave.');
     showMessage(PLACE, 'Testando…');
     try {
       const { text } = await ai.text('Responda só com a palavra: funcionando');

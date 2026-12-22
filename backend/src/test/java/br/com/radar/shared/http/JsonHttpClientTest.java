@@ -43,11 +43,15 @@ class JsonHttpClientTest {
     }
 
     @Test
-    void retriesTransientFailuresWhenRepeatingIsSafe() {
+    void retriesReadsThatFailedForAMoment() {
         failures = 2;
         assertThat(http.get(uri, TIMEOUT).isSuccess()).isTrue();
         assertThat(requests).hasValue(3);
-        requests.set(0);
+    }
+
+    @Test
+    void retriesAPostThatTheOtherSideRecognizesAsRepeated() {
+        failures = 2;
         assertThat(http.postIdempotent(uri, TIMEOUT, Map.of(), Map.of()).isSuccess()).isTrue();
         assertThat(requests).hasValue(3);
     }
