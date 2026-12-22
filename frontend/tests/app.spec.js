@@ -40,6 +40,27 @@ test('servidor fora do ar no primeiro acesso', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('não respondeu');
 });
 
+test('dono libera e remove e-mail em Ajustes; quem não é dono não vê o painel', async ({ page }) => {
+  const server = await fakeServer(page, { user: { ...ANA, owner: true }, documents: createDocuments() });
+  await page.goto('/#ajustes');
+  const panel = page.locator('#acesso');
+  await expect(panel.getByText('ana@exemplo.com (você)')).toBeVisible();
+  await panel.getByLabel('E-mail para liberar').fill('caio@exemplo.com');
+  await panel.getByRole('button', { name: 'Liberar' }).click();
+  await expect(panel.getByText('caio@exemplo.com')).toBeVisible();
+  await expect.poll(() => server.allowedEmails.map((entry) => entry.email)).toContain('caio@exemplo.com');
+
+  await panel.getByRole('button', { name: 'Remover caio@exemplo.com' }).click();
+  await page.getByRole('button', { name: 'Remover', exact: true }).click();
+  await expect(panel.getByText('caio@exemplo.com')).toHaveCount(0);
+});
+
+test('sem ser dono, o painel de acesso não aparece', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#ajustes');
+  await expect(page.locator('#acesso')).toHaveCount(0);
+});
+
 test('conta: IA do servidor, acessos e e-mail diário', async ({ page }) => {
   const server = await signIn(page);
   await expect(page.getByText('Chrome, Windows, com Google')).toBeVisible();

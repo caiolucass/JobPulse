@@ -73,6 +73,10 @@ export async function fakeServer(page, initial = {}) {
     tests: [],
     isDown: false,
     writes: [],
+    allowedEmails: [
+      { email: 'ana@exemplo.com', removable: false, owner: true },
+      { email: 'bia@exemplo.com', removable: true, owner: false },
+    ],
     ...initial,
   };
 
@@ -92,6 +96,12 @@ export async function fakeServer(page, initial = {}) {
         else server.documents[path] = data;
       }
       return { rejected: 0 };
+    },
+    'GET account/allowed-emails': () => server.allowedEmails,
+    'POST account/allowed-emails': ({ email }) => {
+      const entry = { email: email.trim().toLowerCase(), removable: true, owner: false };
+      server.allowedEmails.push(entry);
+      return entry;
     },
     'GET account/sign-ins': () => [{ at: '2026-12-22T13:00:00Z', provider: 'google', device: 'Chrome, Windows' }],
     'PUT digest/subscription': ({ active }) => {
@@ -141,6 +151,11 @@ export async function fakeServer(page, initial = {}) {
     if (method !== 'GET') server.writes.push({ path, token });
     if (method !== 'GET' && token !== TOKEN) return reply(403, { error: 'forbidden' });
     if (!server.user) return reply(401, { error: 'sign_in_required' });
+    if (method === 'DELETE' && path.startsWith('account/allowed-emails/')) {
+      const email = decodeURIComponent(path.slice('account/allowed-emails/'.length));
+      server.allowedEmails = server.allowedEmails.filter((entry) => entry.email !== email);
+      return reply(204);
+    }
     const handler = routes[`${method} ${path}`];
     return handler ? reply(200, handler(request.postDataJSON())) : reply(404, { error: 'invalid_request' });
   });

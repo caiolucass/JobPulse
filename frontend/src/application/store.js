@@ -52,6 +52,7 @@ let state = {
   signInNotice: '',
   signedOut: '', // por que a pessoa acabou de sair: 'conta', 'todos' ou 'apagada'
   signIns: null,
+  allowedEmails: null, // lista de acesso, só o dono recebe
   hasDeviceData: false,
   aiModels: { url: '', models: [] }, // modelos que o serviço listou, e de qual endereço vieram
   kitStatus: '',

@@ -2,6 +2,7 @@ package br.com.radar.identity.web;
 
 import br.com.radar.assistant.application.AssistantService;
 import br.com.radar.identity.application.AccountService;
+import br.com.radar.identity.domain.AccessPolicy;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.infrastructure.AuthenticatedUser;
 import br.com.radar.identity.infrastructure.IdentityProperties;
@@ -17,7 +18,7 @@ class MeController {
 
     record Providers(boolean google, boolean linkedin) {}
 
-    record Profile(String email, String name) {}
+    record Profile(String email, String name, boolean owner) {}
 
     record Features(boolean email, String assistantModel) {}
 
@@ -30,12 +31,14 @@ class MeController {
     }
 
     private final AccountService accounts;
+    private final AccessPolicy accessPolicy;
     private final IdentityProperties identity;
     private final EmailSender emailSender;
     private final AssistantService assistant;
 
-    MeController(AccountService accounts, IdentityProperties identity, EmailSender emailSender, AssistantService assistant) {
+    MeController(AccountService accounts, AccessPolicy accessPolicy, IdentityProperties identity, EmailSender emailSender, AssistantService assistant) {
         this.accounts = accounts;
+        this.accessPolicy = accessPolicy;
         this.identity = identity;
         this.emailSender = emailSender;
         this.assistant = assistant;
@@ -54,6 +57,6 @@ class MeController {
 
     private Response signedIn(Providers providers, AuthenticatedUser session, User user) {
         var features = new Features(emailSender.isConfigured(), assistant.model().orElse(null));
-        return new Response(providers, new Profile(user.email(), session.displayName()), user.digest().active(), features);
+        return new Response(providers, new Profile(user.email(), session.displayName(), accessPolicy.isOwner(user.email())), user.digest().active(), features);
     }
 }

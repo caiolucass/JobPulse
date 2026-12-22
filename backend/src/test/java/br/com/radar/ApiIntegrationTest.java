@@ -65,6 +65,7 @@ class ApiIntegrationTest {
     @BeforeEach
     void reset() {
         sql.sql("delete from app_user").update();
+        sql.sql("delete from allowed_email").update();
         redis.execute((org.springframework.data.redis.core.RedisCallback<Void>) c -> { c.serverCommands().flushDb(); return null; });
         SERVICES.emails.clear();
         SERVICES.prompts.clear();
@@ -188,6 +189,48 @@ class ApiIntegrationTest {
         String authorization = Browser.location(n.get("/api/login/google"));
         assertThat(Browser.location(n.get("/api/callback/google?code=c&state=" + java.net.URLEncoder.encode(Browser.parameter(authorization, "state"), "UTF-8")))).endsWith("#login-failed");
         assertThat(sql.sql("select count(*) from app_user").query(Integer.class).single()).isZero();
+    }
+
+@Test
+    void ownerManagesWhoCanSignIn() throws Exception {
+        var visitor = new Browser(port);
+        assertThat(visitor.get("/api/account/allowed-emails").statusCode()).isEqualTo(401);
+
+        // Ana é a primeira da reserva: é a dona. Bia entra, mas não gerencia a lista.
+        var ana = signedIn("ana@exemplo.com");
+        assertThat(ana.get("/api/me").body()).contains("\"owner\":true");
+        var bia = signedIn("bia@exemplo.com");
+        assertThat(bia.get("/api/me").body()).contains("\"owner\":false");
+        assertThat(bia.get("/api/account/allowed-emails").statusCode()).isEqualTo(403);
+        assertThat(bia.post("/api/account/allowed-emails", "{\"email\":\"caio@exemplo.com\"}").statusCode()).isEqualTo(403);
+
+        var list = ana.get("/api/account/allowed-emails");
+        assertThat(list.statusCode()).isEqualTo(200);
+        assertThat(list.body()).contains("ana@exemplo.com", "bia@exemplo.com", "\"removable\":false");
+
+        // E-mail inválido e repetido são recusados sem detalhe interno.
+        var invalid = ana.post("/api/account/allowed-emails", "{\"email\":\"nao-e-email\"}");
+        assertThat(invalid.statusCode()).isEqualTo(400);
+        assertThat(invalid.body()).contains("invalid_email").doesNotContain("ALLOWED");
+        assertThat(ana.post("/api/account/allowed-emails", "{\"email\":\"BIA@exemplo.com\"}").statusCode()).isEqualTo(409);
+
+        // Liberado pelo app, entra no próximo login, sem republicar.
+        var added = ana.post("/api/account/allowed-emails", "{\"email\":\" Caio@Exemplo.com \"}");
+        assertThat(added.statusCode()).isEqualTo(201);
+        assertThat(added.body()).contains("caio@exemplo.com", "\"removable\":true");
+        var caio = signedIn("caio@exemplo.com");
+        assertThat(caio.get("/api/documents").statusCode()).isEqualTo(200);
+        assertThat(caio.get("/api/account/allowed-emails").statusCode()).isEqualTo(403);
+
+        // Quem está na reserva não sai pelo app.
+        assertThat(ana.send("DELETE", "/api/account/allowed-emails/bia@exemplo.com", null, "x-xsrf-token", ana.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(409);
+
+        // Remover vale na hora, inclusive para a sessão aberta.
+        assertThat(ana.send("DELETE", "/api/account/allowed-emails/caio@exemplo.com", null, "x-xsrf-token", ana.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(204);
+        assertThat(caio.get("/api/documents").statusCode()).isEqualTo(401);
+        SERVICES.email = "caio@exemplo.com";
+        assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
+        assertThat(ana.send("DELETE", "/api/account/allowed-emails/caio@exemplo.com", null, "x-xsrf-token", ana.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(404);
     }
 
     @Test
