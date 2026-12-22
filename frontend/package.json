@@ -6,10 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "artefato": "vite build --mode artefato",
+    "build:claude": "vite build --mode claude",
     "lint": "eslint .",
-    "test": "node --test ../test/util.test.mjs ../test/pdf.test.mjs",
-    "test:tela": "playwright test"
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:ui": "playwright test"
   },
   "dependencies": {
     "pdfjs-dist": "4.10.38",
@@ -24,6 +25,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "prettier": "^3.10.3",
     "vite": "8.4.5"
   }
 }

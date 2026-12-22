@@ -1,0 +1,21 @@
+package br.com.radar.jobs.domain;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/** As vagas acompanhadas por uma conta e o perfil usado para buscá-las. */
+public interface JobRepository {
+
+    SearchProfile findProfile(UUID userId);
+
+    Set<String> findJobIds(UUID userId);
+
+    void add(UUID userId, Job job, Instant foundAt);
+
+    void addMatchAlert(UUID userId, Job job, Instant foundAt);
+
+    /** Vagas que a busca automática avisou desde então, ainda não lidas nem arquivadas. */
+    List<Job> findUnreadMatches(UUID userId, Instant since);
+}

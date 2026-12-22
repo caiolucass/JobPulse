@@ -27,49 +27,51 @@ spring:
       url: ${REDIS_URL:${KV_URL:redis://localhost:6379}}
       timeout: 5s
   session:
-    # Sem uso por 7 dias, a sessão acaba; com uso, dura no máximo 30 (Usuarios.vale).
+    # Sem uso por 7 dias, a sessão acaba; com uso, dura no máximo 30 (AccessPolicy).
     timeout: 7d
     data:
       redis:
-        namespace: radar:sessao
+        namespace: radar:session
   cache:
     type: redis
 
 radar:
-  app-url: ${APP_URL:http://localhost:5173}
-  emails-permitidos: ${EMAILS_PERMITIDOS:}
-  cron-segredo: ${CRON_SECRET:}
-  # 32 bytes em base64. Cifra currículos no banco e sessões no Redis. Se for perdida, esses dados não voltam.
-  dados-chave: ${DADOS_CHAVE:}
-  # Pedidos por endereço a cada 5 minutos.
-  limite-ip: 450
-  gupy-url: https://portal.gupy.io/api/job-search/jobs
-  ia:
-    url: ${IA_URL:}
-    modelo: ${IA_MODELO:}
-    chave: ${IA_CHAVE:}
-    limite-dia: ${IA_LIMITE_DIA:60}
+  cron-secret: ${CRON_SECRET:}
+  app:
+    url: ${APP_URL:http://localhost:5173}
+    # 32 bytes em base64. Cifra currículos no banco e sessões no Redis. Se for perdida, esses dados não voltam.
+    data-key: ${DATA_KEY:}
+    # A cada 5 minutos.
+    requests-per-address: 450
+  jobs:
+    gupy-url: https://portal.gupy.io/api/job-search/jobs
   email:
     url: https://api.resend.com/emails
-    chave: ${RESEND_API_KEY:}
-    remetente: ${EMAIL_DE:Radar de vagas <onboarding@resend.dev>}
-  provedores:
-    google:
-      id: ${GOOGLE_CLIENT_ID:}
-      segredo: ${GOOGLE_CLIENT_SECRET:}
-      autorizar: https://accounts.google.com/o/oauth2/v2/auth
-      token: https://oauth2.googleapis.com/token
-      jwks: https://www.googleapis.com/oauth2/v3/certs
-      perfil: https://openidconnect.googleapis.com/v1/userinfo
-      emissor: https://accounts.google.com
-      nonce: true
-    linkedin:
-      id: ${LINKEDIN_CLIENT_ID:}
-      segredo: ${LINKEDIN_CLIENT_SECRET:}
-      autorizar: https://www.linkedin.com/oauth/v2/authorization
-      token: https://www.linkedin.com/oauth/v2/accessToken
-      jwks: https://www.linkedin.com/oauth/openid/jwks
-      perfil: https://api.linkedin.com/v2/userinfo
-      emissor: ""
-      # O LinkedIn não devolve o nonce no ID token; o state continua valendo.
-      nonce: false
+    api-key: ${RESEND_API_KEY:}
+    from: ${EMAIL_FROM:Radar de vagas <onboarding@resend.dev>}
+  assistant:
+    url: ${AI_URL:}
+    model: ${AI_MODEL:}
+    api-key: ${AI_API_KEY:}
+    daily-limit: ${AI_DAILY_LIMIT:60}
+  identity:
+    allowed-emails: ${ALLOWED_EMAILS:}
+    providers:
+      google:
+        client-id: ${GOOGLE_CLIENT_ID:}
+        client-secret: ${GOOGLE_CLIENT_SECRET:}
+        authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+        token-uri: https://oauth2.googleapis.com/token
+        jwk-set-uri: https://www.googleapis.com/oauth2/v3/certs
+        user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
+        issuer: https://accounts.google.com
+        nonce: true
+      linkedin:
+        client-id: ${LINKEDIN_CLIENT_ID:}
+        client-secret: ${LINKEDIN_CLIENT_SECRET:}
+        authorization-uri: https://www.linkedin.com/oauth/v2/authorization
+        token-uri: https://www.linkedin.com/oauth/v2/accessToken
+        jwk-set-uri: https://www.linkedin.com/oauth/openid/jwks
+        user-info-uri: https://api.linkedin.com/v2/userinfo
+        issuer: ""
+        nonce: false
