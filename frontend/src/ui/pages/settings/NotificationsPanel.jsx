@@ -57,7 +57,7 @@ export function NotificationsPanel() {
         label="E-mail"
         checked={hasEmail && !!account.digestActive}
         disabled={!hasEmail}
-        hint={hasEmail ? null : 'Falta configurar o envio de e-mail no servidor.'}
+        hint={hasEmail ? null : 'O envio de e-mail não está disponível agora.'}
         onChange={changeDigest}
       />
       {(push === 'on' || (hasEmail && account.digestActive)) && (

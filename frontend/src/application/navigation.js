@@ -14,7 +14,7 @@ const LOGIN_NOTICES = {
   failed: 'O login não respondeu. Tente de novo.',
   'email-not-verified': 'Essa conta não tem um e-mail confirmado.',
   'not-allowed':
-    'Este e-mail não tem acesso a este app. Quem administra pode liberar na variável ALLOWED_EMAILS do servidor.',
+    'O acesso ainda não foi liberado para este e-mail. Se você deveria ter acesso, fale com quem te convidou.',
 };
 
 let justSignedIn = false;

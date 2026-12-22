@@ -10,10 +10,9 @@ const MESSAGES = {
   server_unavailable: 'O serviço não respondeu agora. ' + RETRY,
   limit_exceeded: 'Limite de uso atingido. Espere alguns minutos e tente de novo.',
   account_full: 'A conta chegou ao limite de itens. Apague vagas antigas.',
-  email_not_configured: 'Falta configurar o envio de e-mail no servidor.',
-  email_recipient_refused:
-    'O Resend recusou o destinatário. Sem domínio próprio, ele só envia para o e-mail da conta do Resend.',
-  email_failed: 'O e-mail não saiu. Confira a chave do Resend no servidor.',
+  email_not_configured: 'O envio de e-mail não está disponível agora.',
+  email_recipient_refused: 'O e-mail não pôde ser enviado para este endereço.',
+  email_failed: 'O e-mail não saiu. ' + RETRY,
   push_blocked:
     'Sem a permissão do navegador, não dá para mandar notificações. Você pode mudar nas permissões do site.',
   push_unsupported: 'Este navegador recusou as notificações. Confira a internet ou tente em outro navegador.',
