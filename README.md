@@ -96,8 +96,7 @@ Cole o link em Adicionar e o app preenche cargo, empresa, local e descrição. F
 
 O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.
 
-- **Só o link:** cole em Adicionar. O app tira cargo e empresa do endereço, quando ele traz, e procura a mesma vaga na Gupy para preencher o resto.
-- **Computador:** abra a vaga, copie a página toda e cole em Adicionar → Vaga do LinkedIn. O app preenche tudo na hora.
+- **Pelo link:** cole em Adicionar. O app abre a vaga para você, você copia a página (Ctrl + A, Ctrl + C) e clica em **Preencher com o que copiei**. Se o endereço traz cargo e empresa, ele também procura a mesma vaga na Gupy.
 - **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
 - **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
 

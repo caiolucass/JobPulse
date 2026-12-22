@@ -1,21 +1,22 @@
 import { useEffect } from 'react';
 import { openResumeOf } from '../../application/assistant.js';
 import {
-  askForPage,
   changeJobForm,
   closeJobForm,
+  fillFromClipboard,
+  fillFromCopiedPage,
   fillFromLink,
-  pastePage,
+  needsLinkedinPage,
   submitJobForm,
 } from '../../application/jobs.js';
 import { useStore } from '../../application/store.js';
+import { isLinkedinPage } from '../../domain/importers.js';
 import { Dialog } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
-import { Field, hintId } from './basics.jsx';
+import { Field, ScreenReaderText, hintId } from './basics.jsx';
 
 const MODES = [
   ['single', 'Uma vaga'],
-  ['page', 'Vaga do LinkedIn'],
   ['alert', 'Alerta do LinkedIn'],
 ];
 
@@ -56,6 +57,7 @@ const SingleJobFields = ({ form }) => (
         onChange={(event) => fillFromLink(event.target.value)}
       />
     </Field>
+    {needsLinkedinPage(form) && <LinkedinGuide form={form} />}
     <div className="dois">
       <Field id="fCargo" label="Cargo (obrigatório)">
         <input autoComplete="off" required {...bind(form, 'cargo', 'fCargo')} />
@@ -73,35 +75,44 @@ const SingleJobFields = ({ form }) => (
   </>
 );
 
-const PageFields = ({ form }) => (
-  <>
+const LINKEDIN_NOTICE =
+  'O LinkedIn não deixa nenhum app abrir a vaga pelo link. Copie a página, e o app preenche tudo:';
+const focusFirstField = () => document.getElementById('fCargo')?.focus();
+
+function PageField() {
+  const handlePaste = (event) => {
+    const { clipboardData } = event;
+    if (!fillFromCopiedPage(clipboardData.getData('text/plain'), clipboardData.getData('text/html'))) return;
+    event.preventDefault();
+    focusFirstField();
+  };
+  return (
+    <Field id="fPagina" label="Página da vaga">
+      <textarea id="fPagina" rows="4" onPaste={handlePaste} />
+    </Field>
+  );
+}
+
+/** Três passos no lugar de digitar tudo. Some quando a descrição chega. */
+const LinkedinGuide = ({ form }) => (
+  <div className="guia-linkedin">
     <ol className="passos">
-      <li>No LinkedIn, abra a vaga e toque em Exibir mais na descrição.</li>
-      <li>Selecione a página toda (Ctrl + A) e copie (Ctrl + C).</li>
-      <li>Cole abaixo. O app lê na hora e preenche cargo, empresa, local e descrição.</li>
-      <li>No celular, copie só a descrição e preencha o resto na próxima tela.</li>
+      <li>
+        <a className="btn" href={form.url.trim()} target="_blank" rel="noopener noreferrer">
+          Abrir a vaga
+          <Icon name="external" />
+          <ScreenReaderText>em outra janela</ScreenReaderText>
+        </a>
+      </li>
+      <li>Lá, aperte Ctrl + A e depois Ctrl + C. No celular, segure um texto e toque em Selecionar tudo e Copiar.</li>
+      <li>
+        <button type="button" id="bPreencher" className="p" onClick={fillFromClipboard}>
+          Preencher com o que copiei
+        </button>
+      </li>
     </ol>
-    <Field id="fPagina" label="Página da vaga (obrigatório)">
-      <textarea
-        rows="7"
-        {...bind(form, 'pageText', 'fPagina')}
-        onPaste={(event) => {
-          if (form.pageText) return;
-          event.preventDefault();
-          pastePage(event.clipboardData.getData('text/plain'), event.clipboardData.getData('text/html'));
-        }}
-      />
-    </Field>
-    <Field id="fLink" label="Link da vaga" hint="Só se o app não achar sozinho no que você colou.">
-      <input
-        type="url"
-        placeholder="https://www.linkedin.com/jobs/view/…"
-        autoComplete="off"
-        aria-describedby={hintId('fLink')}
-        {...bind(form, 'url', 'fLink')}
-      />
-    </Field>
-  </>
+    {form.showsPageField && <PageField />}
+  </div>
 );
 
 const AlertField = ({ form }) => (
@@ -114,8 +125,8 @@ const AlertField = ({ form }) => (
   </Field>
 );
 
-const FIELDS = { single: SingleJobFields, page: PageFields, alert: AlertField };
-const FIRST_FIELD = { single: 'fUrl', page: 'fPagina', alert: 'fTexto' };
+const FIELDS = { single: SingleJobFields, alert: AlertField };
+const FIRST_FIELD = { single: 'fUrl', alert: 'fTexto' };
 
 export function JobFormDialog() {
   const { jobForm: form } = useStore();
@@ -130,10 +141,20 @@ export function JobFormDialog() {
     const job = await submitJobForm();
     if (job && wantsResume) openResumeOf(job);
   };
+  /** Ctrl + V em qualquer campo também serve, quando o que foi copiado é a página inteira da vaga. */
+  const handlePaste = (event) => {
+    const text = event.clipboardData.getData('text/plain');
+    if (form.mode !== 'single' || form.id || event.target.id === 'fPagina' || !isLinkedinPage(text)) return;
+    if (!fillFromCopiedPage(text, event.clipboardData.getData('text/html'))) return;
+    event.preventDefault();
+    focusFirstField();
+  };
+  const isWaiting = form.mode === 'single' && needsLinkedinPage(form);
+  const notice = [form.notice, isWaiting && LINKEDIN_NOTICE].filter(Boolean).join(' ');
   const Fields = FIELDS[form.mode];
   return (
     <Dialog id="dlg" aria-labelledby="dlgT" focusOn={form.id ? 'fDesc' : FIRST_FIELD[form.mode]} onClose={closeJobForm}>
-      <form id="fVaga" className="pilha" noValidate onSubmit={handleSubmit}>
+      <form id="fVaga" className="pilha" noValidate onSubmit={handleSubmit} onPaste={handlePaste}>
         <div className="cab">
           <h2 id="dlgT">{form.id ? 'Editar vaga' : 'Adicionar vaga'}</h2>
           <button type="button" className="icone" aria-label="Fechar" onClick={closeJobForm}>
@@ -142,19 +163,14 @@ export function JobFormDialog() {
         </div>
         {!form.id && <ModeSwitch mode={form.mode} />}
         <div className="aviso" role="status">
-          {form.notice && <span>{form.notice}</span>}
-          {form.needsPage && (
-            <button type="button" id="bColarPagina" onClick={askForPage}>
-              Colar a página da vaga
-            </button>
-          )}
+          {notice && <span>{notice}</span>}
         </div>
         <Fields form={form} />
         <p id="msgVaga" className="erro" role="alert">
           {error?.text}
         </p>
         <div className="linha">
-          <button className="p">{form.mode === 'page' ? 'Ler vaga' : 'Salvar'}</button>
+          <button className="p">Salvar</button>
           {form.mode === 'single' && !form.id && (
             <button id="bSalvarGerar" value="resume">
               Salvar e gerar currículo

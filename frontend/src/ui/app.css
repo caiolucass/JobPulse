@@ -1807,3 +1807,11 @@ dialog[open] {
 .minha-ia[open] {
   padding-bottom: 16px;
 }
+
+.guia-linkedin {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--cor);
+  border-radius: 14px;
+}
