@@ -81,7 +81,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps --no-shell chromium
       - name: Telas, acessibilidade e segurança no navegador
         run: npm run test:ui
       - name: Relatório das telas
