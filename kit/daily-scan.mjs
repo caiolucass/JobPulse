@@ -93,7 +93,7 @@ async function principal() {
     const json = JSON.stringify({ formato: 'radar-vagas/1', vagas: co.lerPipeline(cfg) }, null, 2);
     if (arg) { writeFileSync(arg, json); console.log(`Exportado para ${arg}.`); } else console.log(json);
   } else if (cmd === 'testar-aviso') {
-    console.log(await notify(cfg, { titulo: 'Radar de Vagas', corpo: 'Notificações funcionando.' }));
+    console.log(await notify(cfg, { titulo: 'JobPulse', corpo: 'Notificações funcionando.' }));
   } else console.log('Uso: node kit/daily-scan.mjs doctor | rodada | exportar [arquivo.json] | testar-aviso');
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal().catch((e) => { console.error(e.message); process.exitCode = 1; });

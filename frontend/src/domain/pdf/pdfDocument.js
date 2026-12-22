@@ -29,7 +29,7 @@ export function buildPdf(pages, { width, height, title, author }) {
     `<< /Type /Pages /Count ${pages.length} /Kids [${kids}] >>`,
     font('Helvetica'),
     font('Helvetica-Bold'),
-    `<< /Title ${utf16(title)} /Author ${utf16(author)} /Producer (Radar de vagas) >>`,
+    `<< /Title ${utf16(title)} /Author ${utf16(author)} /Producer (JobPulse) >>`,
   ];
   pages.forEach((commands, index) => {
     const content = commands.join('\n');

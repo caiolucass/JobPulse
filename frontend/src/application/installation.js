@@ -46,7 +46,7 @@ export const refreshInstallation = async () =>
   setState({ installation: IS_CLAUDE ? await describeInClaude() : describeInBrowser() });
 
 const CLAUDE_RESULTS = {
-  installed: 'Instalando. Depois, abra o Radar de vagas pelo menu Iniciar.',
+  installed: 'Instalando. Depois, abra o JobPulse pelo menu Iniciar.',
   cancelled: 'Instalação cancelada.',
 };
 async function requestInstallation() {

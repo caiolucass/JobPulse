@@ -1,4 +1,4 @@
-# Radar de vagas
+# JobPulse
 
 [![CI](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml)
 

@@ -34,7 +34,7 @@ class UnsubscribeController {
     @PostMapping
     ResponseEntity<String> unsubscribe(@RequestParam(defaultValue = "") String token) {
         parse(token).ifPresent(subscriptions::unsubscribe);
-        return page("Pronto", "<p>Você não vai mais receber e-mails do Radar de vagas.</p>");
+        return page("Pronto", "<p>Você não vai mais receber e-mails do JobPulse.</p>");
     }
 
     private static Optional<UUID> parse(String token) {

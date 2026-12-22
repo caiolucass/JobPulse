@@ -52,7 +52,7 @@ function principal() {
   passo('Conferindo a instalação');
   const completo = rodar(process.execPath, ['kit/daily-scan.mjs', 'doctor'], AQUI);
   console.log(completo
-    ? '\nPronto. No Radar de vagas instalado no computador, abra Ajustes e toque em Sincronizar.'
+    ? '\nPronto. No JobPulse instalado no computador, abra Ajustes e toque em Sincronizar.'
     : `\nFalta o seu perfil. Abra o Claude Code em ${home} e diga "quero começar": ele cria os arquivos conversando.`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) principal();

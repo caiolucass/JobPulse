@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Radar de vagas",
-  "short_name": "Radar",
+  "name": "JobPulse",
+  "short_name": "JobPulse",
   "description": "Reúna vagas, veja o quanto combinam com você e gere um currículo para cada uma.",
   "lang": "pt-BR",
   "start_url": "./",

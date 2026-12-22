@@ -33,7 +33,7 @@ const createBackup = () =>
 
 export async function downloadBackup() {
   try {
-    const saved = await saveFile(`radar-de-vagas-${nowIso().slice(0, 10)}.json`, createBackup());
+    const saved = await saveFile(`jobpulse-${nowIso().slice(0, 10)}.json`, createBackup());
     if (saved) showMessage(PLACE, 'Cópia baixada. Ela tem seu currículo: guarde em lugar seguro.');
   } catch {
     showError(PLACE, 'Não consegui baixar aqui. Use Copiar como texto.');

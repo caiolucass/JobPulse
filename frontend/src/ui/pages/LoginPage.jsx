@@ -46,7 +46,7 @@ export function LoginPage() {
     <main id="conteudo" className="porta" tabIndex={-1}>
       <p className="marca">
         <Icon name="vagas" />
-        Radar de vagas
+        JobPulse
       </p>
       <h1>Entre para ver suas vagas</h1>
       <p>
