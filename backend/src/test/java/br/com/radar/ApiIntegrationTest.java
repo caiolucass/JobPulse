@@ -32,6 +32,7 @@ class ApiIntegrationTest {
     static void properties(DynamicPropertyRegistry r) {
         r.add("radar.app.url", () -> "http://localhost:5173");
         r.add("radar.identity.allowed-emails", () -> "Ana@Exemplo.com, bia@exemplo.com");
+        r.add("radar.app.allowed-origins", () -> "https://parceiro.exemplo");
         r.add("radar.app.data-key", () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
         r.add("radar.cron-secret", () -> "cron-secret-123");
         r.add("radar.jobs.gupy-url", () -> SERVICES.url + "/gupy");
@@ -100,6 +101,42 @@ class ApiIntegrationTest {
         assertThat(eu.headers().firstValue("x-content-type-options")).hasValue("nosniff");
         assertThat(eu.headers().firstValue("content-security-policy").orElse("")).contains("default-src 'none'");
         assertThat(eu.headers().firstValue("cache-control").orElse("")).contains("no-store");
+    }
+
+    @Test
+    void readsTheAccountFromCacheAndWritesThroughIt() throws Exception {
+        var n = signedIn("ana@exemplo.com");
+        var keys = redis.keys("radar:cache:user:*");
+        assertThat(keys).hasSize(1);
+        byte[] raw = redis.execute((org.springframework.data.redis.core.RedisCallback<byte[]>) c -> c.stringCommands().get(keys.iterator().next().getBytes()));
+        assertThat(new String(raw, java.nio.charset.StandardCharsets.ISO_8859_1)).doesNotContain("ana@exemplo.com");
+
+        // Mudança feita por fora não aparece: a leitura veio do cache.
+        sql.sql("update app_user set digest_active = true").update();
+        assertThat(n.get("/api/me").body()).contains("\"digestActive\":false");
+        // Mudança feita pelo app vale na hora.
+        n.send("PUT", "/api/digest/subscription", "{\"active\":true}", "x-xsrf-token", n.cookies.get("XSRF-TOKEN"), "content-type", "application/json");
+        assertThat(n.get("/api/me").body()).contains("\"digestActive\":true");
+        // Cache estragado ou perdido: volta a ler do banco.
+        redis.opsForValue().set(keys.iterator().next(), "lixo");
+        assertThat(n.get("/api/documents").statusCode()).isEqualTo(200);
+        redis.delete(keys);
+        assertThat(n.get("/api/documents").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void answersOnlyToTheSiteItselfAcrossOrigins() throws Exception {
+        String[] preflight = {"access-control-request-method", "POST", "access-control-request-headers", "x-xsrf-token"};
+        var n = new Browser(port);
+        for (String stranger : new String[] {"https://mau.com", "null", "http://localhost:5173.mau.com"}) {
+            var refused = n.send("OPTIONS", "/api/documents", null, "origin", stranger, preflight[0], preflight[1]);
+            assertThat(refused.statusCode()).as(stranger).isEqualTo(403);
+            assertThat(refused.headers().firstValue("access-control-allow-origin")).isEmpty();
+        }
+        for (String allowed : new String[] {"http://localhost:5173", "https://parceiro.exemplo"}) {
+            var accepted = n.send("OPTIONS", "/api/documents", null, "origin", allowed, preflight[0], preflight[1], preflight[2], preflight[3]);
+            assertThat(accepted.headers().firstValue("access-control-allow-origin")).as(allowed).hasValue(allowed);
+        }
     }
 
     @Test

@@ -44,9 +44,19 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | passo 3, opcional |
 | `RESEND_API_KEY` | passo 4 |
+| `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
 | `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
 
 Para conferir, abra `https://SEU-ENDERECO/api/me`: deve aparecer `"google":true`.
+
+### Em servidor próprio
+
+Com Docker, `deploy/` sobe tudo: Nginx como proxy reverso e balanceador, cópias do servidor, PostgreSQL e Redis.
+
+```bash
+cp deploy/.env.example deploy/.env      # preencha
+docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
+```
 
 ## Instalar e receber avisos
 

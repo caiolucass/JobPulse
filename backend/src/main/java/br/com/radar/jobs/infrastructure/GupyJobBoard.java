@@ -17,11 +17,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 
-/** Busca pública do portal da Gupy, sem login. O resultado fica 30 minutos no Redis. */
+/** Busca pública do portal da Gupy, sem login. Quem guarda o resultado é o {@link CachedJobBoard}. */
 @Component
 public class GupyJobBoard implements JobBoard {
 
@@ -37,7 +36,6 @@ public class GupyJobBoard implements JobBoard {
     }
 
     @Override
-    @Cacheable(cacheNames = "gupy", key = "#p0.toLowerCase()")
     public List<Job> search(String title) {
         var uri = URI.create(url + "?limit=50&offset=0&jobName=" + URLEncoder.encode(title, StandardCharsets.UTF_8));
         var response = http.get(uri, TIMEOUT);

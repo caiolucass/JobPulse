@@ -1,0 +1,9 @@
+node_modules
+dist
+target
+.git
+**/node_modules
+**/dist
+**/target
+**/test-results
+**/.env

@@ -60,6 +60,32 @@ class JsonHttpClientTest {
     }
 
     @Test
+    void stopsCallingAFailingServiceAndComesBackLater() throws Exception {
+        var guarded = new JsonHttpClient(JsonMapper.builder().build(), Duration.ofMillis(200));
+        failures = 5;
+        failureStatus = 500;
+        for (int i = 0; i < 9; i++) {
+            guarded.post(uri, TIMEOUT, Map.of(), Map.of());
+        }
+        assertThat(requests).as("abre depois de cinco falhas").hasValue(5);
+        assertThat(guarded.post(uri, TIMEOUT, Map.of(), Map.of()).status()).isEqualTo(JsonHttpClient.NO_RESPONSE);
+        Thread.sleep(300);
+        assertThat(guarded.post(uri, TIMEOUT, Map.of(), Map.of()).isSuccess()).isTrue();
+        assertThat(guarded.post(uri, TIMEOUT, Map.of(), Map.of()).isSuccess()).isTrue();
+        assertThat(requests).hasValue(7);
+    }
+
+    @Test
+    void refusedRequestsDoNotOpenTheCircuit() {
+        failures = 20;
+        failureStatus = 401;
+        for (int i = 0; i < 12; i++) {
+            http.post(uri, TIMEOUT, Map.of(), Map.of());
+        }
+        assertThat(requests).hasValue(12);
+    }
+
+    @Test
     void neverRepeatsAnOrdinaryPostNorAPermanentFailure() {
         failures = 10;
         http.post(uri, TIMEOUT, Map.of(), Map.of());

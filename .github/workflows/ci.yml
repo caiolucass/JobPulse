@@ -141,3 +141,40 @@ jobs:
           docker logs app 2>&1 | grep "Started RadarApplication"
       - if: failure()
         run: docker logs app
+
+  stack:
+    name: stack
+    runs-on: ubuntu-24.04
+    needs: backend
+    timeout-minutes: 20
+    env:
+      COMPOSE_FILE: deploy/docker-compose.yml
+      PGPASSWORD: radar
+      ALLOWED_EMAILS: ana@exemplo.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Subir proxy e dois servidores
+        run: |
+          echo "DATA_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          export DATA_KEY=$(openssl rand -base64 32)
+          for i in 1 2 3; do docker compose build && break; sleep 20; done
+          docker compose up -d --wait --wait-timeout 180 --scale backend=2
+      - name: Site e API pelo mesmo endereço
+        run: |
+          curl -fsSI localhost:8088/ | tee headers
+          grep -qi '^content-security-policy:' headers
+          curl -fsS localhost:8088/api/health
+          asset=$(curl -fsS localhost:8088/ | grep -oE 'assets/[^"]+\.js' | head -1)
+          curl -fsSI "localhost:8088/$asset" | grep -i 'immutable'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8088/api/documents)" = 401
+      - name: Divide a carga e continua quando um servidor cai
+        run: |
+          for i in $(seq 1 20); do curl -fsS -o /dev/null localhost:8088/api/me; done
+          docker compose logs proxy | grep -oE 'servidor=[0-9.:]+' | sort | uniq -c | tee servers
+          test "$(wc -l < servers)" -ge 2
+          docker kill "$(docker compose ps -q backend | head -1)"
+          for i in $(seq 1 20); do curl -fsS -o /dev/null --max-time 10 localhost:8088/api/me; done
+      - if: failure()
+        run: docker compose logs --tail 80

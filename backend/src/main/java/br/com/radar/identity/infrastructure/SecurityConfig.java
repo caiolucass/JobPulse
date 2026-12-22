@@ -4,6 +4,7 @@ import br.com.radar.shared.web.ErrorBody;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestResolver;
 import org.springframework.security.web.SecurityFilterChain;
@@ -19,6 +20,7 @@ class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver authorizationRequests, AllowedOidcUserService userService,
             DiscardingAuthorizedClientRepository authorizedClients, LoginRedirects redirects) throws Exception {
         return http
+                .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(routes -> routes.requestMatchers(PUBLIC_ROUTES).permitAll().anyRequest().authenticated())
                 // O token vai num cookie que só este site lê e volta num cabeçalho. O link do e-mail tem o próprio segredo.
                 .csrf(csrf -> csrf.spa().ignoringRequestMatchers("/api/unsubscribe"))

@@ -37,8 +37,6 @@ spring:
     data:
       redis:
         namespace: radar:session
-  cache:
-    type: redis
 
 radar:
   cron-secret: ${CRON_SECRET:}
@@ -46,6 +44,8 @@ radar:
     url: ${APP_URL:http://localhost:5173}
     # 32 bytes em base64. Cifra currículos no banco e sessões no Redis. Se for perdida, esses dados não voltam.
     data-key: ${DATA_KEY:}
+    # Outros sites que podem chamar a API pelo navegador, separados por vírgula. Vazio: só o próprio site.
+    allowed-origins: ${ALLOWED_ORIGINS:}
     # A cada 5 minutos.
     requests-per-address: 450
   jobs:
