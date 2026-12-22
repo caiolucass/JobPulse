@@ -13,7 +13,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @Configuration
 class SecurityConfig {
 
-    private static final String[] PUBLIC_ROUTES = {"/api/me", "/api/unsubscribe", "/api/cron", OAuthClientConfig.LOGIN_PATH + "/**", OAuthClientConfig.CALLBACK_PATH + "/**", "/error"};
+    private static final String[] PUBLIC_ROUTES = {"/api/me", "/api/health", "/api/unsubscribe", "/api/cron", OAuthClientConfig.LOGIN_PATH + "/**", OAuthClientConfig.CALLBACK_PATH + "/**", "/error"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver authorizationRequests, AllowedOidcUserService userService,

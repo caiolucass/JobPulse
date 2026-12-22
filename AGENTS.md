@@ -15,7 +15,7 @@ App de busca de emprego: React no front, Java com Spring Boot no back, Redis, Po
 
 - `backend/src/main/java/br/com/radar/`: um pacote por contexto (`identity`, `jobs`, `notification`, `assistant`), cada um com `domain`, `application`, `infrastructure` e `web`. O que é comum fica em `shared`.
 - `frontend/src/`: `domain/` (funções puras, usadas também pelo kit sem compilar), `infrastructure/` (API, IndexedDB, IA, kit), `application/` (estado e casos de uso), `ui/` (só mostra).
-- As dependências apontam para o domínio. `ArchitectureTest` confere isso no back.
+- As dependências apontam para o domínio. `ArchitectureTest` confere isso no back, e o ESLint no front.
 - `technologies.json` existe no front e no back e precisa ser igual. `matching-cases.json`, em `backend/src/test/resources`, roda nos dois lados. Há teste para os dois.
 - `vercel.json`: os dois serviços, cabeçalhos e o horário da rodada.
 - `kit/career-ops.mjs`: única porta para o career-ops. Todo acesso novo entra aqui.
@@ -29,10 +29,18 @@ App de busca de emprego: React no front, Java com Spring Boot no back, Redis, Po
 - Código e arquivos em inglês. Em português ficam os textos da tela e os testes, os ids e classes do HTML, os campos e caminhos gravados (`cargo`, `vagas/`...) e os nomes das ferramentas MCP: os dois últimos são contrato com dados e apps já instalados.
 - Arquivo e função com uma responsabilidade só. Quem fala com o mundo de fora fica atrás de uma porta do domínio.
 
+## Escala e resiliência
+
+- O servidor não guarda estado: sessão, limites, travas e cache ficam no Redis. Dá para subir quantas instâncias precisar.
+- Toda chamada para fora tem tempo máximo. Repetição automática só em leitura ou em pedido com chave de repetição (`postIdempotent`).
+- Cache fora do ar não derruba o app. Um canal, uma busca ou uma conta com erro não para os outros.
+- `/api/health` diz se banco e Redis respondem. A conferência de produção usa essa rota.
+
 ## Ao mexer no front
 
 - Texto de fora entra como texto do React. Nada de `dangerouslySetInnerHTML`: a política Trusted Types bloqueia.
 - Sem `style=` nem script embutido. Todo link passa por `safeUrl()`; todo dado lido passa pelas funções `normalize*` de `domain/documents.js`.
+- Acessibilidade: WCAG 2.2 AA e os requisitos da ABNT NBR 17225. Tamanhos de texto e de caixas com texto em `rem`. Os testes conferem regras automáticas, alto contraste 7:1, texto ampliado e espaçado, teclado e 320 px.
 - Alvos de toque de 44 px, foco visível, rótulo em todo campo, contraste AA nos dois temas.
 
 ## Ao mexer no back

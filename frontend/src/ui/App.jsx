@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
+import { CookieNotice } from './components/CookieNotice.jsx';
 import { Icon } from './components/Icon.jsx';
 import { JobFormDialog } from './components/JobFormDialog.jsx';
 import { Toast } from './components/Toast.jsx';
@@ -93,6 +94,7 @@ function MainScreen({ Page }) {
         <p id="estado" role="status">
           {loadingText}
         </p>
+        <CookieNotice />
         <Page />
       </main>
       <JobFormDialog />

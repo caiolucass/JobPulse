@@ -1,13 +1,14 @@
-import { changeTextSize } from '../../application/appearance.js';
 import { copyBackup, downloadBackup, importFile } from '../../application/backup.js';
 import { enableNotifications, install } from '../../application/installation.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
 import { Field, Message, Panel, hintId } from '../components/basics.jsx';
 import { onFileChosen } from '../fileInput.js';
+import { AccessibilityPanel } from './settings/AccessibilityPanel.jsx';
 import { AccountPanel } from './settings/AccountPanel.jsx';
 import { AiPanel } from './settings/AiPanel.jsx';
 import { CareerOpsPanel } from './settings/CareerOpsPanel.jsx';
 import { NotificationsPanel } from './settings/NotificationsPanel.jsx';
+import { PrivacyPanel } from './settings/PrivacyPanel.jsx';
 
 function InstallationPanel() {
   const { installation } = useStore();
@@ -30,21 +31,6 @@ function InstallationPanel() {
         </div>
       )}
       <Message place="installation" id="msgInst" />
-    </Panel>
-  );
-}
-
-function ReadingPanel() {
-  const { textSize } = useStore();
-  return (
-    <Panel id="tela" title="Leitura">
-      <Field id="tamanho" label="Tamanho do texto" className="estreito">
-        <select id="tamanho" value={textSize} onChange={(event) => changeTextSize(event.target.value)}>
-          <option value="">Padrão</option>
-          <option value="g">Grande</option>
-          <option value="gg">Muito grande</option>
-        </select>
-      </Field>
     </Panel>
   );
 }
@@ -99,7 +85,8 @@ export const SettingsPage = () => (
     <InstallationPanel />
     <AiPanel />
     {IS_CLAUDE && <CareerOpsPanel />}
-    <ReadingPanel />
+    <AccessibilityPanel />
     <DataPanel />
+    {!IS_CLAUDE && <PrivacyPanel />}
   </section>
 );

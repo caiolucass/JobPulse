@@ -6,7 +6,7 @@ import { Field, Message, Panel, hintId } from '../../components/basics.jsx';
 
 const CLAUDE_OPTIONS = [
   ['claude', 'Claude'],
-  ['kit', 'Outra IA, pelo kit no computador (Muse e outras)'],
+  ['kit', 'Outra IA, pelo kit no computador'],
 ];
 const SERVICE_OPTIONS = Object.entries(AI_SERVICES).map(([id, { name }]) => [id, name]);
 
@@ -78,7 +78,7 @@ const HELP = {
   kit: (
     <>
       A chave fica no arquivo <code>.env</code> da pasta radar-vagas, no computador. O README do projeto mostra como
-      preencher, com o exemplo do Muse.
+      preencher.
     </>
   ),
 };

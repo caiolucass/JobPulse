@@ -7,6 +7,8 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -18,6 +20,9 @@ import tools.jackson.databind.node.MissingNode;
 public class JsonHttpClient {
 
     public static final int NO_RESPONSE = 0;
+    private static final Set<Integer> TRANSIENT_FAILURES = Set.of(NO_RESPONSE, 502, 503, 504);
+    private static final int MAX_ATTEMPTS = 3;
+    private static final long FIRST_PAUSE_MILLIS = 200;
 
     public record Response(int status, JsonNode body) {
 
@@ -40,29 +45,57 @@ public class JsonHttpClient {
         this.json = json;
     }
 
+    /** Falha passageira é tentada de novo: ler duas vezes não muda nada do outro lado. */
     public Response get(URI uri, Duration timeout) {
-        return send(HttpRequest.newBuilder(uri).timeout(timeout));
+        return sendWithRetry(HttpRequest.newBuilder(uri).timeout(timeout));
     }
 
     public Response post(URI uri, Duration timeout, Map<String, String> headers, Object body) {
-        return post(uri, timeout, headers, "application/json", json.writeValueAsBytes(body));
+        return send(postRequest(uri, timeout, headers, "application/json", json.writeValueAsBytes(body)));
+    }
+
+    /** Só para pedidos que o outro lado reconhece como repetidos: aí tentar de novo é seguro. */
+    public Response postIdempotent(URI uri, Duration timeout, Map<String, String> headers, Object body) {
+        return sendWithRetry(postRequest(uri, timeout, headers, "application/json", json.writeValueAsBytes(body)));
     }
 
     public Response postBytes(URI uri, Duration timeout, Map<String, String> headers, byte[] body) {
-        return post(uri, timeout, headers, "application/octet-stream", body);
+        return send(postRequest(uri, timeout, headers, "application/octet-stream", body));
     }
 
-    private Response post(URI uri, Duration timeout, Map<String, String> headers, String contentType, byte[] body) {
+    private static HttpRequest.Builder postRequest(URI uri, Duration timeout, Map<String, String> headers, String contentType, byte[] body) {
         HttpRequest.Builder request = HttpRequest.newBuilder(uri).timeout(timeout)
                 .header("content-type", contentType)
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body));
         headers.forEach(request::header);
-        return send(request);
+        return request;
+    }
+
+    private Response sendWithRetry(HttpRequest.Builder request) {
+        Response response = send(request);
+        for (int attempt = 1; attempt < MAX_ATTEMPTS && TRANSIENT_FAILURES.contains(response.status()); attempt++) {
+            if (!pause(attempt)) {
+                break;
+            }
+            response = send(request);
+        }
+        return response;
+    }
+
+    /** Espera crescente, com um pouco de acaso para que várias instâncias não voltem todas juntas. */
+    private static boolean pause(int attempt) {
+        try {
+            Thread.sleep(FIRST_PAUSE_MILLIS * (1L << attempt) + ThreadLocalRandom.current().nextLong(FIRST_PAUSE_MILLIS));
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     private Response send(HttpRequest.Builder request) {
         try {
-            HttpResponse<String> response = client.send(request.header("accept", "application/json").build(), HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = client.send(request.setHeader("accept", "application/json").build(), HttpResponse.BodyHandlers.ofString());
             return new Response(response.statusCode(), parse(response.body()));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

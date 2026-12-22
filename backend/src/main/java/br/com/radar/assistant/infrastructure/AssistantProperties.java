@@ -19,7 +19,11 @@ record AssistantProperties(String url, String model, String apiKey) {
         return "https".equals(uri.getScheme()) || ("http".equals(uri.getScheme()) && LOCAL_HOSTS.contains(uri.getHost()));
     }
 
-    URI completionsUri() {
-        return URI.create(url.strip().replaceAll("/+$", "") + "/chat/completions");
+    URI baseUri() {
+        return URI.create(url.strip().replaceAll("/+$", ""));
+    }
+
+    String trimmedKey() {
+        return apiKey == null ? "" : apiKey.strip();
     }
 }

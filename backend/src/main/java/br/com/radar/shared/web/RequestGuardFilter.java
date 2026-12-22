@@ -26,7 +26,7 @@ class RequestGuardFilter extends OncePerRequestFilter {
     private static final Duration WINDOW = Duration.ofMinutes(5);
     private static final int OPEN_ROUTES_SHARE = 15;
     /** Rotas que não exigem sessão: limite mais apertado. */
-    private static final List<String> OPEN_ROUTES = List.of("/api/login", "/api/callback", "/api/unsubscribe", "/api/cron");
+    private static final List<String> OPEN_ROUTES = List.of("/api/login", "/api/callback", "/api/unsubscribe", "/api/cron", "/api/health");
 
     private final RateLimiter rateLimiter;
     private final int requestsPerAddress;

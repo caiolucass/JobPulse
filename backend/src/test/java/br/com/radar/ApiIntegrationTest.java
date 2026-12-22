@@ -103,6 +103,13 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void reportsHealthWithoutSignIn() throws Exception {
+        var response = new Browser(port).get("/api/health");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.body()).isEqualTo("{\"database\":true,\"redis\":true}");
+    }
+
+    @Test
     void googleLoginUsesStatePkceAndNonce() throws Exception {
         var n = new Browser(port);
         String authorization = Browser.location(n.get("/api/login/google"));

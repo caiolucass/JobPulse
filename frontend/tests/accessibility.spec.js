@@ -23,6 +23,24 @@ const findSmallTargets = () =>
     .map((element) => element.outerHTML.slice(0, 80));
 const findOverflow = () => document.documentElement.scrollWidth - innerWidth;
 
+/** WCAG 1.4.12: com o espaçamento que a norma manda suportar, nenhum texto pode ficar cortado. */
+const WIDE_SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}';
+const findClippedText = () =>
+  [...document.querySelectorAll('button,a,label,h1,h2,h3,p,dt,dd')]
+    .filter((element) => {
+      const { overflow, clipPath } = getComputedStyle(element);
+      return overflow === 'hidden' && clipPath === 'none' && element.scrollWidth > element.clientWidth + 1;
+    })
+    .map((element) => element.outerHTML.slice(0, 80));
+
+async function openSignedIn(context) {
+  const page = await context.newPage();
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#ajustes');
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  return page;
+}
+
 async function check(page, screen, step) {
   await page.waitForTimeout(150);
   const { violations } = await new AxeBuilder({ page }).withTags(RULES).analyze();
@@ -66,3 +84,68 @@ for (const [screen, options] of SCREENS) {
     await context.close();
   });
 }
+
+test('alto contraste cumpre 7:1 em todas as telas', async ({ context }) => {
+  const page = await openSignedIn(context);
+  await page.selectOption('#tema', 'contraste');
+  for (const name of ['ajustes', 'curriculo', 'avisos', 'vagas']) {
+    await page.click(`nav a[href="#${name}"]`);
+    await page.waitForTimeout(200);
+    const { violations } = await new AxeBuilder({ page })
+      .withRules(['color-contrast', 'color-contrast-enhanced'])
+      .analyze();
+    expect(violations.flatMap(({ nodes }) => nodes.map(({ html }) => [name, html.slice(0, 120)]))).toEqual([]);
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/contraste-${name}.png` });
+  }
+});
+
+test('texto muito grande e espaçado continua inteiro, no celular estreito', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    viewport: { width: 320, height: 640 },
+    isMobile: true,
+    hasTouch: true,
+    baseURL,
+  });
+  const page = await openSignedIn(context);
+  await page.selectOption('#tamanho', 'gg');
+  await page.evaluate((css) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets = [sheet];
+  }, WIDE_SPACING);
+  for (const name of ['ajustes', 'curriculo', 'avisos', 'vagas']) {
+    await page.click(`nav a[href="#${name}"]`);
+    expect(await page.evaluate(findOverflow), name).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(findClippedText), name).toEqual([]);
+    if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/grande-${name}.png` });
+  }
+  await context.close();
+});
+
+test('só com o teclado: o foco passa por tudo, sempre visível e descoberto', async ({ context }) => {
+  const page = await openSignedIn(context);
+  await page.locator('body').press('Tab');
+  await expect(page.locator('.pular')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#conteudo')).toBeFocused();
+  const visited = new Set();
+  for (let step = 0; step < 60; step++) {
+    await page.keyboard.press('Tab');
+    const focused = await page.evaluate(() => {
+      const element = document.activeElement;
+      if (!element || element === document.body) return null;
+      const { left, top, width, height } = element.getBoundingClientRect();
+      const onTop = document.elementFromPoint(left + width / 2, top + height / 2);
+      return {
+        key: element.id || element.textContent.trim().slice(0, 40),
+        hasOutline: getComputedStyle(element).outlineStyle !== 'none',
+        isVisible: !!onTop && (element.contains(onTop) || onTop.contains(element)),
+      };
+    });
+    if (!focused) break;
+    expect(focused, focused.key).toMatchObject({ hasOutline: true, isVisible: true });
+    visited.add(focused.key);
+  }
+  for (const id of ['pushAvisos', 'emailAvisos', 'iaFonte', 'tema', 'bExportar', 'bLimparCache'])
+    expect([...visited]).toContain(id);
+});

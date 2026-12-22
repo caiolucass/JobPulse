@@ -22,6 +22,11 @@ spring:
       maximum-pool-size: 4
       minimum-idle: 0
       idle-timeout: 60000
+      # Falha logo em vez de acumular pedidos parados.
+      connection-timeout: 10000
+  jdbc:
+    template:
+      query-timeout: 15s
   data:
     redis:
       url: ${REDIS_URL:${KV_URL:redis://localhost:6379}}

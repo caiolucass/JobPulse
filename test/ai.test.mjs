@@ -28,3 +28,11 @@ test('R7 a chave nunca aparece em erro nem no resumo', async () => {
   const cfg = { ia: { url: 'https://a.com/v1', modelo: 'm', chave: 'SEGREDO' } };
   await assert.rejects(askAi(cfg, 'x', async () => { throw new Error('falhou com SEGREDO'); }), (e) => !e.message.includes('SEGREDO')); assert.ok(!JSON.stringify(describeAi(cfg)).includes('SEGREDO'));
 });
+test('R7 Claude: formato próprio da Anthropic', async () => {
+  let visto; const fetcher = async (url, pedido) => { visto = { url, ...pedido, corpo: JSON.parse(pedido.body) }; return { ok: true, json: async () => ({ content: [{ type: 'thinking' }, { type: 'text', text: 'fun' }, { type: 'text', text: 'cionando' }], stop_reason: 'max_tokens' }) }; };
+  const claude = { url: 'https://api.anthropic.com/v1/', model: 'claude-sonnet-5-6', key: 'k' };
+  assert.deepEqual(await callAiService(claude, 'oi', { fetcher }), { text: 'funcionando', truncated: true });
+  assert.equal(visto.url, 'https://api.anthropic.com/v1/messages'); assert.equal(visto.headers['x-api-key'], 'k'); assert.equal(visto.headers.authorization, undefined);
+  assert.equal(visto.headers['anthropic-version'], '2023-06-01'); assert.ok(visto.corpo.max_tokens > 0); assert.deepEqual(visto.corpo.messages, [{ role: 'user', content: 'oi' }]);
+  await assert.rejects(callAiService(claude, 'x', { fetcher: async () => ({ ok: true, json: async () => ({ content: [] }) }) }), (e) => e.code === 'empty_completion');
+});
