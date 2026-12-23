@@ -63,8 +63,22 @@ export const EN_ENTRY_JOBS = {
   'Entre para ver suas vagas': 'Sign in to see your jobs',
   'O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura. Você não precisa entender de tecnologia para usar.':
     'JobPulse picks out jobs that match you and helps you prepare each application. You do not need to know technology to use it.',
-  'Use a mesma conta no celular e no computador: suas vagas e textos acompanham você. Por enquanto, só entra quem já foi liberado. Se você recebeu um convite e mesmo assim não consegue entrar, fale com quem te convidou e peça para liberar o e-mail da conta que você usa para entrar.':
-    'Use the same account on your phone and computer: your jobs and texts follow you. For now, only people who were already let in can sign in. If you got an invite and still cannot get in, talk to the person who invited you and ask them to allow the email of the account you sign in with.',
+  'Use a mesma conta no celular e no computador: suas vagas e textos acompanham você. Por enquanto, só entra quem já foi liberado. Se ainda não foi, peça acesso abaixo.':
+    'Use the same account on your phone and computer: your jobs and texts follow you. For now, only people who were already let in can sign in. If you have not been let in yet, ask for access below.',
+  'Ainda não tem acesso? Pedir acesso': 'Do not have access yet? Ask for access',
+  'Pedir acesso': 'Ask for access',
+  'Conte quem você é e por que quer usar. A pessoa responsável avalia o pedido; se aprovar, você entra com o e-mail que escrever aqui. Guardamos o pedido só para avaliar.':
+    'Say who you are and why you want to use it. The person in charge reviews your request; if they approve it, you sign in with the email you write here. We keep your request only to review it.',
+  'Seu nome': 'Your name',
+  'E-mail que você usa para entrar': 'Email you sign in with',
+  'Motivo, em poucas palavras': 'Reason, in a few words',
+  'Não preencha este campo': 'Do not fill in this field',
+  'Enviar pedido': 'Send request',
+  'Enviando…': 'Sending…',
+  'Pedido recebido. Se for aprovado, você conseguirá entrar com esse e-mail. Não precisa pedir de novo.':
+    'Request received. If it is approved, you will be able to sign in with this email. You do not need to ask again.',
+  'Não conseguimos enviar agora. Tente de novo em alguns minutos.':
+    'We could not send it just now. Try again in a few minutes.',
   'Suas vagas e seus currículos continuam guardados na conta.': 'Your jobs and resumes stay saved in your account.',
   'A cópia que estava neste aparelho foi apagada, e ele não recebe mais notificações.':
     'The copy on this device was deleted, and it no longer gets notifications.',

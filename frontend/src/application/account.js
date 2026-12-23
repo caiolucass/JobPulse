@@ -130,6 +130,51 @@ export async function removeAllowedEmail(email) {
   }
 }
 
+/* ---------- pedir acesso (sem login) e decidir pedidos (só o dono) ---------- */
+/** A resposta é sempre a mesma: não diz se o e-mail já entra ou já pediu. */
+export async function requestAccess({ name, email, reason, website }) {
+  await requestApi('access-requests', { method: 'POST', body: { name, email, reason, website } });
+}
+
+export async function loadAccessRequests() {
+  try {
+    setState({ accessRequests: await requestApi('account/access-requests') });
+  } catch (error) {
+    showError('access', describeError(error, t(SERVER_DOWN)));
+  }
+}
+
+export async function approveAccessRequest(request) {
+  try {
+    const entry = await requestApi(`account/access-requests/${request.id}/approve`, { method: 'POST', body: {} });
+    setState((state) => ({
+      accessRequests: (state.accessRequests || []).filter((item) => item.id !== request.id),
+      allowedEmails: (state.allowedEmails || []).some((item) => item.email === entry.email)
+        ? state.allowedEmails
+        : [...(state.allowedEmails || []), entry],
+    }));
+    toast(t('Pedido aprovado. A pessoa já pode entrar.'));
+  } catch (error) {
+    showError('access', describeError(error, t(SERVER_DOWN)));
+    loadAccessRequests();
+  }
+}
+
+export async function rejectAccessRequest(request) {
+  const warning = 'A pessoa não entra e não recebe aviso da recusa.';
+  if (!(await confirm(t('Recusar este pedido?'), t(warning), t('Recusar')))) return;
+  try {
+    await requestApi(`account/access-requests/${request.id}/reject`, { method: 'POST', body: {} });
+    setState((state) => ({
+      accessRequests: (state.accessRequests || []).filter((item) => item.id !== request.id),
+    }));
+    toast(t('Pedido recusado.'));
+  } catch (error) {
+    showError('access', describeError(error, t(SERVER_DOWN)));
+    loadAccessRequests();
+  }
+}
+
 export async function loadSignIns() {
   try {
     setState({ signIns: await requestApi('account/sign-ins') });

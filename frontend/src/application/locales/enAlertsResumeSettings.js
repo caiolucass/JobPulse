@@ -90,6 +90,13 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'E-mail para liberar': 'Email to allow',
   'pessoa@exemplo.com': 'person@example.com',
   Liberar: 'Allow',
+  'Pedidos esperando': 'Requests waiting',
+  'Nenhum pedido esperando agora.': 'No requests waiting right now.',
+  'Quem já pode entrar': 'Who can already sign in',
+  'Aprovar pedido de {email}': 'Approve request from {email}',
+  'Recusar pedido de {email}': 'Decline request from {email}',
+  Aprovar: 'Approve',
+  Recusar: 'Decline',
 
   // Settings: accessibility and themes
   Acessibilidade: 'Accessibility',

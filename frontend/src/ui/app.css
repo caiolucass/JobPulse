@@ -154,6 +154,14 @@ svg {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Campo armadilha do pedido de acesso: gente não vê, robô preenche. */
+.armadilha {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 .pular {
   position: fixed;
   top: 8px;
