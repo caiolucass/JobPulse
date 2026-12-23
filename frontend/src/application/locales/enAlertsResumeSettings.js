@@ -285,6 +285,12 @@ export const EN_ALERTS_RESUME_SETTINGS = {
     'After installing, open JobPulse from the new icon and come back here to turn notifications on.',
   'Por que um aviso pode não chegar?': 'Why might an alert not arrive?',
   'Valendo agora na busca e na análise:': 'In effect now for search and analysis:',
+  Cargos: 'Roles',
+  Tecnologias: 'Technologies',
+  'nenhuma tecnologia salva ainda': 'no technologies saved yet',
+  'Prévia formatada': 'Formatted preview',
+  'Markdown: # título, ## seção, ### emprego e - item. Pode colar texto puro; ao salvar, o app organiza sem mudar suas palavras.':
+    'Markdown: # title, ## section, ### job and - item. You can paste plain text; when you save, the app organizes it without changing your words.',
   'cargos “{roles}”': 'roles “{roles}”',
   'nenhum cargo salvo ainda': 'no saved role yet',
   'tecnologias “{techs}”': 'technologies “{techs}”',

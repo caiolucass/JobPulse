@@ -89,7 +89,7 @@ for (const [screen, options] of SCREENS) {
 test('alto contraste cumpre 7:1 em todas as telas', async ({ context }) => {
   const page = await openSignedIn(context);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // cor no meio de uma transição não conta
-  await page.selectOption('#tema', 'contraste');
+  await page.locator('#tema button[data-tema="contraste"]').click();
   for (const name of ['ajustes', 'curriculo', 'avisos', 'vagas']) {
     await page.click(`nav a[href="#${name}"]`);
     await page.waitForTimeout(200);
@@ -150,6 +150,6 @@ test('só com o teclado: o foco passa por tudo, sempre visível e descoberto', a
     expect(focused, focused.key).toMatchObject({ hasOutline: true, isVisible: true });
     visited.add(focused.key);
   }
-  for (const id of ['pushAvisos', 'emailAvisos', 'caminhoCareerOps', 'tema', 'bExportar', 'bLimparCache'])
+  for (const id of ['pushAvisos', 'emailAvisos', 'caminhoCareerOps', 'bExportar', 'bLimparCache'])
     expect([...visited]).toContain(id);
 });

@@ -109,12 +109,13 @@ test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone',
   const tema = page.locator('.atalhos .cores');
   await expect(tema).toHaveAttribute('data-tema', 'automatico');
   await expect(tema.locator('[data-icon="themeAuto"]')).toBeVisible();
-  await page.locator('#coresAtalho').selectOption('claro');
+  await page.locator('#coresAtalho').click();
   await expect(tema).toHaveAttribute('data-tema', 'claro');
   await expect(tema.locator('[data-icon="themeLight"]')).toBeVisible();
-  await page.locator('#coresAtalho').selectOption('escuro');
+  await page.locator('#coresAtalho').click();
   await expect(tema.locator('[data-icon="themeDark"]')).toBeVisible();
-  await page.locator('#coresAtalho').selectOption('contraste');
+  await page.locator('#coresAtalho').click();
+  await expect(page.locator('#coresAtalho')).toHaveText('');
   await expect(tema.locator('[data-icon="themeContrast"]')).toBeVisible();
 
   await page.click('nav a[href="#ajustes"]');
@@ -188,4 +189,49 @@ test('design: barra compacta, cookie em pop-up e frase inicial em destaque', asy
   const idioma = await page.locator('.barra-topo .idioma').boundingBox();
   expect(idioma.x + idioma.width).toBeGreaterThan(1440 - 40);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/hero.png` });
+});
+
+test('design: ícone do Google no login e mobile sem quebra', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await fakeServer(page, { providers: { google: true, linkedin: false } });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Entre para ver suas vagas' })).toBeVisible();
+  await expect(page.locator('.btn-google .icone-google svg')).toBeVisible();
+  const cookie = await page.locator('.aviso-cookies').boundingBox();
+  expect(cookie.height).toBeLessThan(210);
+  expect(cookie.x).toBeGreaterThanOrEqual(0);
+  expect(cookie.x + cookie.width).toBeLessThanOrEqual(360);
+  await page.locator('.aviso-cookies').getByRole('button', { name: 'Entendi' }).click();
+  await page.locator('.btn-google').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1300);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/mobile-entrar-google.png` });
+});
+
+test('design: menu inferior e filtros inteiros no celular', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#login-ok');
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  // menu inferior inteiro: nenhum item cortado na borda
+  const itens = await page
+    .locator('.barra nav a')
+    .evaluateAll((links) => links.map((link) => link.getBoundingClientRect().toJSON()));
+  expect(itens).toHaveLength(5);
+  for (const item of itens) {
+    expect(item.x).toBeGreaterThanOrEqual(0);
+    expect(item.x + item.width).toBeLessThanOrEqual(360);
+  }
+  const guia = itens[itens.length - 1];
+  expect(guia.width).toBeGreaterThan(60);
+  await page.click('nav a[href="#vagas"]');
+  await expect(page.locator('#funil')).toBeVisible();
+  // filtros quebram linha em vez de cortar
+  const funil = await page.locator('#funil').evaluate((item) => ({
+    largura: item.scrollWidth,
+    cliente: item.clientWidth,
+  }));
+  expect(funil.largura).toBeLessThanOrEqual(funil.cliente + 1);
+  const larguraPagina = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(larguraPagina).toBeLessThanOrEqual(360);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/mobile-vagas.png` });
 });
