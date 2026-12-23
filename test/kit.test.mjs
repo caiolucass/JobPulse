@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { config } from '../kit/config.mjs';
+import { ambiente } from '../kit/career-ops.mjs';
 import { parsePipeline, slug, safeUrl } from '../kit/career-ops.mjs';
 import { searchGupy, toJob } from '../kit/gupy.mjs';
 import { matchNotification, desktopCommand, notify } from '../kit/notifications.mjs';
@@ -77,4 +78,9 @@ test('config: lê o .env e o ambiente vence', () => {
   process.env.RADAR_NOTA_MINIMA = '5';
   try { const c = config(process.env, arquivo); assert.equal(c.dias, 3); assert.equal(c.notaMinima, 5); }
   finally { delete process.env.RADAR_NOTA_MINIMA; delete process.env.RADAR_DIAS; }
+});
+
+test('ambiente do career-ops não leva segredo do shell', () => {
+  const e = ambiente({ dados: '/dados' }, { PATH: '/bin', RADAR_IA_CHAVE: 'x', OUTRA_CHAVE: 'y' });
+  assert.deepEqual(e, { CAREER_OPS_ROOT: '/dados', PATH: '/bin' });
 });
