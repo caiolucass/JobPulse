@@ -706,6 +706,12 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
   await expect(loginHeading(page)).toBeVisible();
+  // seletor de idioma é compacto: não estica na largura da tela de entrada
+  const idioma = page.locator('.idioma').first();
+  const caixa = await idioma.boundingBox();
+  const cartao = await page.locator('.porta-cartao').boundingBox();
+  expect(caixa.width).toBeLessThan(cartao.width * 0.6);
+  expect(caixa.height).toBeLessThanOrEqual(56);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

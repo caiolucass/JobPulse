@@ -6,11 +6,11 @@
 }
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f4f6fb, #0c0f16);
-  --sup: light-dark(#fff, #151a24);
+  --bg: light-dark(#f7f7f4, #0a0c10);
+  --sup: light-dark(#fff, #12151c);
   --ink: light-dark(#0f1424, #e9edf7);
   --soft: light-dark(#525c73, #a3adc2);
-  --line: light-dark(#dfe4ee, #273044);
+  --line: light-dark(#e3e3dc, #262b36);
   --borda: light-dark(#7a859c, #6b7790);
   --cor: light-dark(#2f54eb, #8aa4ff);
   --cor2: light-dark(#2443c4, #a5b9ff);
@@ -22,7 +22,8 @@
   --bad: light-dark(#b4142f, #ff9ba8);
   --ruim: light-dark(#ffecee, #3a1a21);
   --sombra: 0 1px 2px light-dark(#0f14240f, #0006), 0 8px 24px light-dark(#0f142412, #0006);
-  --fundo-arte: #101a3d;
+  --fundo-arte: #0d1017;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
   --sobre-arte: #fff;
   --traco-arte: #8aa4ff;
   --barra: 4.25rem;
@@ -95,7 +96,7 @@ h4,
 h5 {
   margin: 0;
   line-height: 1.15;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
@@ -183,10 +184,10 @@ button,
   font-weight: 650;
   min-height: 44px;
   padding: 9px 18px;
-  border: 1.5px solid var(--borda);
+  border: 1px solid var(--borda);
   background: var(--sup);
   color: var(--ink);
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
@@ -246,8 +247,8 @@ select {
   width: 100%;
   min-height: 46px;
   padding: 10px 13px;
-  border: 1.5px solid var(--borda);
-  border-radius: 10px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
   background: var(--sup);
   color: var(--ink);
 }
@@ -833,7 +834,7 @@ body:has(.porta) {
   align-items: center;
   padding: 14px 16px max(3.2rem, 52px);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   color: var(--ink);
   text-decoration: none;
   background: var(--sup);
@@ -1052,7 +1053,8 @@ body:has(.porta) {
   gap: 7px;
 }
 .tags li {
-  font-size: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
   padding: 4px 11px;
   border-radius: 20px;
   border: 1px solid var(--borda);
@@ -1200,7 +1202,7 @@ body:has(.porta) {
 .bloco {
   background: var(--sup);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 12px;
   padding: 20px;
   display: grid;
   gap: 14px;
@@ -1374,7 +1376,7 @@ code {
   align-items: center;
   padding: 22px 24px;
   margin-bottom: 14px;
-  border-radius: 20px;
+  border-radius: 14px;
   background: var(--fundo-arte);
   color: var(--sobre-arte);
   overflow: hidden;
@@ -1881,25 +1883,44 @@ dialog[open] {
   border-radius: 14px;
 }
 
-/* idioma: PT-BR | EN, no topo e nas telas de entrada */
+/* idioma: seletor compacto em pílula, nunca estica com a grade da tela */
 .idioma {
   display: inline-flex;
-  border: 1.5px solid var(--borda);
-  border-radius: 10px;
-  padding: 2px;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  flex: none;
+  justify-self: start;
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
   gap: 2px;
   background: var(--sup);
 }
 .idioma button {
   border: 0;
-  border-radius: 7px;
-  padding: 6px 10px;
+  border-radius: 999px;
+  padding: 6px 14px;
+  min-width: 3.75rem;
   min-height: 2.75rem;
   background: transparent;
+  color: var(--soft);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.idioma button:hover:not(:disabled) {
+  background: var(--tinta);
+  color: var(--ink);
 }
 .idioma button[aria-pressed='true'] {
-  background: var(--cor);
-  color: var(--sobre);
+  background: var(--ink);
+  color: var(--bg);
+}
+.idioma button:focus-visible {
+  outline-offset: 2px;
 }
 
 /* guia rápido: índice e seções */
