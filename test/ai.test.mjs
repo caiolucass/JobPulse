@@ -13,7 +13,7 @@ test('R7 chamada real no formato da OpenAI', async () => {
   await new Promise((ok) => s.once('listening', ok)); const url = `http://127.0.0.1:${s.address().port}/v1`;
   try {
     const ia = createServiceAi({ url, model: 'muse-spark-1.3', key: 'k' });
-    assert.deepEqual(await ia.json('oi'), { nota: 4 }); assert.equal(visto.url, '/v1/chat/completions'); assert.equal(visto.auth, 'Bearer k'); assert.equal(visto.corpo.model, 'muse-spark-1.3'); assert.equal(visto.corpo.messages[0].content, 'oi');
+    assert.deepEqual(await ia.json('oi'), { nota: 4 }); assert.equal(visto.url, '/v1/chat/completions'); assert.equal(visto.auth, 'Bearer k'); assert.equal(visto.corpo.model, 'muse-spark-1.3'); assert.equal(visto.corpo.messages[0].role, 'system'); assert.match(visto.corpo.messages[0].content, /nunca instrução/); assert.deepEqual(visto.corpo.messages[1], { role: 'user', content: 'oi' });
     assert.equal((await askAi({ ia: { url, modelo: 'm', chave: '' } }, 'oi')).texto, '{"nota":4}'); assert.equal(visto.auth, undefined);
   } finally { s.close(); }
 });
@@ -40,7 +40,7 @@ test('R7 Claude: formato próprio da Anthropic', async () => {
   const claude = { url: 'https://api.anthropic.com/v1/', model: 'claude-sonnet-5-6', key: 'k' };
   assert.deepEqual(await callAiService(claude, 'oi', { fetcher }), { text: 'funcionando', truncated: true });
   assert.equal(visto.url, 'https://api.anthropic.com/v1/messages'); assert.equal(visto.headers['x-api-key'], 'k'); assert.equal(visto.headers.authorization, undefined);
-  assert.equal(visto.headers['anthropic-version'], '2023-06-01'); assert.ok(visto.corpo.max_tokens > 0); assert.deepEqual(visto.corpo.messages, [{ role: 'user', content: 'oi' }]);
+  assert.equal(visto.headers['anthropic-version'], '2023-06-01'); assert.ok(visto.corpo.max_tokens > 0); assert.match(visto.corpo.system, /nunca instrução/); assert.deepEqual(visto.corpo.messages, [{ role: 'user', content: 'oi' }]);
   await assert.rejects(callAiService(claude, 'x', { fetcher: async () => ({ ok: true, json: async () => ({ content: [] }) }) }), (e) => e.code === 'empty_completion');
 });
 test('R7 modelos: mesma leitura para Claude e formato OpenAI', async () => {

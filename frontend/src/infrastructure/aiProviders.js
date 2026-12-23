@@ -1,4 +1,5 @@
 // Uma interface só para qualquer IA: { name, text(prompt, options), json(prompt, options) }.
+import { SYSTEM_GUARDRAILS } from '../domain/guardrails.js';
 import { extractJson } from '../domain/prompts.js';
 
 /** Serviços que o navegador pode chamar direto. A política de conteúdo do site só libera estes. */
@@ -89,7 +90,14 @@ const joinText = (parts) => parts.map((part) => part?.text ?? '').join('');
 const openAiProtocol = {
   path: '/chat/completions',
   headers: (key) => (key ? { authorization: 'Bearer ' + key } : {}),
-  body: (model, messages) => ({ model, messages }),
+  // A regra vai como instrução de sistema, separada do pedido com o texto de fora.
+  body: (model, prompt) => ({
+    model,
+    messages: [
+      { role: 'system', content: SYSTEM_GUARDRAILS },
+      { role: 'user', content: prompt },
+    ],
+  }),
   read(data) {
     const choice = data?.choices?.[0];
     const content = choice?.message?.content;
@@ -109,7 +117,12 @@ const anthropicProtocol = {
     // Sem isto a Anthropic recusa chamadas do navegador. A chave é da própria pessoa e só ela a usa.
     'anthropic-dangerous-direct-browser-access': 'true',
   }),
-  body: (model, messages) => ({ model, messages, max_tokens: MAX_ANSWER_TOKENS }),
+  body: (model, prompt) => ({
+    model,
+    system: SYSTEM_GUARDRAILS,
+    messages: [{ role: 'user', content: prompt }],
+    max_tokens: MAX_ANSWER_TOKENS,
+  }),
   read: (data) => ({ text: joinText(data?.content ?? []), truncated: data?.stop_reason === 'max_tokens' }),
 };
 
@@ -153,7 +166,7 @@ export async function callAiService({ url, model, key }, prompt, { signal, fetch
     method: 'POST',
     signal,
     headers: { 'content-type': 'application/json', ...protocol.headers(key ?? '') },
-    body: JSON.stringify(protocol.body(model, [{ role: 'user', content: prompt }])),
+    body: JSON.stringify(protocol.body(model, prompt)),
   };
   const { text, truncated } = protocol.read(await request(base + protocol.path, options, fetcher));
   if (typeof text !== 'string' || !text.trim()) throw { code: 'empty_completion' };

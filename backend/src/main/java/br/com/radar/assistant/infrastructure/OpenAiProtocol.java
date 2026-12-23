@@ -19,7 +19,7 @@ class OpenAiProtocol implements ChatProtocol {
 
     @Override
     public Map<String, Object> body(String model, String prompt) {
-        return Map.of("model", model, "messages", ChatProtocol.userMessage(prompt));
+        return Map.of("model", model, "messages", ChatProtocol.systemAndUserMessages(prompt));
     }
 
     @Override
