@@ -109,10 +109,10 @@ function Navigation() {
   const unread = alerts.filter((alert) => !alert.lido).length;
   return (
     <header className="barra">
-      <p className="marca">
+      <a className="marca" href="#vagas" aria-label="JobPulse — voltar para as vagas">
         <Icon name="vagas" />
         JobPulse
-      </p>
+      </a>
       <div className="atalhos">
         <InstallButton />
         <ThemeSelect />
