@@ -29,7 +29,8 @@ export function copyIfMissing(de, para) {
 
 export function writeIfMissing(para, conteudo) {
   try {
-    writeFileSync(para, conteudo, { flag: 'wx' });
+    // O .env pode ganhar chave depois: nasce legível só pela pessoa (0600 onde o sistema respeita).
+    writeFileSync(para, conteudo, { flag: 'wx', mode: 0o600 });
     return true;
   } catch (erro) {
     if (erro.code === 'EEXIST') return false;
