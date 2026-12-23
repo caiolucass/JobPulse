@@ -2,6 +2,8 @@
 import { normalizeAnalysis, normalizeApplication } from '../domain/documents.js';
 import { findUnsupportedClaims } from '../domain/matching.js';
 import { analyzeOffline, prepareOffline, tailorResume } from '../domain/offline/offlineWriter.js';
+import { checkResumeAts } from '../domain/pdf/atsCheck.js';
+import { renderResumeLatex } from '../domain/pdf/resumeLatex.js';
 import { renderResumePdf } from '../domain/pdf/resumePdf.js';
 import { analysisPrompt, applicationPrompt, resumePrompt } from '../domain/prompts.js';
 import { hash, nowIso, slug } from '../domain/text.js';
@@ -173,16 +175,39 @@ export const prepareApplication = (job) =>
 
 export const editApplication = (job, change) => documentAt('candidaturas/' + job.id).update(change);
 
+const resumeAuthor = (markdown) => /^#\s+(.+)/m.exec(markdown)?.[1].replace(/\*/g, '').trim() || '';
+
 export async function downloadResume(job) {
   const { markdown } = getResumesOf(job.id)[0];
-  const author = /^#\s+(.+)/m.exec(markdown)?.[1].replace(/\*/g, '').trim() || '';
+  const author = resumeAuthor(markdown);
   const title = author ? 'Currículo de ' + author : 'Currículo';
   const name = `curriculo-${slug([author, job.empresa, job.cargo].join(' ')).slice(0, 80)}.pdf`;
   try {
     const saved = await saveFile(name, renderResumePdf(markdown, { title, author }), 'application/pdf');
     if (!saved) return;
-    showMessage('resume', 'PDF baixado.');
+    const ats = checkResumeAts(markdown);
+    showMessage(
+      'resume',
+      ats.aprovado
+        ? 'PDF baixado, com texto que o sistema de triagem (ATS) lê na ordem certa.'
+        : `PDF baixado. Atenção para o sistema de triagem (ATS): ${ats.problemas[0]}`,
+    );
     celebrate('downloaded');
+  } catch {
+    showError('resume', 'Não consegui baixar aqui. Use Copiar.');
+  }
+}
+
+/** O .tex para compilar no kit ou no computador: aqui não há motor LaTeX. */
+export async function downloadResumeLatex(job) {
+  const { markdown } = getResumesOf(job.id)[0];
+  const author = resumeAuthor(markdown);
+  const title = author ? 'Currículo de ' + author : 'Currículo';
+  const name = `curriculo-${slug([author, job.empresa, job.cargo].join(' ')).slice(0, 80)}.tex`;
+  try {
+    const saved = await saveFile(name, renderResumeLatex(markdown, { title, author }), 'text/x-tex');
+    if (!saved) return;
+    showMessage('resume', 'LaTeX baixado. Compile com tectonic ou pdflatex, ou peça o PDF em LaTeX ao kit.');
   } catch {
     showError('resume', 'Não consegui baixar aqui. Use Copiar.');
   }

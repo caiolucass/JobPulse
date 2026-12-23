@@ -19,3 +19,151 @@ test('P3 currículo longo vira várias páginas; palavra gigante quebra', () => 
   assert.ok(+/\/Count (\d+)/.exec(t)[1] >= 4);
 });
 test('P4 caracteres fora da fonte são simplificados', () => { assert.deepEqual(encodeWinAnsi('→ 😀ā'), [...Buffer.from('-> a')]); });
+
+import { checkResumeAts } from '../frontend/src/domain/pdf/atsCheck.js';
+import { escapeLatex, renderResumeLatex } from '../frontend/src/domain/pdf/resumeLatex.js';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { motorLatex, saveResume } from '../kit/career-ops.mjs';
+
+// Currículo fictício e genérico, só para teste.
+const CURRICULO = [
+  '# Ana Exemplo',
+  'ana.exemplo@exemplo.com | +55 11 90000-0000 | linkedin.com/in/ana-exemplo | github.com/ana-exemplo',
+  '',
+  '## Resumo profissional',
+  'Desenvolvedora backend com experiência em Java, Spring Boot e PostgreSQL em produção.',
+  '',
+  '## Competências técnicas',
+  '- Java, Spring Boot, PostgreSQL, Docker, testes automatizados',
+  '',
+  '## Experiência profissional',
+  '### Empresa Exemplo | Desenvolvedora Backend',
+  '**jan 2022 - atual**',
+  '- Reduziu o tempo de resposta em 30% otimizando consultas SQL e índices no PostgreSQL.',
+  '- Publicou o [projeto exemplo](https://exemplo.com/projeto) com testes e integração contínua.',
+  '',
+  '## Formação acadêmica',
+  '- Universidade Exemplo - Ciência da Computação (2018)',
+].join('\n');
+
+/** Extrai como um ATS: lê o fluxo de conteúdo na ordem e traduz pelo ToUnicode. */
+function extractText(pdf) {
+  const text = txt(pdf);
+  const unicode = new Map(
+    [...text.matchAll(/<00([0-9A-F]{2})> <([0-9A-F]{4})>/g)].map((m) => [parseInt(m[1], 16), parseInt(m[2], 16)]),
+  );
+  const lines = [];
+  for (const stream of text.matchAll(/stream\n([\s\S]*?)\nendstream/g)) {
+    if (!stream[1].includes(' Tj')) continue;
+    for (const shown of stream[1].matchAll(/\(((?:\\.|[^()\\])*)\) Tj/g)) {
+      const codes = [];
+      for (let i = 0; i < shown[1].length; i++) {
+        if (shown[1][i] !== '\\') codes.push(shown[1].charCodeAt(i));
+        else if (/[0-7]/.test(shown[1][i + 1])) { codes.push(parseInt(shown[1].slice(i + 1, i + 4), 8)); i += 3; }
+        else codes.push(shown[1].charCodeAt(++i));
+      }
+      lines.push(codes.map((code) => String.fromCodePoint(unicode.get(code) ?? code)).join(''));
+    }
+  }
+  return lines.join('\n');
+}
+
+test('P5 extração ATS: texto completo, na ordem de leitura, com acento e link visível', () => {
+  const pdf = renderResumePdf(CURRICULO, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' });
+  const extracted = extractText(pdf);
+  const order = ['Ana Exemplo', 'ana.exemplo@exemplo.com', 'Resumo profissional', 'Competências técnicas',
+    'Experiência profissional', 'Empresa Exemplo | Desenvolvedora Backend', 'jan 2022 - atual',
+    'Reduziu o tempo de resposta em 30%', 'projeto exemplo (https://exemplo.com/projeto)',
+    'Formação acadêmica', 'Universidade Exemplo'].map((part) => extracted.indexOf(part));
+  assert.ok(order.every((index) => index >= 0), extracted);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(!extracted.includes('**') && !extracted.includes(']('));
+  const raw = txt(pdf);
+  assert.match(raw, /\/ToUnicode \d+ 0 R/);
+  assert.match(raw, /\/Subtype \/XML/);
+  assert.match(raw, /pdf:Keywords/);
+  for (const uri of ['mailto:ana.exemplo@exemplo.com', 'https://www.linkedin.com/in/ana-exemplo', 'https://exemplo.com/projeto'])
+    assert.ok(raw.includes(`(${uri})`) || raw.includes(uri.replace('www.', '')), uri);
+});
+
+test('P6 tabela, imagem e HTML viram texto; nada de barra ou marcação no PDF', () => {
+  const extracted = extractText(renderResumePdf(
+    '# Ana Exemplo\n\n| Tecnologia | Nível |\n|---|---|\n| Java | Avançado |\n\n![Foto da Ana](foto.png)\n\n<p>Texto <b>importante</b></p>',
+  ));
+  assert.match(extracted, /Tecnologia · Nível/);
+  assert.match(extracted, /Java · Avançado/);
+  assert.match(extracted, /Foto da Ana/);
+  assert.match(extracted, /Texto importante/);
+  assert.ok(!extracted.includes('|') && !extracted.includes('<'));
+});
+
+test('P7 conferência ATS aprova o padrão e aponta a lacuna sem inventar', () => {
+  assert.deepEqual(checkResumeAts(CURRICULO), { aprovado: true, problemas: [], avisos: [] });
+  const fraco = checkResumeAts('# Ana Exemplo\n\n## Minha jornada\nTrabalhei com Java.');
+  assert.equal(fraco.aprovado, false);
+  assert.ok(fraco.problemas.some((p) => p.includes('contato')));
+  assert.ok(fraco.problemas.some((p) => p.includes('experiência')));
+  assert.ok(fraco.avisos.some((a) => a.includes('Minha jornada')));
+});
+
+test('P8 LaTeX: coluna única, sem tabela, escape, metadados e URL visível', () => {
+  const tex = renderResumeLatex(CURRICULO + '\n- Custo de 100% & lucro $ alto_em #tag', {
+    title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo',
+  });
+  assert.match(tex, /\\documentclass\[11pt,a4paper\]\{article\}/);
+  assert.match(tex, /\\pdfgentounicode=1/);
+  assert.match(tex, /pdftitle=\{Currículo de Ana Exemplo\}/);
+  assert.ok(!/tabular|multicol|includegraphics/.test(tex));
+  assert.match(tex, /\\cvsection\{Experiência profissional\}/);
+  assert.match(tex, /\\href\{https:\/\/exemplo\.com\/projeto\}/);
+  assert.match(tex, /100\\% \\& lucro \\\$ alto\\_em \\#tag/);
+  assert.equal(escapeLatex('a\\b{c}'), 'a\\textbackslash{}b\\{c\\}');
+});
+
+function kitFake({ comMotor = false } = {}) {
+  const home = mkdtempSync(join(tmpdir(), 'radar-home-'));
+  const dados = mkdtempSync(join(tmpdir(), 'radar-dados-'));
+  mkdirSync(join(home, 'modes'));
+  writeFileSync(join(home, 'AGENTS.md'), '# fake');
+  writeFileSync(join(home, 'package.json'), '{"version":"0.0.0"}');
+  mkdirSync(join(home, 'node_modules'));
+  writeFileSync(join(dados, 'cv.md'), CURRICULO);
+  writeFileSync(join(home, 'verify-cv-facts.mjs'), 'process.exit(0);\n');
+  if (comMotor) {
+    // Motor falso do career-ops: grava um PDF qualquer no destino e registra os argumentos.
+    writeFileSync(join(home, 'generate-latex.mjs'),
+      "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.argv[3], '%PDF-falso');\nwriteFileSync(process.argv[3] + '.args', process.argv.slice(2).join(' '));\n");
+  }
+  return { home, dados };
+}
+
+test('P9 kit LaTeX sem motor: entrega .tex + PDF padrão com aviso, fatos conferidos', async () => {
+  const cfg = kitFake();
+  const antes = process.env.PATH;
+  process.env.PATH = '';
+  try {
+    assert.equal(motorLatex(cfg), null);
+    const r = await saveResume(cfg, { empresa: 'Empresa Exemplo', cargo: 'Backend', markdown: CURRICULO, formato: 'latex' });
+    assert.equal(r.formatoUsado, 'pdf');
+    assert.match(r.aviso, /motor LaTeX/);
+    assert.equal(r.fatos, 'ok');
+    assert.equal(r.ats.aprovado, true);
+    assert.ok(existsSync(join(cfg.dados, r.latex)));
+    assert.match(readFileSync(join(cfg.dados, r.arquivo), 'latin1'), /^%PDF-1\.7/);
+  } finally { process.env.PATH = antes; }
+});
+
+test('P10 kit LaTeX com motor do career-ops: compila por ele, sem desligar a trava de fatos', async () => {
+  const cfg = kitFake({ comMotor: true });
+  assert.equal(motorLatex(cfg), 'career-ops');
+  const r = await saveResume(cfg, { empresa: 'Empresa Exemplo', cargo: 'Backend', markdown: CURRICULO, formato: 'latex' });
+  assert.equal(r.formatoUsado, 'latex');
+  assert.equal(r.aviso, undefined);
+  assert.equal(readFileSync(join(cfg.dados, r.arquivo), 'utf8'), '%PDF-falso');
+  const args = readFileSync(join(cfg.dados, r.arquivo) + '.args', 'utf8');
+  assert.match(args, /--compile-only/);
+  assert.ok(!args.includes('--skip-fact-check'));
+  assert.ok(readdirSync(join(cfg.dados, 'output', 'radar')).some((n) => n.endsWith('.tex')));
+});

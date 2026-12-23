@@ -2,7 +2,9 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, relative } from 'node:path';
+import { delimiter, dirname, join, relative } from 'node:path';
+import { checkResumeAts } from '../frontend/src/domain/pdf/atsCheck.js';
+import { renderResumeLatex } from '../frontend/src/domain/pdf/resumeLatex.js';
 import { renderResumePdf } from '../frontend/src/domain/pdf/resumePdf.js';
 
 const limpo = (s) => String(s ?? '').replace(/[\r\n|]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -52,6 +54,7 @@ export function diagnostico(cfg) {
     dependencias: existsSync(join(cfg.home, 'node_modules')),
     curriculo: tem('cv.md'), perfil: tem('config', 'profile.yml'), portais: tem('portals.yml'),
     pendentes: instalado ? lerPipeline(cfg).length : 0,
+    latex: motorLatex(cfg),
   };
 }
 
@@ -160,11 +163,64 @@ export function readResume(cfg) {
 
 export const slug = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'vaga';
 
-/** Salva o currículo em output/radar/ e passa pela trava de fatos do career-ops. */
-export async function saveResume(cfg, { empresa, cargo, markdown }, agora = new Date()) {
+/** Motor LaTeX ao alcance: o script do career-ops, tectonic ou pdflatex no PATH. */
+export function motorLatex(cfg, env = process.env) {
+  if (existsSync(join(cfg.home, 'generate-latex.mjs'))) return 'career-ops';
+  const nomes = process.platform === 'win32' ? ['tectonic.exe', 'pdflatex.exe'] : ['tectonic', 'pdflatex'];
+  for (const nome of nomes)
+    for (const pasta of (env.PATH ?? '').split(delimiter))
+      if (pasta && existsSync(join(pasta, nome))) return nome.replace(/\.exe$/, '');
+  return null;
+}
+
+/** Compila sem shell, com tempo limite. Devolve true só se o PDF saiu. */
+function compilar(comando, args, cwd, limiteMs = 180_000) {
+  return new Promise((ok) => {
+    const p = spawn(comando, args, { cwd, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const relogio = setTimeout(() => p.kill(), limiteMs);
+    p.stdout.resume();
+    p.stderr.resume();
+    p.on('error', () => { clearTimeout(relogio); ok(false); });
+    p.on('close', (codigo) => { clearTimeout(relogio); ok(codigo === 0); });
+  });
+}
+
+/**
+ * Compila o .tex onde houver motor, nesta ordem: o generate-latex.mjs do
+ * career-ops (a trava de fatos dele roda dentro, nunca desligada), tectonic e
+ * pdflatex do PATH. Sem motor ou com falha, devolve o motivo em pt-BR para a
+ * pessoa saber que recebeu o PDF padrão junto do .tex.
+ */
+async function compilarLatex(cfg, tex, pdf) {
+  const motor = motorLatex(cfg);
+  if (!motor) return 'Não achei motor LaTeX (tectonic ou pdflatex) neste computador.';
+  let compilou = false;
+  if (motor === 'career-ops') {
+    // --compile-only: o .tex é nosso; a trava de fatos dele continua valendo.
+    const r = await executar(cfg, ['generate-latex.mjs', tex, pdf, '--compile-only'], { limiteMs: 300_000 }).catch(() => null);
+    compilou = r?.codigo === 0 && existsSync(pdf);
+    if (!compilou && existsSync(pdf)) rmSync(pdf, { force: true });
+  } else if (motor === 'tectonic') {
+    compilou = (await compilar('tectonic', ['--outdir', dirname(pdf), tex], dirname(tex))) && existsSync(pdf);
+  } else {
+    const args = ['-interaction=nonstopmode', '-halt-on-error', '-output-directory', dirname(pdf), tex];
+    compilou = (await compilar('pdflatex', args, dirname(tex))) && (await compilar('pdflatex', args, dirname(tex))) && existsSync(pdf);
+  }
+  // Auxiliares de compilação não são entrega: fica .md, .tex e .pdf.
+  for (const ext of ['aux', 'log', 'out', 'toc']) rmSync(tex.replace(/\.tex$/, `.${ext}`), { force: true });
+  return compilou ? '' : 'O motor LaTeX não conseguiu compilar este currículo.';
+}
+
+/**
+ * Salva o currículo em output/radar/ e passa pela trava de fatos do career-ops.
+ * formato 'latex' grava também o .tex e compila onde houver motor; sem motor,
+ * entrega o PDF padrão com aviso, nunca nada. A conferência ATS acompanha.
+ */
+export async function saveResume(cfg, { empresa, cargo, markdown, formato = 'pdf' }, agora = new Date()) {
   exigir(cfg);
   if (!String(markdown ?? '').trim()) throw new Error('O currículo chegou vazio.');
   if (markdown.length > 200_000) throw new Error('O currículo é grande demais.');
+  if (!['pdf', 'latex'].includes(formato)) throw new Error('Formato desconhecido. Use pdf ou latex.');
   const pasta = join(cfg.dados, 'output', 'radar');
   mkdirSync(pasta, { recursive: true });
   const dia = [agora.getFullYear(), agora.getMonth() + 1, agora.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
@@ -173,11 +229,29 @@ export async function saveResume(cfg, { empresa, cargo, markdown }, agora = new 
   for (let i = 2; existsSync(join(pasta, nome)); i++) nome = `${base}-v${i}.md`;
   const caminho = join(pasta, nome);
   writeFileSync(caminho, markdown);
-  const pdf = caminho.replace(/\.md$/, '.pdf'), titulo = /^#\s+(.+)/m.exec(markdown)?.[1].trim() || 'Currículo';
-  writeFileSync(pdf, renderResumePdf(markdown, { title: titulo, author: titulo }));
-  if (!existsSync(join(cfg.dados, 'cv.md'))) return { arquivo: relative(cfg.dados, pdf), markdown: relative(cfg.dados, caminho), fatos: 'nao_verificado', detalhe: 'Falta o cv.md para comparar.' };
+  const pdf = caminho.replace(/\.md$/, '.pdf'), titulo = /^#\s+(.+)/m.exec(markdown)?.[1].replace(/\*/g, '').trim() || 'Currículo';
+  const ats = checkResumeAts(markdown);
+  let latex = null, aviso = '';
+  if (formato === 'latex') {
+    const tex = caminho.replace(/\.md$/, '.tex');
+    writeFileSync(tex, renderResumeLatex(markdown, { title: `Currículo de ${titulo}`, author: titulo }));
+    latex = relative(cfg.dados, tex);
+    aviso = await compilarLatex(cfg, tex, pdf);
+    if (aviso) aviso += ' Entreguei o PDF padrão e o arquivo .tex para compilar onde houver motor.';
+  }
+  if (formato !== 'latex' || aviso)
+    writeFileSync(pdf, renderResumePdf(markdown, { title: `Currículo de ${titulo}`, author: titulo }));
+  const entrega = {
+    arquivo: relative(cfg.dados, pdf),
+    markdown: relative(cfg.dados, caminho),
+    formatoUsado: formato === 'latex' && !aviso ? 'latex' : 'pdf',
+    ...(latex ? { latex } : {}),
+    ...(aviso ? { aviso } : {}),
+    ats,
+  };
+  if (!existsSync(join(cfg.dados, 'cv.md'))) return { ...entrega, fatos: 'nao_verificado', detalhe: 'Falta o cv.md para comparar.' };
   const r = await executar(cfg, ['verify-cv-facts.mjs', caminho]);
-  return { arquivo: relative(cfg.dados, pdf), markdown: relative(cfg.dados, caminho), fatos: r.codigo === 0 ? 'ok' : 'reprovado', detalhe: (r.codigo === 0 ? '' : (r.err + r.out).trim().slice(0, 2000)) };
+  return { ...entrega, fatos: r.codigo === 0 ? 'ok' : 'reprovado', detalhe: (r.codigo === 0 ? '' : (r.err + r.out).trim().slice(0, 2000)) };
 }
 
 /** Currículos (md, pdf) em output/, para avisar os novos. */
