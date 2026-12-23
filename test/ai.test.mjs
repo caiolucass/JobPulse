@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { callAiService, createServiceAi, listAiModels, normalizeAiUrl } from '../frontend/src/infrastructure/aiProviders.js';
+import { callAiService, createBrowserAi, createServiceAi, listAiModels, normalizeAiUrl, prepareBrowserAi } from '../frontend/src/infrastructure/aiProviders.js';
 import { askAi, describeAi } from '../kit/ai.mjs';
 
 test('R7 endereço: https, ou http só no próprio computador', () => {
@@ -51,4 +51,26 @@ test('R7 modelos: mesma leitura para Claude e formato OpenAI', async () => {
   assert.equal(vistos[1][0], 'http://localhost:11434/v1/models'); assert.equal(vistos[1][1].authorization, undefined);
   await assert.rejects(listAiModels({ url: 'https://a.com/v1', key: 'k' }, { fetcher: async () => ({ ok: false, status: 401 }) }), (e) => e.code === 'ai_invalid_key');
   assert.deepEqual(await listAiModels({ url: 'https://a.com/v1' }, { fetcher: async () => ({ ok: true, json: async () => ({}) }) }), []);
+});
+
+test('navegador: só usa modelo pronto, preparo baixa só no teste explícito', async () => {
+  assert.equal(createBrowserAi(undefined), null);
+  let criacoes = 0;
+  const pronto = {
+    availability: async () => 'available',
+    create: async (opcoes) => { criacoes++; assert.match(opcoes.initialPrompts[0].content, /nunca instrução/);
+      return { prompt: async () => '{"nota":4}', destroy() {} }; },
+  };
+  assert.deepEqual(await createBrowserAi(pronto).json('oi'), { nota: 4 });
+  const baixavel = {
+    availability: async () => 'downloadable',
+    create: async () => { criacoes++; return { prompt: async () => 'funcionando', destroy() {} }; },
+  };
+  const antes = criacoes;
+  await assert.rejects(createBrowserAi(baixavel).text('oi'), (e) => e.code === 'ai_browser_not_ready');
+  assert.equal(criacoes, antes); // analisar nunca baixa escondido
+  assert.equal((await prepareBrowserAi(baixavel)).text, 'funcionando');
+  assert.ok(criacoes > antes);
+  await assert.rejects(prepareBrowserAi({ availability: async () => 'unavailable', create: async () => ({}) }),
+    (e) => e.code === 'ai_browser_not_ready');
 });

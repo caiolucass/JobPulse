@@ -158,9 +158,15 @@ Um pacote por contexto, cada um com `domain`, `application`, `infrastructure` e
 
 O career-ops, no computador da pessoa, é a fonte da verdade das vagas e do
 currículo. `kit/career-ops.mjs` é a única porta para ele; todo acesso novo entra
-ali. `mcp/server.mjs` expõe as ferramentas `radar-vagas` (buscar, listar,
-adicionar, ler currículo, salvar currículo, importar alerta do LinkedIn, entre
-outras) para o app e para qualquer agente compatível com MCP. `kit/daily-scan.mjs`
+ali. `mcp/server.mjs` expõe as ferramentas `radar-vagas` para o app e para
+qualquer agente compatível com MCP no computador da pessoa (integração
+reversa): somente leitura por padrão (`JOBPULSE_MCP_ESCOPO=leitura` —
+buscar, listar, pontuar, analisar, montar currículo e preparar
+candidatura sem gravar nem enviar); ler o currículo inteiro, gravar e
+chamar a IA do kit exigem escopo liberado na configuração da pessoa ou
+aprovação dela na hora, pela elicitação do MCP. MCP remoto para agente
+só na nuvem exige autenticação forte própria e ainda não existe: desenho
+e limite em `docs/conectar-assistente.md`. `kit/daily-scan.mjs`
 é a rodada agendada local: varrer, pontuar, notificar.
 
 ### Dados

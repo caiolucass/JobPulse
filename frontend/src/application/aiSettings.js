@@ -1,5 +1,5 @@
 // Escolha do assistente. No site, a chave fica na aba aberta, ou no aparelho se a pessoa pedir.
-import { AI_SERVICES, listAiModels, normalizeAiUrl } from '../infrastructure/aiProviders.js';
+import { AI_SERVICES, listAiModels, normalizeAiUrl, prepareBrowserAi } from '../infrastructure/aiProviders.js';
 import { deviceStorage, tabStorage } from '../infrastructure/browserStorage.js';
 import { getAi } from './assistant.js';
 import { describeError } from './errors.js';
@@ -11,6 +11,8 @@ const UNAVAILABLE = {
   account: 'Entre na sua conta para usar o assistente já ligado a ela.',
   kit: 'O programa no computador não respondeu. Abra o JobPulse por lá ou escolha outro caminho acima.',
   claude: 'O Claude não está disponível nesta janela. Escolha outro caminho acima.',
+  navegador:
+    'Este navegador não tem assistente próprio pronto. Ele existe no Chrome de computador atualizado; nos outros, o career-ops faz, sem chave.',
 };
 
 /** Toda falha nesse fluxo termina com a saída simples: o app continua resolvendo, de graça. */
@@ -79,6 +81,23 @@ export const testAi = (config, key) =>
     const missing = whatIsMissing(config, key);
     if (missing) return showMessage(PLACE, missing);
     setState({ aiConfig: config, aiKey: key, aiFallback: null });
+    if (config.source === 'navegador') {
+      // Único momento em que o modelo do navegador pode baixar: a pessoa pediu o teste.
+      showMessage(
+        PLACE,
+        'Preparando o assistente do navegador. Na primeira vez, ele pode baixar o assistente (alguns GB) e demorar.',
+      );
+      try {
+        const { text } = await prepareBrowserAi();
+        showMessage(
+          PLACE,
+          `Pronto: o assistente do navegador respondeu “${text.trim().slice(0, 80)}”. Nada sai deste aparelho. Pode salvar a escolha.`,
+        );
+      } catch (error) {
+        showError(PLACE, describeError(error, UNAVAILABLE.navegador + ' ' + EXIT));
+      }
+      return;
+    }
     const ai = getAi();
     if (!ai) return showError(PLACE, (UNAVAILABLE[config.source] || 'Confira os campos acima.') + ' ' + EXIT);
     showMessage(PLACE, 'Testando a conexão…');
@@ -86,6 +105,11 @@ export const testAi = (config, key) =>
       const { text } = await ai.text('Responda só com a palavra: funcionando');
       showMessage(PLACE, `Pronto: ${ai.name} respondeu “${text.trim().slice(0, 80)}”. Pode salvar a escolha.`);
     } catch (error) {
-      showError(PLACE, describeError(error, 'O assistente não respondeu. ' + EXIT));
+      const localHint =
+        config.source === 'local' && error?.code === 'ai_unreachable'
+          ? `Não consegui falar com o assistente do seu computador. Confira se ele está aberto e, usando o JobPulse pelo site, libere só este endereço nele (no Ollama: OLLAMA_ORIGINS=${globalThis.location?.origin ?? 'o endereço deste site'}, nunca *) e reinicie o assistente. ` +
+            EXIT
+          : null;
+      showError(PLACE, localHint ?? describeError(error, 'O assistente não respondeu. ' + EXIT));
     }
   });

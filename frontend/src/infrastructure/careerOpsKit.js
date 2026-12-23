@@ -30,6 +30,20 @@ function createRpc(process, onClose) {
     } catch {
       return;
     }
+    // O kit pede aprovação para gravar/ler o currículo/chamar a IA. Aqui quem
+    // chamou foi a pessoa, tocando num botão do app: o clique é a aprovação.
+    if (message.method === 'elicitation/create' && message.id !== undefined) {
+      process.stdin
+        .write(
+          JSON.stringify({
+            jsonrpc: '2.0',
+            id: message.id,
+            result: { action: 'accept', content: { confirmar: true } },
+          }) + '\n',
+        )
+        .catch((error) => close(error.message));
+      return;
+    }
     const request = waiting.get(message.id);
     if (!request) return;
     waiting.delete(message.id);
@@ -78,7 +92,11 @@ export function createCareerOpsKit({ desktop, mcp }) {
     const request = createRpc(desktop.childProcess.spawn(node, [script]), () => {
       connection = null;
     });
-    const client = { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'app', version: '2' } };
+    const client = {
+      protocolVersion: '2025-06-18',
+      capabilities: { elicitation: {} },
+      clientInfo: { name: 'app', version: '2' },
+    };
     await request('initialize', client);
     return async (tool, input) => {
       const result = await request('tools/call', { name: tool, arguments: input });

@@ -32,7 +32,7 @@ export const AI_SERVICES = {
     name: 'Assistente no seu computador',
     url: 'http://localhost:11434/v1',
     model: '',
-    help: 'Para quem já roda um assistente no próprio computador, como o Ollama. Não precisa de chave, e nada sai do computador.',
+    help: 'Para quem já roda um assistente no próprio computador, como o Ollama. Não precisa de chave, e nada sai do computador. Se o JobPulse estiver num site, o Ollama precisa liberar só o endereço desse site: configure OLLAMA_ORIGINS com o endereço exato do site (nunca *) e reinicie o Ollama.',
   },
 };
 
@@ -211,3 +211,53 @@ export const createClaudeAi = (sample) =>
     text: (prompt, options) => sample(prompt, { cache: false, ...options }),
     json: (prompt, options) => sample.json(prompt, { cache: false, ...options }),
   };
+
+/* ---------- modelo do próprio navegador (Prompt API), sem chave e sem sair do aparelho ---------- */
+/**
+ * Só usa o modelo se ele já estiver pronto neste aparelho. Baixar o modelo
+ * (alguns GB) nunca acontece escondido num clique de analisar: o preparo é
+ * explícito, pelo "Testar a conexão" (prepareBrowserAi).
+ */
+export function createBrowserAi(languageModel = globalThis.LanguageModel) {
+  if (!languageModel?.availability || !languageModel?.create) return null;
+  return fromCompletion('Assistente do navegador', async (prompt, options = {}) => {
+    if ((await languageModel.availability()) !== 'available') throw { code: 'ai_browser_not_ready' };
+    let session;
+    try {
+      session = await languageModel.create({
+        initialPrompts: [{ role: 'system', content: SYSTEM_GUARDRAILS }],
+      });
+    } catch {
+      session = await languageModel.create();
+      prompt = SYSTEM_GUARDRAILS + '\n\n' + prompt;
+    }
+    try {
+      const text = await session.prompt(prompt, { signal: options.signal }).catch((error) => {
+        if (options.signal?.aborted || error?.name === 'AbortError') throw { code: 'cancelled' };
+        throw { code: 'ai_unavailable' };
+      });
+      if (typeof text !== 'string' || !text.trim()) throw { code: 'empty_completion' };
+      return { text, truncated: false };
+    } finally {
+      session.destroy?.();
+    }
+  });
+}
+
+/** Preparo explícito: pode baixar o modelo do navegador, porque a pessoa pediu o teste. */
+export async function prepareBrowserAi(languageModel = globalThis.LanguageModel) {
+  const ai = createBrowserAi(languageModel);
+  if (!ai) throw { code: 'ai_browser_not_ready' };
+  const availability = await languageModel.availability();
+  if (availability === 'unavailable') throw { code: 'ai_browser_not_ready' };
+  if (availability !== 'available') {
+    const session = await languageModel.create();
+    try {
+      const text = await session.prompt('Responda só com a palavra: funcionando');
+      return { text: String(text ?? ''), truncated: false };
+    } finally {
+      session.destroy?.();
+    }
+  }
+  return ai.text('Responda só com a palavra: funcionando');
+}

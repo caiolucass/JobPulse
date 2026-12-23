@@ -153,3 +153,20 @@ test('se o LaTeX não compila, baixa o PDF padrão e avisa sem fingir', async ({
   await expect(page.locator('#msgCv')).toContainText('Não consegui compilar o LaTeX agora');
   await expect(page.locator('#msgCv')).toContainText('baixei o PDF padrão');
 });
+
+test('assistente do navegador: sem chave, preparo só no teste e nada sai do aparelho', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.LanguageModel = {
+      availability: async () => 'available',
+      create: async () => ({ prompt: async () => 'funcionando', destroy() {} }),
+    };
+  });
+  await openJob(page);
+  await page.check('#caminhoChave');
+  await page.selectOption('#iaFonte', 'navegador');
+  await expect(page.locator('#ia')).toContainText('Sem chave e sem enviar nada para fora');
+  await expect(page.locator('#iaChave')).toHaveCount(0);
+  await page.click('#bTestarIA');
+  await expect(page.locator('#msgIA')).toContainText('assistente do navegador respondeu');
+  await expect(page.locator('#msgIA')).toContainText('Nada sai deste aparelho');
+});
