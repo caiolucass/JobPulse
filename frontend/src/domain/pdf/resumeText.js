@@ -112,7 +112,35 @@ export function parseResumeBlocks(markdown) {
     const text = isTableRow(line) ? tableCells(line) : cleanInline(line.replace(/^>\s?/, ''));
     if (text) blocks.push({ kind: 'paragraph', text });
   }
-  return blocks;
+  return withoutDuplicatedBlocks(blocks);
+}
+
+const MIN_DEDUPE_LENGTH = 30;
+
+/**
+ * Currículo colado duas vezes no Markdown (importação repetida, resposta da IA
+ * duplicada) sai uma vez só no documento. Título repetido some; parágrafo ou
+ * item longo idêntico ao que já saiu também. Item curto pode repetir de
+ * verdade (a mesma tecnologia em competências e certificações), então fica.
+ */
+function withoutDuplicatedBlocks(blocks) {
+  const seenHeadings = new Set();
+  const seenLong = new Set();
+  return blocks.filter(({ kind, text }) => {
+    const key = fold(text.replace(/\*\*/g, ''));
+    if (!key) return false;
+    if (kind === 'name' || kind === 'section' || kind === 'entry') {
+      if (seenHeadings.has(key)) return false;
+      seenHeadings.add(key);
+      seenLong.add(key);
+      return true;
+    }
+    if (seenHeadings.has(key)) return false;
+    if (key.length < MIN_DEDUPE_LENGTH) return true;
+    if (seenLong.has(key)) return false;
+    seenLong.add(key);
+    return true;
+  });
 }
 
 const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[a-z]{2,})+$/i;

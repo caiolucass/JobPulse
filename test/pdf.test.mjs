@@ -180,6 +180,19 @@ test('P11 kit entrega os bytes do PDF compilado para o app baixar', async () => 
   assert.equal(Buffer.from(r.pdfBase64, 'base64').toString('utf8'), '%PDF-falso');
 });
 
+test('P13 currículo duplicado no Markdown sai uma vez só no PDF e no LaTeX', () => {
+  const duplicado = CURRICULO + '\n\n' + CURRICULO;
+  const conta = (texto, trecho) => texto.split(trecho).length - 1;
+  const pdfText = extractText(renderResumePdf(duplicado, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' }));
+  for (const trecho of ['Ana Exemplo', 'Resumo profissional', 'Experiência profissional', 'Formação acadêmica',
+    'Reduziu o tempo de resposta em 30%'])
+    assert.equal(conta(pdfText, trecho), 1, trecho + '\n' + pdfText);
+  const tex = renderResumeLatex(duplicado, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' });
+  for (const trecho of ['\\cvsection{Resumo profissional}', '\\cvsection{Experiência profissional}',
+    '\\cvsection{Formação acadêmica}', 'Reduziu o tempo de resposta em 30\\%'])
+    assert.equal(conta(tex, trecho), 1, trecho);
+});
+
 test('P12 sem seção de destaques para a vaga no PDF nem no LaTeX', () => {
   const markdown = CURRICULO + '\n\n## Destaques para esta vaga\n\nJava · Spring Boot\n\n## Idiomas\n\n- Português nativo';
   const pdfText = extractText(renderResumePdf(markdown, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' }));

@@ -82,6 +82,31 @@ const polish = (text) =>
     .replace(/(\p{Ll}{3}[.!?])(?=\p{Lu}\p{Ll}+ )/gu, '$1 ')
     .replace(/(\d{4}) - (?:Present|o momento)\b/g, '$1 - atual');
 
+const wordCounts = (text) => {
+  const counts = new Map();
+  for (const word of String(text ?? '')
+    .toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu) ?? [])
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+  return counts;
+};
+
+/**
+ * O texto importado é o mesmo currículo que já está salvo (só mudou a forma:
+ * Markdown de um lado, texto puro do PDF do outro)? Comparar palavra a
+ * palavra evita colar a segunda cópia no fim da primeira.
+ */
+export function isSameResumeText(current, imported) {
+  const a = wordCounts(current);
+  const b = wordCounts(imported);
+  const total = (counts) => [...counts.values()].reduce((sum, count) => sum + count, 0);
+  const [totalA, totalB] = [total(a), total(b)];
+  if (Math.min(totalA, totalB) < 40) return false;
+  let shared = 0;
+  for (const [word, count] of a) shared += Math.min(count, b.get(word) ?? 0);
+  return shared / Math.max(totalA, totalB) >= 0.9;
+}
+
 /** Devolve Markdown. O que já está organizado, ou não dá para reconhecer, volta como veio. */
 export function formatResume(text) {
   if (/^## /m.test(text)) return text;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findUnsupportedClaims } from '../frontend/src/domain/matching.js';
 import { analyzeOffline, prepareOffline, tailorResume } from '../frontend/src/domain/offline/offlineWriter.js';
-import { formatResume } from '../frontend/src/domain/offline/resumeFormat.js';
+import { formatResume, isSameResumeText } from '../frontend/src/domain/offline/resumeFormat.js';
 import { classifySkills } from '../frontend/src/domain/offline/skillGap.js';
 import { resumePrompt } from '../frontend/src/domain/prompts.js';
 import { readResume } from '../frontend/src/domain/offline/resumeStructure.js';
@@ -64,6 +64,26 @@ test('career-ops, sem chave: o currículo sobe o que a vaga pede e não inventa 
   }
   assert.match(tailorResume(job, { cv: MARKDOWN, tecs: '' }), /## Projetos\n\n- Blog/);
 });
+test('career-ops, sem chave: currículo base duplicado não duplica o currículo gerado', () => {
+  const markdown = [
+    '# Ana Exemplo', 'ana@exemplo.com | +55 11 90000-0000', '',
+    '## Resumo profissional', 'Desenvolvedora backend com experiência em Java e Spring Boot em produção há anos.', '',
+    '## Competências técnicas', '- Java, Spring Boot, PostgreSQL, Docker e testes automatizados em produção', '',
+    '## Experiência profissional', '### Empresa Exemplo | Desenvolvedora Backend', '**jan 2022 - atual**',
+    '- Reduziu o tempo de resposta em 30% otimizando consultas SQL no PostgreSQL.', '',
+    '## Certificações', '- Certificação Exemplo de Java',
+  ].join('\n');
+  const plain = markdown.replace(/^#{1,3} /gm, '').replace(/\*\*/g, '');
+  const conta = (texto, trecho) => texto.split(trecho).length - 1;
+  // Como a importação deixava: organizado + separador + o mesmo texto puro colado no fim.
+  for (const cv of [markdown + '\n\n---\n\n' + plain, markdown + '\n\n' + markdown, plain + '\n\n' + plain]) {
+    const text = tailorResume(job, { cv, tecs: '' });
+    for (const trecho of ['Ana Exemplo', 'ana@exemplo.com', '## Resumo profissional', '## Experiência profissional',
+      '## Certificações', 'Reduziu o tempo de resposta em 30%'])
+      assert.equal(conta(text, trecho), 1, trecho + '\n' + text);
+  }
+});
+
 test('career-ops, sem chave: texto fora do padrão não se perde', () => {
   const text = tailorResume(job, { cv: 'Ana Souza\nExperiência\nFiz de tudo um pouco na Loja Verde', tecs: '' });
   assert.match(text, /Fiz de tudo um pouco na Loja Verde/);
@@ -102,6 +122,14 @@ test('currículo: organiza o texto do PDF sem perder nem inventar palavra', () =
   assert.equal(formatResume('Dev com 5 anos de Java'), 'Dev com 5 anos de Java');
   const partial = 'Ana\nExperiência\nlinha solta\noutra\nBanco\nDev\nmaio de 2020 - junho de 2021';
   assert.equal(formatResume(partial), partial);
+});
+
+test('currículo: importar o mesmo texto de novo é reconhecido, texto novo não', () => {
+  const organized = formatResume(PDF_TEXT);
+  assert.equal(isSameResumeText(organized, PDF_TEXT), true);
+  assert.equal(isSameResumeText(organized, organized), true);
+  assert.equal(isSameResumeText(organized, 'Outra pessoa com outra história e outros empregos bem diferentes. '.repeat(8)), false);
+  assert.equal(isSameResumeText('', organized), false);
 });
 
 test('habilidades: já tem, dá para destacar e falta', () => {

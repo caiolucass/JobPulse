@@ -93,11 +93,71 @@ function readContact(text) {
   return [find(EMAIL), PHONE.exec(joined)?.[0].trim() ?? '', find(LINKEDIN), find(GITHUB)].filter(Boolean);
 }
 
-/** O PDF do LinkedIn repete as competências na lateral: fica a parte mais completa de cada tipo. */
+const fold = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/**
+ * O PDF do LinkedIn repete as competências na lateral e o currículo base pode
+ * vir colado duas vezes: fica a parte mais completa de cada tipo, e no empate
+ * a primeira. Seção fora do padrão só some quando é cópia da outra.
+ */
 function withoutRepeated(sections) {
   const sizeOf = ({ lines }) => lines.join(' ').length;
-  const isSmaller = (section, other) => other.kind === section.kind && sizeOf(other) > sizeOf(section);
-  return sections.filter((section) => section.kind === 'other' || !sections.some((other) => isSmaller(section, other)));
+  const sameGroup = (section, other) =>
+    section.kind === 'other'
+      ? other.kind === 'other' && fold(other.title) === fold(section.title)
+      : other.kind === section.kind;
+  return sections.filter(
+    (section, index) =>
+      !sections.some(
+        (other, otherIndex) =>
+          otherIndex !== index &&
+          sameGroup(section, other) &&
+          (sizeOf(other) > sizeOf(section) || (sizeOf(other) === sizeOf(section) && otherIndex < index)),
+      ),
+  );
+}
+
+/**
+ * Segunda cópia do currículo colada dentro da última seção (a importação
+ * incluía o texto no fim do que já existia): o recomeço — separador, nome de
+ * novo ou título de seção que já passou — corta a seção ali. Sem isso, a
+ * cópia inteira saía de novo depois de Certificações.
+ */
+function withoutRestartedCopy(sections, name, head) {
+  const seenKinds = new Set();
+  const wordsOf = (lines) => new Set(fold(lines.join(' ')).split(' ').filter(Boolean));
+  const earlier = wordsOf(head);
+  for (const section of sections) {
+    // Só corta quando o resto repete o que já passou: um subtítulo solto
+    // ("Cursos" dentro de Certificações) não apaga o que vem depois dele.
+    const repeatsEarlier = (index) => {
+      const rest = wordsOf(section.lines.slice(index));
+      if (rest.size < 4) return false;
+      const shared = [...rest].filter((word) => earlier.has(word)).length;
+      return shared / rest.size >= 0.5;
+    };
+    const isRestart = (line, index) => {
+      if (/^#\s+/.test(line)) return true;
+      if (/^-{3,}$/.test(line))
+        return section.lines
+          .slice(index + 1)
+          .some((later) => /^#\s+/.test(later) || (name && fold(later) === fold(name)) || sectionKind(later));
+      if (name && fold(line) === fold(name)) return repeatsEarlier(index);
+      const kind = sectionKind(line);
+      return !!kind && (kind === section.kind || seenKinds.has(kind)) && repeatsEarlier(index);
+    };
+    const cut = section.lines.findIndex(isRestart);
+    if (cut >= 0) section.lines = section.lines.slice(0, cut);
+    seenKinds.add(section.kind);
+    for (const word of wordsOf([section.title, ...section.lines])) earlier.add(word);
+  }
+  return sections;
 }
 
 /** { name, intro, contact, sections: [{ kind, title, lines, entries, items }] } */
@@ -122,7 +182,7 @@ export function readResume(text, { keepsRepeated = false } = {}) {
     else (sections.at(-1)?.lines ?? head).push(line);
   }
   const [name = '', ...intro] = head.filter(Boolean).map((line) => line.replace(/^# /, ''));
-  const parsed = sections.map((section) => toSection(section, isMarkdown));
+  const parsed = withoutRestartedCopy(sections, name, head).map((section) => toSection(section, isMarkdown));
   return {
     name,
     intro,
