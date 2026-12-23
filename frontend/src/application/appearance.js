@@ -24,22 +24,23 @@ export function drawAppIcon() {
     context.beginPath();
     context.arc(x, y, radius, 0, 2 * Math.PI);
   };
-  context.fillStyle = '#2f54eb';
+  context.fillStyle = '#050308';
   context.beginPath();
   context.roundRect(12, 12, 232, 232, 52);
   context.fill();
-  context.strokeStyle = '#ffffff';
+  context.strokeStyle = '#8b5cf6';
   context.lineWidth = 16;
   context.lineCap = 'round';
   for (const radius of [34, 72]) {
     circle(128, 128, radius);
     context.stroke();
   }
+  context.strokeStyle = '#4ade80';
   context.beginPath();
   context.moveTo(128, 128);
   context.lineTo(186, 70);
   context.stroke();
-  context.fillStyle = '#c6f24e';
+  context.fillStyle = '#4ade80';
   circle(186, 70, 20);
   context.fill();
   return canvas.toDataURL('image/png');
