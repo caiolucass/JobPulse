@@ -120,6 +120,30 @@ cp deploy/.env.example deploy/.env      # preencha
 docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 ```
 
+## Ambiente de development
+
+Para testar sem mexer no site que está no ar, o projeto tem uma branch chamada `development`. Ela é a área de ensaio: nada que entra nela vai para produção sozinho.
+
+| Onde | Branch | Endereço | Para quê |
+|---|---|---|---|
+| Development | `development` | https://radar-vagas-git-development-cafoxs-projects.vercel.app | Testar a versão em andamento, sempre no mesmo endereço |
+| Preview | branch de cada PR | endereço que a Vercel mostra no PR | Revisar uma mudança específica antes de aprovar |
+| Produção | `main` | https://jobpulse-caio.vercel.app | O site de verdade, que as pessoas usam |
+
+O caminho de uma mudança é sempre o mesmo:
+
+1. **Development:** a mudança entra na branch `development` (por PR, nunca direto na `main`) e a Vercel publica no endereço fixo de development. É lá que se testa com calma.
+2. **Preview:** cada PR também ganha o seu próprio endereço de preview na Vercel, para revisar aquela mudança isolada.
+3. **Main/produção:** só depois de aprovado o PR para a `main` é que a Vercel publica em produção. Não há merge automático de `development` para `main`: quem decide é sempre uma pessoa, revisando o PR.
+
+Detalhes que valem saber:
+
+- No plano gratuito (Hobby) da Vercel não existe ambiente customizado com nome próprio, então o development usa o ambiente Preview ligado à branch `development`, com endereço fixo de branch. O efeito prático é o mesmo: endereço estável, separado de produção e protegido pelo login da Vercel.
+- As variáveis de development são próprias, separadas das de produção: `APP_URL` aponta para o endereço de development, `ALLOWED_EMAILS` libera só o dono, e `DATA_KEY` e `CRON_SECRET` foram gerados novos para esse ambiente. Nenhum segredo de produção foi copiado.
+- Banco de dados, Redis e e-mail de development ainda não estão ligados: as variáveis `PG*`/`REDIS_URL` e a `RESEND_API_KEY` de produção não foram reaproveitadas de propósito. Para o development funcionar por inteiro, falta criar um banco/Redis próprios (por exemplo, uma branch do Neon e um Redis separado no Marketplace da Vercel) e preencher essas variáveis só no ambiente Preview da branch `development`.
+- A entrada com Google no development usa, por enquanto, o mesmo cliente OAuth do Preview. Para entrar por lá, o endereço de retorno `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/callback/google` precisa estar cadastrado no cliente OAuth do Google Cloud.
+- Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR de `main` para `development` e aprove. Assim as duas branches nunca se misturam sem revisão.
+
 ## Kit do career-ops
 
 Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux). O kit é a única porta entre o JobPulse e o career-ops: é ele que lê o seu `cv.md` e chama os scripts de lá, sem alterar a parte de sistema do career-ops.
