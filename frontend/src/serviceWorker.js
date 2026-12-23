@@ -48,21 +48,53 @@ const isAppFile = ({ method, url }) => {
   return method === 'GET' && origin === location.origin && !pathname.startsWith('/api/');
 };
 
+/**
+ * Som e vibração escolhidos em Ajustes, espelhados pelo app num banco deste
+ * aparelho (este arquivo não lê cookie). Sem o espelho, vale o padrão: os dois
+ * ligados. A regra é a de domain/notificationHealth.js, repetida aqui por este
+ * arquivo ser sozinho, sem imports: aviso silencioso não pode pedir vibração,
+ * nem vazia, então a chave some nesse caso.
+ */
+async function notificationPreferences() {
+  try {
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('jobpulse-avisos', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('preferencias');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const preferences = await new Promise((resolve, reject) => {
+        const request = database.transaction('preferencias').objectStore('preferencias').get('som-vibracao');
+        request.onsuccess = () => resolve(request.result ?? {});
+        request.onerror = () => reject(request.error);
+      });
+      return { sound: preferences.sound !== false, vibration: preferences.vibration !== false };
+    } finally {
+      database.close();
+    }
+  } catch {
+    return { sound: true, vibration: true };
+  }
+}
+
 /** Mensagem já decifrada pelo navegador: { title, body, route }. */
-function showNotification(event) {
+async function showNotification(event) {
   const { title = 'JobPulse', body = '', route = 'avisos' } = event.data?.json() ?? {};
-  return self.registration.showNotification(title, {
+  const { sound, vibration } = await notificationPreferences();
+  // Pedimos som e vibração conforme a escolha da pessoa; a palavra final é do aparelho.
+  const options = {
     body,
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',
     lang: 'pt-BR',
     tag: route,
     data: { route },
-    // O som é do aparelho; aqui só não silenciamos e pedimos vibração onde aceita.
-    silent: false,
-    vibrate: [200, 100, 200],
+    silent: !sound,
     renotify: true,
-  });
+  };
+  if (sound) options.vibrate = vibration ? [200, 100, 200] : [];
+  return self.registration.showNotification(title, options);
 }
 
 async function openFromNotification({ data }) {

@@ -1,5 +1,7 @@
 // Avisos de vagas compatíveis: por e-mail e por notificação neste aparelho.
+import { VIBRATION_PATTERN } from '../domain/notificationHealth.js';
 import { requestApi } from '../infrastructure/apiClient.js';
+import { writeNotificationPreferences } from '../infrastructure/notificationPreferences.js';
 import {
   createPushSubscription,
   findPushSubscription,
@@ -31,6 +33,19 @@ export async function changeDigest(active) {
   }
 }
 
+/* ---------- som e vibração: preferência que o aviso fechado também lê ---------- */
+// O service worker mostra o aviso com o app fechado e não lê cookie: a escolha
+// fica espelhada num banco deste aparelho que ele consegue abrir. Sem o
+// espelho, vale o padrão (som e vibração ligados), como antes.
+export async function syncNotificationPreferences() {
+  try {
+    const { sound, vibration } = getState().preferences;
+    await writeNotificationPreferences({ sound: sound !== 'off', vibration: vibration !== 'off' });
+  } catch {
+    // sem banco neste navegador: o aviso fechado usa o padrão
+  }
+}
+
 /* ---------- notificação neste aparelho ---------- */
 /** 'on', 'off', 'blocked', 'needs-install' (iPhone fora da tela inicial) ou 'unsupported'. */
 async function detectPush() {
@@ -41,6 +56,7 @@ async function detectPush() {
 
 /** O navegador pode trocar o endereço sozinho: ao abrir, conta de novo ao servidor. */
 export async function refreshPush() {
+  syncNotificationPreferences();
   const push = await detectPush().catch(() => 'unsupported');
   setState({ push });
   if (push === 'on') await post('push/subscribe', await findPushSubscription()).catch(() => {});
@@ -69,6 +85,7 @@ export const changePush = (active) =>
   whileBusy('push', async () => {
     try {
       await (active ? turnPushOn() : turnPushOff());
+      if (active) syncNotificationPreferences();
       showMessage(PLACE, active ? 'Notificações ligadas neste aparelho.' : 'Notificações desligadas neste aparelho.');
     } catch (error) {
       reportFailure(error);
@@ -93,7 +110,7 @@ export const sendTest = () =>
     }
   });
 
-/* ---------- som com o app aberto ---------- */
+/* ---------- som e vibração com o app aberto ---------- */
 let audio = null;
 
 /** Som curto, gerado aqui mesmo. Com o app fechado, quem decide é o aparelho. */
@@ -120,11 +137,27 @@ export function playNotificationSound() {
   }
 }
 
+/** Vibra onde o aparelho aceita. Alguns, como o iPhone, ignoram o pedido do site. */
+export function vibrateNow() {
+  if (getState().preferences.vibration === 'off') return;
+  try {
+    navigator.vibrate?.(VIBRATION_PATTERN);
+  } catch {
+    // sem vibração neste aparelho: o aviso continua na tela
+  }
+}
+
+/** Aviso novo com o app aberto: som e vibração, conforme a escolha da pessoa. */
+export function announceNewNotification() {
+  playNotificationSound();
+  vibrateNow();
+}
+
 /* ---------- central: histórico do servidor ---------- */
 let seenIds = null;
 let seenBy = '';
 
-/** Busca o histórico da conta. Aviso novo, com o app aberto, toca o som. */
+/** Busca o histórico da conta. Aviso novo, com o app aberto, toca o som e vibra. */
 export async function loadNotifications() {
   const { account } = getState();
   if (!account?.user) return;
@@ -138,7 +171,7 @@ export async function loadNotifications() {
     const fresh = seenIds && items.some((item) => !item.read && !seenIds.has(item.id));
     seenIds = new Set(items.map((item) => item.id));
     setState({ notifications: items });
-    if (fresh) playNotificationSound();
+    if (fresh) announceNewNotification();
   } catch {
     // sem servidor agora: a central mostra o que já tinha
   }
