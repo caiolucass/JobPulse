@@ -267,7 +267,7 @@ export function GuidePage() {
           <section
             key={section.id}
             id={'guia-' + section.id}
-            className="bloco"
+            className="guia-secao"
             aria-labelledby={'h-guia-' + section.id}
           >
             <h2 id={'h-guia-' + section.id} tabIndex={-1}>

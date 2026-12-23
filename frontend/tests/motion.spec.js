@@ -35,14 +35,15 @@ test('menos movimento: a escolha vale na hora e continua depois de recarregar', 
   await expect(page.locator('.cartoes li').first()).toHaveCSS('opacity', '1');
 });
 
-test('a tela larga é aproveitada', async ({ page }) => {
+test('a tela larga usa a coluna central da referência', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await openJobs(page);
   for (const name of ['vagas', 'curriculo', 'avisos', 'ajustes']) {
     await page.click(`nav a[href="#${name}"]`);
     await page.waitForTimeout(600);
     const { width } = await page.locator('main section').first().boundingBox();
-    expect(width, name).toBeGreaterThan(1500);
+    expect(width, name).toBeGreaterThan(1000);
+    expect(width, name).toBeLessThanOrEqual(1216);
     if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/larga-${name}.png` });
   }
 });

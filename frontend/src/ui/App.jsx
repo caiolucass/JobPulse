@@ -120,6 +120,25 @@ function Navigation() {
           <Icon name="vagas" />
           JobPulse
         </a>
+        <nav aria-label={t('Principal')}>
+          <ul>
+            {PAGES.map(({ id, name }) => (
+              <li key={id}>
+                <a href={'#' + id} aria-current={page === id ? 'page' : undefined}>
+                  {page === id && <CurrentMarker group="menu" />}
+                  <Icon name={id} />
+                  <span>{t(name)}</span>
+                  {id === 'avisos' && unread > 0 && (
+                    <b>
+                      {unread}
+                      <ScreenReaderText>{' ' + t('não lidos')}</ScreenReaderText>
+                    </b>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="atalhos">
           <InstallButton />
           <ThemeSelect />
@@ -127,25 +146,6 @@ function Navigation() {
         </div>
         <LanguageSelect />
       </div>
-      <nav aria-label={t('Principal')}>
-        <ul>
-          {PAGES.map(({ id, name }) => (
-            <li key={id}>
-              <a href={'#' + id} aria-current={page === id ? 'page' : undefined}>
-                {page === id && <CurrentMarker group="menu" />}
-                <Icon name={id} />
-                <span>{t(name)}</span>
-                {id === 'avisos' && unread > 0 && (
-                  <b>
-                    {unread}
-                    <ScreenReaderText>{' ' + t('não lidos')}</ScreenReaderText>
-                  </b>
-                )}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }
@@ -157,6 +157,9 @@ function MainScreen({ Page }) {
       <SkipLink />
       <Navigation />
       <main id="conteudo" tabIndex={-1}>
+        {PAGES.map(({ id }) => (
+          <span key={id} id={id} hidden />
+        ))}
         <p id="estado" role="status">
           {t(loadingText)}
         </p>
