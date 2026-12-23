@@ -11,10 +11,11 @@ export function safeUrl(u) {
   try { const x = new URL(u); return x.protocol === 'https:' && !x.username && !x.password ? x.href : ''; } catch { return ''; }
 }
 
-/** Os scripts do career-ops não precisam dos segredos do kit. */
-function ambiente(cfg) {
-  const e = { ...process.env, CAREER_OPS_ROOT: cfg.dados };
-  for (const k of Object.keys(e)) if (k.startsWith('RADAR_')) delete e[k];
+/** Os scripts do career-ops recebem só o ambiente de que precisam: nenhum segredo do kit nem do shell. */
+const AMBIENTE_PERMITIDO = ['PATH', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'SystemRoot', 'ComSpec', 'PATHEXT', 'TEMP', 'TMP', 'LANG', 'LC_ALL', 'TZ'];
+export function ambiente(cfg, env = process.env) {
+  const e = { CAREER_OPS_ROOT: cfg.dados };
+  for (const k of AMBIENTE_PERMITIDO) if (env[k] !== undefined) e[k] = env[k];
   return e;
 }
 

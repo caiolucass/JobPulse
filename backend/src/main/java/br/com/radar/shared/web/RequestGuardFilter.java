@@ -4,14 +4,24 @@ import br.com.radar.shared.config.AppProperties;
 import br.com.radar.shared.security.RateLimitExceededException;
 import br.com.radar.shared.security.RateLimiter;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.InetAddress;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
 import java.time.Duration;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.List;
-import java.util.UUID;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -30,10 +40,14 @@ class RequestGuardFilter extends OncePerRequestFilter {
 
     private final RateLimiter rateLimiter;
     private final int requestsPerAddress;
+    private final boolean trustProxyHeaders;
+    private final SecretKeySpec addressKey;
 
     RequestGuardFilter(RateLimiter rateLimiter, AppProperties properties) {
         this.rateLimiter = rateLimiter;
         this.requestsPerAddress = properties.requestsPerAddress();
+        this.trustProxyHeaders = properties.trustProxyHeaders();
+        this.addressKey = deriveAddressKey(properties.dataKey());
     }
 
     @Override
@@ -49,7 +63,9 @@ class RequestGuardFilter extends OncePerRequestFilter {
             ErrorBody.write(response, 429, RateLimitExceededException.CODE);
             return;
         }
-        chain.doFilter(request, response);
+        // Sem Content-Length (chunked), o teto vale contando a leitura: corpo sem fim não enche a memória.
+        boolean unknownLength = request.getContentLengthLong() < 0 && List.of("POST", "PUT", "PATCH", "DELETE").contains(request.getMethod());
+        chain.doFilter(unknownLength ? new LimitedRequest(request) : request, response);
     }
 
     private void countRequest(HttpServletRequest request) {
@@ -60,10 +76,130 @@ class RequestGuardFilter extends OncePerRequestFilter {
         }
     }
 
-    /** A Vercel preenche x-real-ip e descarta o que o visitante mandar. Só um resumo do endereço é guardado. */
-    private static String anonymousAddress(HttpServletRequest request) {
+    /**
+     * O x-real-ip só vale vindo de proxy confiável: configurado (Vercel/Nginx sobrescrevem o que o visitante
+     * manda) ou da rede local/interna. Direto da internet, quem chama forjaria o cabeçalho e fugiria do limite.
+     * Só um resumo com chave do endereço é guardado: quem lê o Redis não reverte o IP por força bruta.
+     */
+    private String anonymousAddress(HttpServletRequest request) {
+        String remote = request.getRemoteAddr();
         String realIp = request.getHeader("x-real-ip");
-        String address = realIp == null ? request.getRemoteAddr() : realIp;
-        return UUID.nameUUIDFromBytes(address.getBytes(StandardCharsets.UTF_8)).toString();
+        String address = realIp != null && (trustProxyHeaders || isLocalOrPrivate(remote)) ? realIp.strip() : remote;
+        return HexFormat.of().formatHex(hmac(addressKey, address));
+    }
+
+    private static boolean isLocalOrPrivate(String address) {
+        try {
+            InetAddress parsed = InetAddress.getByName(address);
+            return parsed.isLoopbackAddress() || parsed.isSiteLocalAddress() || parsed.isLinkLocalAddress();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Subchave só para isto, derivada da DATA_KEY: a chave de cifrar não é reusada como está. */
+    private static SecretKeySpec deriveAddressKey(String dataKey) {
+        byte[] decoded;
+        try {
+            decoded = Base64.getDecoder().decode(dataKey == null ? "" : dataKey.strip());
+        } catch (IllegalArgumentException e) {
+            decoded = new byte[0];
+        }
+        byte[] master = decoded.length == 0 ? "sem-chave".getBytes(StandardCharsets.UTF_8) : decoded;
+        return new SecretKeySpec(hmac(new SecretKeySpec(master, "HmacSHA256"), "radar:rate-limit-address:v1"), "HmacSHA256");
+    }
+
+    private static byte[] hmac(SecretKeySpec key, String text) {
+        try {
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(key);
+            return mac.doFinal(text.getBytes(StandardCharsets.UTF_8));
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Corpo maior que o teto, descoberto durante a leitura. Vira 413 genérico no tratador de erros. */
+    static final class BodyTooLargeException extends IOException {
+    }
+
+    private static final class LimitedRequest extends HttpServletRequestWrapper {
+
+        private ServletInputStream stream;
+        private BufferedReader reader;
+
+        LimitedRequest(HttpServletRequest request) {
+            super(request);
+        }
+
+        @Override
+        public ServletInputStream getInputStream() throws IOException {
+            if (reader != null) {
+                throw new IllegalStateException("getReader já foi chamado");
+            }
+            if (stream == null) {
+                stream = new LimitedStream(super.getInputStream());
+            }
+            return stream;
+        }
+
+        @Override
+        public BufferedReader getReader() throws IOException {
+            if (reader == null) {
+                String encoding = getCharacterEncoding();
+                reader = new BufferedReader(new InputStreamReader(getInputStream(), encoding == null ? StandardCharsets.UTF_8 : java.nio.charset.Charset.forName(encoding)));
+            }
+            return reader;
+        }
+    }
+
+    private static final class LimitedStream extends ServletInputStream {
+
+        private final ServletInputStream source;
+        private long read;
+        private boolean finished;
+
+        LimitedStream(ServletInputStream source) {
+            this.source = source;
+        }
+
+        private int counted(int size) throws IOException {
+            if (size < 0) {
+                finished = true;
+                return size;
+            }
+            read += size;
+            if (read > MAX_BODY_BYTES) {
+                throw new BodyTooLargeException();
+            }
+            return size;
+        }
+
+        @Override
+        public int read() throws IOException {
+            int value = source.read();
+            counted(value < 0 ? -1 : 1);
+            return value;
+        }
+
+        @Override
+        public int read(byte[] bytes, int offset, int length) throws IOException {
+            return counted(source.read(bytes, offset, length));
+        }
+
+        @Override
+        public boolean isFinished() {
+            return finished;
+        }
+
+        @Override
+        public boolean isReady() {
+            return true;
+        }
+
+        @Override
+        public void setReadListener(ReadListener listener) {
+            throw new IllegalStateException("Leitura assíncrona não é usada");
+        }
     }
 }

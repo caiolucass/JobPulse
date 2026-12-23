@@ -17,11 +17,14 @@ public class AssistantService {
     private final TextGenerator generator;
     private final RateLimiter rateLimiter;
     private final int dailyLimit;
+    private final int globalDailyLimit;
 
-    AssistantService(TextGenerator generator, RateLimiter rateLimiter, @Value("${radar.assistant.daily-limit}") int dailyLimit) {
+    AssistantService(TextGenerator generator, RateLimiter rateLimiter, @Value("${radar.assistant.daily-limit}") int dailyLimit,
+            @Value("${radar.assistant.global-daily-limit}") int globalDailyLimit) {
         this.generator = generator;
         this.rateLimiter = rateLimiter;
         this.dailyLimit = dailyLimit;
+        this.globalDailyLimit = Math.max(dailyLimit, globalDailyLimit);
     }
 
     public Optional<String> model() {
@@ -29,7 +32,9 @@ public class AssistantService {
     }
 
     public GeneratedText ask(UUID userId, String prompt) {
-        rateLimiter.consume("assistant:" + userId + ":" + LocalDate.now(ZoneOffset.UTC), dailyLimit, Duration.ofDays(1));
+        String day = LocalDate.now(ZoneOffset.UTC).toString();
+        rateLimiter.consume("assistant:" + userId + ":" + day, dailyLimit, Duration.ofDays(1));
+        rateLimiter.consume("assistant:all:" + day, globalDailyLimit, Duration.ofDays(1));
         return generator.generate(prompt);
     }
 }

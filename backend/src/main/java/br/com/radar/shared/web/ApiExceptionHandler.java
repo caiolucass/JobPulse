@@ -30,6 +30,12 @@ class ApiExceptionHandler {
 
     @ExceptionHandler
     ResponseEntity<ErrorBody> handle(HttpMessageNotReadableException e) {
+        // Corpo chunked maior que o teto só aparece durante a leitura do JSON.
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (cause instanceof RequestGuardFilter.BodyTooLargeException) {
+                return respond(HttpStatusCode.valueOf(413), "body_too_large");
+            }
+        }
         return respond(HttpStatus.BAD_REQUEST, "invalid_body");
     }
 
