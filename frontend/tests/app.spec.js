@@ -294,9 +294,12 @@ test('análise, currículo em PDF e candidatura', async ({ page }) => {
   await expect.poll(() => server.documents['candidaturas/v1']?.carta).toBe('minha carta');
 
   await page.click('#bEnviei');
-  await expect(page.locator('#etapa')).toHaveValue('enviada');
+  await expect(page.getByRole('button', { name: 'Enviada', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Desfazer' }).click();
-  await expect(page.locator('#etapa')).toHaveValue('curriculo');
+  await expect(page.getByRole('button', { name: 'Currículo pronto', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   expect(server.writes.every(({ token }) => token === 'token')).toBe(true);
   expect(await page.evaluate(() => window.XSS)).toBeUndefined();
@@ -320,7 +323,7 @@ test('sem internet continua, e envia quando volta', async ({ page }) => {
   await page.reload();
   await page.click('#l-v2');
   await expect(page.locator('#tituloVaga')).toHaveText('Dev Python Pleno');
-  await page.selectOption('#etapa', 'arquivada');
+  await page.getByRole('button', { name: 'Arquivada', exact: true }).click();
   await expect(page.locator('#recado')).toContainText('Arquivada');
 
   server.isDown = false;
@@ -706,6 +709,12 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
   await expect(loginHeading(page)).toBeVisible();
+  // seletor de idioma é compacto: não estica na largura da tela de entrada
+  const idioma = page.locator('.idioma').first();
+  const caixa = await idioma.boundingBox();
+  const cartao = await page.locator('.porta-cartao').boundingBox();
+  expect(caixa.width).toBeLessThan(cartao.width * 0.6);
+  expect(caixa.height).toBeLessThanOrEqual(56);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');

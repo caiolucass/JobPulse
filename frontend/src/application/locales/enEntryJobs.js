@@ -127,6 +127,7 @@ export const EN_ENTRY_JOBS = {
   Vaga: 'Job',
   'publicada em {date}': 'posted on {date}',
   Etapa: 'Stage',
+  'Etapa: {name}': 'Stage: {name}',
   Nova: 'New',
   Analisada: 'Analyzed',
   'Currículo pronto': 'Resume ready',

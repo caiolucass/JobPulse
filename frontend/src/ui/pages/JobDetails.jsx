@@ -45,21 +45,52 @@ function JobHeader({ job }) {
   );
 }
 
-const JobActions = ({ job }) => (
-  <div className="linha">
-    <JobSiteLink job={job} className="btn" />
-    <FavoriteButton job={job} />
-    <span className="etapa">
-      <label htmlFor="etapa">{t('Etapa')}</label>
-      <select id="etapa" value={job.status} onChange={guarded((event) => changeStage(job, event.target.value))}>
+const FLOW = STAGES.filter(([stage]) => stage !== 'arquivada');
+
+/** Etapa da vaga: trilha selecionável, destaque desliza e o progresso acompanha. */
+function StagePicker({ job }) {
+  const index = FLOW.findIndex(([stage]) => stage === job.status);
+  const current = STAGES.find(([stage]) => stage === job.status);
+  return (
+    <div className="etapas-bloco">
+      <div className="etapas-topo">
+        <span className="etapas-rotulo">{t('Etapa')}</span>
+        <span key={job.status} className="etapa-confirmacao" role="status">
+          ✓ {t('Etapa: {name}', { name: t(current?.[1] ?? '') })}
+        </span>
+      </div>
+      <div className="etapas" role="group" aria-label={t('Etapa')}>
+        <span className="etapas-trilha" aria-hidden="true">
+          <span
+            className="etapas-progresso"
+            style={{ transform: `scaleX(${index < 0 ? 0 : index / (FLOW.length - 1)})` }}
+          />
+        </span>
         {STAGES.map(([stage, name]) => (
-          <option key={stage} value={stage}>
-            {t(name)}
-          </option>
+          <button
+            key={stage}
+            type="button"
+            className={stage === 'arquivada' ? 'etapa-chip arquivar' : 'etapa-chip'}
+            aria-pressed={job.status === stage}
+            onClick={guarded(() => changeStage(job, stage))}
+          >
+            {job.status === stage && <CurrentMarker group="etapa" />}
+            <span>{t(name)}</span>
+          </button>
         ))}
-      </select>
-    </span>
-  </div>
+      </div>
+    </div>
+  );
+}
+
+const JobActions = ({ job }) => (
+  <>
+    <div className="linha">
+      <JobSiteLink job={job} className="btn" />
+      <FavoriteButton job={job} />
+    </div>
+    <StagePicker job={job} />
+  </>
 );
 
 /** Padrão de abas da WAI-ARIA: setas, Home e End trocam de aba. */
