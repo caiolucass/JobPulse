@@ -15,7 +15,7 @@ import { JobFormDialog } from './components/JobFormDialog.jsx';
 import { CurrentMarker, Entrance, MotionRoot } from './components/motion.jsx';
 import { Toast } from './components/Toast.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
-import { THEMES } from './themes.js';
+import { THEME_ICONS, THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
 import { GuidePage } from './pages/GuidePage.jsx';
 import { JobsPage } from './pages/JobsPage.jsx';
@@ -71,8 +71,8 @@ function SkipLink() {
 const ThemeSelect = () => {
   const { preferences } = useStore();
   return (
-    <span className="cores">
-      <Icon name="theme" />
+    <span className="cores" data-tema={preferences.theme || 'automatico'}>
+      <Icon name={THEME_ICONS[preferences.theme] || 'themeAuto'} />
       <label className="so-leitor" htmlFor="coresAtalho">
         {t('Cores')}
       </label>

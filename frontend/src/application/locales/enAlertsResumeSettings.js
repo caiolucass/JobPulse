@@ -16,6 +16,10 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Editar texto': 'Edit text',
   'Ver formatado': 'See formatted',
   'Seu currículo base': 'Your base resume',
+  'como funciona': 'how it works',
+  Currículo: 'Resume',
+  'Comparação com a vaga': 'Compared with the job',
+  'PDF pronto': 'PDF ready',
   'Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como experiência.':
     'Every resume made here comes only from this text. Anything not in it shows up as a gap, never as experience.',
   'Enviar arquivo': 'Upload a file',

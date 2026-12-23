@@ -34,6 +34,8 @@ test('design: currículo alinhado e rodapé inteiro na tela', async ({ page }) =
   expect(nav.y).toBeLessThan(64);
   await page.click('nav a[href="#curriculo"]');
   await expect(page.getByRole('heading', { name: 'Seu currículo base' })).toBeVisible();
+  await expect(page.locator('.cv-fluxo')).toBeVisible();
+  await expect(page.locator('.cv-fluxo')).toContainText('Comparação com a vaga');
   const main = await page.locator('main').boundingBox();
   expect(main.width).toBeLessThanOrEqual(1216 + 1);
   expect(main.x).toBeGreaterThan(80);
@@ -92,4 +94,60 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
   expect(etapas).toHaveLength(6);
   for (const etapa of etapas) expect(Math.abs(etapa.y - etapas[0].y)).toBeLessThanOrEqual(1);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/vagas-roxo.png` });
+});
+
+test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#login-ok');
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+
+  await expect(page.locator('.idioma [data-icon="flagBr"]')).toBeVisible();
+  await expect(page.locator('.idioma [data-icon="flagUs"]')).toBeVisible();
+  await expect(page.locator('.rodape a[href*="github.com"] [data-icon="github"]')).toBeVisible();
+
+  const tema = page.locator('.atalhos .cores');
+  await expect(tema).toHaveAttribute('data-tema', 'automatico');
+  await expect(tema.locator('[data-icon="themeAuto"]')).toBeVisible();
+  await page.locator('#coresAtalho').selectOption('claro');
+  await expect(tema).toHaveAttribute('data-tema', 'claro');
+  await expect(tema.locator('[data-icon="themeLight"]')).toBeVisible();
+  await page.locator('#coresAtalho').selectOption('escuro');
+  await expect(tema.locator('[data-icon="themeDark"]')).toBeVisible();
+  await page.locator('#coresAtalho').selectOption('contraste');
+  await expect(tema.locator('[data-icon="themeContrast"]')).toBeVisible();
+
+  await page.click('nav a[href="#ajustes"]');
+  await expect(page.locator('.cores-ajustes [data-icon="themeContrast"]')).toBeVisible();
+  await expect(page.locator('.referencia-git [data-icon="github"]')).toBeVisible();
+  await expect(page.locator('a[href*="github.com/caiolucass/JobPulse/issues"] [data-icon="github"]')).toBeVisible();
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/icones.png` });
+});
+
+test('design: rodapé no fim em Avisos e menu sem quebrar com os modos de tela', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#login-ok');
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  await page.click('nav a[href="#avisos"]');
+  await expect(page.getByRole('heading', { name: 'Avisos', level: 1 })).toBeVisible();
+
+  const rodape = await page.locator('.rodape').boundingBox();
+  expect(rodape.y + rodape.height).toBeGreaterThanOrEqual(899);
+  const barra = await page.locator('.barra-topo').boundingBox();
+  expect(barra.height).toBeLessThanOrEqual(72);
+  const tema = await page.locator('.atalhos .cores').boundingBox();
+  expect(tema.width).toBeLessThanOrEqual(45);
+  const links = await page
+    .locator('.barra nav a')
+    .evaluateAll((itens) => itens.map((item) => item.getBoundingClientRect().y));
+  for (const y of links) expect(Math.abs(y - links[0])).toBeLessThanOrEqual(1);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  const idioma = await page.locator('.barra-topo .idioma').boundingBox();
+  expect(idioma.y).toBeLessThan(24);
+  expect(idioma.x + idioma.width).toBeLessThanOrEqual(360);
+  const larguraPagina = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(larguraPagina).toBeLessThanOrEqual(360);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/avisos-celular.png` });
 });

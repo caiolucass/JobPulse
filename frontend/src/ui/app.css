@@ -2824,3 +2824,246 @@ main.guia-publico {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ícones de país, tema e GitHub, como na referência */
+.idioma button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding-inline: 0.8rem;
+}
+.idioma .bandeira {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.cores-ajustes {
+  display: block;
+}
+.cores-ajustes svg {
+  left: 0.8rem;
+  top: calc(50% - 0.75rem);
+  translate: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.cores-ajustes select {
+  width: 100%;
+  padding-left: 2.9rem;
+  color: var(--ink);
+}
+.rodape nav a {
+  gap: 0.45rem;
+}
+.rodape nav a svg,
+.referencia-git svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.referencia-git {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+.referencia-git svg {
+  margin-top: 0.15rem;
+}
+
+/* rodapé sempre no fim da página, mesmo com pouco conteúdo (Avisos vazia) */
+#raiz {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+#raiz > main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+.rodape {
+  margin-top: auto;
+  flex: none;
+  width: 100%;
+}
+
+/* modos de tela não quebram o menu: na barra, tema é só o ícone escolhido */
+.barra-topo {
+  flex-wrap: nowrap;
+}
+.barra-topo nav a,
+.barra-topo .marca {
+  white-space: nowrap;
+}
+.atalhos .cores,
+.atalhos .cores select {
+  width: 2.75rem;
+  flex: none;
+}
+.atalhos .cores select {
+  color: transparent;
+  padding: 0;
+}
+@media (max-width: 899px) {
+  .barra-topo {
+    flex-wrap: wrap;
+  }
+  .barra-topo .idioma button {
+    padding-inline: 0.55rem;
+    min-width: 0;
+  }
+}
+
+/* fundo animado do Currículo: grade da referência, fluxo em três tempos */
+.cv-fluxo {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 12px 6px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--traco-arte) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--traco-arte) 12%, transparent) 1px, transparent 1px),
+    var(--fundo-arte);
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+.cv-fluxo-rotulo {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--lima);
+}
+.cv-fluxo svg {
+  width: 100%;
+  height: auto;
+  max-height: 13rem;
+}
+.cv-fluxo-cartao rect {
+  fill: var(--sup);
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.cv-fluxo-cartao path {
+  stroke: var(--soft);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+.cv-fluxo-cartao text {
+  fill: var(--ink);
+  stroke: none;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+.cv-fluxo .cv-fluxo-nota {
+  font-size: 24px;
+  fill: var(--cor);
+}
+.cv-fluxo-anel {
+  fill: none;
+  stroke: var(--lima);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 150 40;
+  transform-origin: 360px 82px;
+  animation: cv-fluxo-girar 4.8s linear infinite;
+}
+.cv-fluxo-linha {
+  stroke: var(--cor);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 10;
+  animation: cv-fluxo-andar 1.2s linear infinite;
+}
+.cv-fluxo-ponto {
+  fill: var(--lima);
+  stroke: none;
+  animation: cv-fluxo-viajar 4.8s ease-in-out infinite;
+}
+.cv-fluxo-cartao {
+  animation: cv-fluxo-acender 4.8s ease-in-out infinite;
+}
+.cv-fluxo-cartao.dois {
+  animation-delay: 1.6s;
+}
+.cv-fluxo-cartao.tres {
+  animation-delay: 3.2s;
+}
+.cv-fluxo-selo {
+  fill: var(--lima);
+  stroke: none;
+}
+.cv-fluxo-cartao .cv-fluxo-check {
+  stroke: var(--on);
+  stroke-width: 4;
+  fill: none;
+  opacity: 1;
+}
+@keyframes cv-fluxo-andar {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+@keyframes cv-fluxo-viajar {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(155px);
+  }
+  92%,
+  100% {
+    transform: translateX(315px);
+    opacity: 0;
+  }
+}
+@keyframes cv-fluxo-acender {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  18%,
+  38% {
+    opacity: 1;
+  }
+}
+@keyframes cv-fluxo-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* referência do Map: pontos de mapa e capítulos numerados */
+.cv-fluxo-mapa circle {
+  fill: var(--lima);
+  stroke: none;
+  opacity: 0.65;
+  animation: cv-fluxo-pulsar 2.4s ease-in-out infinite;
+}
+.cv-fluxo-mapa circle:nth-child(even) {
+  fill: var(--cor);
+  animation-delay: 1.2s;
+}
+.cv-fluxo-cartao .cv-fluxo-passo {
+  font-size: 11px;
+  fill: var(--soft);
+  letter-spacing: 0.08em;
+}
+@keyframes cv-fluxo-pulsar {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}

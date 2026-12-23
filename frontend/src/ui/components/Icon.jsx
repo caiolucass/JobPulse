@@ -58,6 +58,55 @@ const SHAPES = {
       <path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor" />
     </>
   ),
+  themeAuto: (
+    <>
+      <rect x="3" y="4.5" width="18" height="13" rx="2" />
+      <path d="M9 21h6M12 17.5V21" />
+      <path d="M12 6.5v10a5 5 0 000-10z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  themeLight: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19" />
+    </>
+  ),
+  themeDark: <path d="M20 15.5A8.5 8.5 0 118.5 4a7 7 0 0011.5 11.5z" />,
+  themeContrast: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17a8.5 8.5 0 010-17z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  flagBr: (
+    <g stroke="none">
+      <rect x="2" y="5" width="20" height="14" rx="2" fill="#009b3a" />
+      <polygon points="12,7 19,12 12,17 5,12" fill="#fedf00" />
+      <circle cx="12" cy="12" r="3" fill="#002776" />
+      <path d="M9.4 13.2c1.7-.9 3.5-1.1 5.2-.5" fill="none" stroke="#fff" strokeWidth="0.8" />
+    </g>
+  ),
+  flagUs: (
+    <g stroke="none">
+      <rect x="2" y="5" width="20" height="14" rx="2" fill="#fff" />
+      <path d="M2 7h20M2 11h20M2 15h20M2 19h20" stroke="#b22234" strokeWidth="2" />
+      <rect x="2" y="5" width="9" height="7" rx="2" fill="#3c3b6e" />
+      <g fill="#fff">
+        <circle cx="4" cy="7" r="0.7" />
+        <circle cx="6.5" cy="7" r="0.7" />
+        <circle cx="9" cy="7" r="0.7" />
+        <circle cx="5.2" cy="9.5" r="0.7" />
+        <circle cx="7.8" cy="9.5" r="0.7" />
+      </g>
+    </g>
+  ),
+  github: (
+    <path
+      fill="currentColor"
+      stroke="none"
+      d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.599.111.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.012 1.838 1.012 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.338 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.207.96-.267 1.8-.399 1.8-.399s.84.132 1.8.399c2.295-1.02 3.3-1.207 3.3-1.207.645 1.653.24 2.873.12 3.176.77.882 1.235 1.54 1.235 2.22 0 4.61-2.807 5.625-5.48 5.92.43.345.815 1.02.815 2.12 0 1.525-.014 2.76-.014 3.14 0 .315.72.69 1.46.843A12.017 12.017 0 0 0 24 12.297c0-6.627-5.37-12-12-12z"
+    />
+  ),
   external: (
     <>
       <path d="M14 4h6v6M20 4l-9 9" />
@@ -87,8 +136,8 @@ const SHAPES = {
   ),
 };
 
-export const Icon = ({ name }) => (
-  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+export const Icon = ({ name, className }) => (
+  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className={className} data-icon={name}>
     {SHAPES[name]}
   </svg>
 );

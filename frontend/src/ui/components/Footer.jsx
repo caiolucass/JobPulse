@@ -18,6 +18,7 @@ export function Footer() {
           career-ops
         </a>
         <a href="https://github.com/caiolucass/JobPulse" target="_blank" rel="noreferrer">
+          <Icon name="github" />
           GitHub
         </a>
       </nav>
