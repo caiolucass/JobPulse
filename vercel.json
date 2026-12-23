@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "git rev-parse HEAD^ >/dev/null 2>&1 || exit 1; git diff --name-only HEAD^ HEAD | grep -qvE '^(docs/|specs/|.*\\.md$)' && exit 1 || exit 0",
   "services": {
     "frontend": {
       "root": "frontend/",

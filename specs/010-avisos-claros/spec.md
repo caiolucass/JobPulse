@@ -66,3 +66,14 @@ A vibração não era configurável, e o som desligado só valia com o app abert
 10. Toque do aviso fechado é do aparelho: o site só pede som ou silêncio e a
     tela diz isso. No iPhone/iPad, a tela detecta o aparelho e explica que a
     vibração pedida pelo site pode ser ignorada, sem depender dela para avisar.
+
+## Deploy: registro de imagens cheio
+
+O preview do PR desta frente falhou no push da imagem do backend:
+"repository has reached the maximum allowed number of images". Não é o
+agendamento de hora em hora nem o tamanho do build: cada deploy guarda uma
+imagem nova do backend e o registro do plano gratuito encheu com os previews
+das frentes paralelas. Correção: apagar imagens antigas no registro
+(Sandboxes → Container Registry, mantendo a de produção) e redeployar.
+Prevenção na branch: commit só de documentação (`docs/`, `specs/`, `*.md`)
+não gera deploy nem imagem nova (`ignoreCommand` no `vercel.json`).
