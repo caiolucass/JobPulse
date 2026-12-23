@@ -49,7 +49,11 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Prepara cada candidatura. Quem envia é você.': 'Prepares each application. You are the one who sends it.',
   Rodapé: 'Footer',
   'radar de vagas': 'job radar',
+  'seu radar de vagas': 'your job radar',
   'Você escolhe a vaga. O JobPulse prepara. Você envia.': 'You choose the job. JobPulse prepares it. You send it.',
+  'Pare de se candidatar no escuro.': 'Stop applying in the dark.',
+  'Comece a escolher onde vale entrar.': 'Start choosing where it is worth getting in.',
+  'Cookies necessários': 'Necessary cookies',
   'Voltar para a tela de entrada': 'Back to the sign-in screen',
   'Etapa atualizada': 'Stage updated',
 

@@ -118,7 +118,8 @@ function Navigation() {
       <div className="barra-topo">
         <a className="marca" href="#vagas" aria-label={t('JobPulse — voltar para as vagas')}>
           <Icon name="vagas" />
-          JobPulse
+          <span className="marca-nome">JobPulse</span>
+          <span className="marca-frase">{t('seu radar de vagas')}</span>
         </a>
         <nav aria-label={t('Principal')}>
           <ul>
@@ -186,7 +187,8 @@ function PublicGuide() {
       <header className="barra-topo">
         <p className="marca">
           <Icon name="vagas" />
-          JobPulse
+          <span className="marca-nome">JobPulse</span>
+          <span className="marca-frase">{t('seu radar de vagas')}</span>
         </p>
         <a className="btn p guia-entrar" href="#vagas">
           {t('Entrar')}

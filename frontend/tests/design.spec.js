@@ -60,7 +60,7 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
 
   const marca = await page.locator('.barra-topo .marca').boundingBox();
   const main = await page.locator('main').boundingBox();
-  expect(Math.abs(marca.x - main.x)).toBeLessThanOrEqual(25);
+  expect(marca.x).toBeLessThanOrEqual(25); // barra como a referência: marca junto da borda
   for (const seletor of ['.atalhos button', '.atalhos .cores']) {
     const caixas = await page.locator(seletor).evaluateAll((itens) =>
       itens.map((item) => {
@@ -150,4 +150,42 @@ test('design: rodapé no fim em Avisos e menu sem quebrar com os modos de tela',
   const larguraPagina = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(larguraPagina).toBeLessThanOrEqual(360);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/avisos-celular.png` });
+});
+
+test('design: barra compacta, cookie em pop-up e frase inicial em destaque', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fakeServer(page, { providers: { google: true, linkedin: false } });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Entre para ver suas vagas' })).toBeVisible();
+
+  // frase de destaque com a parte impactante em roxo
+  const frase = page.locator('.porta-frase');
+  await expect(frase).toContainText('Pare de se candidatar no escuro.');
+  await expect(frase).toContainText('Comece a escolher onde vale entrar.');
+  const corDestaque = await page.locator('.porta-frase-destaque').evaluate((item) => getComputedStyle(item).color);
+  const corAcao = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--cor').trim(),
+  );
+  expect(corDestaque).not.toBe('rgb(0, 0, 0)');
+  expect(corAcao).toBeTruthy();
+
+  // cookie como pop-up flutuante no canto, fora do fluxo do cartão
+  const cookie = page.locator('.aviso-cookies');
+  await expect(cookie).toBeVisible();
+  await expect(cookie).toContainText('Cookies necessários');
+  const posicao = await cookie.evaluate((item) => getComputedStyle(item).position);
+  expect(posicao).toBe('fixed');
+  const caixaCookie = await cookie.boundingBox();
+  expect(caixaCookie.x + caixaCookie.width).toBeGreaterThan(1440 - 40);
+  expect(caixaCookie.y + caixaCookie.height).toBeGreaterThan(900 - 40);
+  await cookie.getByRole('button', { name: 'Entendi' }).click();
+  await expect(cookie).toHaveCount(0);
+
+  // barra fina e compacta, marca com frase e ações agrupadas à direita
+  const barra = await page.locator('.barra-topo').boundingBox();
+  expect(barra.height).toBeLessThanOrEqual(64);
+  await expect(page.locator('.barra-topo .marca-frase')).toBeVisible();
+  const idioma = await page.locator('.barra-topo .idioma').boundingBox();
+  expect(idioma.x + idioma.width).toBeGreaterThan(1440 - 40);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/hero.png` });
 });
