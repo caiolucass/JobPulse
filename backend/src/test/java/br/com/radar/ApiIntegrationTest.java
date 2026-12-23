@@ -267,7 +267,7 @@ class ApiIntegrationTest {
         // Inválido é genérico, sem detalhe interno.
         var invalid = visitor.post("/api/access-requests", "{\"name\":\"\",\"email\":\"nao-e-email\",\"reason\":\"\"}");
         assertThat(invalid.statusCode()).isEqualTo(400);
-        assertThat(invalid.body()).contains("invalid_access_request").doesNotContain("ALLOWED", "access_request");
+        assertThat(invalid.body()).contains("invalid_access_request").doesNotContain("ALLOWED", "allowed_email");
 
         // A dona foi avisada na central; quem não é dona não vê nem decide.
         assertThat(ana.get("/api/notifications").body())
