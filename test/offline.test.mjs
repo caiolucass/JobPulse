@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { findUnsupportedClaims } from '../frontend/src/domain/matching.js';
 import { analyzeOffline, prepareOffline, tailorResume } from '../frontend/src/domain/offline/offlineWriter.js';
-import { formatResume, isSameResumeText } from '../frontend/src/domain/offline/resumeFormat.js';
+import { formatResume, isSameResumeText, normalizeResumeFormatting } from '../frontend/src/domain/offline/resumeFormat.js';
+import { parseResumeBlocks } from '../frontend/src/domain/pdf/resumeText.js';
 import { classifySkills } from '../frontend/src/domain/offline/skillGap.js';
 import { resumePrompt } from '../frontend/src/domain/prompts.js';
 import { readResume } from '../frontend/src/domain/offline/resumeStructure.js';
@@ -192,4 +193,30 @@ test('sem chave: candidatura não vende exemplo comum como desafio nem repete fr
   const { carta, respostas } = prepareOffline(job, { cv, tecs: '' });
   assert.equal(carta.split('festa do time').length - 1, carta.includes('festa') ? 1 : 0);
   assert.ok(respostas.every(({ pergunta }) => !/desafio/.test(pergunta) || /Kafka|Spring/.test(respostas[1].resposta)));
+});
+
+test('currículo: salvar formata sem perder palavra e salvar de novo não muda', () => {
+  const plain =
+    'Ana Souza\nDev Java\n\nResumo\nTrabalho com pagamentos em\nJava.\n\nExperiência\nBanco Azul\nDev pleno\njaneiro de 2023 - atual\n• Migrei filas\npara Kafka.';
+  const saved = normalizeResumeFormatting(plain);
+  assert.match(saved, /^# Ana Souza\n\nDev Java\n\n## Resumo\n\nTrabalho com pagamentos em Java\./);
+  assert.match(saved, /### Banco Azul \| Dev pleno\n\n\*\*janeiro de 2023 - atual\*\*\n\n- Migrei filas para Kafka\.$/);
+  assert.equal(normalizeResumeFormatting(saved), saved);
+  // O PDF lê a versão salva uma vez só, com seção e item no lugar.
+  const blocks = parseResumeBlocks(saved);
+  assert.deepEqual(blocks.filter(({ kind }) => kind === 'section').map(({ text }) => text), ['Resumo', 'Experiência']);
+  assert.deepEqual(blocks.filter(({ kind }) => kind === 'bullet').map(({ text }) => text), ['Migrei filas para Kafka.']);
+});
+
+test('currículo: Markdown da pessoa mantém títulos, listas e ordem ao salvar', () => {
+  const written =
+    '# Ana\r\n\r\n##Resumo   \r\n\r\n\r\nTexto **forte** aqui.\r\nSegunda linha.\r\n### Banco Azul — Dev\r\n* item um\r\n  • subitem\r\n1. primeiro\r\n2. segundo\r\n\r\n\r\n';
+  const saved = normalizeResumeFormatting(written);
+  assert.equal(
+    saved,
+    '# Ana\n\n## Resumo\n\nTexto **forte** aqui.\nSegunda linha.\n\n### Banco Azul — Dev\n\n- item um\n  - subitem\n1. primeiro\n2. segundo',
+  );
+  assert.equal(normalizeResumeFormatting(saved), saved);
+  assert.equal(normalizeResumeFormatting('Dev com 5 anos de Java'), 'Dev com 5 anos de Java');
+  assert.equal(normalizeResumeFormatting(''), '');
 });

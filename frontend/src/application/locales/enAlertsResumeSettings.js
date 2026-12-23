@@ -11,8 +11,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Modelo de trabalho, idioma, setor': 'Work model, language, industry',
   'Avisar a partir de quantas tecnologias em comum': 'Alert me from how many shared technologies',
   'Currículo completo': 'Full resume',
-  'Título com #, parte com ##, emprego com ### e item com -. Quanto mais resultados com número, melhor.':
-    'Title with #, section with ##, job with ### and item with -. The more results with numbers, the better.',
+  'Pode colar texto puro ou usar # no título, ## na parte, ### no emprego e - no item. Ao salvar, o app organiza a formatação sem mudar suas palavras.':
+    'Paste plain text or use # for the title, ## for a section, ### for a job and - for an item. When you save, the app tidies the formatting without changing your words.',
   'Editar texto': 'Edit text',
   'Ver formatado': 'See formatted',
   'Seu currículo base': 'Your base resume',

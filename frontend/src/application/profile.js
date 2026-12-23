@@ -1,6 +1,6 @@
 // Currículo base e preferências. O que a pessoa digita fica em profileDraft até ela salvar.
 import { normalizeProfile } from '../domain/documents.js';
-import { formatResume, isSameResumeText } from '../domain/offline/resumeFormat.js';
+import { formatResume, isSameResumeText, normalizeResumeFormatting } from '../domain/offline/resumeFormat.js';
 import { celebrate, showMessage } from './feedback.js';
 import { t } from './i18n.js';
 import { documentAt } from './runtime.js';
@@ -17,16 +17,12 @@ export function editProfile(change) {
   showMessage(PLACE, t('Alterações não salvas.'));
 }
 
-/** Texto torto de um PDF vira títulos e listas antes de a pessoa mexer nele. */
-export function organizeResume() {
-  const cv = getProfileField('cv');
-  const organized = formatResume(cv);
-  if (organized !== cv) editProfile({ cv: organized });
-}
-
 export async function saveProfile() {
   const { profile, profileDraft } = getState();
-  const saved = normalizeProfile({ ...profile, ...profileDraft });
+  // Salvar formata: é a versão organizada que fica gravada, volta no campo,
+  // vai para o career-ops e alimenta o PDF. Salvar de novo não muda nada.
+  const merged = { ...profile, ...profileDraft };
+  const saved = normalizeProfile({ ...merged, cv: normalizeResumeFormatting(merged.cv ?? '') });
   try {
     await documentAt('config/perfil').set(saved);
     setState({ profile: saved, profileDraft: null });

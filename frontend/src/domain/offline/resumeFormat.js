@@ -115,3 +115,53 @@ export function formatResume(text) {
   const blocks = [`# ${resume.name}`, ...resume.intro, ...resume.sections.flatMap(formatSection)].filter(Boolean);
   return keepsEveryWord(resume, blocks) ? polish(blocks.join('\n\n')) : text;
 }
+
+const HEADING_LINE = /^(#{1,6})\s*(.+?)\s*#*\s*$/;
+const BULLET_LINE = /^(\s*)[-*•]\s+(.*)$/;
+const ORDERED_LINE = /^\s*\d+[.)]\s+/;
+
+/**
+ * Acerta só a forma do Markdown que a pessoa escreveu: quebras de linha do
+ * Windows, espaços no fim da linha, linhas em branco repetidas, título sem
+ * espaço depois do # e marcador de lista variado viram o padrão. Palavras,
+ * ordem, subitens e listas numeradas ficam como estão.
+ */
+function tidyMarkdown(text) {
+  const lines = [];
+  for (const raw of String(text ?? '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    if (!line.trim()) {
+      if (lines.length && lines.at(-1) !== '') lines.push('');
+      continue;
+    }
+    const heading = HEADING_LINE.exec(line.trim());
+    const bullet = BULLET_LINE.exec(line);
+    const tidy = heading
+      ? `${heading[1]} ${heading[2].trim()}`
+      : bullet
+        ? `${bullet[1].replace(/\t/g, '  ')}- ${bullet[2].trim()}`
+        : line.trimStart() === line
+          ? line
+          : line.trim();
+    const previous = lines.at(-1);
+    const startsBlock =
+      heading ||
+      ((bullet || ORDERED_LINE.test(line)) && !BULLET_LINE.test(previous ?? '') && !ORDERED_LINE.test(previous ?? ''));
+    if (previous && previous !== '' && (startsBlock || HEADING_LINE.test(previous))) lines.push('');
+    lines.push(tidy);
+  }
+  while (lines.at(-1) === '') lines.pop();
+  return lines.join('\n');
+}
+
+/**
+ * A formatação que vale ao salvar o currículo completo: texto puro é
+ * organizado em títulos e listas; Markdown da pessoa só é acertado na forma.
+ * Idempotente — salvar a versão formatada devolve a mesma versão.
+ */
+export function normalizeResumeFormatting(text) {
+  const tidy = tidyMarkdown(text);
+  return tidyMarkdown(formatResume(tidy));
+}

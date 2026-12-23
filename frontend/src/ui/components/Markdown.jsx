@@ -13,36 +13,53 @@ const Emphasis = ({ text }) =>
   });
 
 function parseLine(line) {
-  const item = /^\s*[-*•] (.*)/.exec(line);
-  if (item) return { type: 'item', text: item[1] };
-  const heading = /^(#{1,3}) (.*)/.exec(line);
-  if (heading) return { type: 'heading', level: heading[1].length + HEADING_OFFSET, text: heading[2] };
+  const item = /^(\s*)[-*•] (.*)/.exec(line);
+  if (item) return { type: 'item', ordered: false, depth: Math.floor(item[1].length / 2), text: item[2] };
+  const ordered = /^(\s*)\d+[.)] (.*)/.exec(line);
+  if (ordered) return { type: 'item', ordered: true, depth: Math.floor(ordered[1].length / 2), text: ordered[2] };
+  const heading = /^(#{1,6}) (.*)/.exec(line);
+  if (heading) return { type: 'heading', level: Math.min(6, heading[1].length + HEADING_OFFSET), text: heading[2] };
   return { type: 'paragraph', text: line };
 }
 
-/** Itens seguidos formam uma lista só. */
+/** Itens seguidos formam uma lista só; subitem aninha no item anterior. */
 function groupItems(blocks) {
   const groups = [];
   for (const block of blocks) {
     if (block.type !== 'item') groups.push(block);
-    else if (groups.at(-1)?.type === 'list') groups.at(-1).items.push(block.text);
-    else groups.push({ type: 'list', items: [block.text] });
+    else if (groups.at(-1)?.type === 'list' && (block.depth > 0 || groups.at(-1).items[0].ordered === block.ordered))
+      groups.at(-1).items.push({ ...block, children: [] });
+    else groups.push({ type: 'list', items: [{ ...block, children: [] }] });
+  }
+  for (const group of groups) {
+    if (group.type !== 'list') continue;
+    const roots = [];
+    for (const item of group.items) {
+      const parent = roots.at(-1);
+      if (item.depth > 0 && parent && parent.ordered === item.ordered) parent.children.push(item);
+      else roots.push(item);
+    }
+    group.items = roots;
   }
   return groups;
 }
 
+function ListItems({ items }) {
+  const List = items[0]?.ordered ? 'ol' : 'ul';
+  return (
+    <List>
+      {items.map((item, index) => (
+        <li key={index}>
+          <Emphasis text={item.text} />
+          {item.children.length > 0 && <ListItems items={item.children} />}
+        </li>
+      ))}
+    </List>
+  );
+}
+
 function Block({ block }) {
-  if (block.type === 'list') {
-    return (
-      <ul>
-        {block.items.map((item, index) => (
-          <li key={index}>
-            <Emphasis text={item} />
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  if (block.type === 'list') return <ListItems items={block.items} />;
   const content = <Emphasis text={block.text} />;
   return block.type === 'heading' ? <Heading level={block.level}>{content}</Heading> : <p>{content}</p>;
 }
