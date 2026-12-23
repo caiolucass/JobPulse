@@ -722,12 +722,19 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
   await expect(loginHeading(page)).toBeVisible();
-  // seletor de idioma é compacto: não estica na largura da tela de entrada
-  const idioma = page.locator('.idioma').first();
+  // seletor de idioma: um só, compacto, na barra do topo e no canto direito, fora do cartão
+  await expect(page.locator('.idioma')).toHaveCount(1);
+  await expect(page.locator('.porta-cartao .idioma')).toHaveCount(0);
+  const idioma = page.locator('.barra-topo .idioma');
   const caixa = await idioma.boundingBox();
   const cartao = await page.locator('.porta-cartao').boundingBox();
+  const titulo = await loginHeading(page).boundingBox();
+  const largura = page.viewportSize().width;
   expect(caixa.width).toBeLessThan(cartao.width * 0.6);
   expect(caixa.height).toBeLessThanOrEqual(56);
+  expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
+  expect(caixa.x + caixa.width).toBeGreaterThan(largura - 48);
+  await expect(page.locator('.barra-topo .marca')).toHaveText(/JobPulse/);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -747,11 +754,25 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
 
 test('idioma no app: menu e guia em inglês, dados da vaga intactos', async ({ page }) => {
   await signIn(page);
-  await page.getByRole('button', { name: 'English' }).first().click();
+  // no celular, o seletor fica no topo, no canto direito, sem cobrir o título da tela
+  await page.setViewportSize({ width: 360, height: 740 });
+  await expect(page.locator('.idioma')).toHaveCount(1);
+  const caixa = await page.locator('.barra-topo .idioma').boundingBox();
+  const titulo = await page.getByRole('heading', { level: 1 }).first().boundingBox();
+  expect(caixa.y).toBeLessThan(24);
+  expect(caixa.x + caixa.width).toBeGreaterThan(360 - 48);
+  expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
+  await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('link', { name: 'Quick guide' })).toBeVisible();
   await goTo(page, 'guia');
   await expect(page.getByRole('heading', { name: 'Resume PDF (LaTeX)' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Common questions' })).toBeVisible();
+  await expect(page.locator('.idioma')).toHaveCount(1);
+  await goTo(page, 'ajustes');
+  // Ajustes não duplica o seletor: só o da barra do topo
+  await expect(page.locator('#idioma')).toHaveCount(0);
+  await expect(page.locator('.idioma')).toHaveCount(1);
+  await expect(page.locator('.barra-topo .idioma')).toBeVisible();
   await goTo(page, 'vagas');
   await expect(page.getByRole('heading', { name: 'Jobs', level: 1 })).toBeVisible();
 });
