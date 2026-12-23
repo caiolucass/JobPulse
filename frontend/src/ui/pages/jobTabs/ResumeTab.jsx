@@ -1,4 +1,5 @@
 import { downloadResume, downloadResumeLatex, stopWriting, writeResume } from '../../../application/assistant.js';
+import { t } from '../../../application/i18n.js';
 import { saveResumeToCareerOps } from '../../../application/careerOps.js';
 import { copyText } from '../../../application/files.js';
 import { getResumesOf } from '../../../application/jobList.js';
@@ -18,10 +19,10 @@ function Writing({ job }) {
   return (
     <>
       <div className="cv" aria-busy="true">
-        {partial ? <Markdown text={partial} /> : <p>Escrevendo…</p>}
+        {partial ? <Markdown text={partial} /> : <p>{t('Escrevendo…')}</p>}
       </div>
       <div className="linha">
-        <button onClick={() => stopWriting(job)}>Parar</button>
+        <button onClick={() => stopWriting(job)}>{t('Parar')}</button>
       </div>
     </>
   );
@@ -29,9 +30,11 @@ function Writing({ job }) {
 
 const Claims = ({ claims }) =>
   claims.length ? (
-    <Notice>Confira antes de usar. Não achei no seu currículo base: {claims.join(', ')}.</Notice>
+    <Notice>
+      {t('Confira antes de usar. Não achei no seu currículo base: {claims}.', { claims: claims.join(', ') })}
+    </Notice>
   ) : (
-    <p className="s">Os números e as tecnologias existem no seu currículo base. Releia o texto mesmo assim.</p>
+    <p className="s">{t('Os números e as tecnologias existem no seu currículo base. Releia o texto mesmo assim.')}</p>
   );
 
 const Resume = ({ job, resume, version }) => (
@@ -40,19 +43,17 @@ const Resume = ({ job, resume, version }) => (
     {resume.alertas?.length > 0 && <Notice>{resume.alertas.join(' ')}</Notice>}
     <div className="linha">
       <button id="bPdf" className="p" onClick={() => downloadResume(job)}>
-        Baixar PDF (LaTeX)
+        {t('Baixar PDF (LaTeX)')}
       </button>
-      <button onClick={() => downloadResumeLatex(job)}>Baixar .tex</button>
-      <button onClick={() => copyText(resume.markdown)}>Copiar</button>
-      {IS_CLAUDE && <button onClick={() => saveResumeToCareerOps(job)}>Salvar no career-ops</button>}
+      <button onClick={() => downloadResumeLatex(job)}>{t('Baixar .tex')}</button>
+      <button onClick={() => copyText(resume.markdown)}>{t('Copiar')}</button>
+      {IS_CLAUDE && <button onClick={() => saveResumeToCareerOps(job)}>{t('Salvar no career-ops')}</button>}
     </div>
     <Message place="resume" id="msgCv" />
-    <Entrance key={resume.criado} className="cv" tabIndex={0} role="region" aria-label="Currículo gerado">
+    <Entrance key={resume.criado} className="cv" tabIndex={0} role="region" aria-label={t('Currículo gerado')}>
       <Markdown text={stripHighlightsSection(resume.markdown)} />
     </Entrance>
-    <p className="s">
-      Versão {version}, de {formatDateTime(resume.criado)}
-    </p>
+    <p className="s">{t('Versão {version}, de {date}', { version, date: formatDateTime(resume.criado) })}</p>
   </>
 );
 
@@ -67,7 +68,7 @@ export function ResumeTab({ job }) {
       {resumes.length ? (
         <Resume job={job} resume={resumes[0]} version={resumes.length} />
       ) : (
-        <p>Reordena e reescreve sua experiência com os termos da vaga, sem inventar nada.</p>
+        <p>{t('Reordena e reescreve sua experiência com os termos da vaga, sem inventar nada.')}</p>
       )}
       <AiButton
         id="bGerar"

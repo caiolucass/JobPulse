@@ -1,5 +1,6 @@
 // Instalar o app e ligar notificações, no navegador ou pelo Claude para desktop.
 import { showError, showMessage } from './feedback.js';
+import { t } from './i18n.js';
 import { runtime } from './runtime.js';
 import { IS_CLAUDE, setState } from './store.js';
 
@@ -79,27 +80,35 @@ const edgeUrlFor = (guide) =>
 
 /** Com canInstall, um toque instala. Sem ele, steps ensina o caminho neste navegador. */
 function describeInBrowser() {
-  if (isInstalled()) return { text: 'Este app já está instalado.' };
-  const text =
-    'Instale para abrir o JobPulse direto da tela inicial, como um aplicativo. Sem internet, você ainda vê o que já estava salvo neste aparelho; vagas novas e o envio das suas mudanças precisam de internet.';
+  if (isInstalled()) return { text: t('Este app já está instalado.') };
+  const text = t(
+    'Instale para abrir o JobPulse direto da tela inicial, como um aplicativo. Sem internet, você ainda vê o que já estava salvo neste aparelho; vagas novas e o envio das suas mudanças precisam de internet.',
+  );
   if (installPrompt) return { text, canInstall: true };
   const [, guide] = GUIDES.find(([matches]) => matches());
-  return { text, steps: STEPS[guide], edgeUrl: edgeUrlFor(guide) };
+  return { text, steps: STEPS[guide].map((step) => t(step)), edgeUrl: edgeUrlFor(guide) };
 }
 
 async function describeInClaude() {
   const { desktop } = runtime;
   if (desktop?.notification) {
     return {
-      text: 'Você está no app instalado. Com as notificações ligadas, ele avisa de vagas e currículos novos enquanto estiver aberto.',
+      text: t(
+        'Você está no app instalado. Com as notificações ligadas, ele avisa de vagas e currículos novos enquanto estiver aberto.',
+      ),
       canNotify: (await desktop.permissions.state('notifications').catch(() => '')) !== 'granted',
     };
   }
   if ((await desktop?.install?.state().catch(() => '')) === 'available') {
-    return { text: 'Instale no computador para abrir pelo menu Iniciar e receber avisos.', canInstall: true };
+    return {
+      text: t('Instale no computador para abrir pelo menu Iniciar e receber avisos.'),
+      canInstall: true,
+    };
   }
   return {
-    text: 'No celular, este app abre dentro do Claude, em Artefatos. Para ter um ícone próprio na tela inicial, use a versão do site.',
+    text: t(
+      'No celular, este app abre dentro do Claude, em Artefatos. Para ter um ícone próprio na tela inicial, use a versão do site.',
+    ),
   };
 }
 
@@ -111,15 +120,15 @@ const CLAUDE_RESULTS = {
   cancelled: 'Instalação cancelada.',
 };
 async function requestInstallation() {
-  if (!installPrompt) return CLAUDE_RESULTS[await runtime.desktop.install.request()];
+  if (!installPrompt) return t(CLAUDE_RESULTS[await runtime.desktop.install.request()]);
   installPrompt.prompt();
   const { outcome } = await installPrompt.userChoice;
   installPrompt = null;
   wasInstalled = outcome === 'accepted';
-  return wasInstalled ? 'Instalando…' : 'Instalação cancelada.';
+  return wasInstalled ? t('Instalando…') : t('Instalação cancelada.');
 }
 export async function install() {
-  const failed = 'Não foi possível instalar aqui.';
+  const failed = t('Não foi possível instalar aqui.');
   try {
     showMessage(PLACE, (await requestInstallation()) || failed);
   } catch {
@@ -134,13 +143,13 @@ export async function enableNotifications() {
     if ((await permissions.state('notifications')) === 'denied') await permissions.manage();
     else await permissions.request(['notifications']);
     if ((await permissions.state('notifications')) === 'granted') {
-      await notification.show({ body: 'Notificações ligadas.' });
-      showMessage(PLACE, 'Notificações ligadas.');
+      await notification.show({ body: t('Notificações ligadas.') });
+      showMessage(PLACE, t('Notificações ligadas.'));
     } else {
-      showMessage(PLACE, 'As notificações continuam desligadas.');
+      showMessage(PLACE, t('As notificações continuam desligadas.'));
     }
   } catch {
-    showError(PLACE, 'O sistema bloqueou as notificações neste computador.');
+    showError(PLACE, t('O sistema bloqueou as notificações neste computador.'));
   }
   refreshInstallation();
 }

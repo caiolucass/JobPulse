@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { t } from '../../application/i18n.js';
 import { setState, useStore } from '../../application/store.js';
 import { EntryLayout } from '../components/EntryLayout.jsx';
 import { Providers } from './LoginPage.jsx';
@@ -18,18 +19,19 @@ const FAREWELLS = {
 export function SignedOutPage() {
   const { account, signedOut } = useStore();
   const { title, items } = FAREWELLS[signedOut];
+  const shownTitle = t(title);
   useEffect(() => {
-    document.title = title + ' · JobPulse';
+    document.title = shownTitle + ' · JobPulse';
     document.getElementById('h-saida').focus(); // a página recarregou: o leitor de tela começa por aqui
-  }, [title]);
+  }, [shownTitle]);
   return (
     <EntryLayout blips={0}>
       <h1 id="h-saida" tabIndex={-1}>
-        {title}
+        {shownTitle}
       </h1>
       <ul className="itens">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>{t(item)}</li>
         ))}
       </ul>
       {account?.providers && (
@@ -38,9 +40,9 @@ export function SignedOutPage() {
           action={signedOut === 'apagada' ? 'Criar conta nova' : 'Entrar de novo'}
         />
       )}
-      <button onClick={() => setState({ signedOut: '' })}>Ir para a tela de entrada</button>
+      <button onClick={() => setState({ signedOut: '' })}>{t('Ir para a tela de entrada')}</button>
       <p className="s">
-        Está num computador que outras pessoas usam? Saia também da sua conta do Google: sair daqui não sai dela.
+        {t('Está num computador que outras pessoas usam? Saia também da sua conta do Google: sair daqui não sai dela.')}
       </p>
     </EntryLayout>
   );

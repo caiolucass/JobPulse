@@ -1,4 +1,5 @@
 // Texto de cada falha. O código vem do servidor, da IA, do kit ou do Claude.
+import { t } from './i18n.js';
 const RETRY = 'Tente de novo em alguns minutos.';
 
 const MESSAGES = {
@@ -14,6 +15,8 @@ const MESSAGES = {
   email_already_allowed: 'Esse e-mail já está liberado.',
   email_protected: 'Esse e-mail não pode ser removido por aqui.',
   email_not_allowed: 'Esse e-mail não está na lista.',
+  invalid_access_request: 'Confira nome, e-mail e motivo: algo não parece válido.',
+  access_request_not_found: 'Esse pedido não está mais esperando.',
   body_too_large: 'O conteúdo enviado é grande demais. Reduza e tente de novo.',
   account_full: 'A conta chegou ao limite de itens. Apague vagas antigas.',
   email_not_configured: 'O envio de e-mail não está disponível agora.',
@@ -67,8 +70,8 @@ const MESSAGES = {
 
 export function describeError(error, fallback = 'Não consegui salvar. Tente de novo.') {
   // O detalhe que o serviço mandou é interno: nunca aparece para a pessoa.
-  if (MESSAGES[error?.code]) return MESSAGES[error.code];
-  if (error?.code === 'kit_failed') return `Não consegui abrir o kit. ${error.message || ''}`;
+  if (MESSAGES[error?.code]) return t(MESSAGES[error.code]);
+  if (error?.code === 'kit_failed') return t('Não consegui abrir o kit. {detail}', { detail: error.message || '' });
   if (error?.code === 'tool_error' && error.message) return error.message;
-  return fallback;
+  return t(fallback);
 }

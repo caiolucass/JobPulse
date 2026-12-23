@@ -14,6 +14,7 @@ import { readClipboard } from '../infrastructure/clipboard.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { celebrate, confirm, plural, toast } from './feedback.js';
+import { t } from './i18n.js';
 import { getMatch, getResumesOf } from './jobList.js';
 import { navigate, openJob } from './navigation.js';
 import { documentAt } from './runtime.js';
@@ -51,8 +52,11 @@ export async function addJobs(candidates) {
 }
 
 function describeAdded(count, matches) {
-  if (!count) return 'Nenhuma vaga nova: todas já estavam aqui.';
-  return plural(count, 'vaga adicionada', 'vagas adicionadas') + (matches ? `, ${matches} com possível match.` : '.');
+  if (!count) return t('Nenhuma vaga nova: todas já estavam aqui.');
+  return (
+    plural(count, 'vaga adicionada', 'vagas adicionadas') +
+    (matches ? t(', {matches} com possível match.', { matches }) : '.')
+  );
 }
 
 /** Favorita é uma marca da pessoa: não muda a etapa nem a nota. */
@@ -64,12 +68,15 @@ export async function changeStage(job, status) {
   await updateJob(job, { status, ...(status === 'enviada' ? { enviadaEm: nowIso() } : {}) });
   if (status === 'enviada') celebrate('sent');
   const [, name] = STAGES.find(([key]) => key === status);
-  toast(`Movida para ${name}.`, () => updateJob(job, { status: previous }));
+  toast(t('Movida para {stage}.', { stage: t(name) }), () => updateJob(job, { status: previous }));
 }
 
 export async function deleteJob(job) {
-  const warning = `${job.cargo}, ${job.empresa}. Os currículos e textos feitos para ela também serão apagados. Não dá para desfazer.`;
-  if (!(await confirm('Apagar esta vaga?', warning, 'Apagar'))) return;
+  const warning = t(
+    '{title}, {company}. Os currículos e textos feitos para ela também serão apagados. Não dá para desfazer.',
+    { title: job.cargo, company: job.empresa },
+  );
+  if (!(await confirm(t('Apagar esta vaga?'), warning, t('Apagar')))) return;
   const { alerts, applications } = getState();
   const paths = [
     ...getResumesOf(job.id).map((resume) => 'curriculos/' + resume.id),
@@ -80,7 +87,7 @@ export async function deleteJob(job) {
   for (const path of paths) await documentAt(path).delete();
   setState({ selectedJobId: null });
   navigate('vagas');
-  toast('Vaga apagada.');
+  toast(t('Vaga apagada.'));
 }
 
 /* ---------- formulário ---------- */
@@ -115,11 +122,11 @@ function validate(form) {
     local: form.local.trim(),
     descricao: form.descricao.trim().slice(0, 20000),
   };
-  if (!url) throw invalid('Use um link que comece com https://', 'fUrl');
+  if (!url) throw invalid(t('Use um link que comece com https://'), 'fUrl');
   if (!job.cargo && needsLinkedinPage(form))
-    throw invalid('Falta trazer a vaga: siga os 3 passos acima.', 'bPreencher');
-  if (!job.cargo) throw invalid('Escreva o cargo.', 'fCargo');
-  if (!job.empresa) throw invalid('Escreva a empresa.', 'fEmpresa');
+    throw invalid(t('Falta trazer a vaga: siga os 3 passos acima.'), 'bPreencher');
+  if (!job.cargo) throw invalid(t('Escreva o cargo.'), 'fCargo');
+  if (!job.empresa) throw invalid(t('Escreva a empresa.'), 'fEmpresa');
   return { url, ...job, ...(form.logo ? { logo: form.logo } : {}) };
 }
 
@@ -147,8 +154,8 @@ export function fillFromCopiedPage(text, html) {
     logo: findCompanyLogo(html, known.empresa) || form.logo,
     mode: 'single',
     notice: missing.length
-      ? `Vaga lida. Falta preencher ${missing.join(' e ')}.`
-      : 'Vaga lida. Confira os campos antes de salvar.',
+      ? t('Vaga lida. Falta preencher {missing}.', { missing: missing.map((item) => t(item)).join(t(' e ')) })
+      : t('Vaga lida. Confira os campos antes de salvar.'),
     error: null,
   });
   return true;
@@ -165,9 +172,9 @@ export async function fillFromClipboard() {
   try {
     copied = await readClipboard();
   } catch {
-    return changeJobForm({ showsPageField: true, error: { text: CLIPBOARD_BLOCKED, field: 'fPagina' } });
+    return changeJobForm({ showsPageField: true, error: { text: t(CLIPBOARD_BLOCKED), field: 'fPagina' } });
   }
-  if (!fillFromCopiedPage(copied.text, copied.html)) changeJobForm({ error: { text: NOT_A_JOB } });
+  if (!fillFromCopiedPage(copied.text, copied.html)) changeJobForm({ error: { text: t(NOT_A_JOB) } });
 }
 
 const FOUND = 'Achei a mesma vaga na Gupy e preenchi os campos. Confira antes de salvar.';
@@ -198,26 +205,26 @@ async function fillFromPage(link) {
   await new Promise((resolve) => setTimeout(resolve, TYPING_PAUSE)); // quem digita não dispara uma leitura por letra
   const isCurrent = () => getState().jobForm?.url === link;
   if (!isCurrent()) return;
-  if (!isReadableLink(link) || !getState().account?.user) return changeJobForm({ notice: UNKNOWN_SITE });
-  changeJobForm({ notice: 'Lendo o anúncio…' });
+  if (!isReadableLink(link) || !getState().account?.user) return changeJobForm({ notice: t(UNKNOWN_SITE) });
+  changeJobForm({ notice: t('Lendo o anúncio…') });
   const found = await requestApi('jobs/read', { method: 'POST', body: { url: link.trim() } }).catch(() => null);
   if (!isCurrent()) return;
-  if (!found) return changeJobForm({ notice: NOT_READ });
+  if (!found) return changeJobForm({ notice: t(NOT_READ) });
   const { title: cargo, company: empresa, location: local, description: descricao, logo } = found;
-  autofill({ cargo, empresa, local, descricao, logo }, { notice: READ });
+  autofill({ cargo, empresa, local, descricao, logo }, { notice: t(READ) });
 }
 
 /** Link do LinkedIn colado: usa o que o endereço diz e procura a mesma vaga na Gupy. O LinkedIn não é acessado. */
 async function fillFromLinkedin(link, parsed) {
-  autofill(parsed, { notice: parsed.cargo ? 'Procurando os detalhes da vaga…' : '' });
+  autofill(parsed, { notice: parsed.cargo ? t('Procurando os detalhes da vaga…') : '' });
   const found = await findSameJob(parsed);
   if (getState().jobForm?.url !== link) return; // fechou ou trocou o link enquanto procurava
   if (found?.description) {
     const { title: cargo, company: empresa, location: local, description: descricao, logo } = found;
-    autofill({ cargo, empresa, local, descricao, logo }, { notice: FOUND });
+    autofill({ cargo, empresa, local, descricao, logo }, { notice: t(FOUND) });
     return;
   }
-  changeJobForm({ notice: parsed.cargo ? ONLY_FROM_LINK : '' });
+  changeJobForm({ notice: parsed.cargo ? t(ONLY_FROM_LINK) : '' });
 }
 /** Link colado ou digitado em Adicionar vaga: preenche sozinho o que der. */
 export async function fillFromLink(link) {
@@ -229,10 +236,10 @@ export async function fillFromLink(link) {
 
 async function importAlert(text) {
   const jobs = parseLinkedinAlert(text);
-  if (!jobs.length) throw invalid('Não achei links de vagas. Copie o e-mail inteiro, com os links.', 'fTexto');
+  if (!jobs.length) throw invalid(t('Não achei links de vagas. Copie o e-mail inteiro, com os links.'), 'fTexto');
   const result = await addJobs(jobs);
   closeJobForm();
-  toast(result.text + (result.count ? ' Confira cargo e empresa.' : ''));
+  toast(result.text + (result.count ? ' ' + t('Confira cargo e empresa.') : ''));
 }
 
 async function saveSingle(form) {
@@ -240,11 +247,11 @@ async function saveSingle(form) {
   if (form.id) {
     await updateJob(form, job);
     closeJobForm();
-    toast('Vaga atualizada.');
+    toast(t('Vaga atualizada.'));
     return;
   }
   const result = await addJobs([{ url, ...job }]);
-  if (!result.count) throw invalid('Essa vaga já está na sua lista.', 'fUrl');
+  if (!result.count) throw invalid(t('Essa vaga já está na sua lista.'), 'fUrl');
   closeJobForm();
   openJob(result.last.id);
   return result.last;

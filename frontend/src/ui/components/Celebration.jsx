@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, useReducedMotionConfig } from 'motion/react';
 import * as m from 'motion/react-m';
+import { t } from '../../application/i18n.js';
 import { setState, useStore } from '../../application/store.js';
 
 const DURATION = 2200;
@@ -205,7 +206,7 @@ export function Celebration() {
           transition={{ duration: 0.2 }}
         >
           <Scene />
-          <p>{text}</p>
+          <p>{t(text)}</p>
         </m.div>
       )}
     </AnimatePresence>

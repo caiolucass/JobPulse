@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { changePreference } from '../../../application/appearance.js';
+import { isEnglish, t } from '../../../application/i18n.js';
 import { install, isAppInstalled, isAppleMobile, refreshInstallation } from '../../../application/installation.js';
 import {
   changeDigest,
@@ -51,17 +52,19 @@ function InstallForAlerts({ push }) {
   if (!['needs-install', 'unsupported'].includes(push) || (!steps && !canInstall)) return null;
   return (
     <div>
-      <h3>Instalar para receber o aviso</h3>
+      <h3>{t('Instalar para receber o aviso')}</h3>
       {canInstall ? (
         <div className="linha">
           <button className="p" onClick={install}>
-            Instalar o JobPulse
+            {t('Instalar o JobPulse')}
           </button>
         </div>
       ) : (
         <InstallSteps steps={steps} edgeUrl={edgeUrl} />
       )}
-      <p className="s">Depois de instalar, abra o JobPulse pelo ícone novo e volte aqui para ligar a notificação.</p>
+      <p className="s">
+        {t('Depois de instalar, abra o JobPulse pelo ícone novo e volte aqui para ligar a notificação.')}
+      </p>
     </div>
   );
 }
@@ -77,13 +80,16 @@ function Diagnosis({ push, emailOn, emailAvailable, preferences }) {
   });
   return (
     <div id="diagnosticoAvisos">
-      <h3>Por que um aviso pode não chegar?</h3>
+      <h3>{t('Por que um aviso pode não chegar?')}</h3>
       <ul>
-        {findings.map(({ id, pt }) => (
-          <li key={id}>
-            <strong>{pt.title}</strong> {pt.next}
-          </li>
-        ))}
+        {findings.map(({ id, pt, en }) => {
+          const text = isEnglish() ? en : pt;
+          return (
+            <li key={id}>
+              <strong>{text.title}</strong> {text.next}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -97,19 +103,19 @@ function TypesAndTime({ account }) {
   const choice = notificationPreferencesOf(account);
   return (
     <div>
-      <h3>O que você quer receber</h3>
-      {NOTIFICATION_TYPES.map(({ id, pt }) => (
+      <h3>{t('O que você quer receber')}</h3>
+      {NOTIFICATION_TYPES.map(({ id, pt, en }) => (
         <Checkbox
           key={id}
           id={TYPE_IDS[id]}
-          label={pt.label}
+          label={isEnglish() ? en.label : pt.label}
           checked={!!choice[id]}
-          hint={pt.hint}
+          hint={isEnglish() ? en.hint : pt.hint}
           onChange={(active) => changeNotificationPreference(id, active)}
         />
       ))}
       <div>
-        <label htmlFor="horaResumo">Horário do resumo nos dias úteis</label>{' '}
+        <label htmlFor="horaResumo">{t('Horário do resumo nos dias úteis')}</label>{' '}
         <select
           id="horaResumo"
           value={choice.digestHour}
@@ -123,8 +129,8 @@ function TypesAndTime({ account }) {
           ))}
         </select>
         <p className="s" id="d-horaResumo">
-          Perto das {choice.digestHour}h, dentro daquela hora, no seu fuso ({choice.timezone}). Vale para a vaga que
-          combina e para o resumo do dia.
+          {t('Perto das')} {choice.digestHour}h, {t('dentro daquela hora, no seu fuso')} ({choice.timezone}).{' '}
+          {t('Vale para a vaga que combina e para o resumo do dia.')}
         </p>
       </div>
     </div>
@@ -144,39 +150,42 @@ export function NotificationsPanel() {
   const hasEmail = !!account.features?.email;
   const emailOn = hasEmail && !!account.digestActive;
   return (
-    <Panel id="notificacoes" title="Avisos de vagas compatíveis">
+    <Panel id="notificacoes" title={t('Avisos de vagas compatíveis')}>
       <p>
-        O que chega: os tipos que você ligar abaixo, buscados nos dias úteis na Gupy e no Jobicy, mesmo com o app
-        fechado. Tudo fica guardado na central de Avisos, no sino.
+        {t(
+          'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis na Gupy e no Jobicy, mesmo com o app fechado. Tudo fica guardado na central de Avisos, no sino.',
+        )}
       </p>
       <TypesAndTime account={account} />
-      <h3>Como chega</h3>
+      <h3>{t('Como chega')}</h3>
       <Checkbox
         id="pushAvisos"
-        label="Notificação neste aparelho"
+        label={t('Notificação neste aparelho')}
         checked={push === 'on'}
         disabled={!!busy.push || !['on', 'off'].includes(push)}
-        hint={PUSH_HINTS[push] || 'Chega mesmo com o app fechado, neste aparelho.'}
+        hint={t(PUSH_HINTS[push] || 'Chega mesmo com o app fechado, neste aparelho.')}
         onChange={changePush}
       />
       <InstallForAlerts push={push} />
       <Checkbox
         id="emailAvisos"
-        label="E-mail nos dias úteis"
+        label={t('E-mail nos dias úteis')}
         checked={emailOn}
         disabled={!hasEmail}
-        hint={
+        hint={t(
           hasEmail
             ? 'O mesmo resumo, por e-mail. Se não achar, veja o spam.'
-            : 'O envio de e-mail não está disponível agora.'
-        }
+            : 'O envio de e-mail não está disponível agora.',
+        )}
         onChange={changeDigest}
       />
       <Checkbox
         id="somAvisos"
-        label="Som ao chegar aviso"
+        label={t('Som ao chegar aviso')}
         checked={preferences.sound !== 'off'}
-        hint="Com o app aberto, o som é nosso. Com ele fechado, o toque é do aparelho: o site só pede som ou silêncio, não escolhe o toque. Desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam."
+        hint={t(
+          'Com o app aberto, o som é nosso. Com ele fechado, o toque é do aparelho: o site só pede som ou silêncio, não escolhe o toque. Desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam.',
+        )}
         onChange={(active) => {
           changePreference('sound', active ? '' : 'off');
           syncNotificationPreferences();
@@ -185,13 +194,13 @@ export function NotificationsPanel() {
       />
       <Checkbox
         id="vibracaoAvisos"
-        label="Vibrar ao chegar aviso"
+        label={t('Vibrar ao chegar aviso')}
         checked={preferences.vibration !== 'off'}
-        hint={
+        hint={t(
           isAppleMobile()
             ? 'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica na central. Confira a vibração nos ajustes do aparelho.'
-            : 'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos ignoram o pedido do site: confira a vibração nos ajustes dele.'
-        }
+            : 'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos ignoram o pedido do site: confira a vibração nos ajustes dele.',
+        )}
         onChange={(active) => {
           changePreference('vibration', active ? '' : 'off');
           syncNotificationPreferences();
@@ -201,7 +210,7 @@ export function NotificationsPanel() {
       {(push === 'on' || emailOn) && (
         <div className="linha">
           <button id="bTestarAviso" disabled={!!busy['test-notification']} onClick={sendTest}>
-            Enviar um teste
+            {t('Enviar um teste')}
           </button>
         </div>
       )}

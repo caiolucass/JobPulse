@@ -1,5 +1,5 @@
 import { canDiscover, discoverJobs } from '../../application/discovery.js';
-import { plural } from '../../application/feedback.js';
+import { t } from '../../application/i18n.js';
 import { FAVORITES, countMatches, getScore, getVisibleJobs } from '../../application/jobList.js';
 import { openJobForm } from '../../application/jobs.js';
 import { setState, useStore } from '../../application/store.js';
@@ -37,7 +37,7 @@ function JobCard({ job, match, isCurrent, index }) {
             <Ring fraction={fraction} />
             <span>{hasScore ? formatScore(score) : match.common.length}</span>
           </b>
-          <span className="unidade">{hasScore ? 'nota de 5' : 'em comum'}</span>
+          <span className="unidade">{hasScore ? t('nota de 5') : t('em comum')}</span>
         </span>
       </a>
       <JobSiteLink job={job} className="externo" />
@@ -48,9 +48,9 @@ function JobCard({ job, match, isCurrent, index }) {
 
 const NothingFound = ({ hint }) => (
   <li className="vazio">
-    <h2>Nenhuma vaga aqui</h2>
-    <p>{hint}</p>
-    <button onClick={() => setState({ stageFilter: '', search: '' })}>Ver todas</button>
+    <h2>{t('Nenhuma vaga aqui')}</h2>
+    <p>{t(hint)}</p>
+    <button onClick={() => setState({ stageFilter: '', search: '' })}>{t('Ver todas')}</button>
   </li>
 );
 
@@ -96,10 +96,10 @@ function StageFilter() {
     ...STAGES.map(([stage, , name]) => [stage, name, count(stage)]),
   ];
   return (
-    <div id="funil" role="group" aria-label="Filtrar vagas">
+    <div id="funil" role="group" aria-label={t('Filtrar vagas')}>
       {options.map(([stage, name, total]) => (
         <button key={stage} aria-pressed={stageFilter === stage} onClick={() => setState({ stageFilter: stage })}>
-          {name} <b>{total}</b>
+          {t(name)} <b>{total}</b>
         </button>
       ))}
     </div>
@@ -107,10 +107,11 @@ function StageFilter() {
 }
 
 function describeMatches(jobs) {
-  if (!jobs.length) return 'As vagas que combinam com você aparecem aqui.';
+  if (!jobs.length) return t('As vagas que combinam com você aparecem aqui.');
   const total = countMatches();
-  if (!total) return 'Nenhuma vaga combina com o seu perfil por enquanto.';
-  return plural(total, 'vaga combina com o seu perfil.', 'vagas combinam com o seu perfil.');
+  if (!total) return t('Nenhuma vaga combina com o seu perfil por enquanto.');
+  if (total === 1) return t('1 vaga combina com o seu perfil.');
+  return t('{total} vagas combinam com o seu perfil.', { total });
 }
 
 function Actions() {
@@ -122,11 +123,11 @@ function Actions() {
       {showDiscover && (
         <button className="p" id="bBuscar" disabled={isSearching} onClick={discoverJobs}>
           <Icon name="search" />
-          {isSearching ? 'Buscando…' : 'Buscar novas'}
+          {isSearching ? t('Buscando…') : t('Buscar novas')}
         </button>
       )}
       <button id="bNova" className={showDiscover ? '' : 'p'} onClick={() => openJobForm()}>
-        Adicionar
+        {t('Adicionar')}
       </button>
     </div>
   );
@@ -140,7 +141,7 @@ function Header() {
         <div>
           <p className="saudacao">{formatGreeting(account?.user?.name)}</p>
           <h1 id="h-vagas" tabIndex={-1}>
-            Vagas
+            {t('Vagas')}
           </h1>
           <p>{describeMatches(jobs)}</p>
         </div>
@@ -158,12 +159,12 @@ function SearchField() {
     <div className="campo-busca">
       <Icon name="search" />
       <label className="so-leitor" htmlFor="busca">
-        Buscar cargo, empresa ou tecnologia
+        {t('Buscar cargo, empresa ou tecnologia')}
       </label>
       <input
         id="busca"
         type="search"
-        placeholder="Cargo, empresa ou tecnologia"
+        placeholder={t('Cargo, empresa ou tecnologia')}
         autoComplete="off"
         value={search}
         onChange={(event) => setState({ search: event.target.value })}
@@ -178,13 +179,13 @@ function OrderField() {
   return (
     <div className="linha entre">
       <p className="s" role="status">
-        {loaded.vagas && total ? plural(total, 'vaga', 'vagas') : ''}
+        {loaded.vagas && total ? (total === 1 ? t('1 vaga') : t('{total} vagas', { total })) : ''}
       </p>
       <label className="ordem" htmlFor="ordem">
-        <span className="s">Ordenar</span>
+        <span className="s">{t('Ordenar')}</span>
         <select id="ordem" value={order} onChange={(event) => setState({ order: event.target.value })}>
-          <option value="match">Mais combinam</option>
-          <option value="data">Mais recentes</option>
+          <option value="match">{t('Mais combinam')}</option>
+          <option value="data">{t('Mais recentes')}</option>
         </select>
       </label>
     </div>

@@ -154,6 +154,14 @@ svg {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* Campo armadilha do pedido de acesso: gente não vê, robô preenche. */
+.armadilha {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 .pular {
   position: fixed;
   top: 8px;
@@ -1871,4 +1879,51 @@ dialog[open] {
   padding: 14px 16px;
   border: 1px solid var(--cor);
   border-radius: 14px;
+}
+
+/* idioma: PT-BR | EN, no topo e nas telas de entrada */
+.idioma {
+  display: inline-flex;
+  border: 1.5px solid var(--borda);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+  background: var(--sup);
+}
+.idioma button {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 10px;
+  min-height: 2.75rem;
+  background: transparent;
+}
+.idioma button[aria-pressed='true'] {
+  background: var(--cor);
+  color: var(--sobre);
+}
+
+/* guia rápido: índice e seções */
+.guia-rapido {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.guia-indice {
+  background: var(--sup);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+}
+.guia-indice ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guia-indice button {
+  min-height: 2.75rem;
 }

@@ -1,4 +1,5 @@
 import { editApplication, prepareApplication } from '../../../application/assistant.js';
+import { t } from '../../../application/i18n.js';
 import { guarded } from '../../../application/feedback.js';
 import { copyText } from '../../../application/files.js';
 import { changeStage } from '../../../application/jobs.js';
@@ -38,7 +39,7 @@ function Application({ job, application }) {
     <div className="pilha">
       <EditableText
         id={LETTER}
-        label="Carta de apresentação"
+        label={t('Carta de apresentação')}
         rows={10}
         value={carta}
         onSave={(text) => save({ carta: text })}
@@ -53,14 +54,14 @@ function Application({ job, application }) {
           onSave={(text) => saveAnswer(index, text)}
         />
       ))}
-      <p className="s">Suas mudanças são salvas quando você sai de cada campo.</p>
+      <p className="s">{t('Suas mudanças são salvas quando você sai de cada campo.')}</p>
       <TextList title="Atenção" items={alertas} />
       <TextList title="Só você pode responder" items={confirmar} />
       <div className="linha">
-        <button onClick={copyAll}>Copiar tudo</button>
+        <button onClick={copyAll}>{t('Copiar tudo')}</button>
         {!ALREADY_SENT.includes(job.status) && (
           <button id="bEnviei" className="p" onClick={guarded(() => changeStage(job, 'enviada'))}>
-            Já enviei
+            {t('Já enviei')}
           </button>
         )}
       </div>
@@ -76,7 +77,7 @@ export function ApplicationTab({ job }) {
       {application ? (
         <Application key={application.criado} job={job} application={application} />
       ) : (
-        <p>Prepara a carta e respostas para as perguntas mais comuns. O envio é sempre seu, no site da vaga.</p>
+        <p>{t('Prepara a carta e respostas para as perguntas mais comuns. O envio é sempre seu, no site da vaga.')}</p>
       )}
       <AiButton
         id="bKit"

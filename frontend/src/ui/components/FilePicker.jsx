@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { t } from '../../application/i18n.js';
 import { onFileChosen } from '../fileInput.js';
 import { Icon } from './Icon.jsx';
 import { hintId } from './basics.jsx';
@@ -27,10 +28,10 @@ export function FilePicker({ id, label, hint, action, accept, onChoose }) {
       <Icon name="upload" />
       <div>
         <label className="rotulo" htmlFor={id}>
-          {label}
+          {t(label)}
         </label>
         <p className="s" id={hintId(id)}>
-          {hint}
+          {t(hint)}
         </p>
       </div>
       <input
@@ -44,7 +45,7 @@ export function FilePicker({ id, label, hint, action, accept, onChoose }) {
       />
       {/* O campo acima já recebe foco e nome; este botão é a parte visível dele. */}
       <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => input.current.click()}>
-        {action}
+        {t(action)}
       </button>
     </div>
   );

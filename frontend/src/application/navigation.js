@@ -1,8 +1,9 @@
-// Endereço da página ↔ estado. As rotas são #vagas, #vaga-<id>, #curriculo, #avisos, #ajustes e #saida-<motivo>.
+// Endereço da página ↔ estado. As rotas são #vagas, #vaga-<id>, #curriculo, #avisos, #guia, #ajustes e #saida-<motivo>.
 import { toast } from './feedback.js';
+import { t } from './i18n.js';
 import { getState, setState } from './store.js';
 
-const PAGES = ['vagas', 'curriculo', 'avisos', 'ajustes'];
+const PAGES = ['vagas', 'curriculo', 'avisos', 'guia', 'ajustes'];
 const JOB_ROUTE = 'vaga-';
 const LOGIN_ROUTE = 'login-';
 const SIGN_OUT_ROUTE = 'saida-';
@@ -22,8 +23,8 @@ export const hasJustSignedIn = () => justSignedIn;
 
 function finishLogin(result) {
   justSignedIn = result === 'ok';
-  setState({ signInNotice: LOGIN_NOTICES[result] || '' });
-  if (justSignedIn) toast('Você entrou. Seus dados agora acompanham você em qualquer aparelho.');
+  setState({ signInNotice: LOGIN_NOTICES[result] ? t(LOGIN_NOTICES[result]) : '' });
+  if (justSignedIn) toast(t('Você entrou. Seus dados agora acompanham você em qualquer aparelho.'));
   history.replaceState(null, '', '#ajustes');
 }
 
@@ -46,7 +47,7 @@ export function syncRoute() {
   }
   const jobId = route.startsWith(JOB_ROUTE) ? route.slice(JOB_ROUTE.length) : null;
   const known = PAGES.includes(route) || !!jobId || route.startsWith(LOGIN_ROUTE) || route.startsWith(SIGN_OUT_ROUTE);
-  if (route && !known) toast('Esse endereço não existe. Mostramos suas vagas.');
+  if (route && !known) toast(t('Esse endereço não existe. Mostramos suas vagas.'));
   const page = PAGES.includes(route) ? route : 'vagas';
   setState((state) => {
     const leavesJob = page === 'vagas' && !state.isWide;

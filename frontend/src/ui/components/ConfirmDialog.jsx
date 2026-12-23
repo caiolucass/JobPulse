@@ -1,3 +1,4 @@
+import { t } from '../../application/i18n.js';
 import { useStore } from '../../application/store.js';
 import { Dialog } from './Dialog.jsx';
 
@@ -8,14 +9,14 @@ export function ConfirmDialog() {
   return (
     <Dialog id="dlgOk" aria-labelledby="okT" aria-describedby="okX" focusOn="okNao" onClose={() => answer(false)}>
       <div className="pilha">
-        <h2 id="okT">{title}</h2>
-        <p id="okX">{text}</p>
+        <h2 id="okT">{t(title)}</h2>
+        <p id="okX">{t(text)}</p>
         <div className="linha">
           <button className="perigo" id="okSim" onClick={() => answer(true)}>
-            {action}
+            {t(action)}
           </button>
           <button id="okNao" onClick={() => answer(false)}>
-            Cancelar
+            {t('Cancelar')}
           </button>
         </div>
       </div>

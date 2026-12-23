@@ -1,17 +1,18 @@
 import { guarded } from '../../../application/feedback.js';
+import { t } from '../../../application/i18n.js';
 import { getMatch } from '../../../application/jobList.js';
 import { deleteJob, openJobForm } from '../../../application/jobs.js';
 import { Heading, ScreenReaderText } from '../../components/basics.jsx';
 
 const describeMatch = ({ foreignLanguage, common, all }) =>
   foreignLanguage
-    ? `O título pede ${foreignLanguage}, que não está no seu perfil.`
-    : `${common.length} de ${all.length} tecnologias citadas estão no seu perfil.`;
+    ? t('O título pede {language}, que não está no seu perfil.', { language: foreignLanguage })
+    : t('{common} de {all} tecnologias citadas estão no seu perfil.', { common: common.length, all: all.length });
 
 const Technology = ({ name, isKnown }) => (
   <li className={isKnown ? 'ok' : ''}>
     {name}
-    {isKnown && <ScreenReaderText>, você tem</ScreenReaderText>}
+    {isKnown && <ScreenReaderText>{', ' + t('você tem')}</ScreenReaderText>}
   </li>
 );
 
@@ -31,14 +32,14 @@ export function JobTab({ job }) {
   return (
     <>
       {match.all.length > 0 && <Technologies match={match} />}
-      <Heading level={3}>Descrição</Heading>
-      <p className="descricao">{job.descricao || 'Sem descrição. Abra a vaga, copie o texto e cole em Editar.'}</p>
+      <Heading level={3}>{t('Descrição')}</Heading>
+      <p className="descricao">{job.descricao || t('Sem descrição. Abra a vaga, copie o texto e cole em Editar.')}</p>
       <div className="linha">
         <button id="bEditar" onClick={() => openJobForm(job)}>
-          Editar vaga
+          {t('Editar vaga')}
         </button>
         <button id="bApagar" className="perigo" onClick={guarded(() => deleteJob(job))}>
-          Apagar vaga
+          {t('Apagar vaga')}
         </button>
       </div>
     </>
