@@ -107,7 +107,7 @@ O LinkedIn não permite robôs lendo o site, então o app não entra nele: você
 - **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
 - **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
 
-Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF.
+Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF com texto que o sistema de triagem (ATS) lê na ordem certa — ou em LaTeX (`.tex`), para compilar no kit ou no seu computador. Pelo kit, `salvar_curriculo` com `formato: "latex"` já entrega o PDF compilado onde houver motor (o do career-ops, tectonic ou pdflatex).
 
 ## Com ou sem IA
 
