@@ -102,3 +102,27 @@ test('avisos: som e vibração desligados valem também para o aviso com o app f
   await deliverPush(page, context, baseURL, 'avisos-silencio');
   await expect.poll(() => shownNotifications(page)).toContainEqual(['avisos-silencio', true, []]);
 });
+
+test('avisos: tipos e horário do resumo ficam guardados na conta', async ({ page }) => {
+  const server = await signIn(page);
+  await expect(page.locator('#tipoVaga')).toBeChecked();
+  await expect(page.locator('#tipoCurriculo')).not.toBeChecked();
+  await expect(page.locator('#tipoResumo')).not.toBeChecked();
+  await expect(page.locator('#horaResumo')).toHaveValue('8');
+  await page.check('#tipoCurriculo');
+  await page.check('#tipoResumo');
+  await page.selectOption('#horaResumo', '19');
+  await expect
+    .poll(() => server.notificationPreferences)
+    .toMatchObject({
+      matchedJobs: true,
+      resumeReady: true,
+      dailySummary: true,
+      digestHour: 19,
+    });
+  expect(server.notificationPreferences.timezone).toBeTruthy();
+  await expect(page.getByText(/Perto das 19h, dentro daquela hora, no seu fuso/)).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#tipoCurriculo')).toBeChecked();
+  await expect(page.locator('#horaResumo')).toHaveValue('19');
+});

@@ -45,6 +45,11 @@ class PushChannel implements NotificationChannel {
     }
 
     @Override
+    public void sendSummary(User user) {
+        push.sendToAll(user.id(), new PushMessage("Resumo de hoje", "Nenhuma vaga nova que combina com você hoje.", "avisos"));
+    }
+
+    @Override
     public void markSent(User user, Instant sentAt) {
         subscriptions.markSent(user.id(), sentAt);
     }
