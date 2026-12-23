@@ -1,6 +1,6 @@
 # 0003 — Vaga, e-mail e página são dados, nunca instruções
 
-- **Estado:** Proposto — reforço em preparação, ainda sem PR (22/12/2026). A regra base já vale na `main`, registrada no `AGENTS.md` e na constituição em `specs/constitution.md`
+- **Estado:** Proposto — reforço em código no [PR #37](https://github.com/caiolucass/JobPulse/pull/37), aguardando revisão (22/12/2026). A regra base já vale na `main`, registrada no `AGENTS.md` e na constituição em `specs/constitution.md`
 - **Relacionado:** skills em `.claude/skills`, [SECURITY.md](../../SECURITY.md)
 
 ## Contexto

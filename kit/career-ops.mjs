@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
+import { findUnsupportedClaims } from '../frontend/src/domain/matching.js';
 import { checkResumeAts } from '../frontend/src/domain/pdf/atsCheck.js';
 import { renderResumeLatex } from '../frontend/src/domain/pdf/resumeLatex.js';
 import { renderResumePdf } from '../frontend/src/domain/pdf/resumePdf.js';
@@ -250,7 +251,9 @@ export async function saveResume(cfg, { empresa, cargo, markdown, formato = 'pdf
     ...(aviso ? { aviso } : {}),
     ats,
   };
-  if (!existsSync(join(cfg.dados, 'cv.md'))) return { ...entrega, fatos: 'nao_verificado', detalhe: 'Falta o cv.md para comparar.' };
+  if (!existsSync(join(cfg.dados, 'cv.md'))) return { ...entrega, conferir: [], fatos: 'nao_verificado', detalhe: 'Falta o cv.md para comparar.' };
+  // Números e tecnologias sem prova no cv.md, para a pessoa conferir antes de usar.
+  entrega.conferir = findUnsupportedClaims(markdown, readResume(cfg)).slice(0, 20);
   const r = await executar(cfg, ['verify-cv-facts.mjs', caminho]);
   return { ...entrega, fatos: r.codigo === 0 ? 'ok' : 'reprovado', detalhe: (r.codigo === 0 ? '' : (r.err + r.out).trim().slice(0, 2000)) };
 }

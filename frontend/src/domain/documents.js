@@ -50,6 +50,7 @@ export const normalizeResume = (c) =>
         vagaId: text(c.vagaId, 200),
         markdown: text(c.markdown, 60_000),
         conferir: list(c.conferir, 20, (x) => text(x, 80)),
+        alertas: list(c.alertas, 8, (x) => text(x, 500)),
         criado: timestamp(c.criado) || nowIso(),
       }
     : null;
@@ -62,6 +63,7 @@ export const normalizeApplication = (k) =>
           resposta: text(r?.resposta, 4000),
         })),
         confirmar: list(k.confirmar, 10, (x) => text(x, 300)),
+        alertas: list(k.alertas, 8, (x) => text(x, 500)),
         criado: timestamp(k.criado) || nowIso(),
       }
     : null;

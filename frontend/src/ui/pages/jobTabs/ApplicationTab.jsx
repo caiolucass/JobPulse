@@ -26,7 +26,7 @@ const EditableText = ({ id, label, value, rows, onSave }) => (
 );
 
 function Application({ job, application }) {
-  const { carta, respostas, confirmar } = application;
+  const { carta, respostas, confirmar, alertas = [] } = application;
   const save = guarded((change) => editApplication(job, change));
   const saveAnswer = (index, resposta) =>
     save({ respostas: respostas.map((answer, i) => (i === index ? { ...answer, resposta } : answer)) });
@@ -54,6 +54,7 @@ function Application({ job, application }) {
         />
       ))}
       <p className="s">Suas mudanças são salvas quando você sai de cada campo.</p>
+      <TextList title="Atenção" items={alertas} />
       <TextList title="Só você pode responder" items={confirmar} />
       <div className="linha">
         <button onClick={copyAll}>Copiar tudo</button>

@@ -1,5 +1,14 @@
 // O que o app faz por uma vaga, com ou sem IA: analisar, escrever o currículo e preparar a candidatura.
 import { normalizeAnalysis, normalizeApplication } from '../domain/documents.js';
+import {
+  findExternalInstructions,
+  guardAnalysis,
+  guardApplication,
+  isValidAnalysisAnswer,
+  isValidApplicationAnswer,
+  jobExternalText,
+  resumeAlerts,
+} from '../domain/guardrails.js';
 import { findUnsupportedClaims } from '../domain/matching.js';
 import { analyzeOffline, prepareOffline, tailorResume } from '../domain/offline/offlineWriter.js';
 import { checkResumeAts } from '../domain/pdf/atsCheck.js';
@@ -50,18 +59,22 @@ const accept = (answer, isValid) => {
   if (!isValid) throw { code: 'invalid_json' };
   return answer;
 };
+const MAX_RESUME = 60_000;
 const createAiWriter = (ai) => ({
   async analyze(job, profile) {
     const answer = await ai.json(analysisPrompt(job, profile));
-    return accept(answer, normalizeAnalysis(answer));
+    // Formato estrito primeiro; depois os fatos, com lacuna registrada como lacuna.
+    accept(answer, isValidAnalysisAnswer(answer));
+    return guardAnalysis(normalizeAnalysis(answer), profile, job);
   },
   async writeResume(job, profile, options) {
     const answer = await ai.text(resumePrompt(job, profile), options);
-    return accept(answer, !answer.truncated && answer.text?.trim());
+    return accept(answer, !answer.truncated && answer.text?.trim() && answer.text.length <= MAX_RESUME);
   },
   async prepare(job, profile) {
     const answer = await ai.json(applicationPrompt(job, profile));
-    return accept(answer, normalizeApplication(answer)?.carta);
+    accept(answer, isValidApplicationAnswer(answer));
+    return guardApplication(normalizeApplication(answer), profile, job);
   },
 });
 
@@ -107,8 +120,13 @@ async function run(job, task, action) {
 export const analyzeJob = (job) =>
   run(job, 'analysis', async () => {
     const answer = await write('analyze', job);
-    const analise = normalizeAnalysis({ ...answer, em: nowIso() });
-    if (!analise) throw { code: 'invalid_json' };
+    const normalized = normalizeAnalysis({ ...answer, em: nowIso() });
+    if (!normalized) throw { code: 'invalid_json' };
+    // Ordem escondida na vaga vira alerta também no caminho sem IA.
+    const analise = {
+      ...normalized,
+      alertas: [...new Set([...findExternalInstructions(jobExternalText(job)), ...normalized.alertas])].slice(0, 8),
+    };
     celebrate(analise.nota >= GOOD_SCORE ? 'match' : 'noMatch');
     await updateJob(job, { analise, ...(job.status === 'nova' ? { status: 'analisada' } : {}) });
     const hasAlert = getState().alerts.some((alert) => alert.tipo === 'match' && alert.vagaId === job.id);
@@ -128,6 +146,7 @@ async function storeResume(job, text) {
     vagaId: job.id,
     markdown,
     conferir,
+    alertas: resumeAlerts(job, markdown),
     criado: nowIso(),
   });
   celebrate('resume');
@@ -152,7 +171,7 @@ export const copyResumeRequest = (job) => copyText(resumePrompt(job, getState().
 const MIN_ANSWER = 200;
 /** Devolve false quando o texto colado não parece um currículo. */
 export async function acceptResumeAnswer(job, text) {
-  if (text.trim().length < MIN_ANSWER) return false;
+  if (text.trim().length < MIN_ANSWER || text.length > MAX_RESUME) return false;
   await run(job, 'resume', () => storeResume(job, text));
   return true;
 }
@@ -168,8 +187,12 @@ export const stopWriting = (job) => abortControllers.get(job.id)?.abort();
 export const prepareApplication = (job) =>
   run(job, 'application', async () => {
     const answer = await write('prepare', job);
-    const application = normalizeApplication({ ...answer, criado: nowIso() });
-    if (!application.carta) throw { code: 'invalid_json' };
+    const normalized = normalizeApplication({ ...answer, criado: nowIso() });
+    if (!normalized.carta) throw { code: 'invalid_json' };
+    const application = {
+      ...normalized,
+      alertas: [...new Set([...findExternalInstructions(jobExternalText(job)), ...normalized.alertas])].slice(0, 8),
+    };
     await documentAt('candidaturas/' + job.id).set(application);
   });
 

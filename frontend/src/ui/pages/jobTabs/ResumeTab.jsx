@@ -37,6 +37,7 @@ const Claims = ({ claims }) =>
 const Resume = ({ job, resume, version }) => (
   <>
     <Claims claims={resume.conferir} />
+    {resume.alertas?.length > 0 && <Notice>{resume.alertas.join(' ')}</Notice>}
     <div className="linha">
       <button id="bPdf" className="p" onClick={() => downloadResume(job)}>
         Baixar PDF

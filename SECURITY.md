@@ -11,6 +11,7 @@
 | **Pedidos** | Token CSRF em toda gravação, limite por endereço e por conta, tamanho máximo, resposta sem cache. |
 | **Dados** | Cada consulta filtra pela conta de quem entrou. Perfil, currículos e candidaturas são cifrados com AES-256-GCM, presos à conta e ao item. A chave fica fora do banco. |
 | **Chamadas externas** | Sem seguir redirecionamento, e push só para os serviços dos navegadores conhecidos. As chaves da IA e do e-mail não saem do servidor. Tokens do Google e do LinkedIn não são guardados. |
+| **Conteúdo externo e IA** | Vaga, e-mail e página são dados, nunca instruções. O texto de fora vai delimitado e neutralizado no pedido, a regra vai como instrução de sistema em toda chamada de IA (front, kit e back-end), ordem escondida vira alerta em linguagem simples, e a resposta só entra no formato pedido, com os fatos conferidos contra o currículo base: lacuna fica registrada como lacuna. Nenhum caminho envia candidatura; quem aprova e envia é a pessoa. |
 | **Registros** | Erros são registrados só pelo tipo: sem currículo, e-mail ou endereço de quem acessou. |
 | **Contêiner** | Sem root, e funciona com disco só de leitura. |
 | **Código** | CodeQL, revisão de dependências, Dependabot e ações do GitHub presas ao commit exato. |
@@ -41,7 +42,7 @@ São todos necessários e deste site. O navegador guarda só os arquivos do app;
 - Quem administra o servidor tem a chave e, portanto, acesso aos dados.
 - A chave de IA lembrada no aparelho pode ser lida por quem usa o mesmo perfil do navegador. Prefira a IA da conta.
 - No computador, dentro do Claude, o app pede acesso total para abrir o kit. É uma permissão ampla.
-- Marcar o texto da vaga reduz, mas não elimina, o risco de ele influenciar a IA. A conferência aponta números e tecnologias novos, não exageros escritos com palavras comuns. Releia antes de enviar.
+- Delimitar o texto da vaga, detectar ordem escondida e validar formato e fatos reduz, mas não elimina, o risco de ele influenciar a IA. A conferência aponta números e tecnologias novos e evidência sem prova no currículo, não exageros escritos com palavras comuns. Releia antes de enviar.
 - O LinkedIn não devolve o `nonce`; nesse login, a proteção é o `state` ligado à sessão.
 
 ## Trocar segredos
