@@ -4,16 +4,10 @@ import {
   pushProfileToCareerOps,
   sendProfileToCareerOps,
 } from '../../application/careerOps.js';
-import {
-  editProfile,
-  getProfileField,
-  importResumeFile,
-  organizeResume,
-  saveProfile,
-} from '../../application/profile.js';
+import { editProfile, getProfileField, importResumeFile, saveProfile } from '../../application/profile.js';
 import { t } from '../../application/i18n.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
-import { formatResume } from '../../domain/offline/resumeFormat.js';
+import { normalizeResumeFormatting } from '../../domain/offline/resumeFormat.js';
 import { FilePicker } from '../components/FilePicker.jsx';
 import { Markdown } from '../components/Markdown.jsx';
 import { Field, Message, hintId } from '../components/basics.jsx';
@@ -61,7 +55,9 @@ const ResumeEditor = () => (
   <Field
     id="cv"
     label={t('Currículo completo')}
-    hint={t('Título com #, parte com ##, emprego com ### e item com -. Quanto mais resultados com número, melhor.')}
+    hint={t(
+      'Pode colar texto puro ou usar # no título, ## na parte, ### no emprego e - no item. Ao salvar, o app organiza a formatação sem mudar suas palavras.',
+    )}
   >
     <textarea rows="22" aria-describedby={hintId('cv')} {...bind('cv')} />
   </Field>
@@ -82,11 +78,10 @@ function ResumeText() {
   const [chosen, setChosen] = useState(null);
   const text = getProfileField('cv');
   const isViewing = !!text.trim() && (chosen ?? (profile?.cv ? 'view' : 'edit')) === 'view';
-  const formatted = useMemo(() => (isViewing ? formatResume(text) : ''), [isViewing, text]);
-  const toggle = () => {
-    if (isViewing) organizeResume();
-    setChosen(isViewing ? 'edit' : 'view');
-  };
+  // A prévia é exatamente o que salvar vai gravar.
+  const formatted = useMemo(() => (isViewing ? normalizeResumeFormatting(text) : ''), [isViewing, text]);
+  // Editar mostra o texto gravado como está: quem formata é o salvar.
+  const toggle = () => setChosen(isViewing ? 'edit' : 'view');
   return (
     <div className="pilha">
       {isViewing ? <ResumeView text={formatted} /> : <ResumeEditor />}

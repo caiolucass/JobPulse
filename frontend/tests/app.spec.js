@@ -484,8 +484,21 @@ test('currículo tirado de PDF aparece organizado e continua editável', async (
   await expect(resume.getByRole('heading', { name: 'Banco Azul | Dev pleno' })).toBeVisible();
   await expect(resume.getByRole('listitem')).toHaveText('Migrei filas para Kafka.');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/cv.png` });
+  // Salvar grava a versão formatada: ao recarregar e editar, o campo mostra
+  // exatamente ela, sem reescrever nem duplicar.
+  await page.getByRole('button', { name: 'Salvar currículo' }).click();
+  await expect(page.locator('#msgPerfil')).toHaveText('Salvo.');
+  await page.reload();
+  await goTo(page, 'curriculo');
   await page.getByRole('button', { name: 'Editar texto' }).click();
   await expect(page.locator('#cv')).toHaveValue(/## Resumo\n\nTrabalho com pagamentos em Java\./);
+  await expect(page.locator('#cv')).toHaveValue(/- Migrei filas para Kafka\./);
+  const savedOnce = await page.locator('#cv').inputValue();
+  await page.getByRole('button', { name: 'Salvar currículo' }).click();
+  await expect(page.locator('#msgPerfil')).toHaveText('Salvo.');
+  await page.getByRole('button', { name: 'Ver formatado' }).click();
+  await page.getByRole('button', { name: 'Editar texto' }).click();
+  await expect(page.locator('#cv')).toHaveValue(savedOnce);
 });
 
 test('vagas: logotipo da empresa e link para o site de origem', async ({ page }) => {
