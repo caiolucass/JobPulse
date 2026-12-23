@@ -40,6 +40,11 @@ class JdbcUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByEmail(String email) {
+        return jdbc.sql(SELECT + "where email = :email").param("email", email).query(JdbcUserRepository::toUser).optional();
+    }
+
+    @Override
     public Optional<User> findByUnsubscribeToken(UUID token) {
         return jdbc.sql(SELECT + "where unsubscribe_token = :token").param("token", token).query(JdbcUserRepository::toUser).optional();
     }

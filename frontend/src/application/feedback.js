@@ -1,5 +1,6 @@
 // Como o app conversa com a pessoa: mensagem no lugar, aviso rápido, confirmação e botão ocupado.
 import { describeError } from './errors.js';
+import { t } from './i18n.js';
 import { getState, setEntry, setState } from './store.js';
 
 export const showMessage = (place, text) => setEntry('messages', place, { text, isError: false });
@@ -42,4 +43,4 @@ export async function whileBusy(name, action) {
   }
 }
 
-export const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+export const plural = (count, one, many) => `${count} ${t(count === 1 ? one : many)}`;

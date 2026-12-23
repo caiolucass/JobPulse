@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { changePreference } from '../../../application/appearance.js';
+import { isEnglish, t } from '../../../application/i18n.js';
 import { install, isAppInstalled, refreshInstallation } from '../../../application/installation.js';
 import {
   changeDigest,
@@ -49,17 +50,19 @@ function InstallForAlerts({ push }) {
   if (!['needs-install', 'unsupported'].includes(push) || (!steps && !canInstall)) return null;
   return (
     <div>
-      <h3>Instalar para receber o aviso</h3>
+      <h3>{t('Instalar para receber o aviso')}</h3>
       {canInstall ? (
         <div className="linha">
           <button className="p" onClick={install}>
-            Instalar o JobPulse
+            {t('Instalar o JobPulse')}
           </button>
         </div>
       ) : (
         <InstallSteps steps={steps} edgeUrl={edgeUrl} />
       )}
-      <p className="s">Depois de instalar, abra o JobPulse pelo ícone novo e volte aqui para ligar a notificação.</p>
+      <p className="s">
+        {t('Depois de instalar, abra o JobPulse pelo ícone novo e volte aqui para ligar a notificação.')}
+      </p>
     </div>
   );
 }
@@ -75,13 +78,16 @@ function Diagnosis({ push, emailOn, emailAvailable, preferences }) {
   });
   return (
     <div id="diagnosticoAvisos">
-      <h3>Por que um aviso pode não chegar?</h3>
+      <h3>{t('Por que um aviso pode não chegar?')}</h3>
       <ul>
-        {findings.map(({ id, pt }) => (
-          <li key={id}>
-            <strong>{pt.title}</strong> {pt.next}
-          </li>
-        ))}
+        {findings.map(({ id, pt, en }) => {
+          const text = isEnglish() ? en : pt;
+          return (
+            <li key={id}>
+              <strong>{text.title}</strong> {text.next}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -100,37 +106,40 @@ export function NotificationsPanel() {
   const hasEmail = !!account.features?.email;
   const emailOn = hasEmail && !!account.digestActive;
   return (
-    <Panel id="notificacoes" title="Avisos de vagas compatíveis">
+    <Panel id="notificacoes" title={t('Avisos de vagas compatíveis')}>
       <p>
-        O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã na Gupy e no Jobicy, mesmo
-        com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado na central de Avisos, no sino.
+        {t(
+          'O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã na Gupy e no Jobicy, mesmo com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado na central de Avisos, no sino.',
+        )}
       </p>
       <Checkbox
         id="pushAvisos"
-        label="Notificação neste aparelho"
+        label={t('Notificação neste aparelho')}
         checked={push === 'on'}
         disabled={!!busy.push || !['on', 'off'].includes(push)}
-        hint={PUSH_HINTS[push] || 'Chega mesmo com o app fechado, neste aparelho.'}
+        hint={t(PUSH_HINTS[push] || 'Chega mesmo com o app fechado, neste aparelho.')}
         onChange={changePush}
       />
       <InstallForAlerts push={push} />
       <Checkbox
         id="emailAvisos"
-        label="E-mail nos dias úteis"
+        label={t('E-mail nos dias úteis')}
         checked={emailOn}
         disabled={!hasEmail}
-        hint={
+        hint={t(
           hasEmail
             ? 'O mesmo resumo, por e-mail. Se não achar, veja o spam.'
-            : 'O envio de e-mail não está disponível agora.'
-        }
+            : 'O envio de e-mail não está disponível agora.',
+        )}
         onChange={changeDigest}
       />
       <Checkbox
         id="somAvisos"
-        label="Som ao chegar aviso"
+        label={t('Som ao chegar aviso')}
         checked={preferences.sound !== 'off'}
-        hint="Com o app aberto, o som é nosso. Com ele fechado, pedimos som ao aparelho; desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam."
+        hint={t(
+          'Com o app aberto, o som é nosso. Com ele fechado, pedimos som ao aparelho; desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam.',
+        )}
         onChange={(active) => {
           changePreference('sound', active ? '' : 'off');
           syncNotificationPreferences();
@@ -139,9 +148,11 @@ export function NotificationsPanel() {
       />
       <Checkbox
         id="vibracaoAvisos"
-        label="Vibrar ao chegar aviso"
+        label={t('Vibrar ao chegar aviso')}
         checked={preferences.vibration !== 'off'}
-        hint="Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos, como o iPhone, ignoram o pedido do site: confira a vibração nos ajustes dele."
+        hint={t(
+          'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos, como o iPhone, ignoram o pedido do site: confira a vibração nos ajustes dele.',
+        )}
         onChange={(active) => {
           changePreference('vibration', active ? '' : 'off');
           syncNotificationPreferences();
@@ -151,7 +162,7 @@ export function NotificationsPanel() {
       {(push === 'on' || emailOn) && (
         <div className="linha">
           <button id="bTestarAviso" disabled={!!busy['test-notification']} onClick={sendTest}>
-            Enviar um teste
+            {t('Enviar um teste')}
           </button>
         </div>
       )}

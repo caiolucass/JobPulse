@@ -1,6 +1,7 @@
 // Avisos lidos e notificações do sistema, estas só no app instalado pelo Claude.
 import { deviceStorage } from '../infrastructure/browserStorage.js';
 import { plural } from './feedback.js';
+import { t } from './i18n.js';
 import { documentAt, runtime } from './runtime.js';
 import { announceNewNotification } from './notifications.js';
 import { getState } from './store.js';
@@ -17,7 +18,7 @@ export async function markAllAsRead() {
 function describeAlerts(alerts) {
   if (alerts.length === 1) {
     const [{ tipo, texto }] = alerts;
-    return `${tipo === 'cv' ? 'Novo currículo' : 'Possível match'}: ${texto}`.slice(0, 300);
+    return `${t(tipo === 'cv' ? 'Novo currículo' : 'Possível match')}: ${texto}`.slice(0, 300);
   }
   const resumes = alerts.filter((alert) => alert.tipo === 'cv').length;
   const matches = alerts.length - resumes;
@@ -26,7 +27,7 @@ function describeAlerts(alerts) {
     resumes && plural(resumes, 'currículo novo', 'currículos novos'),
   ]
     .filter(Boolean)
-    .join(' e ');
+    .join(t(' e '));
 }
 
 let seenAlertIds = null;

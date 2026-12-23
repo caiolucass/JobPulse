@@ -1,3 +1,4 @@
+import { t } from '../../application/i18n.js';
 import { openJobForm } from '../../application/jobs.js';
 import { getSetupSteps } from '../../application/onboarding.js';
 import { useStore } from '../../application/store.js';
@@ -29,8 +30,8 @@ const StepAction = ({ href, action, title, isNext }) => {
   const className = isNext ? 'btn p' : 'btn';
   const content = (
     <>
-      {action}
-      <ScreenReaderText>: {title}</ScreenReaderText>
+      {t(action)}
+      <ScreenReaderText>: {t(title)}</ScreenReaderText>
     </>
   );
   return href ? (
@@ -55,10 +56,8 @@ export function SetupGuide() {
   return (
     <section className="guia" aria-labelledby="h-guia">
       <div>
-        <h2 id="h-guia">Primeiros passos</h2>
-        <p className="s">
-          {done} de {required.length} prontos
-        </p>
+        <h2 id="h-guia">{t('Primeiros passos')}</h2>
+        <p className="s">{t('{done} de {required} prontos', { done, required: required.length })}</p>
         <Progress fraction={done / required.length} />
       </div>
       <ol>
@@ -66,8 +65,8 @@ export function SetupGuide() {
           <li key={id} className={isDone ? 'feito' : ''}>
             <span className="marcador">{isDone && <Icon name="check" />}</span>
             <div>
-              <strong>{STEPS[id].title}</strong>
-              {isDone ? <ScreenReaderText> (pronto)</ScreenReaderText> : <p className="s">{STEPS[id].why}</p>}
+              <strong>{t(STEPS[id].title)}</strong>
+              {isDone ? <ScreenReaderText>{t(' (pronto)')}</ScreenReaderText> : <p className="s">{t(STEPS[id].why)}</p>}
             </div>
             {!isDone && <StepAction {...STEPS[id]} isNext={id === next} />}
           </li>

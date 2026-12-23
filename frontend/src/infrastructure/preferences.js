@@ -11,6 +11,7 @@ const FIELDS = {
   noticeSeen: ['', '1'],
   sound: ['', 'off'], // som de aviso; vazio = ligado
   vibration: ['', 'off'], // vibração de aviso; vazio = ligada
+  language: ['', 'en'], // idioma da interface; vazio = PT-BR
 };
 
 const isInClaude = () => !!window.claude?.use;

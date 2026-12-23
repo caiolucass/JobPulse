@@ -4,7 +4,8 @@ import { fetchMe, requestApi } from '../infrastructure/apiClient.js';
 import { deviceStorage } from '../infrastructure/browserStorage.js';
 import { openLocalDatabase } from '../infrastructure/localDatabase.js';
 import { describeError } from './errors.js';
-import { confirm, plural, showError, showMessage, toast, whileBusy } from './feedback.js';
+import { confirm, showError, showMessage, toast, whileBusy } from './feedback.js';
+import { t } from './i18n.js';
 import { hasJustSignedIn, signOutRoute } from './navigation.js';
 import { turnPushOff } from './notifications.js';
 import { documentAt, runtime } from './runtime.js';
@@ -34,10 +35,10 @@ function reload(route = '#ajustes') {
 
 /* ---------- abertura ---------- */
 function handleSyncStatus(status) {
-  if (status === 'syncing') return showMessage(PLACE, 'Sincronizando…');
-  if (status === 'synced') return showMessage(PLACE, 'Tudo sincronizado.');
+  if (status === 'syncing') return showMessage(PLACE, t('Sincronizando…'));
+  if (status === 'synced') return showMessage(PLACE, t('Tudo sincronizado.'));
   if (status === 'sign_in_required') lock();
-  showError(PLACE, describeError({ code: status }, SERVER_DOWN));
+  showError(PLACE, describeError({ code: status }, t(SERVER_DOWN)));
 }
 function lock() {
   updateAccount({ expired: true });
@@ -78,7 +79,7 @@ export async function openDatabase() {
     confirmSession(database, remembered);
     return database;
   }
-  setState({ loadingText: hasJustSignedIn() ? 'Entrando…' : 'Verificando se você já entrou…' });
+  setState({ loadingText: hasJustSignedIn() ? t('Entrando…') : t('Verificando se você já entrou…') });
   const me = await fetchMe();
   if (!me) return openLocalDatabase();
   if (!me.user) {
@@ -100,7 +101,7 @@ export async function loadAllowedEmails() {
   try {
     setState({ allowedEmails: await requestApi('account/allowed-emails') });
   } catch (error) {
-    showError('access', describeError(error, SERVER_DOWN));
+    showError('access', describeError(error, t(SERVER_DOWN)));
   }
 }
 
@@ -108,10 +109,10 @@ export async function addAllowedEmail(email) {
   try {
     const entry = await requestApi('account/allowed-emails', { method: 'POST', body: { email } });
     setState((state) => ({ allowedEmails: [...(state.allowedEmails || []), entry] }));
-    toast('E-mail liberado. A pessoa já pode entrar.');
+    toast(t('E-mail liberado. A pessoa já pode entrar.'));
     return true;
   } catch (error) {
-    showError('access', describeError(error, SERVER_DOWN));
+    showError('access', describeError(error, t(SERVER_DOWN)));
     return false;
   }
 }
@@ -119,13 +120,58 @@ export async function addAllowedEmail(email) {
 export async function removeAllowedEmail(email) {
   const warning =
     'A pessoa perde o acesso na hora, inclusive se estiver com o app aberto. As vagas e os textos dela continuam guardados.';
-  if (!(await confirm('Remover este e-mail?', warning, 'Remover'))) return;
+  if (!(await confirm(t('Remover este e-mail?'), t(warning), t('Remover')))) return;
   try {
     await requestApi('account/allowed-emails/' + encodeURIComponent(email), { method: 'DELETE' });
     setState((state) => ({ allowedEmails: (state.allowedEmails || []).filter((entry) => entry.email !== email) }));
-    toast('E-mail removido da lista.');
+    toast(t('E-mail removido da lista.'));
   } catch (error) {
-    showError('access', describeError(error, SERVER_DOWN));
+    showError('access', describeError(error, t(SERVER_DOWN)));
+  }
+}
+
+/* ---------- pedir acesso (sem login) e decidir pedidos (só o dono) ---------- */
+/** A resposta é sempre a mesma: não diz se o e-mail já entra ou já pediu. */
+export async function requestAccess({ name, email, reason, website }) {
+  await requestApi('access-requests', { method: 'POST', body: { name, email, reason, website } });
+}
+
+export async function loadAccessRequests() {
+  try {
+    setState({ accessRequests: await requestApi('account/access-requests') });
+  } catch (error) {
+    showError('access', describeError(error, t(SERVER_DOWN)));
+  }
+}
+
+export async function approveAccessRequest(request) {
+  try {
+    const entry = await requestApi(`account/access-requests/${request.id}/approve`, { method: 'POST', body: {} });
+    setState((state) => ({
+      accessRequests: (state.accessRequests || []).filter((item) => item.id !== request.id),
+      allowedEmails: (state.allowedEmails || []).some((item) => item.email === entry.email)
+        ? state.allowedEmails
+        : [...(state.allowedEmails || []), entry],
+    }));
+    toast(t('Pedido aprovado. A pessoa já pode entrar.'));
+  } catch (error) {
+    showError('access', describeError(error, t(SERVER_DOWN)));
+    loadAccessRequests();
+  }
+}
+
+export async function rejectAccessRequest(request) {
+  const warning = 'A pessoa não entra e não recebe aviso da recusa.';
+  if (!(await confirm(t('Recusar este pedido?'), t(warning), t('Recusar')))) return;
+  try {
+    await requestApi(`account/access-requests/${request.id}/reject`, { method: 'POST', body: {} });
+    setState((state) => ({
+      accessRequests: (state.accessRequests || []).filter((item) => item.id !== request.id),
+    }));
+    toast(t('Pedido recusado.'));
+  } catch (error) {
+    showError('access', describeError(error, t(SERVER_DOWN)));
+    loadAccessRequests();
   }
 }
 
@@ -153,9 +199,11 @@ export async function importDeviceData() {
   const missing = Object.entries(documents).filter(([path]) => !existing.has(path));
   for (const [path, data] of missing) await documentAt(path).set(data);
   toast(
-    missing.length
-      ? plural(missing.length, 'item trazido para a conta', 'itens trazidos para a conta') + '.'
-      : 'A conta já tem tudo o que está neste aparelho.',
+    !missing.length
+      ? t('A conta já tem tudo o que está neste aparelho.')
+      : missing.length === 1
+        ? t('1 item trazido para a conta.')
+        : t('{count} itens trazidos para a conta.', { count: missing.length }),
   );
 }
 
@@ -171,7 +219,7 @@ async function leave(reason, request) {
   try {
     await request();
   } catch (error) {
-    return showError(PLACE, describeError(error, SERVER_DOWN));
+    return showError(PLACE, describeError(error, t(SERVER_DOWN)));
   }
   await forgetDevice(reason);
 }
@@ -179,9 +227,11 @@ async function leave(reason, request) {
 async function acceptsLosingPending() {
   const pending = runtime.database.pendingCount();
   if (!pending) return true;
-  const changes = plural(pending, 'mudança ainda não foi enviada', 'mudanças ainda não foram enviadas');
-  const lost = pending === 1 ? 'será perdida' : 'serão perdidas';
-  return confirm('Sair sem sincronizar?', `${changes} para a conta e ${lost}.`, 'Sair mesmo assim');
+  const warning =
+    pending === 1
+      ? t('1 mudança ainda não foi enviada para a conta e será perdida.')
+      : t('{count} mudanças ainda não foram enviadas para a conta e serão perdidas.', { count: pending });
+  return confirm(t('Sair sem sincronizar?'), warning, t('Sair mesmo assim'));
 }
 
 export const signOut = () =>
@@ -200,7 +250,7 @@ export const goToLogin = () =>
 export async function signOutEverywhere() {
   const warning =
     'Todas as sessões abertas acabam agora, inclusive esta. Use se perdeu um aparelho ou não reconhece um acesso.';
-  if (!(await confirm('Sair de todos os aparelhos?', warning, 'Sair de todos'))) return;
+  if (!(await confirm(t('Sair de todos os aparelhos?'), t(warning), t('Sair de todos')))) return;
   await runtime.database.sync();
   if (await acceptsLosingPending()) await leave('todos', () => post('account/sign-out-everywhere'));
 }
@@ -208,6 +258,6 @@ export async function signOutEverywhere() {
 export async function deleteAccount() {
   const warning =
     'Vagas, currículos, textos e avisos serão apagados do servidor e deste aparelho. Não dá para desfazer. Se quiser guardar, cancele e baixe uma cópia antes.';
-  if (!(await confirm('Apagar sua conta?', warning, 'Apagar tudo'))) return;
+  if (!(await confirm(t('Apagar sua conta?'), t(warning), t('Apagar tudo')))) return;
   await leave('apagada', () => requestApi('account', { method: 'DELETE' }));
 }

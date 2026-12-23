@@ -1,0 +1,277 @@
+// English for the resume, alerts, settings and first-steps screens, keyed by the PT-BR source text.
+export const EN_ALERTS_RESUME_SETTINGS = {
+  // Resume
+  'Cargos que você busca': 'Job titles you are looking for',
+  'Separe por vírgula': 'Separate with commas',
+  'Desenvolvedor Java Sênior, Backend Sênior': 'Senior Java Developer, Senior Backend',
+  'Suas tecnologias principais': 'Your main technologies',
+  Cidade: 'City',
+  'Vagas remotas entram sempre': 'Remote jobs are always included',
+  Preferências: 'Preferences',
+  'Modelo de trabalho, idioma, setor': 'Work model, language, industry',
+  'Avisar a partir de quantas tecnologias em comum': 'Alert me from how many shared technologies',
+  'Currículo completo': 'Full resume',
+  'Título com #, parte com ##, emprego com ### e item com -. Quanto mais resultados com número, melhor.':
+    'Title with #, section with ##, job with ### and item with -. The more results with numbers, the better.',
+  'Editar texto': 'Edit text',
+  'Ver formatado': 'See formatted',
+  'Seu currículo base': 'Your base resume',
+  'Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como experiência.':
+    'Every resume made here comes only from this text. Anything not in it shows up as a gap, never as experience.',
+  'Enviar arquivo': 'Upload a file',
+  'PDF, .md ou .txt. No LinkedIn, abra seu perfil, toque em Mais e em Salvar como PDF.':
+    'PDF, .md or .txt. On LinkedIn, open your profile, tap More and then Save as PDF.',
+  'Escolher arquivo': 'Choose file',
+  'Salvar currículo': 'Save resume',
+  'Trazer do career-ops': 'Bring from career-ops',
+
+  // Alerts
+  'Novo currículo': 'New resume',
+  'Possível match': 'Possible match',
+  ', não lido': ', unread',
+  'Ver vaga': 'See job',
+  'Marcar como lido': 'Mark as read',
+  'Nenhum aviso ainda': 'No alerts yet',
+  'Eles aparecem quando chega uma vaga que combina ou quando um currículo fica pronto.':
+    'They show up when a matching job arrives or when a resume is ready.',
+  Avisos: 'Alerts',
+  'Marcar todos como lidos': 'Mark all as read',
+
+  // First steps
+  'Primeiros passos': 'First steps',
+  '{done} de {required} prontos': '{done} of {required} done',
+  ' (pronto)': ' (done)',
+  'Inclua seu currículo': 'Add your resume',
+  'É com ele que cada vaga é comparada.': 'Each job is compared with it.',
+  Incluir: 'Add',
+  'Adicione a primeira vaga': 'Add your first job',
+  'Pela busca, por um link ou por um alerta do LinkedIn.': 'From search, from a link or from a LinkedIn alert.',
+  Adicionar: 'Add',
+  'Só se quiser textos mais elaborados. Sem chave, o career-ops já faz tudo, de graça.':
+    'Only if you want more polished texts. Without a key, career-ops already does everything, for free.',
+  'Ver opções': 'See options',
+
+  // Settings: sections and language
+  Ajustes: 'Settings',
+  'Seções dos ajustes': 'Settings sections',
+  Conta: 'Account',
+  Idioma: 'Language',
+  'Escolha o idioma do app. A escolha fica salva neste aparelho. Seu currículo e suas vagas não mudam.':
+    'Choose the app language. Your choice is saved on this device. Your resume and your jobs do not change.',
+
+  // Settings: install
+  'Instalar e receber avisos': 'Install and get alerts',
+  Instalar: 'Install',
+  'Ligar notificações': 'Turn on notifications',
+
+  // Settings: your data
+  'Seus dados': 'Your data',
+  'Ficam na sua conta Claude e aparecem em todos os aparelhos. Quem você convidar para este app também vê o seu currículo.':
+    'They stay in your Claude account and show up on every device. Anyone you invite to this app also sees your resume.',
+  'Ficam na sua conta e em cada aparelho em que você entrou. Sair apaga a cópia deste aparelho.':
+    'They stay in your account and on each device where you signed in. Signing out deletes the copy on this device.',
+  'Ficam só neste aparelho. Para levar a outro, baixe uma cópia aqui e importe lá. Apagar os dados do navegador apaga tudo.':
+    'They stay only on this device. To take them to another one, download a copy here and import it there. Clearing the browser data deletes everything.',
+  'Baixar cópia': 'Download a copy',
+  'Copiar como texto': 'Copy as text',
+  'Importar arquivo': 'Import a file',
+  'Uma cópia baixada daqui ou um arquivo de vagas do career-ops. Nada do que já existe é apagado.':
+    'A copy downloaded from here or a career-ops jobs file. Nothing you already have is deleted.',
+  Importar: 'Import',
+
+  // Settings: who can sign in
+  'Quem pode entrar': 'Who can sign in',
+  'Libere um e-mail e a pessoa já consegue entrar com ele, sem esperar nada. Remover vale na hora.':
+    'Allow an email and the person can sign in with it right away, with no waiting. Removing takes effect at once.',
+  ' (você)': ' (you)',
+  'Remover {email}': 'Remove {email}',
+  Remover: 'Remove',
+  ' — não sai por aqui': ' — cannot be removed here',
+  'E-mail para liberar': 'Email to allow',
+  'pessoa@exemplo.com': 'person@example.com',
+  Liberar: 'Allow',
+  'Pedidos esperando': 'Requests waiting',
+  'Nenhum pedido esperando agora.': 'No requests waiting right now.',
+  'Quem já pode entrar': 'Who can already sign in',
+  'Aprovar pedido de {email}': 'Approve request from {email}',
+  'Recusar pedido de {email}': 'Decline request from {email}',
+  Aprovar: 'Approve',
+  Recusar: 'Decline',
+
+  // Settings: accessibility and themes
+  Acessibilidade: 'Accessibility',
+  Cores: 'Colors',
+  Automático: 'Automatic',
+  Claro: 'Light',
+  Escuro: 'Dark',
+  'Alto contraste': 'High contrast',
+  'Tamanho do texto': 'Text size',
+  Padrão: 'Default',
+  Grande: 'Large',
+  'Muito grande': 'Extra large',
+  Animações: 'Animations',
+  'Como no aparelho': 'Same as device',
+  'Menos movimento': 'Less motion',
+  'O app funciona só com o teclado: Tab avança, Shift + Tab volta, Enter ativa e Esc fecha janelas. Nas abas de uma vaga, use as setas. Se o seu aparelho pede menos movimento ou mais contraste, o app segue.':
+    'The app works with the keyboard alone: Tab moves forward, Shift + Tab goes back, Enter activates and Esc closes windows. On a job’s tabs, use the arrow keys. If your device asks for less motion or more contrast, the app follows.',
+  'Encontrou uma barreira? Conte no GitHub. A página é pública: não inclua dados pessoais.':
+    'Found a barrier? Tell us on GitHub. The page is public: do not include personal data.',
+  'Relatar barreira': 'Report a barrier',
+  ' em outra janela': ' in another window',
+
+  // Settings: account
+  'Sua conta': 'Your account',
+  'Últimos acessos': 'Recent sign-ins',
+  '{date}, {device}, com {provider}': '{date}, {device}, with {provider}',
+  'Você entrou como {name}{email}.': 'You signed in as {name}{email}.',
+  'Sincronizando…': 'Syncing…',
+  'Sincronizar agora': 'Sync now',
+  'Trazer o que está só neste aparelho': 'Bring what is only on this device',
+  'Saindo…': 'Signing out…',
+  Sair: 'Sign out',
+  'Trocar conta': 'Switch account',
+  'Sair de todos os aparelhos': 'Sign out on all devices',
+  'Encerrar a conta': 'Close the account',
+  'Apaga do servidor e deste aparelho suas vagas, currículos, textos e avisos.':
+    'Deletes your jobs, resumes, texts and alerts from the server and from this device.',
+  'Apagar conta': 'Delete account',
+
+  // Settings: assistant
+  'Meu assistente (opcional)': 'My assistant (optional)',
+  'Você não precisa de chave para usar o JobPulse: sem chave, quem trabalha é o career-ops, a fonte do projeto, com o seu currículo. Se quiser textos mais elaborados, conecte um assistente com chave. Em todos os caminhos, quem envia a candidatura é sempre você.':
+    'You do not need a key to use JobPulse: without a key, career-ops, the source of this project, does the work with your resume. If you want more polished texts, connect an assistant with a key. On every path, you are always the one who sends the application.',
+  'Como você quer ajuda com os textos?': 'How do you want help with the texts?',
+  'Usar o career-ops — sem chave': 'Use career-ops — no key',
+  'O padrão, e já resolve: o JobPulse usa o método do career-ops com o seu currículo — compara cada vaga requisito a requisito, mostra o que falta, reorganiza o currículo para a vaga e prepara os textos, sem inventar nada e sem você copiar e colar em outro lugar. No computador, com o kit ligado, ele usa também os arquivos e as conferências do seu career-ops.':
+    'The default, and it already gets the job done: JobPulse uses the career-ops method with your resume — it compares each job requirement by requirement, shows what is missing, reorganizes the resume for the job and prepares the texts, without inventing anything and without you copying and pasting elsewhere. On the computer, with the kit on, it also uses your career-ops files and checks.',
+  'Conectar outro assistente — avançado': 'Connect another assistant — advanced',
+  'Conectar com uma chave — avançado': 'Connect with a key — advanced',
+  'Para um assistente responder dentro do app, com textos mais elaborados. Só vale a pena se você já tem uma chave: o uso pode ser cobrado pelo serviço escolhido, à parte da assinatura que você já tem. Sem chave, o career-ops faz o mesmo trabalho, de graça.':
+    'So an assistant can answer inside the app, with more polished texts. It is only worth it if you already have a key: the service you choose may charge for use, on top of the subscription you already have. Without a key, career-ops does the same work, for free.',
+  'Nada para preencher aqui. Quando abrir uma vaga, os botões já trabalham pelo career-ops:':
+    'Nothing to fill in here. When you open a job, the buttons already work through career-ops:',
+  'Analisar vaga compara cada requisito com o seu currículo e mostra o que falta.':
+    'Analyze job compares each requirement with your resume and shows what is missing.',
+  'Gerar currículo reorganiza só fatos que já estão no seu currículo.':
+    'Generate resume reorganizes only facts that are already in your resume.',
+  'Preparar candidatura deixa os textos prontos e para antes do envio: quem envia é você.':
+    'Prepare application gets the texts ready and stops before sending: you are the one who sends.',
+  'Neste computador, com o kit ligado, a análise usa também a nota do seu career-ops e o currículo gerado é salvo e conferido lá.':
+    'On this computer, with the kit on, the analysis also uses your career-ops score and the generated resume is saved and checked there.',
+  'Aqui no site, o JobPulse não alcança os arquivos do seu computador: ele usa o método do career-ops com o currículo salvo na sua conta. Sincronizar as vagas e salvar o currículo no seu career-ops é a parte que só roda no computador, com o kit ligado.':
+    'Here on the website, JobPulse cannot reach the files on your computer: it uses the career-ops method with the resume saved in your account. Syncing the jobs and saving the resume in your career-ops is the part that only runs on the computer, with the kit on.',
+  'Qual assistente?': 'Which assistant?',
+  'Claude (já ligado)': 'Claude (already connected)',
+  'Outro assistente, pelo programa no computador': 'Another assistant, through the program on the computer',
+  'Assistente já ligado à sua conta': 'Assistant already connected to your account',
+  'Assistente no seu computador': 'Assistant on your computer',
+  'Qual versão usar': 'Which version to use',
+  'Já vem uma escolhida, e ela costuma bastar. Para trocar, veja as opções com a sua chave ou escreva o nome que o serviço mostra.':
+    'One comes already chosen, and it is usually enough. To change it, see the options with your key or type the name the service shows.',
+  'Escolha uma opção': 'Choose an option',
+  'Escrever outra…': 'Type another one…',
+  'Atualizar opções': 'Refresh options',
+  'Sua chave (se tiver)': 'Your key (if you have one)',
+  'Sua chave': 'Your key',
+  'Cole a chave que o serviço te deu. Ela fica só neste aparelho e só é usada para falar com esse serviço. Prefira uma chave com limite de gasto. Não tem chave? Volte para o career-ops, aqui em cima: funciona do mesmo jeito, de graça.':
+    'Paste the key the service gave you. It stays only on this device and is only used to talk to that service. Prefer a key with a spending limit. No key? Go back to career-ops, above: it works the same way, for free.',
+  'Lembrar a chave neste aparelho': 'Remember the key on this device',
+  'Endereço do serviço': 'Service address',
+  'Já vem preenchido. Só mude se o serviço tiver te passado outro endereço.':
+    'It comes already filled in. Only change it if the service gave you a different address.',
+  'Já está ligado à sua conta: você não precisa colar chave nenhuma. Se um dia não responder, o career-ops faz, sem chave, e te avisa.':
+    'It is already connected to your account: you do not need to paste any key. If one day it does not answer, career-ops does it, without a key, and lets you know.',
+  'Já está ligado aqui dentro: você não precisa colar chave nenhuma. Se um dia não responder, o career-ops faz, sem chave, e te avisa.':
+    'It is already connected in here: you do not need to paste any key. If one day it does not answer, career-ops does it, without a key, and lets you know.',
+  'Funciona pelo programa do JobPulse no seu computador. Se ele não estiver aberto, o career-ops faz, sem chave, e te avisa.':
+    'It works through the JobPulse program on your computer. If it is not open, career-ops does it, without a key, and lets you know.',
+  'Com o assistente conectado, o seu currículo e a vaga são enviados para ele quando você pede um texto. Se ele falhar, o career-ops faz, sem chave, e te avisa o motivo.':
+    'With the assistant connected, your resume and the job are sent to it when you ask for a text. If it fails, career-ops does it, without a key, and tells you why.',
+  'Salvar escolha': 'Save choice',
+  'Testar a conexão': 'Test the connection',
+
+  // Settings: career-ops
+  'Sem chave, quem trabalha é o career-ops, a fonte do projeto. Aqui no site, o JobPulse usa o método dele com o currículo salvo na sua conta: analisar a vaga, gerar o currículo e preparar a candidatura funcionam aqui mesmo, sem copiar e colar em outro lugar.':
+    'Without a key, career-ops, the source of this project, does the work. Here on the website, JobPulse uses its method with the resume saved in your account: analyzing the job, generating the resume and preparing the application all work right here, without copying and pasting elsewhere.',
+  'O que só roda no seu computador, com o kit ligado, é a parte que mexe nos arquivos do seu career-ops: sincronizar as vagas com ele, varrer os portais configurados lá e salvar o currículo gerado lá, com a conferência de fatos dele. O site não alcança esses arquivos.':
+    'The part that only runs on your computer, with the kit on, is the one that touches your career-ops files: syncing the jobs with it, scanning the portals set up there and saving the generated resume there, with its fact check. The website cannot reach those files.',
+  'career-ops no computador': 'career-ops on the computer',
+  Sincronizar: 'Sync',
+  'Varrer portais': 'Scan portals',
+  'Permissões do app': 'App permissions',
+  'Buscar na Gupy': 'Search on Gupy',
+  Cargo: 'Job title',
+  'java sênior': 'senior java',
+  Modelo: 'Work model',
+  Qualquer: 'Any',
+  Remoto: 'Remote',
+  Híbrido: 'Hybrid',
+  Presencial: 'On-site',
+  Buscar: 'Search',
+
+  // Settings: job alerts
+  'Avisos de vagas compatíveis': 'Matching job alerts',
+  'Nos dias úteis de manhã, o servidor busca na Gupy e no Jobicy pelos cargos do seu perfil e avisa do que combina, mesmo com o app fechado. Se nada combinar, não avisa.':
+    'On weekday mornings, the server searches Gupy and Jobicy for the job titles in your profile and alerts you about matches, even with the app closed. If nothing matches, it does not alert you.',
+  'Notificação neste aparelho': 'Notification on this device',
+  'As notificações estão bloqueadas. Libere nas permissões deste site, no navegador, e volte aqui.':
+    'Notifications are blocked. Allow them in this site’s permissions, in the browser, and come back here.',
+  'No iPhone ou iPad, adicione o app à Tela de Início e abra por lá para ligar as notificações.':
+    'On iPhone or iPad, add the app to the Home Screen and open it from there to turn on notifications.',
+  'Este navegador não recebe notificações.': 'This browser cannot receive notifications.',
+  'E-mail': 'Email',
+  'O envio de e-mail não está disponível agora.': 'Email sending is not available right now.',
+  'Som quando chega aviso com o app aberto': 'Sound when an alert arrives with the app open',
+  'Com o app fechado, quem decide o som é o aparelho: confira o volume e o modo silencioso dele.':
+    'With the app closed, the device decides the sound: check its volume and silent mode.',
+  'Enviar um teste': 'Send a test',
+
+  // Settings: cookies and cache
+  'Cookies e cache': 'Cookies and cache',
+  'Usamos só cookies necessários, todos deste site. Não há cookie de publicidade nem de medição, e nada é compartilhado com terceiros.':
+    'We use only necessary cookies, all from this site. There is no advertising or tracking cookie, and nothing is shared with third parties.',
+  Sessão: 'Session',
+  'Mantém você na conta. Nenhum código da página consegue ler.': 'Keeps you signed in. No page code can read it.',
+  '7 dias sem uso, 30 no máximo': '7 days without use, 30 at most',
+  'Proteção de envio': 'Send protection',
+  'Impede que outro site grave algo em seu nome.': 'Stops another site from saving something in your name.',
+  'até fechar o navegador': 'until you close the browser',
+  'Lembra tema, tamanho do texto, animações e se você já viu o aviso de cookies.':
+    'Remembers theme, text size, animations and whether you already saw the cookie notice.',
+  '1 ano': '1 year',
+  'Dura {duration}.': 'Lasts {duration}.',
+  'O cache guarda os arquivos do app neste aparelho, para abrir rápido e sem internet. Se algo parecer desatualizado, limpe. Suas vagas e seus currículos não são apagados.':
+    'The cache keeps the app files on this device, so it opens fast and without internet. If something looks out of date, clear it. Your jobs and resumes are not deleted.',
+  'Limpar cache do app': 'Clear app cache',
+
+  // merge com a main: perfil, career-ops e avisos
+  'Enviar para o career-ops': 'Send to career-ops',
+  'O que só roda no seu computador, com o kit ligado, é a parte que mexe nos arquivos do seu career-ops: sincronizar vagas e perfil com ele, varrer os portais configurados lá e salvar o currículo gerado lá, com a conferência de fatos dele. O site não alcança esses arquivos, então o perfil salvo na sua conta e o perfil do seu career-ops só se encontram por lá.':
+    'What only runs on your computer, with the kit on, is the part that touches your career-ops files: syncing jobs and profile with it, scanning the boards set up there and saving the generated resume there, with its fact check. The website cannot reach those files, so the profile saved in your account and your career-ops profile only meet there.',
+  'O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã na Gupy e no Jobicy, mesmo com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado na central de Avisos, no sino.':
+    'What arrives: jobs that match your profile, searched on weekday mornings on Gupy and Jobicy, even with the app closed. If nothing matches, no alert arrives. Everything is kept in the Alerts center, under the bell.',
+  'Chega mesmo com o app fechado, neste aparelho.': 'Arrives even with the app closed, on this device.',
+  'E-mail nos dias úteis': 'Email on weekdays',
+  'O mesmo resumo, por e-mail. Se não achar, veja o spam.':
+    'The same summary, by email. If you cannot find it, check spam.',
+  'Som ao chegar aviso': 'Sound when an alert arrives',
+  'Com o app aberto, o som é nosso. Com ele fechado, pedimos som ao aparelho; desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam.':
+    'With the app open, the sound is ours. With it closed, we ask the device for sound; turned off, we ask for silence — and then the closed alert does not vibrate either. The device’s volume and silent mode win.',
+  'Vibrar ao chegar aviso': 'Vibrate when an alert arrives',
+  'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos, como o iPhone, ignoram o pedido do site: confira a vibração nos ajustes dele.':
+    'We ask the device to vibrate, with the app open or closed. Some devices, like the iPhone, ignore the website’s request: check vibration in its settings.',
+  'Instalar para receber o aviso': 'Install to receive the alert',
+  'Depois de instalar, abra o JobPulse pelo ícone novo e volte aqui para ligar a notificação.':
+    'After installing, open JobPulse from the new icon and come back here to turn notifications on.',
+  'Por que um aviso pode não chegar?': 'Why might an alert not arrive?',
+  'Valendo agora na busca e na análise:': 'In effect now for search and analysis:',
+  'cargos “{roles}”': 'roles “{roles}”',
+  'nenhum cargo salvo ainda': 'no saved role yet',
+  'tecnologias “{techs}”': 'technologies “{techs}”',
+  'com o currículo salvo abaixo.': 'with the resume saved below.',
+  'sem currículo salvo ainda.': 'with no resume saved yet.',
+  'Suas alterações na tela ainda não valem: salve para valer.':
+    'Your on-screen changes do not apply yet: save to apply them.',
+  'Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.':
+    'This profile is the copy saved in your account and follows you across devices. Your career-ops files stay on your computer and do not update this copy on their own: the two talk in JobPulse installed on the computer, with the kit on, when you save here or sync in Settings.',
+};

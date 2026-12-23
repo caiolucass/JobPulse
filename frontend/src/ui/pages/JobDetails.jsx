@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { guarded } from '../../application/feedback.js';
+import { t } from '../../application/i18n.js';
 import { changeStage } from '../../application/jobs.js';
 import { getSelectedJob } from '../../application/navigation.js';
 import { setState, useStore } from '../../application/store.js';
@@ -35,7 +36,9 @@ function JobHeader({ job }) {
         </Title>
         <p>{joinParts(job.empresa, job.local)}</p>
         <p className="s">
-          {[job.fonte, job.publicada && 'publicada em ' + formatDate(job.publicada)].filter(Boolean).join(', ')}
+          {[job.fonte, job.publicada && t('publicada em {date}', { date: formatDate(job.publicada) })]
+            .filter(Boolean)
+            .join(', ')}
         </p>
       </div>
     </div>
@@ -47,11 +50,11 @@ const JobActions = ({ job }) => (
     <JobSiteLink job={job} className="btn" />
     <FavoriteButton job={job} />
     <span className="etapa">
-      <label htmlFor="etapa">Etapa</label>
+      <label htmlFor="etapa">{t('Etapa')}</label>
       <select id="etapa" value={job.status} onChange={guarded((event) => changeStage(job, event.target.value))}>
         {STAGES.map(([stage, name]) => (
           <option key={stage} value={stage}>
-            {name}
+            {t(name)}
           </option>
         ))}
       </select>
@@ -71,7 +74,7 @@ function TabList({ current }) {
     document.getElementById(tabId(id)).focus();
   };
   return (
-    <div role="tablist" aria-label="Partes da vaga" onKeyDown={handleKeyDown}>
+    <div role="tablist" aria-label={t('Partes da vaga')} onKeyDown={handleKeyDown}>
       {TABS.map(({ id, label }) => (
         <button
           key={id}
@@ -82,7 +85,7 @@ function TabList({ current }) {
           tabIndex={current === id ? 0 : -1}
           onClick={() => setState({ tab: id })}
         >
-          {label}
+          {t(label)}
           {current === id && <CurrentMarker group="abas" />}
         </button>
       ))}
@@ -91,10 +94,10 @@ function TabList({ current }) {
 }
 
 const NoSelection = () => (
-  <article id="detalhe" aria-label="Detalhes da vaga">
+  <article id="detalhe" aria-label={t('Detalhes da vaga')}>
     <div className="vazio">
-      <h2>Escolha uma vaga</h2>
-      <p>Aqui aparecem a análise, o currículo e a candidatura.</p>
+      <h2>{t('Escolha uma vaga')}</h2>
+      <p>{t('Aqui aparecem a análise, o currículo e a candidatura.')}</p>
     </div>
   </article>
 );
@@ -115,10 +118,10 @@ export function JobDetails() {
   if (!job) return jobs.length > 0 && <NoSelection />;
   const { Content } = TABS.find(({ id }) => id === tab);
   return (
-    <article id="detalhe" ref={ref} aria-label="Detalhes da vaga">
+    <article id="detalhe" ref={ref} aria-label={t('Detalhes da vaga')}>
       <a className="btn volta" href="#vagas">
         <Icon name="back" />
-        Vagas
+        {t('Vagas')}
       </a>
       <JobHeader job={job} />
       <JobActions job={job} />

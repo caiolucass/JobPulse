@@ -1,4 +1,5 @@
 import { analyzeJob } from '../../../application/assistant.js';
+import { t } from '../../../application/i18n.js';
 import { Heading, ScreenReaderText } from '../../components/basics.jsx';
 import { Radar } from '../../components/Radar.jsx';
 import { Entrance, Ring } from '../../components/motion.jsx';
@@ -18,7 +19,7 @@ const Score = ({ analysis }) => (
       <Ring fraction={analysis.nota / MAX_SCORE} />
       <span>
         {formatScore(analysis.nota)}
-        <ScreenReaderText> de 5</ScreenReaderText>
+        <ScreenReaderText>{' ' + t('de 5')}</ScreenReaderText>
       </span>
     </b>
     <p>{analysis.resumo}</p>
@@ -27,11 +28,11 @@ const Score = ({ analysis }) => (
 
 const Requirements = ({ items }) => (
   <>
-    <Heading level={3}>Requisitos</Heading>
+    <Heading level={3}>{t('Requisitos')}</Heading>
     <ul className="req">
       {items.map(({ item, status, evidencia }, index) => (
         <li key={index}>
-          <b className={status}>{STATUS[status]}</b>
+          <b className={status}>{t(STATUS[status])}</b>
           <span>
             {item}
             {evidencia && (
@@ -50,7 +51,7 @@ const Requirements = ({ items }) => (
 export const TextList = ({ title, items }) =>
   items.length > 0 && (
     <>
-      <Heading level={3}>{title}</Heading>
+      <Heading level={3}>{t(title)}</Heading>
       <ul className="itens">
         {items.map((item, index) => (
           <li key={index}>{item}</li>
@@ -71,8 +72,8 @@ const Analysis = ({ analysis }) => (
 const Introduction = ({ job }) => (
   <p>
     {job.descricao.length < SHORT_DESCRIPTION
-      ? 'Esta vaga só tem um resumo. Para uma análise fiel, copie a descrição do anúncio e cole em Vaga, Editar.'
-      : 'Compara cada requisito com o seu currículo e dá uma nota de 0 a 5.'}
+      ? t('Esta vaga só tem um resumo. Para uma análise fiel, copie a descrição do anúncio e cole em Vaga, Editar.')
+      : t('Compara cada requisito com o seu currículo e dá uma nota de 0 a 5.')}
   </p>
 );
 

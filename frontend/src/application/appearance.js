@@ -3,8 +3,9 @@ import { writePreferences } from '../infrastructure/preferences.js';
 import { getState, setState } from './store.js';
 
 export function applyPreferences() {
-  const { theme, textSize, motion } = getState().preferences;
+  const { theme, textSize, motion, language } = getState().preferences;
   Object.assign(document.documentElement.dataset, { tema: theme, texto: textSize, movimento: motion });
+  document.documentElement.lang = language === 'en' ? 'en' : 'pt-BR';
 }
 
 export function changePreference(field, value) {
