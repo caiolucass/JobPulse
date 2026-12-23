@@ -741,8 +741,8 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   expect(caixa.width).toBeLessThan(cartao.width * 0.6);
   expect(caixa.height).toBeLessThanOrEqual(56);
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
-  // no canto direito da coluna da referência, alinhado ao cartão
-  expect(Math.abs(caixa.x + caixa.width - (cartao.x + cartao.width))).toBeLessThanOrEqual(1);
+  // no canto direito da barra, como na referência
+  expect(caixa.x + caixa.width).toBeGreaterThan(1280 - 40);
   await expect(page.locator('.barra-topo .marca')).toHaveText(/JobPulse/);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
