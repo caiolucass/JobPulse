@@ -76,6 +76,7 @@ export async function fakeServer(page, initial = {}) {
     writes: [],
     latexRequests: [],
     latexFails: false,
+    accessRequests: [],
     allowedEmails: [
       { email: 'ana@exemplo.com', removable: false, owner: true },
       { email: 'bia@exemplo.com', removable: true, owner: false },
@@ -100,6 +101,16 @@ export async function fakeServer(page, initial = {}) {
       }
       return { rejected: 0 };
     },
+    'POST access-requests': (body) => {
+      if (!body.website)
+        server.accessRequests.push({
+          id: 'pedido-' + (server.accessRequests.length + 1),
+          ...body,
+          createdAt: '2026-12-23T10:00:00.000Z',
+        });
+      return { status: 'received' };
+    },
+    'GET account/access-requests': () => server.accessRequests,
     'GET account/allowed-emails': () => server.allowedEmails,
     'POST account/allowed-emails': ({ email }) => {
       const entry = { email: email.trim().toLowerCase(), removable: true, owner: false };
@@ -160,7 +171,19 @@ export async function fakeServer(page, initial = {}) {
     if (path === 'me') return reply(200, me(), { 'set-cookie': `XSRF-TOKEN=${TOKEN}; Path=/` });
     if (method !== 'GET') server.writes.push({ path, token });
     if (method !== 'GET' && token !== TOKEN) return reply(403, { error: 'forbidden' });
+    if (method === 'POST' && path === 'access-requests')
+      return reply(202, routes['POST access-requests'](request.postDataJSON()));
     if (!server.user) return reply(401, { error: 'sign_in_required' });
+    const decide = method === 'POST' && path.match(/^account\/access-requests\/(.+)\/(approve|reject)$/);
+    if (decide) {
+      const found = server.accessRequests.find((entry) => entry.id === decide[1]);
+      server.accessRequests = server.accessRequests.filter((entry) => entry.id !== decide[1]);
+      if (!found) return reply(404, { error: 'access_request_not_found' });
+      if (decide[2] === 'reject') return reply(204);
+      const entry = { email: found.email.trim().toLowerCase(), removable: true, owner: false };
+      server.allowedEmails.push(entry);
+      return reply(200, entry);
+    }
     if (method === 'DELETE' && path.startsWith('account/allowed-emails/')) {
       const email = decodeURIComponent(path.slice('account/allowed-emails/'.length));
       server.allowedEmails = server.allowedEmails.filter((entry) => entry.email !== email);

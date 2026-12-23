@@ -66,6 +66,7 @@ class ApiIntegrationTest {
     void reset() {
         sql.sql("delete from app_user").update();
         sql.sql("delete from allowed_email").update();
+        sql.sql("delete from access_request").update();
         redis.execute((org.springframework.data.redis.core.RedisCallback<Void>) c -> { c.serverCommands().flushDb(); return null; });
         SERVICES.emails.clear();
         SERVICES.prompts.clear();
@@ -232,6 +233,85 @@ class ApiIntegrationTest {
         SERVICES.email = "caio@exemplo.com";
         assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
         assertThat(ana.send("DELETE", "/api/account/allowed-emails/caio@exemplo.com", null, "x-xsrf-token", ana.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void accessRequestsWaitForTheOwnerWithoutEnumeratingWhoIsIn() throws Exception {
+        var ana = signedIn("ana@exemplo.com"); // dona
+        var visitor = new Browser(port);
+        visitor.get("/api/me"); // cookie do CSRF, como o app faz
+
+        // Pedido novo: mesma resposta de sempre, e nada é liberado sozinho.
+        var asked = visitor.post("/api/access-requests",
+                "{\"name\":\"Caio Pedido\",\"email\":\" Novo@Exemplo.com \",\"reason\":\"Quero usar para buscar vaga.\",\"website\":\"\"}");
+        assertThat(asked.statusCode()).isEqualTo(202);
+        assertThat(asked.body()).isEqualTo("{\"status\":\"received\"}");
+        SERVICES.email = "novo@exemplo.com";
+        assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
+
+        // Anti-enumeração: já liberada (bia), já pendente (novo) e honeypot respondem igualzinho.
+        for (String body : new String[] {
+                "{\"name\":\"Bia\",\"email\":\"bia@exemplo.com\",\"reason\":\"oi\"}",
+                "{\"name\":\"Outro\",\"email\":\"novo@exemplo.com\",\"reason\":\"de novo\"}",
+                "{\"name\":\"Robô\",\"email\":\"robo@exemplo.com\",\"reason\":\"spam\",\"website\":\"http://spam.example\"}"}) {
+            var same = visitor.post("/api/access-requests", body);
+            assertThat(same.statusCode()).isEqualTo(202);
+            assertThat(same.body()).isEqualTo(asked.body());
+        }
+        assertThat(sql.sql("select count(*) from access_request where status = 'pending'").query(Integer.class).single())
+                .isEqualTo(1);
+        // Nome, e-mail e motivo não ficam em claro no banco.
+        assertThat(new String(sql.sql("select content from access_request").query(byte[].class).single(),
+                java.nio.charset.StandardCharsets.ISO_8859_1)).doesNotContain("Caio", "novo@exemplo.com", "buscar vaga");
+
+        // Inválido é genérico, sem detalhe interno.
+        var invalid = visitor.post("/api/access-requests", "{\"name\":\"\",\"email\":\"nao-e-email\",\"reason\":\"\"}");
+        assertThat(invalid.statusCode()).isEqualTo(400);
+        assertThat(invalid.body()).contains("invalid_access_request").doesNotContain("ALLOWED", "access_request");
+
+        // A dona foi avisada na central; quem não é dona não vê nem decide.
+        assertThat(ana.get("/api/notifications").body())
+                .contains("Pedido de acesso novo", "novo@exemplo.com", "\"route\":\"ajustes\"");
+        var bia = signedIn("bia@exemplo.com");
+        assertThat(bia.get("/api/account/access-requests").statusCode()).isEqualTo(403);
+        assertThat(new Browser(port).get("/api/account/access-requests").statusCode()).isEqualTo(401);
+
+        var pending = ana.get("/api/account/access-requests");
+        assertThat(pending.statusCode()).isEqualTo(200);
+        assertThat(pending.body()).contains("Caio Pedido", "novo@exemplo.com", "Quero usar para buscar vaga.");
+        String id = pending.body().replaceAll("(?s).*\"id\":\"([^\"]+)\".*", "$1");
+        assertThat(bia.post("/api/account/access-requests/" + id + "/approve", "{}").statusCode()).isEqualTo(403);
+
+        // Recusar não libera e pedir de novo logo depois não cria outro pendente.
+        assertThat(ana.post("/api/account/access-requests/" + id + "/reject", "{}").statusCode()).isEqualTo(204);
+        assertThat(ana.get("/api/account/access-requests").body()).isEqualTo("[]");
+        assertThat(visitor.post("/api/access-requests",
+                "{\"name\":\"Caio\",\"email\":\"novo@exemplo.com\",\"reason\":\"insisto\"}").statusCode()).isEqualTo(202);
+        assertThat(ana.get("/api/account/access-requests").body()).isEqualTo("[]");
+        SERVICES.email = "novo@exemplo.com";
+        assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
+
+        // Aprovar libera na hora e o pedido sai da fila; decidir de novo é 404 genérico.
+        visitor.post("/api/access-requests", "{\"name\":\"Duda\",\"email\":\"duda@exemplo.com\",\"reason\":\"Indicação.\"}");
+        String dudaId = ana.get("/api/account/access-requests").body().replaceAll("(?s).*\"id\":\"([^\"]+)\".*", "$1");
+        var approved = ana.post("/api/account/access-requests/" + dudaId + "/approve", "{}");
+        assertThat(approved.statusCode()).isEqualTo(200);
+        assertThat(approved.body()).contains("duda@exemplo.com", "\"removable\":true");
+        assertThat(signedIn("duda@exemplo.com").get("/api/documents").statusCode()).isEqualTo(200);
+        assertThat(ana.post("/api/account/access-requests/" + dudaId + "/approve", "{}").statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void accessRequestRouteIsRateLimitedPerAddress() throws Exception {
+        var visitor = new Browser(port);
+        visitor.get("/api/me");
+        String spam = "{\"name\":\"Robô\",\"email\":\"robo@exemplo.com\",\"reason\":\"spam\",\"website\":\"x\"}";
+        int last = 0;
+        for (int i = 0; i < 40 && last != 429; i++) {
+            last = visitor.post("/api/access-requests", spam).statusCode();
+        }
+        assertThat(last).isEqualTo(429);
+        assertThat(sql.sql("select count(*) from access_request").query(Integer.class).single()).isZero();
     }
 
     @Test

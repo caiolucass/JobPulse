@@ -30,7 +30,8 @@ test('sem login só aparece a porta, explicando o app e o próximo passo', async
   await expect(loginHeading(page)).toBeVisible();
   await expect(page.getByText('separa vagas que combinam com você')).toBeVisible();
   await expect(page.getByText('suas vagas e textos acompanham você')).toBeVisible();
-  await expect(page.getByText(/peça para liberar o e-mail/)).toBeVisible();
+  await expect(page.getByText(/peça acesso abaixo/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pedir acesso' })).toBeVisible();
   await expect(page.getByText('Do Google, recebemos só seu nome e seu e-mail.')).toBeVisible();
   await expect(page.getByText(/LinkedIn/)).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText('acesso ainda não foi liberado');
@@ -76,6 +77,51 @@ test('dono libera e remove e-mail em Ajustes; quem não é dono não vê o paine
   await panel.getByRole('button', { name: 'Remover caio@exemplo.com' }).click();
   await page.getByRole('button', { name: 'Remover', exact: true }).click();
   await expect(panel.getByText('caio@exemplo.com')).toHaveCount(0);
+});
+
+test('quem não foi liberado pede acesso na entrada, sem entrar', async ({ page }) => {
+  const server = await fakeServer(page, { providers: { google: true, linkedin: false } });
+  await page.goto('/#login-not-allowed');
+  await page.getByLabel('Seu nome').fill('Novo Pedido');
+  await page.getByLabel('E-mail que você usa para entrar').fill('novo@exemplo.com');
+  await page.getByLabel('Motivo, em poucas palavras').fill('Quero buscar vaga de Java.');
+  await page.getByRole('button', { name: 'Enviar pedido' }).click();
+  await expect(page.getByText(/Pedido recebido/)).toBeVisible();
+  await expect.poll(() => server.accessRequests.map((entry) => entry.email)).toEqual(['novo@exemplo.com']);
+  await expect(loginHeading(page)).toBeVisible();
+});
+
+test('dono aprova e recusa pedidos em Ajustes', async ({ page }) => {
+  const server = await fakeServer(page, {
+    user: { ...ANA, owner: true },
+    documents: createDocuments(),
+    accessRequests: [
+      {
+        id: 'p1',
+        name: 'Novo Pedido',
+        email: 'novo@exemplo.com',
+        reason: 'Quero buscar vaga.',
+        createdAt: '2026-12-23T10:00:00.000Z',
+      },
+      {
+        id: 'p2',
+        name: 'Outro',
+        email: 'outro@exemplo.com',
+        reason: 'Só olhando.',
+        createdAt: '2026-12-23T11:00:00.000Z',
+      },
+    ],
+  });
+  await page.goto('/#ajustes');
+  const panel = page.locator('#acesso');
+  await expect(panel.getByText('Novo Pedido')).toBeVisible();
+  await panel.getByRole('button', { name: 'Aprovar pedido de novo@exemplo.com' }).click();
+  await expect(panel.getByText('novo@exemplo.com')).toBeVisible();
+  await expect.poll(() => server.allowedEmails.map((entry) => entry.email)).toContain('novo@exemplo.com');
+  await panel.getByRole('button', { name: 'Recusar pedido de outro@exemplo.com' }).click();
+  await page.getByRole('button', { name: 'Recusar', exact: true }).click();
+  await expect(panel.getByText('Nenhum pedido esperando agora.')).toBeVisible();
+  await expect.poll(() => server.accessRequests).toEqual([]);
 });
 
 test('sem ser dono, o painel de acesso não aparece', async ({ page }) => {
@@ -661,6 +707,9 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('button', { name: 'Do not have access yet? Ask for access' }).click();
+  await expect(page.getByRole('heading', { name: 'Ask for access' })).toBeVisible();
+  await expect(page.getByLabel('Reason, in a few words')).toBeVisible();
   await page.getByRole('link', { name: 'See how it works: quick guide' }).click();
   await expect(page.getByRole('heading', { name: 'Quick guide', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible();

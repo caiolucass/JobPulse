@@ -26,7 +26,7 @@ const GUIDE = {
         steps: [
           'Toque em Entrar com Google (ou LinkedIn, quando o botão aparecer). Não pedimos nem guardamos senha.',
           'Use a mesma conta no celular e no computador: suas vagas e textos acompanham você.',
-          'Por enquanto, só entra quem já foi liberado. Se você recebeu um convite e não consegue entrar, fale com quem te convidou e peça para liberar o e-mail da conta que você usa para entrar.',
+          'Por enquanto, só entra quem já foi liberado. Se ainda não foi, toque em Pedir acesso na tela de entrada e conte quem você é.',
         ],
       },
       {
@@ -84,7 +84,7 @@ const GUIDE = {
         steps: [
           'Só e-mails liberados conseguem entrar. Quem administra o app libera e remove e-mails em Ajustes → Quem pode entrar.',
           'Remover um e-mail vale na hora, inclusive para quem já está dentro.',
-          'Se o seu e-mail ainda não foi liberado, peça para quem te convidou.',
+          'Se o seu e-mail ainda não foi liberado, peça acesso na tela de entrada. Quem administra avalia o pedido e aprova ou recusa no mesmo painel.',
         ],
       },
       {
@@ -142,7 +142,7 @@ const GUIDE = {
         steps: [
           'Tap Sign in with Google (or LinkedIn, when that button shows). We never ask for or store a password.',
           'Use the same account on your phone and computer: your jobs and texts follow you.',
-          'For now, only people who were already allowed in can sign in. If you got an invite and still cannot get in, ask whoever invited you to allow the email of the account you sign in with.',
+          'For now, only people who were already allowed in can sign in. If you have not been allowed in yet, tap Ask for access on the sign-in screen and say who you are.',
         ],
       },
       {
@@ -200,7 +200,7 @@ const GUIDE = {
         steps: [
           'Only allowed emails can sign in. Whoever runs the app allows and removes emails under Settings → Who can sign in.',
           'Removing an email takes effect right away, even for someone already signed in.',
-          'If your email is not allowed yet, ask whoever invited you.',
+          'If your email is not allowed yet, ask for access on the sign-in screen. Whoever runs the app reviews the request and approves or declines it in the same panel.',
         ],
       },
       {

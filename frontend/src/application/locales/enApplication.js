@@ -15,6 +15,9 @@ export const EN_APPLICATION = {
   'Esse e-mail já está liberado.': 'That email is already allowed.',
   'Esse e-mail não pode ser removido por aqui.': 'That email cannot be removed here.',
   'Esse e-mail não está na lista.': 'That email is not on the list.',
+  'Confira nome, e-mail e motivo: algo não parece válido.':
+    'Check your name, email and reason: something does not look right.',
+  'Esse pedido não está mais esperando.': 'That request is no longer waiting.',
   'O conteúdo enviado é grande demais. Reduza e tente de novo.':
     'What you sent is too large. Make it smaller and try again.',
   'A conta chegou ao limite de itens. Apague vagas antigas.': 'Your account reached the item limit. Delete old jobs.',
@@ -80,6 +83,11 @@ export const EN_APPLICATION = {
     'They lose access right away, even if they have the app open. Their jobs and texts stay saved.',
   Remover: 'Remove',
   'E-mail removido da lista.': 'Email removed from the list.',
+  'Pedido aprovado. A pessoa já pode entrar.': 'Request approved. They can sign in now.',
+  'Recusar este pedido?': 'Decline this request?',
+  'A pessoa não entra e não recebe aviso da recusa.': 'They will not get in and will not be told about the decline.',
+  Recusar: 'Decline',
+  'Pedido recusado.': 'Request declined.',
   'A conta já tem tudo o que está neste aparelho.': 'Your account already has everything on this device.',
   '1 item trazido para a conta.': '1 item brought into your account.',
   '{count} itens trazidos para a conta.': '{count} items brought into your account.',

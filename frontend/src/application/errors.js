@@ -15,6 +15,8 @@ const MESSAGES = {
   email_already_allowed: 'Esse e-mail já está liberado.',
   email_protected: 'Esse e-mail não pode ser removido por aqui.',
   email_not_allowed: 'Esse e-mail não está na lista.',
+  invalid_access_request: 'Confira nome, e-mail e motivo: algo não parece válido.',
+  access_request_not_found: 'Esse pedido não está mais esperando.',
   body_too_large: 'O conteúdo enviado é grande demais. Reduza e tente de novo.',
   account_full: 'A conta chegou ao limite de itens. Apague vagas antigas.',
   email_not_configured: 'O envio de e-mail não está disponível agora.',
