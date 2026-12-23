@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { markAllAsRead, markAsRead } from '../../application/alerts.js';
 import { guarded } from '../../application/feedback.js';
+import { t } from '../../application/i18n.js';
 import { loadNotifications, markAllNotificationsRead, markNotificationRead } from '../../application/notifications.js';
 import { useStore } from '../../application/store.js';
 import { ListItem } from '../components/motion.jsx';
@@ -13,7 +14,7 @@ const MAX_ALERTS = 100;
 function mergeAlerts(alerts, notifications) {
   const fromApp = alerts.map((alert) => ({
     key: 'app-' + alert.id,
-    title: alert.tipo === 'cv' ? 'Novo currículo' : 'Possível match',
+    title: alert.tipo === 'cv' ? t('Novo currículo') : t('Possível match'),
     text: alert.texto,
     at: alert.criado,
     read: alert.lido,
@@ -36,18 +37,20 @@ const Alert = ({ alert, hasJob, index }) => (
   <ListItem index={index} className={'recado-aviso' + (alert.read ? '' : ' novo')}>
     <div>
       <strong>{alert.title}</strong>
-      {!alert.read && <ScreenReaderText>, não lido</ScreenReaderText>}
+      {!alert.read && <ScreenReaderText>{t(', não lido')}</ScreenReaderText>}
       {alert.text && <p>{alert.text}</p>}
       <p className="s">{formatDateTime(alert.at)}</p>
     </div>
     {hasJob ? (
       <a className="btn" href={'#vaga-' + alert.jobId} onClick={() => alert.markRead().catch(() => {})}>
-        Ver vaga<ScreenReaderText>: {alert.text || alert.title}</ScreenReaderText>
+        {t('Ver vaga')}
+        <ScreenReaderText>: {alert.text || alert.title}</ScreenReaderText>
       </a>
     ) : (
       !alert.read && (
         <button onClick={guarded(alert.markRead)}>
-          Marcar como lido<ScreenReaderText>: {alert.title}</ScreenReaderText>
+          {t('Marcar como lido')}
+          <ScreenReaderText>: {alert.title}</ScreenReaderText>
         </button>
       )
     )}
@@ -56,8 +59,8 @@ const Alert = ({ alert, hasJob, index }) => (
 
 const NoAlerts = () => (
   <li className="vazio">
-    <h2>Nenhum aviso ainda</h2>
-    <p>Eles aparecem quando chega uma vaga que combina ou quando um currículo fica pronto.</p>
+    <h2>{t('Nenhum aviso ainda')}</h2>
+    <p>{t('Eles aparecem quando chega uma vaga que combina ou quando um currículo fica pronto.')}</p>
   </li>
 );
 
@@ -77,9 +80,9 @@ export function AlertsPage() {
     <section className="pagina" aria-labelledby="h-avisos">
       <div className="cab">
         <h1 id="h-avisos" tabIndex={-1}>
-          Avisos
+          {t('Avisos')}
         </h1>
-        {hasUnread && <button onClick={readAll}>Marcar todos como lidos</button>}
+        {hasUnread && <button onClick={readAll}>{t('Marcar todos como lidos')}</button>}
       </div>
       <ul id="avisos" className="cartoes">
         {items.map((alert, index) => (

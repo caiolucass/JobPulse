@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react';
 import { goToLogin, signOut } from '../application/account.js';
 import { changePreference } from '../application/appearance.js';
 import { guarded } from '../application/feedback.js';
+import { t } from '../application/i18n.js';
 import { Celebration } from './components/Celebration.jsx';
 import { InstallButton } from './components/InstallButton.jsx';
+import { LanguageSelect } from './components/LanguageSelect.jsx';
 import { useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
 import { CookieNotice } from './components/CookieNotice.jsx';
@@ -14,6 +16,7 @@ import { Toast } from './components/Toast.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
 import { THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
+import { GuidePage } from './pages/GuidePage.jsx';
 import { JobsPage } from './pages/JobsPage.jsx';
 import { EntryLayout } from './components/EntryLayout.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -26,6 +29,7 @@ const PAGES = [
   { id: 'curriculo', name: 'Currículo', Page: ResumePage },
   { id: 'avisos', name: 'Avisos', Page: AlertsPage },
   { id: 'ajustes', name: 'Ajustes', Page: SettingsPage },
+  { id: 'guia', name: 'Guia rápido', Page: GuidePage },
 ];
 
 /** Quem usa teclado ou leitor de tela precisa cair no lugar certo quando a tela muda. */
@@ -57,7 +61,7 @@ function SkipLink() {
   };
   return (
     <a className="pular" href="#conteudo" onClick={skip}>
-      Pular para o conteúdo
+      {t('Pular para o conteúdo')}
     </a>
   );
 }
@@ -69,7 +73,7 @@ const ThemeSelect = () => {
     <span className="cores">
       <Icon name="theme" />
       <label className="so-leitor" htmlFor="coresAtalho">
-        Cores
+        {t('Cores')}
       </label>
       <select
         id="coresAtalho"
@@ -78,7 +82,7 @@ const ThemeSelect = () => {
       >
         {THEMES.map(([value, name]) => (
           <option key={value} value={value}>
-            {name}
+            {t(name)}
           </option>
         ))}
       </select>
@@ -95,11 +99,11 @@ function AccountButtons() {
     <>
       <button className="conta" disabled={isLeaving} onClick={guarded(goToLogin)}>
         <Icon name="switchAccount" />
-        <span>Trocar conta</span>
+        <span>{t('Trocar conta')}</span>
       </button>
       <button className="conta sair" disabled={isLeaving} onClick={guarded(signOut)}>
         <Icon name="signOut" />
-        <span>{isLeaving ? 'Saindo…' : 'Sair'}</span>
+        <span>{isLeaving ? t('Saindo…') : t('Sair')}</span>
       </button>
     </>
   );
@@ -110,27 +114,28 @@ function Navigation() {
   const unread = alerts.filter((alert) => !alert.lido).length + notifications.filter((item) => !item.read).length;
   return (
     <header className="barra">
-      <a className="marca" href="#vagas" aria-label="JobPulse — voltar para as vagas">
+      <a className="marca" href="#vagas" aria-label={t('JobPulse — voltar para as vagas')}>
         <Icon name="vagas" />
         JobPulse
       </a>
       <div className="atalhos">
         <InstallButton />
+        <LanguageSelect />
         <ThemeSelect />
         <AccountButtons />
       </div>
-      <nav aria-label="Principal">
+      <nav aria-label={t('Principal')}>
         <ul>
           {PAGES.map(({ id, name }) => (
             <li key={id}>
               <a href={'#' + id} aria-current={page === id ? 'page' : undefined}>
                 {page === id && <CurrentMarker group="menu" />}
                 <Icon name={id} />
-                <span>{name}</span>
+                <span>{t(name)}</span>
                 {id === 'avisos' && unread > 0 && (
                   <b>
                     {unread}
-                    <ScreenReaderText> não lidos</ScreenReaderText>
+                    <ScreenReaderText>{' ' + t('não lidos')}</ScreenReaderText>
                   </b>
                 )}
               </a>
@@ -150,7 +155,7 @@ function MainScreen({ Page }) {
       <Navigation />
       <main id="conteudo" tabIndex={-1}>
         <p id="estado" role="status">
-          {loadingText}
+          {t(loadingText)}
         </p>
         <CookieNotice />
         <Entrance key={page}>
@@ -166,8 +171,8 @@ function MainScreen({ Page }) {
 const CheckingEntry = () => (
   <EntryLayout blips={5}>
     <h1>JobPulse</h1>
-    <p role="status">Verificando se você já entrou…</p>
-    <p>O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura.</p>
+    <p role="status">{t('Verificando se você já entrou…')}</p>
+    <p>{t('O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura.')}</p>
   </EntryLayout>
 );
 
@@ -175,10 +180,12 @@ export function App() {
   const state = useStore();
   const { name, Page } = PAGES.find(({ id }) => id === state.page);
   useFocusOnNavigation(state);
-  usePageTitle(state.page, name);
+  usePageTitle(state.page, t(name));
   return (
     <MotionRoot>
-      {state.checkingEntry && !state.mustSignIn ? (
+      {state.page === 'guia' ? (
+        <MainScreen Page={Page} />
+      ) : state.checkingEntry && !state.mustSignIn ? (
         <CheckingEntry />
       ) : state.mustSignIn ? (
         state.signedOut ? (

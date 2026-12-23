@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '../../application/i18n.js';
 import { install } from '../../application/installation.js';
 import { useStore } from '../../application/store.js';
 import { Dialog } from './Dialog.jsx';
@@ -8,18 +9,20 @@ export const InstallSteps = ({ steps, edgeUrl }) => (
   <>
     <ol className="passos">
       {steps.map((step) => (
-        <li key={step}>{step}</li>
+        <li key={step}>{t(step)}</li>
       ))}
     </ol>
     {edgeUrl && (
       <p>
         <a className="btn" href={edgeUrl}>
-          Abrir no Edge
+          {t('Abrir no Edge')}
           <Icon name="external" />
         </a>
       </p>
     )}
-    <p className="s">Não achou a opção? Talvez o JobPulse já esteja instalado: procure o ícone dele no aparelho.</p>
+    <p className="s">
+      {t('Não achou a opção? Talvez o JobPulse já esteja instalado: procure o ícone dele no aparelho.')}
+    </p>
   </>
 );
 
@@ -34,22 +37,22 @@ export function InstallButton() {
     <>
       <button
         className="instalar"
-        aria-label="Instalar no aparelho: abre o JobPulse direto da tela inicial"
+        aria-label={t('Instalar no aparelho: abre o JobPulse direto da tela inicial')}
         onClick={canInstall ? install : () => setGuideOpen(true)}
       >
         <Icon name="install" />
-        Instalar no aparelho
+        {t('Instalar no aparelho')}
       </button>
       {isGuideOpen && steps && (
         <Dialog id="dlgInstalar" aria-labelledby="dlgInstalarT" onClose={closeGuide}>
           <div className="pilha">
-            <h2 id="dlgInstalarT">Instalar o JobPulse</h2>
-            <p>{text}</p>
-            <p>Os passos abaixo são para este navegador e este aparelho.</p>
+            <h2 id="dlgInstalarT">{t('Instalar o JobPulse')}</h2>
+            <p>{t(text)}</p>
+            <p>{t('Os passos abaixo são para este navegador e este aparelho.')}</p>
             <InstallSteps steps={steps} edgeUrl={edgeUrl} />
             <div className="linha">
               <button className="p" onClick={closeGuide}>
-                Entendi
+                {t('Entendi')}
               </button>
             </div>
           </div>

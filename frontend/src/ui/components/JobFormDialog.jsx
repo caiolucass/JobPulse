@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { openResumeOf } from '../../application/assistant.js';
+import { t } from '../../application/i18n.js';
 import {
   changeJobForm,
   closeJobForm,
@@ -30,7 +31,7 @@ const bind = (form, field, id) => ({
 });
 
 const ModeSwitch = ({ mode }) => (
-  <div role="group" aria-label="Como adicionar" className="segmento">
+  <div role="group" aria-label={t('Como adicionar')} className="segmento">
     {MODES.map(([value, label]) => (
       <button
         key={value}
@@ -38,7 +39,7 @@ const ModeSwitch = ({ mode }) => (
         aria-pressed={mode === value}
         onClick={() => changeJobForm({ mode: value, error: null, notice: '' })}
       >
-        {label}
+        {t(label)}
       </button>
     ))}
   </div>
@@ -100,15 +101,17 @@ const LinkedinGuide = ({ form }) => (
     <ol className="passos">
       <li>
         <a className="btn" href={safeUrl(form.url.trim())} target="_blank" rel="noopener noreferrer">
-          Abrir a vaga
+          {t('Abrir a vaga')}
           <Icon name="external" />
-          <ScreenReaderText>em outra janela</ScreenReaderText>
+          <ScreenReaderText>{t('em outra janela')}</ScreenReaderText>
         </a>
       </li>
-      <li>Lá, aperte Ctrl + A e depois Ctrl + C. No celular, segure um texto e toque em Selecionar tudo e Copiar.</li>
+      <li>
+        {t('Lá, aperte Ctrl + A e depois Ctrl + C. No celular, segure um texto e toque em Selecionar tudo e Copiar.')}
+      </li>
       <li>
         <button type="button" id="bPreencher" className="p" onClick={fillFromClipboard}>
-          Preencher com o que copiei
+          {t('Preencher com o que copiei')}
         </button>
       </li>
     </ol>
@@ -151,14 +154,14 @@ export function JobFormDialog() {
     focusFirstField();
   };
   const isWaiting = form.mode === 'single' && needsLinkedinPage(form);
-  const notice = [form.notice, isWaiting && LINKEDIN_NOTICE].filter(Boolean).join(' ');
+  const notice = [t(form.notice), isWaiting && t(LINKEDIN_NOTICE)].filter(Boolean).join(' ');
   const Fields = FIELDS[form.mode];
   return (
     <Dialog id="dlg" aria-labelledby="dlgT" focusOn={form.id ? 'fDesc' : FIRST_FIELD[form.mode]} onClose={closeJobForm}>
       <form id="fVaga" className="pilha" noValidate onSubmit={handleSubmit} onPaste={handlePaste}>
         <div className="cab">
-          <h2 id="dlgT">{form.id ? 'Editar vaga' : 'Adicionar vaga'}</h2>
-          <button type="button" className="icone" aria-label="Fechar" onClick={closeJobForm}>
+          <h2 id="dlgT">{t(form.id ? 'Editar vaga' : 'Adicionar vaga')}</h2>
+          <button type="button" className="icone" aria-label={t('Fechar')} onClick={closeJobForm}>
             <Icon name="close" />
           </button>
         </div>
@@ -168,17 +171,17 @@ export function JobFormDialog() {
         </div>
         <Fields form={form} />
         <p id="msgVaga" className="erro" role="alert">
-          {error?.text}
+          {t(error?.text)}
         </p>
         <div className="linha">
-          <button className="p">Salvar</button>
+          <button className="p">{t('Salvar')}</button>
           {form.mode === 'single' && !form.id && (
             <button id="bSalvarGerar" value="resume">
-              Salvar e gerar currículo
+              {t('Salvar e gerar currículo')}
             </button>
           )}
           <button type="button" onClick={closeJobForm}>
-            Cancelar
+            {t('Cancelar')}
           </button>
         </div>
       </form>

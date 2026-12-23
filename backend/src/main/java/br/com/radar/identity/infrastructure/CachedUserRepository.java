@@ -100,6 +100,11 @@ class CachedUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByEmail(String email) {
+        return source.findByEmail(email);
+    }
+
+    @Override
     public Optional<User> findByUnsubscribeToken(UUID token) {
         return source.findByUnsubscribeToken(token);
     }

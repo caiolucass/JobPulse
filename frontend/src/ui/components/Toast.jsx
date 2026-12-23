@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { toast as showToast } from '../../application/feedback.js';
+import { t } from '../../application/i18n.js';
 import { setState, useStore } from '../../application/store.js';
 import { Icon } from './Icon.jsx';
 
@@ -32,11 +33,11 @@ export function Toast() {
   // O elemento fica sempre na página: leitores de tela só anunciam mudanças em algo que já existia.
   return (
     <div id="recado" ref={ref} role="status" className={toast ? '' : 'some'}>
-      <span>{toast?.text}</span>
+      <span>{t(toast?.text)}</span>
       {toast?.undo && (
         <>
-          <button onClick={undo}>Desfazer</button>
-          <button className="icone" aria-label="Fechar aviso" onClick={close}>
+          <button onClick={undo}>{t('Desfazer')}</button>
+          <button className="icone" aria-label={t('Fechar aviso')} onClick={close}>
             <Icon name="close" />
           </button>
         </>

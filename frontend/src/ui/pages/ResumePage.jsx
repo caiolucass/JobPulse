@@ -11,6 +11,7 @@ import {
   organizeResume,
   saveProfile,
 } from '../../application/profile.js';
+import { t } from '../../application/i18n.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
 import { formatResume } from '../../domain/offline/resumeFormat.js';
 import { FilePicker } from '../components/FilePicker.jsx';
@@ -33,19 +34,24 @@ const Preferences = () => (
   <div className="dois">
     <TextField
       name="alvo"
-      label="Cargos que você busca"
-      hint="Separe por vírgula"
-      placeholder="Desenvolvedor Java Sênior, Backend Sênior"
+      label={t('Cargos que você busca')}
+      hint={t('Separe por vírgula')}
+      placeholder={t('Desenvolvedor Java Sênior, Backend Sênior')}
     />
     <TextField
       name="tecs"
-      label="Suas tecnologias principais"
-      hint="Separe por vírgula"
-      placeholder="Java, Spring, AWS"
+      label={t('Suas tecnologias principais')}
+      hint={t('Separe por vírgula')}
+      placeholder={t('Java, Spring, AWS')}
     />
-    <TextField name="cidade" label="Cidade" hint="Vagas remotas entram sempre" autoComplete="address-level2" />
-    <TextField name="pref" label="Preferências" hint="Modelo de trabalho, idioma, setor" />
-    <Field id="minimo" label="Avisar a partir de quantas tecnologias em comum">
+    <TextField
+      name="cidade"
+      label={t('Cidade')}
+      hint={t('Vagas remotas entram sempre')}
+      autoComplete="address-level2"
+    />
+    <TextField name="pref" label={t('Preferências')} hint={t('Modelo de trabalho, idioma, setor')} />
+    <Field id="minimo" label={t('Avisar a partir de quantas tecnologias em comum')}>
       <input type="number" inputMode="numeric" min="1" max="15" {...bind('minimo')} />
     </Field>
   </div>
@@ -54,8 +60,8 @@ const Preferences = () => (
 const ResumeEditor = () => (
   <Field
     id="cv"
-    label="Currículo completo"
-    hint="Título com #, parte com ##, emprego com ### e item com -. Quanto mais resultados com número, melhor."
+    label={t('Currículo completo')}
+    hint={t('Título com #, parte com ##, emprego com ### e item com -. Quanto mais resultados com número, melhor.')}
   >
     <textarea rows="22" aria-describedby={hintId('cv')} {...bind('cv')} />
   </Field>
@@ -63,7 +69,7 @@ const ResumeEditor = () => (
 
 const ResumeView = ({ text }) => (
   <div className="pilha">
-    <h2 id="h-cv">Currículo completo</h2>
+    <h2 id="h-cv">{t('Currículo completo')}</h2>
     <div className="cv" tabIndex={0} role="region" aria-labelledby="h-cv">
       <Markdown text={text} />
     </div>
@@ -87,7 +93,7 @@ function ResumeText() {
       {(text.trim() || profileDraft) && (
         <div className="linha">
           <button type="button" id="bVerCv" onClick={toggle}>
-            {isViewing ? 'Editar texto' : 'Ver formatado'}
+            {isViewing ? t('Editar texto') : t('Ver formatado')}
           </button>
         </div>
       )}
@@ -103,16 +109,17 @@ function ProfileInEffect() {
   return (
     <div className="pilha">
       <p className="s" role="status">
-        Valendo agora na busca e na análise: {cargos ? `cargos “${cargos}”` : 'nenhum cargo salvo ainda'}
-        {tecs ? `, tecnologias “${tecs}”` : ''}
-        {profile?.cv?.trim() ? ', com o currículo salvo abaixo.' : ', sem currículo salvo ainda.'}
-        {profileDraft ? ' Suas alterações na tela ainda não valem: salve para valer.' : ''}
+        {t('Valendo agora na busca e na análise:')}{' '}
+        {cargos ? t('cargos “{roles}”', { roles: cargos }) : t('nenhum cargo salvo ainda')}
+        {tecs ? ', ' + t('tecnologias “{techs}”', { techs: tecs }) : ''}
+        {profile?.cv?.trim() ? ', ' + t('com o currículo salvo abaixo.') : ', ' + t('sem currículo salvo ainda.')}
+        {profileDraft ? ' ' + t('Suas alterações na tela ainda não valem: salve para valer.') : ''}
       </p>
       {!IS_CLAUDE && (
         <p className="s">
-          Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam
-          no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado
-          no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.
+          {t(
+            'Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.',
+          )}
         </p>
       )}
     </div>
@@ -129,33 +136,34 @@ export function ResumePage() {
   return (
     <section className="pagina" aria-labelledby="h-curriculo">
       <h1 id="h-curriculo" tabIndex={-1}>
-        Seu currículo base
+        {t('Seu currículo base')}
       </h1>
       <p className="abre">
-        Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como
-        experiência.
+        {t(
+          'Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como experiência.',
+        )}
       </p>
       <ProfileInEffect />
       <form id="fPerfil" className="perfil" onSubmit={handleSubmit}>
         <FilePicker
           id="pdf"
-          label="Enviar arquivo"
-          hint="PDF, .md ou .txt. No LinkedIn, abra seu perfil, toque em Mais e em Salvar como PDF."
-          action="Escolher arquivo"
+          label={t('Enviar arquivo')}
+          hint={t('PDF, .md ou .txt. No LinkedIn, abra seu perfil, toque em Mais e em Salvar como PDF.')}
+          action={t('Escolher arquivo')}
           accept=".pdf,.md,.txt"
           onChoose={importResumeFile}
         />
         <ResumeText />
         <Preferences />
         <div className="fixa">
-          <button className="p">Salvar currículo</button>
+          <button className="p">{t('Salvar currículo')}</button>
           {IS_CLAUDE && (
             <>
               <button type="button" onClick={importResumeFromCareerOps}>
-                Trazer do career-ops
+                {t('Trazer do career-ops')}
               </button>
               <button type="button" onClick={sendProfileToCareerOps}>
-                Enviar para o career-ops
+                {t('Enviar para o career-ops')}
               </button>
             </>
           )}
