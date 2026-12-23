@@ -34,6 +34,7 @@ test('LinkedIn: cola a página, confere, salva e já gera o currículo em PDF', 
   await page.emulateMedia({ reducedMotion: 'reduce' }); // cor no meio de uma animação não conta
   await open(page);
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'account');
   await page.locator('#fIA button.p').click();
   await page.click('nav a[href="#vagas"]');

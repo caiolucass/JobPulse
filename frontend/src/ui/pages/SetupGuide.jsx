@@ -17,6 +17,12 @@ const STEPS = {
     why: 'Pela busca, por um link ou por um alerta do LinkedIn.',
     action: 'Adicionar',
   },
+  assistant: {
+    title: 'Meu assistente (opcional)',
+    why: 'Só se quiser textos mais elaborados. Sem conectar nada, o JobPulse já faz tudo, de graça.',
+    href: '#ajustes',
+    action: 'Ver opções',
+  },
 };
 
 const StepAction = ({ href, action, title, isNext }) => {
@@ -41,17 +47,19 @@ const StepAction = ({ href, action, title, isNext }) => {
 export function SetupGuide() {
   const { loaded } = useStore();
   const steps = getSetupSteps();
-  const done = steps.filter((step) => step.isDone).length;
-  if (!loaded.perfil || !loaded.vagas || done === steps.length) return null;
-  const next = steps.find((step) => !step.isDone).id;
+  const required = steps.filter((step) => !step.isOptional);
+  const done = required.filter((step) => step.isDone).length;
+  // O passo opcional não segura o guia: com o essencial pronto, ele some.
+  if (!loaded.perfil || !loaded.vagas || done === required.length) return null;
+  const next = required.find((step) => !step.isDone).id;
   return (
     <section className="guia" aria-labelledby="h-guia">
       <div>
         <h2 id="h-guia">Primeiros passos</h2>
         <p className="s">
-          {done} de {steps.length} prontos
+          {done} de {required.length} prontos
         </p>
-        <Progress fraction={done / steps.length} />
+        <Progress fraction={done / required.length} />
       </div>
       <ol>
         {steps.map(({ id, isDone }) => (

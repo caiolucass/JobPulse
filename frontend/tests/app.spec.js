@@ -64,9 +64,12 @@ test('sem ser dono, o painel de acesso não aparece', async ({ page }) => {
 test('conta: IA do servidor, acessos e e-mail diário', async ({ page }) => {
   const server = await signIn(page);
   await expect(page.getByText('Chrome, Windows, com Google')).toBeVisible();
+  await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'account');
   await page.click('#bTestarIA');
-  await expect(page.locator('#msgIA')).toHaveText('IA da conta respondeu: funcionando');
+  await expect(page.locator('#msgIA')).toHaveText(
+    'Pronto: Assistente da conta respondeu “funcionando”. Pode salvar a escolha.',
+  );
   await page.check('#emailAvisos');
   await expect.poll(() => server.digestActive).toBe(true);
 });
@@ -197,6 +200,7 @@ test('sincronizar agora mostra animação e respeita menos movimento', async ({ 
 
 test('análise, currículo em PDF e candidatura', async ({ page }) => {
   const server = await signIn(page);
+  await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'account');
   await page.locator('#fIA button.p').click();
   await goTo(page, 'vagas');
@@ -377,6 +381,7 @@ test('limpar o cache mantém as vagas', async ({ page }) => {
 
 test('Claude vem preenchido e chama a API da Anthropic', async ({ page, context }) => {
   await signIn(page);
+  await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'anthropic');
   await expect(page.locator('#iaModelo')).toHaveValue('claude-sonnet-5-6');
   let request;
@@ -390,7 +395,9 @@ test('Claude vem preenchido e chama a API da Anthropic', async ({ page, context 
   });
   await page.fill('#iaChave', 'chave-de-teste');
   await page.click('#bTestarIA');
-  await expect(page.locator('#msgIA')).toHaveText('Claude (Anthropic) respondeu: funcionando');
+  await expect(page.locator('#msgIA')).toHaveText(
+    'Pronto: Claude (Anthropic) respondeu “funcionando”. Pode salvar a escolha.',
+  );
   expect(request.headers()['x-api-key']).toBe('chave-de-teste');
 });
 
@@ -462,6 +469,7 @@ test('primeiros passos guiam quem está começando', async ({ page }) => {
   await page.goto('/#vagas');
   const guide = page.getByRole('region', { name: 'Primeiros passos' });
   await expect(guide).toContainText('0 de 2 prontos');
+  await expect(guide).toContainText('Meu assistente (opcional)');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/comeco.png` });
   await guide.getByRole('link', { name: 'Incluir' }).click();
   await page.fill('#cv', 'Dev Java');
@@ -550,8 +558,9 @@ test('trocar de conta sai e cai na tela de login', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entre para ver suas vagas');
 });
 
-test('modelos: a lista vem do serviço, com a chave da pessoa', async ({ page, context }) => {
+test('versões: a lista vem do serviço, com a chave da pessoa', async ({ page, context }) => {
   await signIn(page);
+  await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'anthropic');
   await page.click('#bModelos');
   await expect(page.locator('#msgIA')).toContainText('Sem chave, o próprio app faz tudo, de graça.');
@@ -567,7 +576,7 @@ test('modelos: a lista vem do serviço, com a chave da pessoa', async ({ page, c
   });
   await page.fill('#iaChave', 'chave-de-teste');
   await page.click('#bModelos');
-  await expect(page.locator('#msgIA')).toHaveText('2 modelos disponíveis.');
+  await expect(page.locator('#msgIA')).toHaveText('2 opções disponíveis.');
   expect(key).toBe('chave-de-teste');
   await expect(page.locator('#iaModelo')).toHaveValue('claude-sonnet-5-6');
   if (process.env.SCREENSHOTS) await page.locator('#ia').screenshot({ path: `${process.env.SCREENSHOTS}/modelos.png` });

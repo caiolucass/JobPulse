@@ -6,7 +6,7 @@ O JobPulse ajuda você a procurar emprego sem se perder no meio de tantas vagas.
 
 Uma regra não muda: **quem envia a candidatura é sempre você**. O app prepara tudo e para antes do envio, para você revisar.
 
-Ele funciona sem inteligência artificial e sem custo. Se quiser, você pode ligar uma IA sua depois (veja "Conectar um assistente" abaixo).
+Ele funciona sozinho e sem custo. Se quiser, você pode usar um assistente seu depois (veja "Meu assistente (opcional)" abaixo).
 
 Versão publicada: [jobpulse-caio.vercel.app](https://jobpulse-caio.vercel.app). A entrada é só para e-mails liberados pelo dono.
 
@@ -15,7 +15,7 @@ Versão publicada: [jobpulse-caio.vercel.app](https://jobpulse-caio.vercel.app).
 1. **Entre** com sua conta do Google (ou do LinkedIn, se estiver ligado). O app não vê a sua senha.
 2. **Conte quem você é**: em Ajustes, informe os cargos que procura e cole o seu currículo base. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
 3. **Busque vagas** com o botão de buscar novas, ou adicione uma vaga colando o link dela. Funciona com Gupy, Greenhouse, Lever, Ashby e Jobicy. A estrela guarda a vaga nas **Favoritas**.
-4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem IA.
+4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem conectar nada.
 5. **Gere o currículo da vaga** e baixe o PDF. Ele usa só o que está no seu currículo base, com as palavras da vaga apenas onde o fato já existe.
 6. **Revise e envie você**: o app deixa a candidatura pronta; o clique final é seu.
 
@@ -40,15 +40,16 @@ O botão Instalar, no menu e na tela de entrada, instala com um clique quando o 
 
 Depois, ligue os avisos em Ajustes → Avisos de vagas compatíveis, em cada aparelho. Também há um resumo por e-mail.
 
-## Conectar um assistente (opcional)
+## Meu assistente (opcional)
 
-Você não precisa de IA para usar o JobPulse. Por regras, no próprio aparelho, ele dá a nota da vaga, mostra o que falta, põe na frente o que a vaga pede e monta o rascunho da candidatura com as suas palavras.
+Você não precisa conectar nada para usar o JobPulse. No próprio aparelho, ele dá a nota da vaga, mostra o que falta, põe na frente o que a vaga pede e monta o rascunho da candidatura com as suas palavras.
 
-Se quiser ajuda de uma IA, há três caminhos, do mais simples ao mais técnico:
+Em Ajustes → **Meu assistente (opcional)** há três caminhos, do mais simples ao mais técnico:
 
-1. **Sem chave, copiando e colando:** em cada vaga, **Usar a minha IA, sem chave** copia o pedido pronto. Você cola no site do Muse, do Claude ou do ChatGPT, e traz a resposta de volta para o app. Não precisa configurar nada.
-2. **Com a sua chave, dentro do app:** em Ajustes → Inteligência artificial dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou uma IA local, como o Ollama. A chave é sua e o uso é cobrado pelo serviço escolhido (o plano Pro do Claude, por exemplo, não inclui esse uso). Sem chave, sem saldo ou com a IA fora do ar, o app entrega a própria versão e diz o motivo em linguagem simples.
-3. **No computador, com o kit:** para quem usa o [career-ops](https://github.com/career-ops-hq/career-ops), o kit deste projeto liga o JobPulse a ele e a assistentes compatíveis com MCP (um jeito padrão de um assistente usar ferramentas). Veja "Kit do career-ops" abaixo.
+1. **Só o JobPulse — grátis (padrão):** nada sai do aparelho e nada precisa ser configurado.
+2. **Usar o assistente que já tenho — sem chave:** em cada vaga, **Usar o assistente que já tenho, sem chave** copia o pedido pronto. Você cola no Muse, no Claude, no ChatGPT ou em outro que já usa, e traz a resposta de volta para o app. Não precisa configurar nada.
+3. **Conectar com uma chave — avançado:** dentro do app, dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou um assistente no seu computador, como o Ollama. A chave é sua e o uso é cobrado pelo serviço escolhido (o plano Pro do Claude, por exemplo, não inclui esse uso). Sem chave, sem saldo ou com o assistente fora do ar, o app entrega a própria versão, de graça, e diz o motivo em linguagem simples.
+Para quem desenvolve, há ainda o caminho **no computador, com o kit:** para quem usa o [career-ops](https://github.com/career-ops-hq/career-ops), o kit deste projeto liga o JobPulse a ele e a assistentes compatíveis com MCP (um jeito padrão de um assistente usar ferramentas). Veja "Kit do career-ops" abaixo.
 
 Em qualquer caminho valem as mesmas regras: o assistente prepara, você aprova; nada é enviado sozinho; e texto de vaga, e-mail ou página é tratado como informação, nunca como ordem para o assistente.
 

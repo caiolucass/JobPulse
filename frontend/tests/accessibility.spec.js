@@ -14,8 +14,9 @@ const SCREENS = [
   ],
 ];
 
+// Caixa de marcar e rádio vivem dentro do rótulo clicável: o alvo é o rótulo inteiro, não o quadradinho.
 const findSmallTargets = () =>
-  [...document.querySelectorAll('button,a,select,input:not([type=checkbox])')]
+  [...document.querySelectorAll('button,a,select,input:not([type=checkbox]):not([type=radio])')]
     .filter((element) => {
       const { width, height } = element.getBoundingClientRect();
       return width && (height < 44 || width < 24) && !element.matches('.pular');
@@ -149,6 +150,6 @@ test('só com o teclado: o foco passa por tudo, sempre visível e descoberto', a
     expect(focused, focused.key).toMatchObject({ hasOutline: true, isVisible: true });
     visited.add(focused.key);
   }
-  for (const id of ['pushAvisos', 'emailAvisos', 'iaFonte', 'tema', 'bExportar', 'bLimparCache'])
+  for (const id of ['pushAvisos', 'emailAvisos', 'caminhoSolo', 'tema', 'bExportar', 'bLimparCache'])
     expect([...visited]).toContain(id);
 });

@@ -11,16 +11,16 @@ export function OwnAi({ job }) {
   const [error, setError] = useState('');
   const submit = guarded(async () => {
     if (await acceptResumeAnswer(job, answer)) return;
-    setError('Cole a resposta inteira da IA.');
+    setError('Cole a resposta inteira do assistente. Se não der, feche isto e deixe o JobPulse fazer, de graça.');
     document.getElementById('fResposta').focus();
   });
   return (
     <details className="minha-ia">
-      <summary>Usar a minha IA, sem chave</summary>
+      <summary>Usar o assistente que já tenho, sem chave</summary>
       <div className="pilha">
         <ol className="passos">
           <li>Copie o pedido. Ele leva a vaga e o seu currículo.</li>
-          <li>Cole no site da IA que você já usa: Muse, Claude, ChatGPT ou outra.</li>
+          <li>Cole no assistente que você já usa: Muse, Claude, ChatGPT ou outro.</li>
           <li>Copie a resposta e cole abaixo.</li>
         </ol>
         <div className="linha">
@@ -30,7 +30,7 @@ export function OwnAi({ job }) {
         </div>
         <Field
           id="fResposta"
-          label="Resposta da IA"
+          label="Resposta do assistente"
           hint="O app confere os números e as tecnologias com o seu currículo."
         >
           <textarea

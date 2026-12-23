@@ -4,25 +4,58 @@ import { IS_CLAUDE, useStore } from '../../../application/store.js';
 import { AI_SERVICES, normalizeAiUrl } from '../../../infrastructure/aiProviders.js';
 import { Field, Message, Panel, hintId } from '../../components/basics.jsx';
 
-const OFFLINE_OPTION = ['offline', 'Sem IA (grátis, no próprio app)'];
-const CLAUDE_OPTIONS = [['claude', 'Claude'], ['kit', 'Outra IA, pelo kit no computador'], OFFLINE_OPTION];
-const SERVICE_OPTIONS = [OFFLINE_OPTION, ...Object.entries(AI_SERVICES).map(([id, { name }]) => [id, name])];
+/** Os três caminhos, pelo efeito. Só o avançado pede chave; os outros dois já funcionam. */
+const PATHS = [
+  {
+    id: 'solo',
+    inputId: 'caminhoSolo',
+    title: 'Só o JobPulse — grátis',
+    effect:
+      'O padrão, e já resolve: compara cada vaga com o seu currículo, mostra o que falta, reorganiza o currículo para a vaga e prepara os textos com as suas palavras. Sem conta, sem chave, e nada sai do seu aparelho.',
+  },
+  {
+    id: 'own',
+    inputId: 'caminhoProprio',
+    title: 'Usar o assistente que já tenho — sem chave',
+    effect:
+      'Para quem já usa o Muse, o Claude, o ChatGPT ou outro assistente. Você não configura nada aqui: em cada vaga, copia o pedido pronto, cola lá e traz a resposta de volta. Sem custo extra além do que você já paga lá.',
+  },
+  {
+    id: 'key',
+    inputId: 'caminhoChave',
+    title: IS_CLAUDE ? 'Conectar outro assistente — avançado' : 'Conectar com uma chave — avançado',
+    effect:
+      'Para o assistente responder dentro do app, sem copiar e colar. Só vale a pena se você já tem uma chave: o uso pode ser cobrado pelo serviço escolhido, à parte da assinatura que você já tem.',
+  },
+];
+
+const CLAUDE_OPTIONS = [
+  ['claude', 'Claude (já ligado)'],
+  ['kit', 'Outro assistente, pelo programa no computador'],
+];
+const SERVICE_OPTIONS = Object.entries(AI_SERVICES).map(([id, { name }]) => [id, name]);
 
 function getOptions(account, source) {
   if (IS_CLAUDE) return CLAUDE_OPTIONS;
-  const model = account?.features?.assistantModel;
-  if (!model && source !== 'account') return SERVICE_OPTIONS;
-  return [['account', 'IA da sua conta' + (model ? ` (${model})` : '')], ...SERVICE_OPTIONS];
+  if (!account?.features?.assistantModel && source !== 'account') return SERVICE_OPTIONS;
+  return [['account', 'Assistente já ligado à sua conta'], ...SERVICE_OPTIONS];
 }
 
-function toConfig({ source, url, model }) {
-  const service = AI_SERVICES[source];
-  return service ? { source, name: service.name, url: normalizeAiUrl(url), model: model.trim() } : { source };
+/** Configuração antiga não tem caminho gravado: ele sai da fonte que já estava salva. */
+const savedPath = ({ path, source }) =>
+  PATHS.some(({ id }) => id === path) ? path : source === 'offline' ? 'solo' : 'key';
+
+function toConfig(form) {
+  if (form.path !== 'key') return { source: 'offline', path: form.path };
+  const service = AI_SERVICES[form.source];
+  return service
+    ? { source: form.source, name: service.name, url: normalizeAiUrl(form.url), model: form.model.trim(), path: 'key' }
+    : { source: form.source, path: 'key' };
 }
 
 const OTHER_MODEL = '';
 
-/** Lista quando o serviço já respondeu; campo de texto antes disso ou para um modelo fora da lista. */
+/** Lista quando o serviço já respondeu; campo de texto antes disso ou para uma versão fora da lista. */
 function ModelField({ form, change }) {
   const { aiModels, busy } = useStore();
   const [isTyping, setIsTyping] = useState(false);
@@ -39,17 +72,21 @@ function ModelField({ form, change }) {
     await loadModels({ source: form.source, url }, form.key.trim());
   };
   return (
-    <Field id="iaModelo" label="Modelo" hint="Carregue a lista com a sua chave ou escreva o nome.">
+    <Field
+      id="iaModelo"
+      label="Qual versão usar"
+      hint="Já vem uma escolhida, e ela costuma bastar. Para trocar, veja as opções com a sua chave ou escreva o nome que o serviço mostra."
+    >
       <div className="com-acao">
         {showList ? (
           <select id="iaModelo" aria-describedby={hintId('iaModelo')} value={form.model} onChange={choose}>
-            {!isKnown && <option value={form.model}>{form.model || 'Escolha um modelo'}</option>}
+            {!isKnown && <option value={form.model}>{form.model || 'Escolha uma opção'}</option>}
             {models.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name === id ? id : `${name} (${id})`}
               </option>
             ))}
-            {form.model && <option value={OTHER_MODEL}>Escrever outro…</option>}
+            {form.model && <option value={OTHER_MODEL}>Escrever outra…</option>}
           </select>
         ) : (
           <input
@@ -62,7 +99,7 @@ function ModelField({ form, change }) {
           />
         )}
         <button type="button" id="bModelos" disabled={!!busy.models} onClick={load}>
-          {models.length ? 'Atualizar lista' : 'Ver modelos'}
+          {models.length ? 'Atualizar opções' : 'Ver opções'}
         </button>
       </div>
     </Field>
@@ -72,21 +109,10 @@ function ModelField({ form, change }) {
 const ServiceFields = ({ form, change }) => (
   <>
     <p className="s">{AI_SERVICES[form.source].help}</p>
-    <Field id="iaUrl" label="Endereço da API">
-      <input
-        id="iaUrl"
-        type="url"
-        placeholder="https://"
-        autoComplete="off"
-        spellCheck={false}
-        value={form.url}
-        onChange={(event) => change({ url: event.target.value })}
-      />
-    </Field>
     <Field
       id="iaChave"
-      label="Chave da API (opcional)"
-      hint="Não tem? Deixe em branco: o app faz tudo de graça, e em cada vaga dá para usar a sua IA pelo site dela. Se preencher, fica só neste aparelho e vai apenas para o endereço acima. Use uma chave com limite de gasto."
+      label={form.source === 'local' ? 'Sua chave (se tiver)' : 'Sua chave'}
+      hint="Cole a chave que o serviço te deu. Ela fica só neste aparelho e só é usada para falar com esse serviço. Prefira uma chave com limite de gasto. Não tem chave? Volte para um dos caminhos de cima: funciona do mesmo jeito, de graça."
     >
       <input
         id="iaChave"
@@ -107,26 +133,54 @@ const ServiceFields = ({ form, change }) => (
       Lembrar a chave neste aparelho
     </label>
     <ModelField key={form.source} form={form} change={change} />
+    <Field
+      id="iaUrl"
+      label="Endereço do serviço"
+      hint="Já vem preenchido. Só mude se o serviço tiver te passado outro endereço."
+    >
+      <input
+        id="iaUrl"
+        type="url"
+        placeholder="https://"
+        autoComplete="off"
+        spellCheck={false}
+        aria-describedby={hintId('iaUrl')}
+        value={form.url}
+        onChange={(event) => change({ url: event.target.value })}
+      />
+    </Field>
   </>
 );
 
 const HELP = {
-  offline:
-    'Não precisa de conta, chave nem internet, e nada sai do seu aparelho. Compara as tecnologias, dá a nota, reorganiza o currículo e monta um rascunho da candidatura, sempre com as suas palavras.',
-  account: 'A chave fica no servidor. Funciona com qualquer serviço, mesmo os que não aceitam chamadas do navegador.',
-  kit: (
-    <>
-      A chave fica no arquivo <code>.env</code> da pasta radar-vagas, no computador. O README do projeto mostra como
-      preencher.
-    </>
-  ),
+  account:
+    'Já está ligado à sua conta: você não precisa colar chave nenhuma. Se um dia não responder, o JobPulse faz a própria versão, de graça, e te avisa.',
+  claude:
+    'Já está ligado aqui dentro: você não precisa colar chave nenhuma. Se um dia não responder, o JobPulse faz a própria versão, de graça, e te avisa.',
+  kit: 'Funciona pelo programa do JobPulse no seu computador. Se ele não estiver aberto, o app faz a própria versão, de graça, e te avisa.',
 };
+
+const OwnPathSteps = () => (
+  <div className="pilha">
+    <p className="s">Nada para preencher aqui. Quando abrir uma vaga:</p>
+    <ol className="passos">
+      <li>Na vaga, abra “Usar o assistente que já tenho, sem chave”.</li>
+      <li>Copie o pedido pronto e cole no assistente que você já usa.</li>
+      <li>Copie a resposta e cole de volta na vaga. O app confere tudo com o seu currículo.</li>
+    </ol>
+    <p className="s">
+      O pedido leva a vaga e o seu currículo para o assistente que você escolher — é você quem cola, então você vê
+      exatamente o que vai.
+    </p>
+  </div>
+);
 
 export function AiPanel() {
   const { aiConfig, aiKey, account, busy } = useStore();
   const [draft, setDraft] = useState(null);
   const service = AI_SERVICES[aiConfig.source];
   const saved = {
+    path: savedPath(aiConfig),
     source: aiConfig.source,
     url: aiConfig.url ?? service?.url ?? '',
     model: aiConfig.model ?? service?.model ?? '',
@@ -139,38 +193,77 @@ export function AiPanel() {
     const { url = '', model = '' } = AI_SERVICES[source] ?? {};
     change({ source, url, model, key: '' });
   };
+  const choosePath = (path) => {
+    if (path !== 'key' || form.source !== 'offline') return change({ path });
+    // Abrindo o avançado pela primeira vez: já deixa o primeiro serviço preenchido.
+    const [source] = getOptions(account, form.source)[0];
+    const { url = '', model = '' } = AI_SERVICES[source] ?? {};
+    change({ path, source, url, model, key: '' });
+  };
   const handleSubmit = (event) => {
     event.preventDefault();
-    saveAiSettings(toConfig(form), form.key.trim(), form.rememberKey);
+    saveAiSettings(toConfig(form), form.path === 'key' ? form.key.trim() : '', form.rememberKey);
   };
   return (
-    <Panel id="ia" title="Inteligência artificial">
+    <Panel id="ia" title="Meu assistente (opcional)">
       <p>
-        Escolha quem analisa as vagas e escreve os textos. Com uma IA, seu currículo e a vaga são enviados para ela; se
-        ela falhar, o app faz a versão sem IA.
+        Você não precisa conectar nada para usar o JobPulse: ele já compara as vagas com o seu currículo e prepara os
+        textos, de graça. Se quiser textos mais elaborados, escolha um caminho abaixo. Em todos eles, quem envia a
+        candidatura é sempre você.
       </p>
-      <form id="fIA" className="pilha" onSubmit={handleSubmit}>
-        <Field id="iaFonte" label="Usar">
-          <select id="iaFonte" value={form.source} onChange={(event) => changeSource(event.target.value)}>
-            {getOptions(account, aiConfig.source).map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        {AI_SERVICES[form.source] && <ServiceFields form={form} change={change} />}
-        {HELP[form.source] && <p className="s">{HELP[form.source]}</p>}
+      {/* noValidate: quem explica o erro é a validação guiada, em português simples, não o navegador. */}
+      <form id="fIA" className="pilha" noValidate onSubmit={handleSubmit}>
+        <fieldset className="caminhos">
+          <legend>Como você quer ajuda com os textos?</legend>
+          {PATHS.map(({ id, inputId, title, effect }) => (
+            <label key={id} className="caminho" htmlFor={inputId}>
+              <input
+                id={inputId}
+                type="radio"
+                name="caminhoAssistente"
+                value={id}
+                checked={form.path === id}
+                onChange={() => choosePath(id)}
+              />
+              <span>
+                <strong>{title}</strong>
+                <span className="s">{effect}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {form.path === 'own' && <OwnPathSteps />}
+        {form.path === 'key' && (
+          <div className="pilha">
+            <Field id="iaFonte" label="Qual assistente?">
+              <select id="iaFonte" value={form.source} onChange={(event) => changeSource(event.target.value)}>
+                {getOptions(account, aiConfig.source).map(([id, name]) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {AI_SERVICES[form.source] && <ServiceFields form={form} change={change} />}
+            {HELP[form.source] && <p className="s">{HELP[form.source]}</p>}
+            <p className="s">
+              Com o assistente conectado, o seu currículo e a vaga são enviados para ele quando você pede um texto. Se
+              ele falhar, o JobPulse faz a própria versão, de graça, e te avisa o motivo.
+            </p>
+          </div>
+        )}
         <div className="linha">
-          <button className="p">Salvar</button>
-          <button
-            type="button"
-            id="bTestarIA"
-            disabled={!!busy.ai}
-            onClick={() => testAi(toConfig(form), form.key.trim())}
-          >
-            Testar
-          </button>
+          <button className="p">Salvar escolha</button>
+          {form.path === 'key' && (
+            <button
+              type="button"
+              id="bTestarIA"
+              disabled={!!busy.ai}
+              onClick={() => testAi(toConfig(form), form.key.trim())}
+            >
+              Testar a conexão
+            </button>
+          )}
         </div>
         <Message place="ai" id="msgIA" />
       </form>

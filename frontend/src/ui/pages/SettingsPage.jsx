@@ -80,7 +80,7 @@ const getSections = (isSignedIn, isOwner) =>
     isOwner && ['acesso', 'Quem pode entrar'],
     isSignedIn && ['notificacoes', 'Avisos'],
     ['inst', 'Instalar'],
-    ['ia', 'Inteligência artificial'],
+    ['ia', 'Meu assistente (opcional)'],
     IS_CLAUDE && ['kit', 'career-ops'],
     ['acessibilidade', 'Acessibilidade'],
     ['dados', 'Seus dados'],
