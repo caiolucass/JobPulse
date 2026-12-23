@@ -7,7 +7,28 @@ const IMAGE = /!\[([^\]]*)\]\([^)]*\)/g;
 const LINK = /\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const REFERENCE_LINK = /\[([^\]]+)\]\[[^\]]*\]/g;
 const AUTOLINK = /<((?:https?:\/\/|mailto:)[^>\s]+)>/g;
-const HTML_TAG = /<\/?[a-zA-Z][^>]*>/g;
+
+/**
+ * Tira as tags HTML varrendo o texto, sem regex de substituição: tag aninhada ou
+ * quebrada no meio (ex.: "<scr<script>ipt>") não se recompõe depois da limpeza.
+ */
+function stripHtmlTags(value) {
+  let out = '';
+  for (let i = 0; i < value.length; i++) {
+    const next = value[i + 1] ?? '';
+    const afterSlash = value[i + 2] ?? '';
+    const opensTag = value[i] === '<' && (/[a-zA-Z]/.test(next) || (next === '/' && /[a-zA-Z]/.test(afterSlash)));
+    if (opensTag) {
+      const end = value.indexOf('>', i + 1);
+      if (end !== -1) {
+        i = end;
+        continue;
+      }
+    }
+    out += value[i];
+  }
+  return out;
+}
 
 /** Limpa as marcações de uma linha, mantendo **negrito** e *itálico* para quem desenha. */
 export function cleanInline(line) {
@@ -15,23 +36,21 @@ export function cleanInline(line) {
   let previous;
   do {
     previous = value;
-    value = value
-      .replace(IMAGE, '$1')
-      .replace(LINK, (_, text, url) => {
-        const cleanUrl = url.replace(/^mailto:/, '');
-        return !text.trim() || text.trim() === cleanUrl ? cleanUrl : `${text.trim()} (${cleanUrl})`;
-      })
-      .replace(REFERENCE_LINK, '$1')
-      .replace(AUTOLINK, (_, url) => url.replace(/^mailto:/, ''))
-      .replace(HTML_TAG, '')
-      .replace(/`([^`]+)`/g, '$1')
-      .replace(/~~([^~]+)~~/g, '$1');
+    value = stripHtmlTags(
+      value
+        .replace(IMAGE, '$1')
+        .replace(LINK, (_, text, url) => {
+          const cleanUrl = url.replace(/^mailto:/, '');
+          return !text.trim() || text.trim() === cleanUrl ? cleanUrl : `${text.trim()} (${cleanUrl})`;
+        })
+        .replace(REFERENCE_LINK, '$1')
+        .replace(AUTOLINK, (_, url) => url.replace(/^mailto:/, ''))
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/~~([^~]+)~~/g, '$1'),
+    );
   } while (value !== previous);
 
-  return value
-    .replace(/[<>]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 const TABLE_SEPARATOR = /^\|?[\s:|-]+\|?$/;

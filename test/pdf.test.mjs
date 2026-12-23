@@ -21,6 +21,7 @@ test('P3 currículo longo vira várias páginas; palavra gigante quebra', () => 
 test('P4 caracteres fora da fonte são simplificados', () => { assert.deepEqual(encodeWinAnsi('→ 😀ā'), [...Buffer.from('-> a')]); });
 
 import { checkResumeAts } from '../frontend/src/domain/pdf/atsCheck.js';
+import { cleanInline } from '../frontend/src/domain/pdf/resumeText.js';
 import { escapeLatex, renderResumeLatex } from '../frontend/src/domain/pdf/resumeLatex.js';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -97,6 +98,10 @@ test('P6 tabela, imagem e HTML viram texto; nada de barra ou marcação no PDF',
   assert.match(extracted, /Foto da Ana/);
   assert.match(extracted, /Texto importante/);
   assert.ok(!extracted.includes('|') && !extracted.includes('<'));
+  // Tag quebrada no meio não se recompõe: sobra só texto, sem "<script" nem "<".
+  assert.equal(cleanInline('<scr<script>ipt>alert(1)'), 'iptalert(1)');
+  assert.equal(cleanInline('<<b>b>texto'), 'texto');
+  assert.equal(cleanInline('<p>Texto <b>importante</b></p>'), 'Texto importante');
 });
 
 test('P7 conferência ATS aprova o padrão e aponta a lacuna sem inventar', () => {

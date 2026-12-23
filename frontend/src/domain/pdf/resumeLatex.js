@@ -37,9 +37,10 @@ export function escapeLatex(text) {
   return plain.replace(/[\\{}$&#^_~%]/g, (character) => ESCAPES[character]);
 }
 
-const href = (url, visible) => `\\href{${String(url).replace(/[\\%#]/g, (character) => (
-  character === '\\' ? '\\textbackslash{}' : character === '%' ? '\\%' : '\\#'
-))}}{${escapeLatex(visible)}}`;
+const href = (url, visible) =>
+  `\\href{${String(url).replace(/[\\%#]/g, (character) =>
+    character === '\\' ? '\\textbackslash{}' : character === '%' ? '\\%' : '\\#',
+  )}}{${escapeLatex(visible)}}`;
 
 /** Negrito/itálico do Markdown e links clicáveis com a URL visível. */
 function inline(text) {
