@@ -32,15 +32,20 @@ export function InstallButton() {
   const closeGuide = () => setGuideOpen(false);
   return (
     <>
-      <button className="instalar" onClick={canInstall ? install : () => setGuideOpen(true)}>
+      <button
+        className="instalar"
+        aria-label="Instalar no aparelho: abre o JobPulse direto da tela inicial"
+        onClick={canInstall ? install : () => setGuideOpen(true)}
+      >
         <Icon name="install" />
-        Instalar
+        Instalar no aparelho
       </button>
       {isGuideOpen && steps && (
         <Dialog id="dlgInstalar" aria-labelledby="dlgInstalarT" onClose={closeGuide}>
           <div className="pilha">
             <h2 id="dlgInstalarT">Instalar o JobPulse</h2>
             <p>{text}</p>
+            <p>Os passos abaixo são para este navegador e este aparelho.</p>
             <InstallSteps steps={steps} edgeUrl={edgeUrl} />
             <div className="linha">
               <button className="p" onClick={closeGuide}>

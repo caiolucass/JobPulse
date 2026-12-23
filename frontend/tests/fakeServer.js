@@ -83,7 +83,7 @@ export async function fakeServer(page, initial = {}) {
 
   const features = { email: true, assistantModel: 'muse-spark-1.3' };
   const me = () => ({
-    providers: { google: true, linkedin: true },
+    providers: server.providers || { google: true, linkedin: true },
     ...(server.user && { user: server.user, digestActive: server.digestActive, features }),
   });
   const signOut = () => {

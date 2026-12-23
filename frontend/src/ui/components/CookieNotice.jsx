@@ -6,8 +6,11 @@ export function CookieNotice() {
   const { preferences } = useStore();
   if (IS_CLAUDE || preferences.noticeSeen) return null;
   return (
-    <section className="aviso aviso-cookies" aria-label="Aviso de cookies">
-      <span>Só cookies necessários: entrada segura e suas preferências.</span>
+    <section className="aviso aviso-cookies" aria-label="Aviso sobre o que fica guardado no navegador">
+      <span>
+        Usamos só arquivos necessários do navegador (cookies) para manter sua entrada e lembrar suas escolhas. Nada de
+        publicidade.
+      </span>
       <button onClick={() => changePreference('noticeSeen', '1')}>Entendi</button>
     </section>
   );

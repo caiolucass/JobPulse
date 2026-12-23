@@ -24,20 +24,43 @@ async function signIn(page, documents = createDocuments()) {
 }
 const loginHeading = (page) => page.getByRole('heading', { name: 'Entre para ver suas vagas' });
 
-test('sem login só aparece a porta', async ({ page }) => {
-  await fakeServer(page);
+test('sem login só aparece a porta, explicando o app e o próximo passo', async ({ page }) => {
+  await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/#login-not-allowed');
   await expect(loginHeading(page)).toBeVisible();
+  await expect(page.getByText('separa vagas que combinam com você')).toBeVisible();
+  await expect(page.getByText('suas vagas e textos acompanham você')).toBeVisible();
+  await expect(page.getByText(/peça para liberar o e-mail/)).toBeVisible();
+  await expect(page.getByText('Do Google, recebemos só seu nome e seu e-mail.')).toBeVisible();
+  await expect(page.getByText(/LinkedIn/)).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText('acesso ainda não foi liberado');
   await expect(page.getByRole('alert')).not.toContainText('ALLOWED_EMAILS');
   await expect(page.getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute('href', '/api/login/google');
+  await expect(page.getByRole('button', { name: /Instalar no aparelho/ })).toBeVisible();
+  await expect(page.getByText(/arquivos necessários do navegador/)).toBeVisible();
   await expect(page.getByRole('navigation')).toHaveCount(0);
+});
+
+test('abertura sem sessão não pisca a tela de vagas', async ({ page }) => {
+  await fakeServer(page);
+  let releaseMe;
+  const held = new Promise((resolve) => (releaseMe = resolve));
+  await page.route('**/api/me', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.goto('/');
+  await expect(page.getByText('Verificando se você já entrou…')).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(page.getByText(/servidor/i)).toHaveCount(0);
+  releaseMe();
+  await expect(loginHeading(page)).toBeVisible();
 });
 
 test('servidor fora do ar no primeiro acesso', async ({ page }) => {
   await fakeServer(page, { isDown: true });
   await page.goto('/');
-  await expect(page.getByRole('alert')).toContainText('não respondeu');
+  await expect(page.getByRole('alert')).toContainText('Não conseguimos falar com o JobPulse agora');
 });
 
 test('dono libera e remove e-mail em Ajustes; quem não é dono não vê o painel', async ({ page }) => {
@@ -499,9 +522,11 @@ test('dá para instalar: o próprio Chrome confere', async ({ page, context }) =
 test('o botão Instalar ensina o caminho, e instala quando o navegador oferece', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
-  const button = page.getByRole('banner').getByRole('button', { name: 'Instalar' });
+  const button = page.getByRole('banner').getByRole('button', { name: /Instalar no aparelho/ });
   await button.click();
   const guide = page.getByRole('dialog', { name: 'Instalar o JobPulse' });
+  await expect(guide).toContainText('Sem internet, você ainda vê o que já estava salvo neste aparelho');
+  await expect(guide).toContainText('passos abaixo são para este navegador e este aparelho');
   await expect(guide.getByRole('listitem')).toHaveCount(3);
   await guide.getByRole('button', { name: 'Entendi' }).click();
   await page.evaluate(() => {
@@ -539,7 +564,7 @@ for (const [name, [agent, expected, opensEdge]] of Object.entries(AGENTS)) {
     const page = await context.newPage();
     await fakeServer(page);
     await page.goto('/');
-    await page.getByRole('button', { name: 'Instalar' }).click();
+    await page.getByRole('button', { name: /Instalar no aparelho/ }).click();
     const guide = page.getByRole('dialog', { name: 'Instalar o JobPulse' });
     await expect(guide.getByRole('list')).toContainText(expected);
     const link = guide.getByRole('link', { name: 'Abrir no Edge' });

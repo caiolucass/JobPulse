@@ -31,7 +31,7 @@ let state = {
   notifications: [], // histórico do servidor, na central de Avisos
   profile: null,
   loaded: {},
-  loadingText: 'Carregando suas vagas…',
+  loadingText: 'Verificando se você já entrou…',
 
   running: {}, // tarefa da IA em andamento, por vaga
   aiFallback: null, // código da falha que fez o app escrever sem a IA escolhida
@@ -50,6 +50,8 @@ let state = {
   aiKey: IS_CLAUDE ? '' : tabStorage.get('ai-key') || deviceStorage.get('ai-key'),
   account: null, // resposta de /api/me; .expired quando a sessão acabou
   mustSignIn: false,
+  // Sem conta lembrada neste aparelho, a abertura confere a entrada antes de mostrar as vagas.
+  checkingEntry: !IS_CLAUDE && !deviceStorage.get('account'),
   signInNotice: '',
   signedOut: '', // por que a pessoa acabou de sair: 'conta', 'todos' ou 'apagada'
   signIns: null,
