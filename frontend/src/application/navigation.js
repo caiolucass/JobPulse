@@ -45,6 +45,8 @@ export function syncRoute() {
     route = 'vagas';
   }
   const jobId = route.startsWith(JOB_ROUTE) ? route.slice(JOB_ROUTE.length) : null;
+  const known = PAGES.includes(route) || !!jobId || route.startsWith(LOGIN_ROUTE) || route.startsWith(SIGN_OUT_ROUTE);
+  if (route && !known) toast('Esse endereço não existe. Mostramos suas vagas.');
   const page = PAGES.includes(route) ? route : 'vagas';
   setState((state) => {
     const leavesJob = page === 'vagas' && !state.isWide;

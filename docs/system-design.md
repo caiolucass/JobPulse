@@ -6,10 +6,12 @@ sem ler o código inteiro. As regras que valem acima de qualquer mudança estão
 este documento descreve, não manda. Quando algo aqui divergir do código, o código
 vence e este arquivo deve ser corrigido no mesmo PR.
 
-> Estado em 2026-12-22, a partir da `main`. A versão visual no Figma ficou
-> pendente: o conector do Figma não está conectado à conta (falta o login OAuth
-> do dono). Até lá, os diagramas abaixo são a fonte; eles usam Mermaid, que o
-> GitHub desenha sozinho e que dá para levar ao FigJam depois.
+> Estado em 2026-12-22, a partir da `main`. A versão visual está no FigJam:
+> [JobPulse — System design](https://www.figma.com/board/xFh3De2Lafkuz7EZTD5GHQ)
+> (arquitetura, contextos e camadas, fluxos de entrar, buscar vagas, da vaga
+> ao currículo e avisos, telas e navegação, decisões e gaps). Os diagramas
+> abaixo usam Mermaid, que o GitHub desenha sozinho; quando o quadro e este
+> documento divergirem, o código vence e os dois devem ser corrigidos.
 
 ## O que o sistema faz
 
@@ -181,8 +183,10 @@ flowchart LR
 - Quem usa teclado ou leitor de tela cai no título da tela ao trocar de página,
   e volta ao cartão da vaga ao fechar o detalhe no celular
   (`useFocusOnNavigation` em `App.jsx`).
-- Endereço desconhecido cai em `#vagas`. A aba aberta dentro da vaga e a seção
-  dos Ajustes não estão no endereço: recarregar volta ao começo da tela.
+- Endereço desconhecido cai em `#vagas` com um aviso curto ("Esse endereço
+  não existe. Mostramos suas vagas."), anunciado para leitor de tela. A aba
+  aberta dentro da vaga e a seção dos Ajustes não estão no endereço:
+  recarregar volta ao começo da tela.
 
 ## Gaps, melhorias e falhas encontrados
 
@@ -199,29 +203,26 @@ neste mesmo PR; o resto é proposta para o backlog, para o dono decidir.
 2. **Jargão na importação de dados.** Ajustes → Seus dados pedia "o
    `pipeline.md` do career-ops ou o JSON do kit". Quem não programa não sabe o
    que é JSON nem pipeline. Virou "um arquivo de vagas do career-ops".
+3. **Endereço desconhecido em silêncio.** Quem colava um link errado caía em
+   `#vagas` sem saber. Agora aparece o aviso curto acima, sem bloquear
+   ninguém, e "login" virou "entrada" na tela de saída e no aviso de cookies.
 
 ### Propostas para o backlog (decisão do dono)
 
-1. **Figma/FigJam.** Conectar o conector do Figma (login OAuth do dono) e gerar
-   o quadro a partir dos diagramas daqui, para virar a versão visual viva.
-   Sem a conexão, não há como criar nem editar arquivo no Figma.
-2. **Endereço guarda onde a pessoa está.** Incluir a aba da vaga e a seção dos
+1. **Endereço guarda onde a pessoa está.** Incluir a aba da vaga e a seção dos
    Ajustes no `#`, para recarregar, voltar e compartilhar link caírem no mesmo
    lugar. Mexe em `navigation.js` e nos testes de foco; vale uma spec curta.
-3. **"Possível match" é jargão em inglês.** Nos avisos, "Nova vaga que combina
+2. **"Possível match" é jargão em inglês.** Nos avisos, "Nova vaga que combina
    com você" diz o mesmo em português simples. Ficou de fora deste PR porque a
    frente de notificações está mexendo nesses arquivos em paralelo.
-4. **`app.css` com mais de 1.800 linhas.** Funciona e os testes de
+3. **`app.css` com mais de 1.800 linhas.** Funciona e os testes de
    acessibilidade protegem, mas achar uma regra já custa. Separar por área
    (barra, cartões, formulários, temas) sem mudar nenhum valor é refactor
    seguro, porém grande para revisão; melhor em PR próprio.
-5. **`technologies.json` duplicado no front e no back.** Hoje um teste garante
+4. **`technologies.json` duplicado no front e no back.** Hoje um teste garante
    que os dois são iguais, o que resolve. Se um dia incomodar, gerar um a partir
    do outro no build elimina a duplicação — mas adiciona passo de build.
-6. **Rota desconhecida cai em `#vagas` em silêncio.** É tolerante, mas quem
-   colou um link errado não sabe. Um aviso curto ("esse endereço não existe;
-   mostramos suas vagas") fecharia o buraco sem bloquear ninguém.
-7. **Descoberta para quem chega.** A tela de entrada explica o app, mas quem
+5. **Descoberta para quem chega.** A tela de entrada explica o app, mas quem
    entra pela primeira vez cai em Ajustes (depois do login) e não nas vagas com
    os Primeiros passos. Vale testar cair em `#vagas` com o guia visível, que é
    onde a pessoa entende o valor do app.
