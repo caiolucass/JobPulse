@@ -122,7 +122,7 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 ## Ambiente de development
 
-Para testar sem mexer no site que está no ar, o projeto tem uma branch chamada `development`. Ela é a área de ensaio: nada que entra nela vai para produção sozinho.
+Para testar sem mexer no site que está no ar, o projeto tem uma branch chamada `development`. Ela é a área de ensaio: nada que entra nela vai para produção sozinho, e os dados dela são descartáveis — pode apagar o banco de development e começar do zero sem afetar ninguém.
 
 | Onde | Branch | Endereço | Para quê |
 |---|---|---|---|
@@ -132,17 +132,40 @@ Para testar sem mexer no site que está no ar, o projeto tem uma branch chamada 
 
 O caminho de uma mudança é sempre o mesmo:
 
-1. **Development:** a mudança entra na branch `development` (por PR, nunca direto na `main`) e a Vercel publica no endereço fixo de development. É lá que se testa com calma.
+1. **Development:** a mudança entra na branch `development` (por PR, nunca direto na `main`) e a Vercel publica no endereço fixo de development. É lá que se testa com calma, com dados de teste.
 2. **Preview:** cada PR também ganha o seu próprio endereço de preview na Vercel, para revisar aquela mudança isolada.
 3. **Main/produção:** só depois de aprovado o PR para a `main` é que a Vercel publica em produção. Não há merge automático de `development` para `main`: quem decide é sempre uma pessoa, revisando o PR.
 
-Detalhes que valem saber:
+### O que o development tem, espelhando produção
 
-- No plano gratuito (Hobby) da Vercel não existe ambiente customizado com nome próprio, então o development usa o ambiente Preview ligado à branch `development`, com endereço fixo de branch. O efeito prático é o mesmo: endereço estável, separado de produção e protegido pelo login da Vercel.
-- As variáveis de development são próprias, separadas das de produção: `APP_URL` aponta para o endereço de development, `ALLOWED_EMAILS` libera só o dono, e `DATA_KEY` e `CRON_SECRET` foram gerados novos para esse ambiente. Nenhum segredo de produção foi copiado.
-- Banco de dados, Redis e e-mail de development ainda não estão ligados: as variáveis `PG*`/`REDIS_URL` e a `RESEND_API_KEY` de produção não foram reaproveitadas de propósito. Para o development funcionar por inteiro, falta criar um banco/Redis próprios (por exemplo, uma branch do Neon e um Redis separado no Marketplace da Vercel) e preencher essas variáveis só no ambiente Preview da branch `development`.
-- A entrada com Google no development usa, por enquanto, o mesmo cliente OAuth do Preview. Para entrar por lá, o endereço de retorno `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/callback/google` precisa estar cadastrado no cliente OAuth do Google Cloud.
-- Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR de `main` para `development` e aprove. Assim as duas branches nunca se misturam sem revisão.
+No plano gratuito (Hobby) da Vercel não existe ambiente customizado com nome próprio, então o development usa o ambiente Preview ligado à branch `development`, com endereço fixo de branch e protegido pelo login da Vercel. O efeito prático é o mesmo: endereço estável e separado de produção.
+
+As variáveis de development são próprias, separadas das de produção, e nenhum segredo de produção foi copiado:
+
+| Serviço | Development | Estado |
+|---|---|---|
+| Endereço e servidor | `APP_URL` do endereço de development, `PORT`, `TRUST_PROXY_HEADERS`, `FORWARD_HEADERS_STRATEGY` | Configurado |
+| Lista de acesso | `ALLOWED_EMAILS` só com o dono | Configurado |
+| Cifra dos dados | `DATA_KEY` gerada nova, só do development | Configurado |
+| Rodada agendada (cron) | `CRON_SECRET` gerado novo; na Vercel o agendamento roda só em produção, então no development a rodada é disparada na mão chamando `/api/cron` com esse segredo | Configurado |
+| E-mail (Resend) | `EMAIL_FROM` de development e `RESEND_API_KEY` vazia de propósito: development não envia e-mail de verdade | Configurado (envio desligado) |
+| Assistente/modelo da conta | Sem chave de IA da conta (`AI_API_KEY` vazia, igual a produção, que também não tem), tetos menores no development (`AI_DAILY_LIMIT`, `AI_GLOBAL_DAILY_LIMIT`); quem trabalha sem chave é o career-ops | Configurado |
+| Avisos push (VAPID) | Não precisa de variável: o servidor gera a própria identidade de push e guarda no banco; com banco próprio, o development tem identidade própria, separada da de produção | Automático com o banco |
+| Entrada com Google | Mesmo cliente OAuth do Preview; falta cadastrar o retorno do endereço de development (abaixo) | Pendente |
+| Banco PostgreSQL (Neon) | Precisa de banco/branch próprio de development, com as migrações rodando na subida do servidor; as variáveis `PG*` de produção não foram reaproveitadas | Pendente (passo manual abaixo) |
+| Cache/sessões (Redis/Upstash) | Precisa de Redis próprio de development; `REDIS_URL` de produção não foi reaproveitada | Pendente (passo manual abaixo) |
+
+Enquanto banco e Redis de development não existirem, o front do development abre, mas o back-end não fica saudável (`/api/health` falha) e não dá para entrar/testar de ponta a ponta. Isso é proposital: melhor development incompleto do que development usando os dados de produção.
+
+### Passo manual único para completar o development
+
+As ferramentas conectadas não provisionam banco/cache do Marketplace, então este passo é feito uma vez no painel, pelo dono:
+
+1. Na Vercel, projeto `radar-vagas` → Storage/Marketplace: crie um banco Neon novo (ou uma branch `development` do Neon existente) e um Redis Upstash novo, conectando **só** ao ambiente Preview — nunca a Production — no plano gratuito e na região `iad1`. Se a conexão preencher variáveis para todo o Preview, copie os valores gerados para variáveis da branch `development` (`PGHOST`, `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `REDIS_URL`) e apague as de Preview genérico, para PR nenhum usar o banco de development sem querer.
+2. No Google Cloud, no cliente OAuth já usado, adicione o retorno `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/callback/google`.
+3. Faça redeploy da branch `development` e confira `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/health` com banco e Redis em `true`; aí as migrações já rodaram no banco novo e dá para entrar com o e-mail do dono e testar com dados descartáveis.
+
+Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR de `main` para `development` e aprove. Assim as duas branches nunca se misturam sem revisão.
 
 ## Kit do career-ops
 
