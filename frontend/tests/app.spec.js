@@ -738,11 +738,11 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   const caixa = await idioma.boundingBox();
   const cartao = await page.locator('.porta-cartao').boundingBox();
   const titulo = await loginHeading(page).boundingBox();
-  const largura = page.viewportSize().width;
   expect(caixa.width).toBeLessThan(cartao.width * 0.6);
   expect(caixa.height).toBeLessThanOrEqual(56);
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
-  expect(caixa.x + caixa.width).toBeGreaterThan(largura - 48);
+  // no canto direito da coluna da referência, alinhado ao cartão
+  expect(Math.abs(caixa.x + caixa.width - (cartao.x + cartao.width))).toBeLessThanOrEqual(1);
   await expect(page.locator('.barra-topo .marca')).toHaveText(/JobPulse/);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
