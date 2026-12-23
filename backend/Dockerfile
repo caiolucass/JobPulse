@@ -8,6 +8,12 @@ COPY src src
 RUN mvn -q -B package -DskipTests && java -Djarmode=tools -jar target/radar.jar extract --layers --launcher --destination camadas
 
 FROM eclipse-temurin:25-jre
+# Motor LaTeX do PDF do currículo: pacotes fixos na imagem, nenhuma rede em
+# tempo de uso e nenhum serviço externo recebendo o currículo.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      texlive-latex-base texlive-latex-recommended lmodern \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=montar /app/camadas/dependencies/ ./
 COPY --from=montar /app/camadas/spring-boot-loader/ ./

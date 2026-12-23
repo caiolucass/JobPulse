@@ -172,3 +172,20 @@ test('P10 kit LaTeX com motor do career-ops: compila por ele, sem desligar a tra
   assert.ok(!args.includes('--skip-fact-check'));
   assert.ok(readdirSync(join(cfg.dados, 'output', 'radar')).some((n) => n.endsWith('.tex')));
 });
+
+test('P11 kit entrega os bytes do PDF compilado para o app baixar', async () => {
+  const cfg = kitFake({ comMotor: true });
+  const r = await saveResume(cfg, { empresa: 'Empresa Exemplo', cargo: 'Backend', markdown: CURRICULO, formato: 'latex', entregar: true });
+  assert.equal(r.formatoUsado, 'latex');
+  assert.equal(Buffer.from(r.pdfBase64, 'base64').toString('utf8'), '%PDF-falso');
+});
+
+test('P12 sem seção de destaques para a vaga no PDF nem no LaTeX', () => {
+  const markdown = CURRICULO + '\n\n## Destaques para esta vaga\n\nJava · Spring Boot\n\n## Idiomas\n\n- Português nativo';
+  const pdfText = extractText(renderResumePdf(markdown, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' }));
+  assert.ok(!pdfText.includes('Destaques para esta vaga'), pdfText);
+  assert.ok(pdfText.includes('Idiomas') && pdfText.includes('Português nativo'), pdfText);
+  const tex = renderResumeLatex(markdown, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' });
+  assert.ok(!tex.includes('Destaques para esta vaga'), tex);
+  assert.ok(tex.includes('Idiomas') && tex.includes('Português nativo'), tex);
+});

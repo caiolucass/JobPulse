@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { managePermissions, scanPortals, searchGupy, syncCareerOps } from '../../../application/careerOps.js';
-import { useStore } from '../../../application/store.js';
+import { IS_CLAUDE, useStore } from '../../../application/store.js';
 import { Field, Message, Panel } from '../../components/basics.jsx';
 
 const WORKPLACES = [
@@ -49,6 +49,21 @@ function GupySearch() {
 
 export function CareerOpsPanel() {
   const { kitStatus, kitBlocked, busy } = useStore();
+  if (!IS_CLAUDE)
+    return (
+      <Panel id="kit" title="career-ops">
+        <p>
+          Sem chave, quem trabalha é o career-ops, a fonte do projeto. Aqui no site, o JobPulse usa o método dele com o
+          currículo salvo na sua conta: analisar a vaga, gerar o currículo e preparar a candidatura funcionam aqui
+          mesmo, sem copiar e colar em outro lugar.
+        </p>
+        <p className="s">
+          O que só roda no seu computador, com o kit ligado, é a parte que mexe nos arquivos do seu career-ops:
+          sincronizar as vagas com ele, varrer os portais configurados lá e salvar o currículo gerado lá, com a
+          conferência de fatos dele. O site não alcança esses arquivos.
+        </p>
+      </Panel>
+    );
   return (
     <Panel id="kit" title="career-ops no computador">
       <p className="s" role="status">

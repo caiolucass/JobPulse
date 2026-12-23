@@ -150,6 +150,6 @@ test('só com o teclado: o foco passa por tudo, sempre visível e descoberto', a
     expect(focused, focused.key).toMatchObject({ hasOutline: true, isVisible: true });
     visited.add(focused.key);
   }
-  for (const id of ['pushAvisos', 'emailAvisos', 'caminhoSolo', 'tema', 'bExportar', 'bLimparCache'])
+  for (const id of ['pushAvisos', 'emailAvisos', 'caminhoCareerOps', 'tema', 'bExportar', 'bLimparCache'])
     expect([...visited]).toContain(id);
 });

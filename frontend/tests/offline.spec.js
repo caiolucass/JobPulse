@@ -2,19 +2,20 @@ import { expect, test } from '@playwright/test';
 import { ANA, createDocuments, fakeServer } from './fakeServer.js';
 
 async function openJob(page) {
-  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  const server = await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  return server;
 }
 
-test('sem chave nem conta de IA: analisa, gera o PDF e prepara a candidatura', async ({ page }) => {
-  await openJob(page);
+test('sem chave: o career-ops analisa, gera o PDF e prepara a candidatura, sem copiar e colar', async ({ page }) => {
+  const server = await openJob(page);
   await expect(page.getByRole('heading', { name: 'Meu assistente (opcional)' })).toBeVisible();
-  await expect(page.locator('#caminhoSolo')).toBeChecked();
+  await expect(page.locator('#caminhoCareerOps')).toBeChecked();
   await expect(page.locator('#iaFonte')).toHaveCount(0); // o caminho com chave começa recolhido
   await page.click('nav a[href="#vagas"]');
   await page.click('#l-v1');
-  await expect(page.locator('#painel')).toContainText('Só o JobPulse, grátis');
+  await expect(page.locator('#painel')).toContainText('Sem chave, quem trabalha é o career-ops');
   const skills = page.getByRole('region', { name: 'O que a vaga pede' });
   await expect(skills).toContainText('Dá para destacar');
   await expect(skills.getByRole('list').last()).toHaveText('Kafka');
@@ -27,6 +28,12 @@ test('sem chave nem conta de IA: analisa, gera o PDF e prepara a candidatura', a
   await page.click('#bGerar');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bPdf')]);
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+  // o PDF entregue é o compilado do LaTeX pelo servidor, não o padrão do navegador
+  await expect(page.locator('#msgCv')).toContainText('PDF em LaTeX baixado');
+  expect(server.latexRequests).toHaveLength(1);
+  expect(server.latexRequests[0]).toContain('\\documentclass');
+  const fs = await import('node:fs/promises');
+  expect(await fs.readFile(await download.path(), 'utf8')).toContain('compilado do LaTeX pelo servidor');
   await page.click('#t-application');
   await page.click('#bKit');
   await expect(page.locator('#carta')).toHaveValue(/Olá, time da Acme!/);
@@ -71,57 +78,47 @@ for (const [name, [status, type, message, reason]] of Object.entries(FAILURES)) 
   });
 }
 
-test('Muse sem chave: nada é exigido, e dá para usar a IA pelo site dela', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('sem chave do Muse: nada é exigido, e o career-ops faz o trabalho', async ({ page }) => {
   await openJob(page);
   await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'muse');
   await page.click('#bTestarIA');
   await expect(page.locator('#msgIA')).toContainText('Falta a sua chave');
-  await expect(page.locator('#msgIA')).toContainText('o próprio app faz tudo, de graça');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
   await expect(page.locator('#msgIA')).not.toHaveClass(/erro/);
   await page.locator('#fIA button.p').click();
   await page.click('nav a[href="#vagas"]');
   await page.click('#l-v1');
   await page.click('#t-resume');
+  // sem copiar e colar para outro assistente: o botão do app resolve
+  await expect(page.locator('#bCopiarPedido')).toHaveCount(0);
+  await expect(page.getByText('Usar o assistente que já tenho')).toHaveCount(0);
   await page.click('#bGerar');
   const resume = page.getByRole('region', { name: 'Currículo gerado' });
   await expect(resume).toContainText('Java');
-  await page.getByText('Usar o assistente que já tenho, sem chave').click();
-  await page.click('#bCopiarPedido');
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Java');
-  await page.click('#bUsarResposta');
-  await expect(page.locator('#fResposta')).toBeFocused();
-  await expect(page.locator('.minha-ia .erro')).toHaveText(
-    'Cole a resposta inteira do assistente. Se não der, feche isto e deixe o JobPulse fazer, de graça.',
-  );
-  await page.fill('#fResposta', '# Ana\n\n## Resumo profissional\n\nResposta do Muse com 99% de Java. '.repeat(5));
-  await expect(page.locator('.festa')).toHaveCount(0);
-  if (process.env.SCREENSHOTS)
-    await page.screenshot({ path: `${process.env.SCREENSHOTS}/minha-ia.png`, fullPage: true });
-  await page.click('#bUsarResposta');
-  await expect(resume).toContainText('Resposta do Muse');
-  await expect(page.locator('#painel')).toContainText('número 99%'); // o que não está no currículo base é apontado
+  await expect(page.locator('#painel')).not.toContainText('número 99%'); // nenhum fato inventado entra
 });
 
-test('meu assistente: três caminhos pelo efeito, chave recolhida e validação guiada', async ({ page }) => {
+test('meu assistente: career-ops sem chave é o padrão, chave recolhida e validação guiada', async ({ page }) => {
   await openJob(page);
   const panel = page.locator('#ia');
-  await expect(panel).toContainText('Você não precisa conectar nada');
-  await expect(panel.getByText('Só o JobPulse — grátis')).toBeVisible();
-  await expect(panel.getByText('Usar o assistente que já tenho — sem chave')).toBeVisible();
+  await expect(panel).toContainText('Você não precisa de chave');
+  await expect(panel.getByText('Usar o career-ops — sem chave')).toBeVisible();
   await expect(panel.getByText('Conectar com uma chave — avançado')).toBeVisible();
+  await expect(panel.getByText('Usar o assistente que já tenho')).toHaveCount(0);
   // nenhum jargão exposto na seção
   await expect(panel).not.toContainText(/\bIA\b|agente|RAG|LLM|\.env|JSON|cache|API|modelo/);
   await expect(page.locator('#iaChave')).toHaveCount(0);
+  // o limite do site está dito na tela, sem jargão
+  await expect(panel).toContainText('não alcança os arquivos do seu computador');
+  await expect(page.locator('#kit')).toContainText('O que só roda no seu computador');
+  await expect(page.locator('#bSinc')).toHaveCount(0); // sem botão que não funciona no site
 
-  // caminho sem chave: explica o copiar/colar e salva sem pedir nada
-  await page.check('#caminhoProprio');
-  await expect(panel).toContainText('Nada para preencher aqui');
+  // salvar o caminho sem chave não pede nada e continua marcado
   await page.locator('#fIA button.p').click();
-  await expect(page.locator('#msgIA')).toContainText('Salvo. Em cada vaga');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
   await page.reload();
-  await expect(page.locator('#caminhoProprio')).toBeChecked();
+  await expect(page.locator('#caminhoCareerOps')).toBeChecked();
 
   // caminho avançado: abre os campos, e endereço errado ganha saída simples
   await page.check('#caminhoChave');
@@ -130,9 +127,29 @@ test('meu assistente: três caminhos pelo efeito, chave recolhida e validação 
   await page.fill('#iaUrl', 'endereco-errado');
   await page.locator('#fIA button.p').click();
   await expect(page.locator('#msgIA')).toContainText('precisa começar com https://');
-  await expect(page.locator('#msgIA')).toContainText('Só o JobPulse');
-  // voltar para o grátis sempre funciona
-  await page.check('#caminhoSolo');
+  await expect(page.locator('#msgIA')).toContainText('Usar o career-ops');
+  // voltar para o sem chave sempre funciona
+  await page.check('#caminhoCareerOps');
   await page.locator('#fIA button.p').click();
-  await expect(page.locator('#msgIA')).toContainText('Salvo. Só o JobPulse, de graça');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
+});
+
+test('escolha antiga salva cai no career-ops sem a pessoa fazer nada', async ({ page }) => {
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.addInitScript(() => localStorage.setItem('radar-ai', JSON.stringify({ source: 'offline', path: 'own' })));
+  await page.goto('/#ajustes');
+  await expect(page.locator('#caminhoCareerOps')).toBeChecked();
+});
+
+test('se o LaTeX não compila, baixa o PDF padrão e avisa sem fingir', async ({ page }) => {
+  const server = await openJob(page);
+  server.latexFails = true;
+  await page.click('nav a[href="#vagas"]');
+  await page.click('#l-v1');
+  await page.click('#t-resume');
+  await page.click('#bGerar');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bPdf')]);
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/);
+  await expect(page.locator('#msgCv')).toContainText('Não consegui compilar o LaTeX agora');
+  await expect(page.locator('#msgCv')).toContainText('baixei o PDF padrão');
 });

@@ -17,9 +17,9 @@ import { renderResumePdf } from '../domain/pdf/resumePdf.js';
 import { analysisPrompt, applicationPrompt, resumePrompt } from '../domain/prompts.js';
 import { hash, nowIso, slug } from '../domain/text.js';
 import { createAccountAi, createClaudeAi, createKitAi, createServiceAi } from '../infrastructure/aiProviders.js';
-import { requestApi } from '../infrastructure/apiClient.js';
+import { requestApi, requestApiBinary } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
-import { copyText, saveFile } from './files.js';
+import { saveFile } from './files.js';
 import { celebrate, showError, showMessage, toast } from './feedback.js';
 import { getResumesOf } from './jobList.js';
 import { createAlert, updateJob } from './jobs.js';
@@ -117,15 +117,71 @@ async function run(job, task, action) {
   }
 }
 
+/* ---------- sem chave: o career-ops trabalha dentro do app ----------
+   O método dele (comparar requisito a requisito, reorganizar só fatos,
+   lacuna como lacuna) já roda aqui com o currículo da conta. No computador,
+   com o kit ligado, os scripts reais dele entram no mesmo botão: a nota do
+   prescore na análise e o currículo salvo e conferido lá. No site, o app
+   não alcança os arquivos do computador — e nada disso bloqueia o resultado. */
+const usingCareerOps = () => {
+  const { aiConfig } = getState();
+  return aiConfig.source === 'offline' || aiConfig.path === 'careerops';
+};
+const kitDirect = () => !!runtime.kit?.isDirect;
+
+async function careerOpsScore(job) {
+  if (!usingCareerOps() || !kitDirect()) return null;
+  try {
+    const { url, cargo, empresa, descricao } = job;
+    const result = await runtime.kit.call('pontuar_vaga', { url, cargo, empresa, descricao });
+    const nota = Number(result?.nota);
+    return Number.isFinite(nota) && nota >= 0 && nota <= 5 ? { nota, motivo: String(result.motivo ?? '') } : null;
+  } catch {
+    return null; // kit fora do ar: a análise do app continua valendo
+  }
+}
+
+async function saveResumeInCareerOps(job, markdown) {
+  if (!usingCareerOps() || !kitDirect()) return;
+  try {
+    const { arquivo, fatos } = await runtime.kit.call('salvar_curriculo', {
+      empresa: job.empresa,
+      cargo: job.cargo,
+      markdown: withoutCodeFence(markdown),
+      formato: 'latex',
+    });
+    if (fatos === 'reprovado')
+      showError(
+        'resume',
+        `Currículo pronto aqui e salvo no seu career-ops (${arquivo}), mas a conferência de fatos de lá achou problemas: confira antes de usar.`,
+      );
+    else showMessage('resume', `Currículo pronto e salvo no seu career-ops (${arquivo}), com os fatos conferidos lá.`);
+  } catch {
+    showMessage(
+      'resume',
+      'Currículo pronto aqui. Não consegui salvar no seu career-ops agora; tente “Salvar no career-ops” quando o kit estiver ligado.',
+    );
+  }
+}
+
 export const analyzeJob = (job) =>
   run(job, 'analysis', async () => {
-    const answer = await write('analyze', job);
+    const [answer, careerOps] = await Promise.all([write('analyze', job), careerOpsScore(job)]);
     const normalized = normalizeAnalysis({ ...answer, em: nowIso() });
     if (!normalized) throw { code: 'invalid_json' };
     // Ordem escondida na vaga vira alerta também no caminho sem IA.
     const analise = {
       ...normalized,
-      alertas: [...new Set([...findExternalInstructions(jobExternalText(job)), ...normalized.alertas])].slice(0, 8),
+      ...(careerOps ? { nota: Math.round(careerOps.nota * 10) / 10 } : {}),
+      alertas: [
+        ...new Set([
+          ...findExternalInstructions(jobExternalText(job)),
+          ...(careerOps
+            ? [`Nota conferida pelo career-ops no seu computador${careerOps.motivo ? `: ${careerOps.motivo}` : '.'}`]
+            : []),
+          ...normalized.alertas,
+        ]),
+      ].slice(0, 8),
     };
     celebrate(analise.nota >= GOOD_SCORE ? 'match' : 'noMatch');
     await updateJob(job, { analise, ...(job.status === 'nova' ? { status: 'analisada' } : {}) });
@@ -163,18 +219,8 @@ export const writeResume = (job) =>
       onText: ({ text }) => setEntry('partialResumes', job.id, text),
     });
     await storeResume(job, answer.text);
+    await saveResumeInCareerOps(job, answer.text);
   });
-
-/* ---------- a IA que a pessoa já usa no site dela, sem chave: o app monta o pedido e recebe a resposta colada ---------- */
-export const copyResumeRequest = (job) => copyText(resumePrompt(job, getState().profile));
-
-const MIN_ANSWER = 200;
-/** Devolve false quando o texto colado não parece um currículo. */
-export async function acceptResumeAnswer(job, text) {
-  if (text.trim().length < MIN_ANSWER || text.length > MAX_RESUME) return false;
-  await run(job, 'resume', () => storeResume(job, text));
-  return true;
-}
 
 /** Vaga recém-salva: abre na aba do currículo e já começa a escrever, se houver currículo base. */
 export function openResumeOf(job) {
@@ -200,28 +246,62 @@ export const editApplication = (job, change) => documentAt('candidaturas/' + job
 
 const resumeAuthor = (markdown) => /^#\s+(.+)/m.exec(markdown)?.[1].replace(/\*/g, '').trim() || '';
 
+const isPdf = (bytes) =>
+  bytes?.length > 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
+
+const fromBase64 = (base64) => Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+
+/**
+ * O PDF entregue é o compilado do LaTeX: no site, quem compila é o servidor
+ * da própria conta; no computador, o kit pelo motor do career-ops. Se a
+ * compilação falhar, entrega o PDF padrão e avisa, sem fingir que é LaTeX.
+ */
+async function compileResumePdf(job, markdown, title, author) {
+  const latex = renderResumeLatex(markdown, { title, author });
+  if (kitDirect()) {
+    const result = await runtime.kit.call('salvar_curriculo', {
+      empresa: job.empresa,
+      cargo: job.cargo,
+      markdown,
+      formato: 'latex',
+      entregar: true,
+    });
+    if (result.formatoUsado !== 'latex' || !result.pdfBase64) throw { code: 'latex_failed' };
+    return fromBase64(result.pdfBase64);
+  }
+  if (!getState().account?.user) throw { code: 'latex_failed' };
+  return requestApiBinary('resume/pdf', { body: { latex } });
+}
+
 export async function downloadResume(job) {
   const { markdown } = getResumesOf(job.id)[0];
   const author = resumeAuthor(markdown);
   const title = author ? 'Currículo de ' + author : 'Currículo';
   const name = `curriculo-${slug([author, job.empresa, job.cargo].join(' ')).slice(0, 80)}.pdf`;
+  let bytes;
+  let compiled = true;
   try {
-    const saved = await saveFile(name, renderResumePdf(markdown, { title, author }), 'application/pdf');
+    bytes = await compileResumePdf(job, markdown, title, author);
+    if (!isPdf(bytes)) throw { code: 'latex_failed' };
+  } catch {
+    compiled = false;
+    bytes = renderResumePdf(markdown, { title, author });
+  }
+  try {
+    const saved = await saveFile(name, bytes, 'application/pdf');
     if (!saved) return;
     const ats = checkResumeAts(markdown);
-    showMessage(
-      'resume',
-      ats.aprovado
-        ? 'PDF baixado, com texto que o sistema de triagem (ATS) lê na ordem certa.'
-        : `PDF baixado. Atenção para o sistema de triagem (ATS): ${ats.problemas[0]}`,
-    );
+    const base = compiled
+      ? 'PDF em LaTeX baixado, com fonte embutida e texto que o sistema de triagem (ATS) lê na ordem certa.'
+      : 'Não consegui compilar o LaTeX agora, então baixei o PDF padrão, com texto que o sistema de triagem (ATS) lê na ordem certa.';
+    showMessage('resume', ats.aprovado ? base : `${base} Atenção para o sistema de triagem (ATS): ${ats.problemas[0]}`);
     celebrate('downloaded');
   } catch {
     showError('resume', 'Não consegui baixar aqui. Use Copiar.');
   }
 }
 
-/** O .tex para compilar no kit ou no computador: aqui não há motor LaTeX. */
+/** O .tex, para quem quiser compilar por conta própria. */
 export async function downloadResumeLatex(job) {
   const { markdown } = getResumesOf(job.id)[0];
   const author = resumeAuthor(markdown);
@@ -230,7 +310,7 @@ export async function downloadResumeLatex(job) {
   try {
     const saved = await saveFile(name, renderResumeLatex(markdown, { title, author }), 'text/x-tex');
     if (!saved) return;
-    showMessage('resume', 'LaTeX baixado. Compile com tectonic ou pdflatex, ou peça o PDF em LaTeX ao kit.');
+    showMessage('resume', 'Arquivo LaTeX baixado. O botão Baixar PDF já entrega o PDF compilado dele.');
   } catch {
     showError('resume', 'Não consegui baixar aqui. Use Copiar.');
   }

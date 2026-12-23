@@ -105,7 +105,7 @@ test('baixar PDF e copiar têm o próprio pop', async ({ page, context }) => {
   await page.click('#bGerar');
   await expect(scene).toHaveText('Currículo pronto');
   for (const [button, text] of [
-    ['Baixar PDF', 'PDF baixado'],
+    ['Baixar PDF (LaTeX)', 'PDF baixado'],
     ['Copiar', 'Copiado'],
   ]) {
     await page.locator('#painel').getByRole('button', { name: button, exact: true }).click();
@@ -116,5 +116,7 @@ test('baixar PDF e copiar têm o próprio pop', async ({ page, context }) => {
     }
     await expect(scene).toHaveCount(0);
   }
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('##');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain('Dev com 5 anos de Java');
+  expect(copied).not.toContain('Destaques para esta vaga');
 });

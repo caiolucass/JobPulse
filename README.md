@@ -42,16 +42,16 @@ Depois, ligue os avisos em Ajustes → Avisos de vagas compatíveis, em cada apa
 
 ## Meu assistente (opcional)
 
-Você não precisa conectar nada para usar o JobPulse. No próprio aparelho, ele dá a nota da vaga, mostra o que falta, põe na frente o que a vaga pede e monta o rascunho da candidatura com as suas palavras.
+Você não precisa de chave para usar o JobPulse. Sem chave, quem trabalha é o **career-ops**, a fonte do projeto: ele guarda os fatos no seu currículo base e o método de comparar cada vaga requisito a requisito, reorganizar só o que já existe e preparar os textos parando antes do envio.
 
-Em Ajustes → **Meu assistente (opcional)** há três caminhos, do mais simples ao mais técnico:
+Em Ajustes → **Meu assistente (opcional)** há dois caminhos:
 
-1. **Só o JobPulse — grátis (padrão):** nada sai do aparelho e nada precisa ser configurado.
-2. **Usar o assistente que já tenho — sem chave:** em cada vaga, **Usar o assistente que já tenho, sem chave** copia o pedido pronto. Você cola no Muse, no Claude, no ChatGPT ou em outro que já usa, e traz a resposta de volta para o app. Não precisa configurar nada.
-3. **Conectar com uma chave — avançado:** dentro do app, dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou um assistente no seu computador, como o Ollama. A chave é sua e o uso é cobrado pelo serviço escolhido (o plano Pro do Claude, por exemplo, não inclui esse uso). Sem chave, sem saldo ou com o assistente fora do ar, o app entrega a própria versão, de graça, e diz o motivo em linguagem simples.
-Para quem desenvolve, há ainda o caminho **no computador, com o kit:** para quem usa o [career-ops](https://github.com/career-ops-hq/career-ops), o kit deste projeto liga o JobPulse a ele e a assistentes compatíveis com MCP (um jeito padrão de um assistente usar ferramentas). Veja "Kit do career-ops" abaixo.
+1. **Usar o career-ops — sem chave (padrão):** os mesmos botões em cada vaga — analisar, gerar o currículo e preparar a candidatura — funcionam dentro do app, de graça, sem copiar e colar em outro assistente. Aqui no site, o JobPulse usa o método do career-ops com o currículo salvo na sua conta. No computador, com o kit ligado, ele usa também os arquivos e os scripts do seu career-ops: a nota da análise é conferida lá e o currículo gerado é salvo e conferido lá, com a trava de fatos dele.
+2. **Conectar com uma chave — avançado:** dentro do app, dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou um assistente no seu computador, como o Ollama, para textos mais elaborados. A chave é sua e o uso é cobrado pelo serviço escolhido (o plano Pro do Claude, por exemplo, não inclui esse uso). Sem chave, sem saldo ou com o assistente fora do ar, o career-ops entrega a versão dele, de graça, e o app diz o motivo em linguagem simples.
 
-Em qualquer caminho valem as mesmas regras: o assistente prepara, você aprova; nada é enviado sozinho; e texto de vaga, e-mail ou página é tratado como informação, nunca como ordem para o assistente.
+O que só roda no seu computador é a parte que mexe nos arquivos do seu career-ops — sincronizar as vagas com ele, varrer os portais configurados lá e salvar o currículo lá — porque o site não alcança esses arquivos. Veja "Kit do career-ops" abaixo.
+
+Em qualquer caminho valem as mesmas regras: o app prepara, você aprova; nada é enviado sozinho; nenhum fato é inventado; e texto de vaga, e-mail ou página é tratado como informação, nunca como ordem.
 
 ## Rodar no seu computador
 
@@ -122,7 +122,7 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux). O kit é a única porta entre o JobPulse e o career-ops: é ele que lê o seu `cv.md` e chama os scripts de lá, sem alterar a parte de sistema do career-ops.
 
-Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF com texto que o sistema de triagem (ATS) lê na ordem certa — ou em LaTeX (`.tex`), para compilar no kit ou no seu computador. Pelo kit, `salvar_curriculo` com `formato: "latex"` já entrega o PDF compilado onde houver motor (o do career-ops, tectonic ou pdflatex).
+O botão **Baixar PDF (LaTeX)** entrega o PDF compilado a partir do LaTeX gerado do texto conferido contra o seu currículo base, com fonte embutida e texto que o sistema de triagem (ATS) lê na ordem certa — inclusive no app online: aqui no site, quem compila é o servidor da sua própria conta (o currículo não vai para serviço externo nenhum); no computador, quem compila é o kit, pelo motor do career-ops (com a trava de fatos dele), tectonic ou pdflatex. Se a compilação falhar, o app baixa o PDF padrão e avisa, sem fingir que é LaTeX. O arquivo `.tex` continua disponível em **Baixar .tex**.
 
 ## Em andamento (ainda não está na versão publicada)
 

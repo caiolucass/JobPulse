@@ -19,7 +19,7 @@ const STEPS = {
   },
   assistant: {
     title: 'Meu assistente (opcional)',
-    why: 'Só se quiser textos mais elaborados. Sem conectar nada, o JobPulse já faz tudo, de graça.',
+    why: 'Só se quiser textos mais elaborados. Sem chave, o career-ops já faz tudo, de graça.',
     href: '#ajustes',
     action: 'Ver opções',
   },

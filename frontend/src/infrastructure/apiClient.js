@@ -31,6 +31,17 @@ export async function requestApi(path, { method = 'GET', body, timeout = 60_000 
   return data;
 }
 
+/** Resposta em bytes (o PDF compilado no servidor), com o mesmo tratamento de erro. */
+export async function requestApiBinary(path, { method = 'POST', body, timeout = 120_000 } = {}) {
+  if (method !== 'GET' && !csrfToken()) await requestApi('me');
+  const response = await send(path, { method, body, timeout });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw { code: data?.error || 'server_unavailable' };
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 /**
  * Quem entrou e o que o servidor oferece.
  * null: esta cópia do app não tem servidor. { offline: true }: não deu para saber.

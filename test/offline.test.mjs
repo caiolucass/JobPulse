@@ -40,7 +40,7 @@ const MARKDOWN = '# Ana Souza\n\nEngenheira\n\n## Experiência\n\n### Banco Azul
 const profile = { cv: PDF_TEXT, tecs: 'Spring' };
 const job = { cargo: 'Dev Java', empresa: 'Acme', descricao: 'Java e Kafka.\nMonitoramento com ferramentas como Datadog, Grafana ou Kibana.\nDocker.\nSerá um diferencial: Terraform.\n' + 'Mais detalhes da rotina. '.repeat(25) };
 
-test('sem IA: separa o texto do PDF do LinkedIn em partes', () => {
+test('career-ops, sem chave: separa o texto do PDF do LinkedIn em partes', () => {
   const resume = readResume(PDF_TEXT);
   assert.equal(resume.name, 'Ana Souza');
   assert.deepEqual(resume.sections.map(({ kind }) => kind), ['summary', 'skills', 'experience', 'contact']);
@@ -51,24 +51,25 @@ test('sem IA: separa o texto do PDF do LinkedIn em partes', () => {
   assert.deepEqual(bank.bullets, ['Organizei a festa do time.', 'Migrei filas para Kafka, com 40% menos atraso.']);
   assert.deepEqual(shop.bullets, ['APIs em Spring.']);
 });
-test('sem IA: contato só com endereço verdadeiro', () => {
+test('career-ops, sem chave: contato só com endereço verdadeiro', () => {
   assert.deepEqual(readResume('Ana\nhttps://falso-linkedin.com/in/ana https://mau.com/github.com/ana (github.com/ana).').contact, ['github.com/ana']);
 });
-test('sem IA: o currículo sobe o que a vaga pede e não inventa nada', () => {
+test('career-ops, sem chave: o currículo sobe o que a vaga pede e não inventa nada', () => {
   for (const cv of [PDF_TEXT, MARKDOWN]) {
     const text = tailorResume(job, { cv, tecs: '' });
     assert.match(text, /^# Ana Souza/);
     assert.ok(text.indexOf('Kafka') < text.search(/festa/i));
     assert.deepEqual(findUnsupportedClaims(text, cv), []);
+    assert.ok(!text.includes('Destaques para esta vaga'), text);
   }
   assert.match(tailorResume(job, { cv: MARKDOWN, tecs: '' }), /## Projetos\n\n- Blog/);
 });
-test('sem IA: texto fora do padrão não se perde', () => {
+test('career-ops, sem chave: texto fora do padrão não se perde', () => {
   const text = tailorResume(job, { cv: 'Ana Souza\nExperiência\nFiz de tudo um pouco na Loja Verde', tecs: '' });
   assert.match(text, /Fiz de tudo um pouco na Loja Verde/);
   assert.doesNotThrow(() => tailorResume({ cargo: '', empresa: '', descricao: '' }, { cv: '', tecs: '' }));
 });
-test('sem IA: cada requisito com prova, alternativas contam uma vez', () => {
+test('career-ops, sem chave: cada requisito com prova, alternativas contam uma vez', () => {
   const { nota, requisitos, perguntas } = analyzeOffline(job, profile);
   assert.deepEqual(requisitos.map(({ item, status }) => [item, status]), [
     ['Java', 'atende'], ['Docker', 'falta'], ['Kafka', 'atende'], ['Datadog ou Grafana', 'falta'], ['Terraform (diferencial)', 'falta'],
@@ -77,12 +78,12 @@ test('sem IA: cada requisito com prova, alternativas contam uma vez', () => {
   assert.equal(nota, 2.2);
   assert.match(perguntas[0], /Docker/);
 });
-test('sem IA: avisos de empregador atual, outra linguagem e descrição curta', () => {
+test('career-ops, sem chave: avisos de empregador atual, outra linguagem e descrição curta', () => {
   const { nota, alertas } = analyzeOffline({ cargo: 'Dev Python', empresa: 'Banco Azul', descricao: 'Kafka' }, profile);
   assert.ok(nota <= 2);
-  for (const warning of [/Python/, /empresa em que você trabalha/, /curta/, /sem IA/]) assert.ok(alertas.some((text) => warning.test(text)), String(warning));
+  for (const warning of [/Python/, /empresa em que você trabalha/, /curta/, /career-ops, sem chave/]) assert.ok(alertas.some((text) => warning.test(text)), String(warning));
 });
-test('sem IA: candidatura só com frases do currículo', () => {
+test('career-ops, sem chave: candidatura só com frases do currículo', () => {
   const { carta, confirmar } = prepareOffline(job, profile);
   assert.match(carta, /Banco Azul: Migrei filas para Kafka, com 40% menos atraso\./);
   assert.ok(confirmar.includes('Pretensão salarial'));

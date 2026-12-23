@@ -62,7 +62,7 @@ const PREAMBLE = (title, author) => `% Currículo gerado pelo JobPulse a partir 
 \\usepackage[hidelinks,unicode=true]{hyperref}
 \\hypersetup{pdftitle={${escapeLatex(title)}},pdfauthor={${escapeLatex(author)}},pdfsubject={Currículo},pdfkeywords={currículo, CV}}
 % Mapa glifo → Unicode no pdflatex: copiar e o ATS leem o acento certo.
-\\ifdefined\\pdfgentounicode\\input{glyphtounicode}\\pdfgentounicode=1\\fi
+\\ifdefined\\pdfgentounicode\\pdfgentounicode=1\\fi
 \\setlength{\\oddsidemargin}{-0.4in}
 \\setlength{\\evensidemargin}{-0.4in}
 \\setlength{\\textwidth}{7.1in}

@@ -81,7 +81,7 @@ const getSections = (isSignedIn, isOwner) =>
     isSignedIn && ['notificacoes', 'Avisos'],
     ['inst', 'Instalar'],
     ['ia', 'Meu assistente (opcional)'],
-    IS_CLAUDE && ['kit', 'career-ops'],
+    ['kit', 'career-ops'],
     ['acessibilidade', 'Acessibilidade'],
     ['dados', 'Seus dados'],
     !IS_CLAUDE && ['cookies', 'Cookies e cache'],
@@ -101,7 +101,7 @@ export function SettingsPage() {
         <NotificationsPanel />
         <InstallationPanel />
         <AiPanel />
-        {IS_CLAUDE && <CareerOpsPanel />}
+        <CareerOpsPanel />
         <AccessibilityPanel />
         <DataPanel />
         {!IS_CLAUDE && <PrivacyPanel />}
