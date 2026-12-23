@@ -1166,6 +1166,16 @@ body:has(.porta) {
   background: var(--tinta);
   border-color: var(--cor);
 }
+
+/* sincronizando: o ícone gira; menos movimento desliga pela regra geral */
+.sincronizar.girando svg {
+  animation: girar 0.9s linear infinite;
+}
+@keyframes girar {
+  to {
+    rotate: 360deg;
+  }
+}
 .recado-aviso > div {
   flex: 1 1 240px;
 }

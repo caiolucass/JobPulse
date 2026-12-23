@@ -87,7 +87,73 @@ export const sendTest = () =>
       const places = [push === 'on' && 'notificação', account.digestActive && `e-mail para ${account.user.email}`];
       const spam = account.digestActive ? ' Veja também o spam.' : '';
       showMessage(PLACE, `Enviado: ${places.filter(Boolean).join(' e ')}.${spam}`);
+      loadNotifications();
     } catch (error) {
       reportFailure(error);
     }
   });
+
+/* ---------- som com o app aberto ---------- */
+let audio = null;
+
+/** Som curto, gerado aqui mesmo. Com o app fechado, quem decide é o aparelho. */
+export function playNotificationSound() {
+  if (getState().preferences.sound === 'off') return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    const start = audio.currentTime;
+    [880, 1174.66].forEach((frequency, index) => {
+      const note = audio.createOscillator();
+      const volume = audio.createGain();
+      note.type = 'sine';
+      note.frequency.value = frequency;
+      volume.gain.setValueAtTime(0.0001, start + index * 0.14);
+      volume.gain.exponentialRampToValueAtTime(0.12, start + index * 0.14 + 0.02);
+      volume.gain.exponentialRampToValueAtTime(0.0001, start + index * 0.14 + 0.32);
+      note.connect(volume).connect(audio.destination);
+      note.start(start + index * 0.14);
+      note.stop(start + index * 0.14 + 0.35);
+    });
+  } catch {
+    // sem som neste navegador: o aviso continua na tela
+  }
+}
+
+/* ---------- central: histórico do servidor ---------- */
+let seenIds = null;
+let seenBy = '';
+
+/** Busca o histórico da conta. Aviso novo, com o app aberto, toca o som. */
+export async function loadNotifications() {
+  const { account } = getState();
+  if (!account?.user) return;
+  try {
+    const { notifications } = await requestApi('notifications');
+    const items = Array.isArray(notifications) ? notifications : [];
+    if (seenBy !== account.user.email) {
+      seenBy = account.user.email;
+      seenIds = null;
+    }
+    const fresh = seenIds && items.some((item) => !item.read && !seenIds.has(item.id));
+    seenIds = new Set(items.map((item) => item.id));
+    setState({ notifications: items });
+    if (fresh) playNotificationSound();
+  } catch {
+    // sem servidor agora: a central mostra o que já tinha
+  }
+}
+
+const markLocally = (change) => setState((state) => ({ notifications: state.notifications.map(change) }));
+
+export async function markNotificationRead(item) {
+  if (item.read) return;
+  markLocally((current) => (current.id === item.id ? { ...current, read: true } : current));
+  await post('notifications/' + item.id + '/read').catch(() => loadNotifications());
+}
+
+export async function markAllNotificationsRead() {
+  if (!getState().notifications.some((item) => !item.read)) return;
+  markLocally((current) => ({ ...current, read: true }));
+  await post('notifications/read-all').catch(() => loadNotifications());
+}

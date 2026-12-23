@@ -71,6 +71,7 @@ export async function fakeServer(page, initial = {}) {
     digestActive: false,
     pushEndpoints: new Set(),
     tests: [],
+    notifications: [],
     isDown: false,
     writes: [],
     allowedEmails: [
@@ -120,6 +121,13 @@ export async function fakeServer(page, initial = {}) {
     'POST push/test': () => {
       server.tests.push('push');
     },
+    'GET notifications': () => ({
+      notifications: server.notifications,
+      unread: server.notifications.filter((item) => !item.read).length,
+    }),
+    'POST notifications/read-all': () => {
+      server.notifications.forEach((item) => (item.read = true));
+    },
     'POST logout': signOut,
     'POST account/sign-out-everywhere': signOut,
     'DELETE account': signOut,
@@ -155,6 +163,12 @@ export async function fakeServer(page, initial = {}) {
       const email = decodeURIComponent(path.slice('account/allowed-emails/'.length));
       server.allowedEmails = server.allowedEmails.filter((entry) => entry.email !== email);
       return reply(204);
+    }
+    const readOne = method === 'POST' && path.match(/^notifications\/(.+)\/read$/);
+    if (readOne) {
+      const item = server.notifications.find((entry) => entry.id === readOne[1]);
+      if (item) item.read = true;
+      return item ? reply(204) : reply(404, { error: 'not_found' });
     }
     const handler = routes[`${method} ${path}`];
     return handler ? reply(200, handler(request.postDataJSON())) : reply(404, { error: 'invalid_request' });

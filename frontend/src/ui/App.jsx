@@ -105,8 +105,8 @@ function AccountButtons() {
 }
 
 function Navigation() {
-  const { page, alerts } = useStore();
-  const unread = alerts.filter((alert) => !alert.lido).length;
+  const { page, alerts, notifications } = useStore();
+  const unread = alerts.filter((alert) => !alert.lido).length + notifications.filter((item) => !item.read).length;
   return (
     <header className="barra">
       <p className="marca">

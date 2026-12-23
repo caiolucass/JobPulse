@@ -2,6 +2,7 @@
 import { deviceStorage } from '../infrastructure/browserStorage.js';
 import { plural } from './feedback.js';
 import { documentAt, runtime } from './runtime.js';
+import { playNotificationSound } from './notifications.js';
 import { getState } from './store.js';
 
 const isUnread = (alert) => !alert.lido;
@@ -28,11 +29,21 @@ function describeAlerts(alerts) {
     .join(' e ');
 }
 
+let seenAlertIds = null;
+
+/** Aviso novo do app, com ele aberto, toca o som. Na primeira carga, só marca o ponto de partida. */
+function soundForNewAlerts(alerts) {
+  const fresh = seenAlertIds && alerts.some((alert) => isUnread(alert) && !seenAlertIds.has(alert.id));
+  seenAlertIds = new Set(alerts.map((alert) => alert.id));
+  if (fresh) playNotificationSound();
+}
+
 let lastNotified = '';
 let notifying = false;
 
 export async function notifyNewAlerts() {
   const { loaded, alerts } = getState();
+  if (loaded.avisos) soundForNewAlerts(alerts);
   const { desktop } = runtime;
   if (!desktop?.notification || !loaded.avisos || notifying) return;
   notifying = true;

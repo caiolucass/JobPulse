@@ -131,6 +131,70 @@ test('push que chega vira notificação do sistema', async ({ page, context, bas
   await expect.poll(read).toEqual([['Vaga compatível: Dev Java', 'Acme · Remoto', 'vaga-v1']]);
 });
 
+test('central de notificações: sino com número, histórico e marcar lidas', async ({ page }) => {
+  const server = await fakeServer(page, {
+    user: ANA,
+    documents: createDocuments(),
+    notifications: [
+      {
+        id: 'n1',
+        title: 'Vaga compatível: Dev Java Sênior',
+        body: 'Acme · Remoto',
+        route: 'vaga-v1',
+        createdAt: '2026-12-22T10:00:00.000Z',
+        read: false,
+      },
+      {
+        id: 'n2',
+        title: 'Funcionou',
+        body: 'É por aqui que chegam as vagas compatíveis com você.',
+        route: 'avisos',
+        createdAt: '2026-12-21T10:00:00.000Z',
+        read: false,
+      },
+    ],
+  });
+  await page.goto('/#login-ok');
+  // 1 aviso do app + 2 do servidor, no sino do menu.
+  await expect(page.locator('nav a[href="#avisos"] b')).toHaveText(/3/);
+  await goTo(page, 'avisos');
+  await expect(page.getByText('Vaga compatível: Dev Java Sênior')).toBeVisible();
+  await expect(page.getByText('Funcionou', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Marcar como lido.*Funcionou/ }).click();
+  await expect.poll(() => server.notifications[1].read).toBe(true);
+  await expect(page.locator('nav a[href="#avisos"] b')).toHaveText(/2/);
+  await page.getByRole('button', { name: 'Marcar todos como lidos' }).click();
+  await expect.poll(() => server.notifications.every((item) => item.read)).toBe(true);
+  await expect(page.locator('nav a[href="#avisos"] b')).toHaveCount(0);
+});
+
+test('som de aviso liga e desliga em Ajustes', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#ajustes');
+  const sound = page.locator('#somAvisos');
+  await expect(sound).toBeChecked();
+  await sound.uncheck();
+  await expect(sound).not.toBeChecked();
+  await page.reload();
+  await expect(page.locator('#somAvisos')).not.toBeChecked();
+  await page.locator('#somAvisos').check();
+  await expect(page.locator('#somAvisos')).toBeChecked();
+});
+
+test('sincronizar agora mostra animação e respeita menos movimento', async ({ page }) => {
+  await signIn(page);
+  const button = page.getByRole('button', { name: /Sincronizar agora/ });
+  await expect(button).toBeVisible();
+  const animation = await button.evaluate((element) => {
+    element.classList.add('girando');
+    return getComputedStyle(element.querySelector('svg')).animationName;
+  });
+  expect(animation).toBe('girar');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const reduced = await button.evaluate((element) => getComputedStyle(element.querySelector('svg')).animationName);
+  expect(reduced).toBe('none');
+});
+
 test('análise, currículo em PDF e candidatura', async ({ page }) => {
   const server = await signIn(page);
   await page.selectOption('#iaFonte', 'account');

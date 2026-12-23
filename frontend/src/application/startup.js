@@ -13,6 +13,7 @@ import { applyPreferences, drawAppIcon } from './appearance.js';
 import { refreshKitStatus } from './careerOps.js';
 import { markInstalled, refreshInstallation, rememberInstallPrompt } from './installation.js';
 import { getScore, selectFirstJob } from './jobList.js';
+import { loadNotifications } from './notifications.js';
 import { receiveSharedJob } from './jobs.js';
 import { syncRoute } from './navigation.js';
 import { runtime } from './runtime.js';
@@ -43,6 +44,17 @@ function listenToWindow() {
   addEventListener('appinstalled', markInstalled);
   addEventListener('claude:export', exportJobs);
   wideScreen.addEventListener('change', handleResize);
+  // Voltou para o app ou chegou notificação com ele aberto: confere a central.
+  addEventListener('focus', loadNotifications);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) loadNotifications();
+  });
+  navigator.serviceWorker?.addEventListener('message', (event) => {
+    if (event.data?.type !== 'notification') return;
+    loadNotifications();
+    // O histórico pode gravar um instante depois do envio: confere de novo.
+    setTimeout(loadNotifications, 3000);
+  });
 }
 
 /** Quando o Claude atualiza a página, o que foi digitado não se perde. */
@@ -153,7 +165,10 @@ export async function startApp() {
     clearTimeout(timer);
     return finishLoading('Este navegador bloqueou o armazenamento. Saia do modo anônimo e tente de novo.');
   }
-  if (runtime.database) return watchData(timer);
+  if (runtime.database) {
+    loadNotifications();
+    return watchData(timer);
+  }
   clearTimeout(timer);
   if (!getState().mustSignIn) finishLoading('Entre na sua conta do Claude para ver e salvar suas vagas.');
 }

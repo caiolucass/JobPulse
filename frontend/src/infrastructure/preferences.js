@@ -9,6 +9,7 @@ const FIELDS = {
   textSize: ['', 'g', 'gg'],
   motion: ['', 'menos'],
   noticeSeen: ['', '1'],
+  sound: ['', 'off'], // som de aviso com o app aberto; vazio = ligado
 };
 
 const isInClaude = () => !!window.claude?.use;
