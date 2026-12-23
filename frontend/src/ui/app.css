@@ -6,26 +6,26 @@
 }
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#faf8f2, #161210);
-  --sup: light-dark(#fffdf8, #211b16);
-  --ink: light-dark(#1c1710, #f6efe4);
-  --soft: light-dark(#5f574c, #cdbfa9);
-  --line: light-dark(#e8e0d0, #3b332a);
-  --borda: light-dark(#8a7d68, #9a8a72);
-  --cor: light-dark(#c2410c, #ff8a3d);
-  --cor2: light-dark(#9a3412, #ffab5e);
-  --sobre: light-dark(#fff, #241105);
-  --tinta: light-dark(#fdf0e2, #33241a);
-  --lima: light-dark(#ffb25e, #ffab5e);
-  --on: #2a1503;
-  --link: light-dark(#9a3412, #ffab5e);
+  --bg: light-dark(#fbfaff, #050308);
+  --sup: light-dark(#fff, #100a1c);
+  --ink: light-dark(#12071f, #fbf8ff);
+  --soft: light-dark(#55466b, #cfc3e6);
+  --line: light-dark(#e4def2, #2b1d47);
+  --borda: light-dark(#77658f, #8f7ab3);
+  --cor: light-dark(#6d28d9, #a78bfa);
+  --cor2: light-dark(#5b21b6, #c4b5fd);
+  --sobre: light-dark(#fff, #160a2e);
+  --tinta: light-dark(#ede9fe, #21143d);
+  --lima: light-dark(#4ade80, #4ade80);
+  --on: #03150a;
+  --link: light-dark(#5b21b6, #c4b5fd);
   --bad: light-dark(#b4142f, #ff9ba8);
   --ruim: light-dark(#ffecee, #3a1a21);
-  --sombra: 0 1px 2px light-dark(#0f14240f, #0006), 0 8px 24px light-dark(#0f142412, #0006);
-  --fundo-arte: light-dark(#fffdf8, #211b16);
+  --sombra: 0 1px 2px light-dark(#2e10650f, #0009), 0 8px 24px light-dark(#2e106512, #0009);
+  --fundo-arte: light-dark(#fff, #100a1c);
   --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
-  --sobre-arte: light-dark(#1c1710, #f6efe4);
-  --traco-arte: light-dark(#c2410c, #ff8a3d);
+  --sobre-arte: light-dark(#12071f, #fbf8ff);
+  --traco-arte: light-dark(#6d28d9, #a78bfa);
   --barra: 4.25rem;
   --topo: 4rem;
   font-size: 100%;
@@ -50,18 +50,18 @@
   --soft: #fff;
   --line: #fff;
   --borda: #fff;
-  --cor: #ffe94a;
+  --cor: #4ade80;
   --cor2: #fff;
   --sobre: #000;
-  --tinta: #1c1c1c;
-  --lima: #ffe94a;
+  --tinta: #160a2e;
+  --lima: #4ade80;
   --on: #000;
-  --link: #ffe94a;
+  --link: #d8b4fe;
   --bad: #ffb3bd;
   --ruim: #000;
   --sombra: none;
   --fundo-arte: #000;
-  --traco-arte: #ffe94a;
+  --traco-arte: #4ade80;
 }
 :root[data-texto='g'] {
   font-size: 112.5%;
@@ -1777,7 +1777,7 @@ dialog {
   box-shadow: var(--sombra);
 }
 dialog::backdrop {
-  background: #0b1020b3;
+  background: #050308b3;
 }
 dialog[open] {
   animation: surgir 0.22s ease-out;
@@ -1954,7 +1954,7 @@ dialog[open] {
   place-items: center;
   padding: 20px;
   border-radius: 16px;
-  background: #101a3f;
+  background: var(--tinta);
 }
 .lendo .radar {
   width: 11rem;
@@ -2207,7 +2207,7 @@ main.porta {
   }
 }
 
-/* ===== sistema visual da referência: papel quente, laranja, editorial =====
+/* ===== sistema visual da referência: editorial, roxo, preto e verde =====
    Barra fina no topo, conteúdo centralizado em coluna, cartões discretos,
    documento como texto corrido. Vale para todas as telas. */
 :root {
@@ -2684,5 +2684,143 @@ main.guia-publico {
   }
   .barra-topo .atalhos {
     order: 3;
+  }
+}
+
+/* ===== roxo, preto e verde: barra, rodapé, ícones e etapas alinhados =====
+   A estrutura é a da referência; a cor de ação é roxa, a base é preta e
+   o verde marca achados, progresso e a etapa atual. */
+.barra-topo {
+  padding-inline: max(16px, calc((100% - var(--largura)) / 2 + 24px));
+}
+.marca svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--cor);
+}
+.marca .marca-ponto {
+  fill: var(--lima);
+  stroke: none;
+}
+.atalhos {
+  align-items: center;
+  gap: 4px;
+}
+.atalhos button,
+.atalhos .cores {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+}
+.atalhos button {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+.atalhos button svg,
+.atalhos .cores svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.atalhos .cores select {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  color: transparent;
+}
+.atalhos .cores select option {
+  color: var(--ink);
+}
+.atalhos .cores svg {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.idioma button[aria-pressed='true'] {
+  background: var(--cor);
+  color: var(--sobre);
+}
+
+/* rodapé na mesma coluna do conteúdo: marca à esquerda, links à direita */
+.rodape {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 3rem;
+  padding: 2.5rem max(16px, calc((100% - var(--largura)) / 2 + 24px)) calc(2rem + env(safe-area-inset-bottom));
+  background: var(--sup);
+}
+.rodape > * {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.rodape-marca {
+  gap: 0.35rem;
+}
+.rodape nav {
+  justify-self: end;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  padding-top: 0.15rem;
+}
+.rodape-ano {
+  grid-column: 1 / -1;
+  margin-top: 1.75rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 699px) {
+  .rodape {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1rem;
+    padding-bottom: calc(2rem + var(--barra) + env(safe-area-inset-bottom));
+  }
+  .rodape nav {
+    justify-self: start;
+  }
+  .rodape-ano {
+    margin-top: 0.5rem;
+  }
+}
+
+/* etapas: uma trilha só no computador; Arquivada fecha a mesma linha */
+.etapas {
+  display: grid;
+  grid-template-columns: 0.7fr 0.95fr 1.45fr 0.85fr 1fr auto;
+  gap: 6px;
+  align-items: stretch;
+}
+.etapa-chip {
+  min-width: 0;
+  padding-inline: 8px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.etapa-chip.arquivar {
+  margin-left: 0.35rem;
+}
+.etapa-chip .marcador-atual {
+  background: var(--lima);
+}
+.etapa-chip[aria-pressed='true'] {
+  color: var(--on);
+  border-color: var(--lima);
+}
+.etapas-progresso {
+  background: var(--lima);
+}
+@media (max-width: 899px) {
+  .etapas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .etapa-chip.arquivar {
+    margin-left: 0;
+  }
+}
+@media (max-width: 380px) {
+  .etapas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

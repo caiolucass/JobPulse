@@ -4,6 +4,7 @@ const SHAPES = {
       <circle cx="12" cy="12" r="9" />
       <circle cx="12" cy="12" r="4.5" />
       <path d="M12 12l6-6" />
+      <circle className="marca-ponto" cx="18" cy="6" r="2.2" />
     </>
   ),
   curriculo: (
