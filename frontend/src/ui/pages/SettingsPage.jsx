@@ -3,7 +3,6 @@ import { t } from '../../application/i18n.js';
 import { enableNotifications, install } from '../../application/installation.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
 import { InstallSteps } from '../components/InstallButton.jsx';
-import { LanguageSelect } from '../components/LanguageSelect.jsx';
 import { FilePicker } from '../components/FilePicker.jsx';
 import { Message, Panel } from '../components/basics.jsx';
 import { AccessibilityPanel } from './settings/AccessibilityPanel.jsx';
@@ -80,17 +79,6 @@ function DataPanel() {
   );
 }
 
-function LanguagePanel() {
-  return (
-    <Panel id="idioma" title={t('Idioma')}>
-      <p>{t('Escolha o idioma do app. A escolha fica salva neste aparelho. Seu currículo e suas vagas não mudam.')}</p>
-      <div className="linha">
-        <LanguageSelect />
-      </div>
-    </Panel>
-  );
-}
-
 const getSections = (isSignedIn, isOwner) =>
   [
     isSignedIn && ['conta', 'Conta'],
@@ -100,7 +88,6 @@ const getSections = (isSignedIn, isOwner) =>
     ['ia', 'Meu assistente (opcional)'],
     ['kit', 'career-ops'],
     ['acessibilidade', 'Acessibilidade'],
-    ['idioma', 'Idioma'],
     ['dados', 'Seus dados'],
     !IS_CLAUDE && ['cookies', 'Cookies e cache'],
   ].filter(Boolean);
@@ -121,7 +108,6 @@ export function SettingsPage() {
         <AiPanel />
         <CareerOpsPanel />
         <AccessibilityPanel />
-        <LanguagePanel />
         <DataPanel />
         {!IS_CLAUDE && <PrivacyPanel />}
       </div>

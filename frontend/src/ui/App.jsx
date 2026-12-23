@@ -114,15 +114,17 @@ function Navigation() {
   const unread = alerts.filter((alert) => !alert.lido).length + notifications.filter((item) => !item.read).length;
   return (
     <header className="barra">
-      <a className="marca" href="#vagas" aria-label={t('JobPulse — voltar para as vagas')}>
-        <Icon name="vagas" />
-        JobPulse
-      </a>
-      <div className="atalhos">
-        <InstallButton />
+      <div className="barra-topo">
+        <a className="marca" href="#vagas" aria-label={t('JobPulse — voltar para as vagas')}>
+          <Icon name="vagas" />
+          JobPulse
+        </a>
+        <div className="atalhos">
+          <InstallButton />
+          <ThemeSelect />
+          <AccountButtons />
+        </div>
         <LanguageSelect />
-        <ThemeSelect />
-        <AccountButtons />
       </div>
       <nav aria-label={t('Principal')}>
         <ul>
