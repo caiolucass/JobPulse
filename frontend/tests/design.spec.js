@@ -109,12 +109,13 @@ test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone',
   const tema = page.locator('.atalhos .cores');
   await expect(tema).toHaveAttribute('data-tema', 'automatico');
   await expect(tema.locator('[data-icon="themeAuto"]')).toBeVisible();
-  await page.locator('#coresAtalho').selectOption('claro');
+  await page.locator('#coresAtalho').click();
   await expect(tema).toHaveAttribute('data-tema', 'claro');
   await expect(tema.locator('[data-icon="themeLight"]')).toBeVisible();
-  await page.locator('#coresAtalho').selectOption('escuro');
+  await page.locator('#coresAtalho').click();
   await expect(tema.locator('[data-icon="themeDark"]')).toBeVisible();
-  await page.locator('#coresAtalho').selectOption('contraste');
+  await page.locator('#coresAtalho').click();
+  await expect(page.locator('#coresAtalho')).toHaveText('');
   await expect(tema.locator('[data-icon="themeContrast"]')).toBeVisible();
 
   await page.click('nav a[href="#ajustes"]');

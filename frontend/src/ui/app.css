@@ -3308,3 +3308,150 @@ p strong {
     margin-left: auto;
   }
 }
+
+/* ===== currículo formatado, tema só com ícone e fonte moderna =====
+   Fonte moderna em todo o site: sem serifada antiga; títulos e texto
+   na mesma família contemporânea, mono só em rótulo e Markdown. */
+:root {
+  --fonte: 'Schibsted Grotesk', Inter, 'Segoe UI Variable Text', system-ui, -apple-system, sans-serif;
+  --display: var(--fonte);
+  --serif: var(--fonte);
+}
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--fonte);
+  font-optical-sizing: auto;
+  letter-spacing: -0.011em;
+}
+.marca-frase,
+.porta-apoio {
+  font-style: normal;
+  font-weight: 600;
+}
+.rotulo {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--cor2);
+}
+.perfil-valendo {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  background: var(--sup);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.perfil-grupos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.perfil-grupo {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+}
+.etiquetas li {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.perfil-estado {
+  font-weight: 700;
+  color: var(--ink);
+}
+.perfil-alerta {
+  padding: 11px 14px;
+  border-left: 4px solid var(--lima);
+  background: var(--tinta);
+  border-radius: 0 12px 12px 0;
+  font-weight: 650;
+}
+.perfil-nota {
+  max-width: 78ch;
+  color: var(--soft);
+  line-height: 1.65;
+}
+.cv-editor {
+  display: grid;
+  gap: 16px;
+}
+textarea.markdown {
+  font-family: var(--mono);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  letter-spacing: 0;
+  tab-size: 2;
+  background: light-dark(#fbfaff, #090512);
+  border-color: var(--line);
+  border-radius: 14px;
+  padding: 18px;
+}
+.cv-previa {
+  display: grid;
+  gap: 9px;
+}
+.cv-previa .cv {
+  max-height: 26rem;
+  overflow: auto;
+  padding: 20px 22px;
+  background: var(--sup);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  line-height: 1.65;
+}
+/* tema: só ícone, sem texto visível, na barra e em Ajustes */
+.atalhos .cores {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+}
+.cores-ajustes {
+  display: flex;
+  gap: 8px;
+}
+.cores-ajustes button {
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 999px;
+}
+.cores-ajustes button[aria-pressed='true'] {
+  background: var(--cor);
+  color: var(--sobre);
+  border-color: var(--cor);
+}
+.cores-ajustes svg {
+  position: static;
+  translate: none;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+@media (max-width: 899px) {
+  .perfil-grupos {
+    grid-template-columns: 1fr;
+  }
+  .perfil-valendo {
+    padding: 16px;
+  }
+}

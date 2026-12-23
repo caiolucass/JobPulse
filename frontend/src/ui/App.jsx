@@ -67,27 +67,27 @@ function SkipLink() {
   );
 }
 
-/** Atalho para as cores. É a mesma preferência de Ajustes → Acessibilidade. */
+/** Atalho para as cores: só o ícone, sem texto. É a mesma preferência de Ajustes. */
 const ThemeSelect = () => {
   const { preferences } = useStore();
+  const index = Math.max(
+    0,
+    THEMES.findIndex(([value]) => value === preferences.theme),
+  );
+  const [value, name] = THEMES[index];
+  const next = THEMES[(index + 1) % THEMES.length];
   return (
-    <span className="cores" data-tema={preferences.theme || 'automatico'}>
-      <Icon name={THEME_ICONS[preferences.theme] || 'themeAuto'} />
-      <label className="so-leitor" htmlFor="coresAtalho">
-        {t('Cores')}
-      </label>
-      <select
-        id="coresAtalho"
-        value={preferences.theme}
-        onChange={(event) => changePreference('theme', event.target.value)}
-      >
-        {THEMES.map(([value, name]) => (
-          <option key={value} value={value}>
-            {t(name)}
-          </option>
-        ))}
-      </select>
-    </span>
+    <button
+      type="button"
+      id="coresAtalho"
+      className="cores"
+      data-tema={value || 'automatico'}
+      aria-label={t('Cores') + ': ' + t(name)}
+      title={t('Cores') + ': ' + t(name)}
+      onClick={() => changePreference('theme', next[0])}
+    >
+      <Icon name={THEME_ICONS[value] || 'themeAuto'} />
+    </button>
   );
 };
 
