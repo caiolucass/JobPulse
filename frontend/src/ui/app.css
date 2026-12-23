@@ -278,6 +278,46 @@ input[type='checkbox'] {
   gap: 12px;
   min-height: 44px;
 }
+/* Os três caminhos do assistente: cartão por escolha, o marcado ganha destaque. */
+.caminhos {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.caminhos legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.caminho {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--borda);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.caminho:has(input:checked) {
+  border-color: var(--cor);
+  background: var(--tinta);
+}
+.caminho input {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--cor);
+}
+.caminho > span {
+  display: grid;
+  gap: 4px;
+}
 .pilha {
   align-content: start;
   display: grid;

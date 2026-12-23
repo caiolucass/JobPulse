@@ -24,18 +24,24 @@ const MESSAGES = {
   push_unsupported: 'Este navegador recusou as notificações. Confira a internet ou tente em outro navegador.',
   not_found: 'Esse aviso não está mais aqui.',
   push_failed: 'A notificação não saiu. Desligue e ligue de novo neste aparelho.',
-  // IA
-  ai_not_configured: 'Falta configurar a IA em Ajustes.',
-  ai_invalid_key: 'A chave da IA foi recusada. Confira em Ajustes.',
-  ai_unknown_model: 'Esse modelo não existe nesse endereço. Confira em Ajustes.',
+  // assistente: toda falha diz onde arrumar e lembra a saída grátis
+  ai_not_configured:
+    'Falta terminar de conectar o assistente em Ajustes → Meu assistente. Enquanto isso, o JobPulse faz tudo de graça.',
+  ai_invalid_key:
+    'A chave foi recusada. Confira em Ajustes → Meu assistente se copiou a chave inteira, sem espaços. Enquanto isso, o JobPulse faz tudo de graça.',
+  ai_unknown_model:
+    'Essa versão não existe nesse serviço. Em Ajustes → Meu assistente, toque em “Ver opções” e escolha uma da lista. Enquanto isso, o JobPulse faz tudo de graça.',
   ai_no_credit:
-    'Sua conta nesse serviço está sem saldo. Adicione créditos no site dele; a assinatura do Claude não vale para a API.',
+    'Sua conta nesse serviço está sem saldo. Para continuar com ele, adicione saldo no site do serviço — a assinatura do Claude não cobre esse caminho. Enquanto isso, o JobPulse faz tudo de graça, e o caminho sem chave usa o assistente que você já tem.',
   ai_unreachable:
-    'Não consegui falar com a IA. Pode ser a internet, ou o serviço não aceita chamadas vindas do navegador. Nesse caso, use a IA da sua conta ou o OpenRouter.',
-  ai_unavailable: 'O serviço de IA respondeu com erro. ' + RETRY,
-  empty_completion: 'A IA respondeu em branco. Tente de novo.',
-  invalid_json: 'A resposta veio incompleta. Tente de novo.',
-  refused: 'A IA não respondeu a este texto. Revise a descrição da vaga.',
+    'Não consegui falar com o assistente. Pode ser a internet, ou esse serviço não aceita ser chamado direto do navegador. Confira a conexão e tente de novo; se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o JobPulse faz tudo de graça.',
+  ai_unavailable:
+    'O assistente respondeu com erro. ' +
+    RETRY +
+    ' Se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o JobPulse faz tudo de graça.',
+  empty_completion: 'O assistente respondeu em branco. Tente de novo — ou deixe o JobPulse fazer, de graça.',
+  invalid_json: 'A resposta veio incompleta. Tente de novo — ou deixe o JobPulse fazer, de graça.',
+  refused: 'O assistente não respondeu a este texto. Revise a descrição da vaga ou deixe o JobPulse fazer, de graça.',
   // Claude e kit
   not_granted: 'Você não autorizou o app a usar esse recurso. Recarregue a página para decidir de novo.',
   approval_required: 'Falta autorizar. Toque de novo e escolha Permitir.',
@@ -54,7 +60,7 @@ const MESSAGES = {
 };
 
 export function describeError(error, fallback = 'Não consegui salvar. Tente de novo.') {
-  if (error?.code === 'ai_unavailable' && error.detail) return `O serviço de IA recusou o pedido: ${error.detail}`;
+  // O detalhe que o serviço mandou é interno: nunca aparece para a pessoa.
   if (MESSAGES[error?.code]) return MESSAGES[error.code];
   if (error?.code === 'kit_failed') return `Não consegui abrir o kit. ${error.message || ''}`;
   if (error?.code === 'tool_error' && error.message) return error.message;

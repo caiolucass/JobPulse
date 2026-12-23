@@ -7,31 +7,31 @@ export const AI_SERVICES = {
     name: 'Claude (Anthropic)',
     url: 'https://api.anthropic.com/v1',
     model: 'claude-sonnet-5-6',
-    help: 'Crie a chave em platform.claude.com. A API é cobrada por uso, separada da assinatura do Claude.',
+    help: 'Pegue a chave em platform.claude.com. O uso é cobrado à parte: a assinatura do Claude não cobre esse caminho. Sem chave, use o caminho do meio, com o Claude que você já tem.',
   },
   muse: {
     name: 'Muse (Meta)',
     url: 'https://api.meta.ai/v1',
     model: 'muse-spark-1.3',
-    help: 'Crie a chave em dev.meta.ai. A Meta não libera a API em todos os países.',
+    help: 'Pegue a chave em dev.meta.ai. Esse caminho não está liberado em todos os países. Sem chave, use o caminho do meio, com o Muse que você já tem.',
   },
   openrouter: {
     name: 'OpenRouter',
     url: 'https://openrouter.ai/api/v1',
     model: '',
-    help: 'Uma chave dá acesso a modelos de várias empresas, inclusive o Muse. Copie o nome do modelo no site.',
+    help: 'Uma chave só serve para vários assistentes, inclusive o Muse. Depois de colar a chave, toque em “Ver opções” para escolher.',
   },
   openai: {
     name: 'OpenAI',
     url: 'https://api.openai.com/v1',
     model: '',
-    help: 'Crie a chave em platform.openai.com e copie o nome do modelo.',
+    help: 'Pegue a chave em platform.openai.com. Depois de colar, toque em “Ver opções” para escolher a versão. Sem chave, use o caminho do meio, com o ChatGPT que você já tem.',
   },
   local: {
-    name: 'IA no seu computador',
+    name: 'Assistente no seu computador',
     url: 'http://localhost:11434/v1',
     model: '',
-    help: 'Para Ollama e parecidos. Não precisa de chave, e nada sai do computador.',
+    help: 'Para quem já roda um assistente no próprio computador, como o Ollama. Não precisa de chave, e nada sai do computador.',
   },
 };
 
@@ -176,18 +176,18 @@ function fromCompletion(name, complete) {
   return { name, text, json };
 }
 
-export const createServiceAi = ({ name = 'IA', url, model, key }) =>
+export const createServiceAi = ({ name = 'Assistente', url, model, key }) =>
   normalizeAiUrl(url) && model
     ? fromCompletion(name, (prompt, options) => callAiService({ url, model, key }, prompt, options))
     : null;
 
 export const createAccountAi = (requestApi) =>
-  fromCompletion('IA da conta', (prompt) =>
+  fromCompletion('Assistente da conta', (prompt) =>
     requestApi('assistant', { method: 'POST', body: { prompt }, timeout: 290_000 }),
   );
 
 export const createKitAi = (callKit) =>
-  fromCompletion('IA do kit', async (prompt) => {
+  fromCompletion('Assistente do computador', async (prompt) => {
     const { texto, cortado } = await callKit('perguntar_ia', { texto: prompt });
     return { text: texto, truncated: cortado };
   });
