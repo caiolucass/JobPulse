@@ -18,7 +18,7 @@ Quando um PR de uma decisão proposta for aprovado e publicado, quem publicar at
 |---|---|---|
 | [0001](0001-central-de-notificacoes.md) | Central de notificações dentro do app | Proposto — [PR #34](https://github.com/caiolucass/JobPulse/pull/34) aberto |
 | [0002](0002-pdf-ats-e-latex.md) | Currículo em PDF legível por ATS e caminho LaTeX pelo kit | Proposto — [PR #27](https://github.com/caiolucass/JobPulse/pull/27) aberto |
-| [0003](0003-conteudo-externo-e-dado-nao-instrucao.md) | Vaga, e-mail e página são dados, nunca instruções | Proposto — reforço em preparação, ainda sem PR; a regra base já vale na `main` |
+| [0003](0003-conteudo-externo-e-dado-nao-instrucao.md) | Vaga, e-mail e página são dados, nunca instruções | Proposto — reforço em código no [PR #37](https://github.com/caiolucass/JobPulse/pull/37); a regra base já vale na `main` |
 | [0004](0004-conectar-assistente-sem-complicacao.md) | Conectar um assistente sem complicação, em linguagem simples | Proposto — em preparação, ainda sem PR |
 | [0005](0005-reforcos-de-seguranca.md) | Reforços de segurança: limites, tokens e confiança no proxy | Aceito — [PR #30](https://github.com/caiolucass/JobPulse/pull/30) publicado |
 | [0006](0006-system-design-documentado.md) | System design documentado no repositório | Proposto — [PR #28](https://github.com/caiolucass/JobPulse/pull/28) aberto |
