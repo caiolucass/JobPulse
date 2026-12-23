@@ -69,6 +69,18 @@ class JdbcNotificationHistoryRepository implements NotificationHistoryRepository
                 .param("user", userId).update();
     }
 
+    @Override
+    public boolean delete(UUID userId, UUID notificationId) {
+        return jdbc.sql("delete from user_notification where user_id = :user and id = :id")
+                .param("user", userId).param("id", notificationId).update() > 0;
+    }
+
+    @Override
+    public void deleteAll(UUID userId) {
+        jdbc.sql("delete from user_notification where user_id = :user")
+                .param("user", userId).update();
+    }
+
     private byte[] encrypt(UUID userId, UserNotification notification) {
         String plain = json.writeValueAsString(new Content(notification.title(), notification.body(), notification.route()));
         return encryptor.encrypt(plain.getBytes(StandardCharsets.UTF_8), contextOf(userId));

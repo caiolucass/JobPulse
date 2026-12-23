@@ -15,6 +15,15 @@ export async function markAllAsRead() {
   for (const alert of getState().alerts.filter(isUnread)) await markAsRead(alert);
 }
 
+/** Apaga só os avisos do app desta conta; vagas e currículos ficam. */
+export async function deleteAlert(alert) {
+  await documentAt('avisos/' + alert.id).delete();
+}
+
+export async function clearAlerts() {
+  for (const alert of getState().alerts) await deleteAlert(alert);
+}
+
 function describeAlerts(alerts) {
   if (alerts.length === 1) {
     const [{ tipo, texto }] = alerts;

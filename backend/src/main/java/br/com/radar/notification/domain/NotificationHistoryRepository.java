@@ -15,4 +15,10 @@ public interface NotificationHistoryRepository {
     boolean markRead(UUID userId, UUID notificationId);
 
     void markAllRead(UUID userId);
+
+    /** @return false quando não existe aviso com esse id nesta conta */
+    boolean delete(UUID userId, UUID notificationId);
+
+    /** Apaga só o histórico desta conta. */
+    void deleteAll(UUID userId);
 }

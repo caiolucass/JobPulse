@@ -6,8 +6,9 @@ import { t } from '../application/i18n.js';
 import { Celebration } from './components/Celebration.jsx';
 import { InstallButton } from './components/InstallButton.jsx';
 import { LanguageSelect } from './components/LanguageSelect.jsx';
-import { useStore } from '../application/store.js';
+import { IS_CLAUDE, useStore } from '../application/store.js';
 import { ConfirmDialog } from './components/ConfirmDialog.jsx';
+import { Footer } from './components/Footer.jsx';
 import { CookieNotice } from './components/CookieNotice.jsx';
 import { Icon } from './components/Icon.jsx';
 import { JobFormDialog } from './components/JobFormDialog.jsx';
@@ -164,7 +165,40 @@ function MainScreen({ Page }) {
           <Page />
         </Entrance>
       </main>
+      <Footer />
       <JobFormDialog />
+    </>
+  );
+}
+
+/**
+ * Guia de quem ainda não entrou: tela apartada, pública.
+ * Sem menu do app, sem atalhos de conta e sem caminho para telas internas:
+ * só marca, idioma, o guia e a volta para a entrada.
+ */
+function PublicGuide() {
+  return (
+    <>
+      <SkipLink />
+      <header className="barra-topo">
+        <p className="marca">
+          <Icon name="vagas" />
+          JobPulse
+        </p>
+        <a className="btn p guia-entrar" href="#vagas">
+          {t('Entrar')}
+        </a>
+        <LanguageSelect />
+      </header>
+      <main id="conteudo" className="guia-publico" tabIndex={-1}>
+        <GuidePage />
+        <p className="guia-volta">
+          <a className="btn" href="#vagas">
+            {t('Voltar para a tela de entrada')}
+          </a>
+        </p>
+      </main>
+      <Footer />
     </>
   );
 }
@@ -185,7 +219,9 @@ export function App() {
   usePageTitle(state.page, t(name));
   return (
     <MotionRoot>
-      {state.page === 'guia' ? (
+      {state.page === 'guia' && !IS_CLAUDE && !state.account?.user ? (
+        <PublicGuide />
+      ) : state.page === 'guia' ? (
         <MainScreen Page={Page} />
       ) : state.checkingEntry && !state.mustSignIn ? (
         <CheckingEntry />

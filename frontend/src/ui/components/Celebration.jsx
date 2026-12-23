@@ -173,7 +173,32 @@ const Sent = () => (
   </Canvas>
 );
 
+/** A trilha das etapas acende até o ponto novo, que dá um pop com o ✓. */
+const Stage = () => (
+  <Canvas>
+    <m.path className="traco rastro" d="M28 116H172" {...draw(0.05, 0.55)} />
+    {[28, 64, 100, 136].map((x, index) => (
+      <m.circle
+        key={x}
+        className="cheio"
+        cx={x}
+        cy="116"
+        r="9"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ ...POP, delay: 0.15 + index * 0.14 }}
+      />
+    ))}
+    <m.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...POP, delay: 0.75 }}>
+      <circle className="cheio" cx="172" cy="116" r="24" />
+      <m.path className="traco claro medio" d="M161 117L169 125L184 106" {...draw(0.9, 0.25)} />
+    </m.g>
+    <Sparks />
+  </Canvas>
+);
+
 const SCENES = {
+  stage: { Scene: Stage, text: 'Etapa atualizada' },
   match: { Scene: Match, text: 'Combina com você' },
   noMatch: { Scene: NoMatch, text: 'Combina pouco' },
   resume: { Scene: Resume, text: 'Currículo pronto' },
@@ -206,7 +231,11 @@ export function Celebration() {
           transition={{ duration: 0.2 }}
         >
           <Scene />
-          <p>{t(text)}</p>
+          <p>
+            {celebration.kind === 'stage' && celebration.label
+              ? t('Etapa: {name}', { name: t(celebration.label) })
+              : t(text)}
+          </p>
         </m.div>
       )}
     </AnimatePresence>

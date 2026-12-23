@@ -2048,3 +2048,161 @@ dialog[open] {
 .guia-indice button {
   min-height: 2.75rem;
 }
+
+/* design alinhado à referência (career-ops): plano, borda fina, canto menor, rótulo mono */
+.bloco,
+.guia-indice,
+.cartoes > li {
+  border-radius: 12px;
+}
+.barra-topo {
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+/* rodapé de todas as telas */
+.rodape {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 22px max(16px, env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
+  background: var(--sup);
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+.rodape-marca {
+  display: grid;
+  gap: 2px;
+  margin-right: auto;
+}
+.rodape-marca .marca {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.rodape nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.rodape nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rodape nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.rodape-ano {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+@media (min-width: 900px) {
+  .rodape {
+    padding-right: max(24px, env(safe-area-inset-right));
+    padding-left: max(24px, env(safe-area-inset-left));
+  }
+}
+
+/* guia público, sem login: tela apartada, largura de leitura */
+#raiz:has(.guia-publico) {
+  display: block;
+}
+body:has(.guia-publico) {
+  padding-bottom: 0;
+}
+main.guia-publico {
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: 32px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left));
+  display: grid;
+  gap: 28px;
+}
+.guia-publico .guia-rapido h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+}
+.guia-entrar {
+  margin-left: auto;
+}
+.guia-volta {
+  display: flex;
+}
+.guia-rapido {
+  max-width: 62rem;
+}
+
+/* entrada formatada: arte com grade e promessa, cartão de login à parte */
+main.porta {
+  min-height: calc(100dvh - var(--topo));
+  background: var(--bg);
+}
+.porta-arte {
+  align-content: center;
+  gap: 18px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--traco-arte) 14%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--traco-arte) 14%, transparent) 1px, transparent 1px),
+    var(--fundo-arte);
+  background-size: 44px 44px;
+  border-bottom: 1px solid var(--line);
+}
+.porta-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lima);
+  text-align: center;
+}
+.porta-frase {
+  max-width: 22ch;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+.porta-lado {
+  display: grid;
+  place-items: center;
+  padding: 28px 16px 40px;
+}
+.porta-cartao {
+  width: min(30rem, 100%);
+  margin-inline: auto;
+  padding: 28px 24px;
+  background: var(--sup);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+.porta-cartao h1 {
+  font-size: clamp(1.8rem, 4vw, 2.3rem);
+}
+.porta-cartao > .btn,
+.porta-cartao > button,
+.porta-cartao .instalar {
+  width: 100%;
+}
+@media (min-width: 900px) {
+  .porta-arte {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+    padding: 44px;
+  }
+  .porta-lado {
+    padding: 44px 32px;
+  }
+  .porta-cartao {
+    padding: 36px 32px;
+  }
+}

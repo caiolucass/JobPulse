@@ -160,6 +160,9 @@ export async function fakeServer(page, initial = {}) {
     'POST notifications/read-all': () => {
       server.notifications.forEach((item) => (item.read = true));
     },
+    'DELETE notifications': () => {
+      server.notifications = [];
+    },
     'POST logout': signOut,
     'POST account/sign-out-everywhere': signOut,
     'DELETE account': signOut,
@@ -207,6 +210,12 @@ export async function fakeServer(page, initial = {}) {
       const email = decodeURIComponent(path.slice('account/allowed-emails/'.length));
       server.allowedEmails = server.allowedEmails.filter((entry) => entry.email !== email);
       return reply(204);
+    }
+    const deleteOne = method === 'DELETE' && path.match(/^notifications\/(.+)$/);
+    if (deleteOne) {
+      const before = server.notifications.length;
+      server.notifications = server.notifications.filter((entry) => entry.id !== deleteOne[1]);
+      return server.notifications.length < before ? reply(204) : reply(404, { error: 'not_found' });
     }
     const readOne = method === 'POST' && path.match(/^notifications\/(.+)\/read$/);
     if (readOne) {

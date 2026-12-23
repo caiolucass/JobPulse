@@ -228,3 +228,17 @@ export async function markAllNotificationsRead() {
   markLocally((current) => ({ ...current, read: true }));
   await post('notifications/read-all').catch(() => loadNotifications());
 }
+
+/** Apaga um aviso do histórico do servidor, só da própria conta. */
+export async function deleteNotification(item) {
+  setState((state) => ({ notifications: state.notifications.filter((current) => current.id !== item.id) }));
+  await requestApi('notifications/' + item.id, { method: 'DELETE' }).catch(() => loadNotifications());
+}
+
+/** Limpa o histórico do servidor desta conta; preferências e aparelhos ficam. */
+export async function clearNotifications() {
+  if (!getState().notifications.length) return;
+  setState({ notifications: [] });
+  seenIds = new Set();
+  await requestApi('notifications', { method: 'DELETE' }).catch(() => loadNotifications());
+}

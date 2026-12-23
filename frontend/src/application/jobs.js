@@ -66,8 +66,9 @@ export async function changeStage(job, status) {
   const previous = job.status;
   if (previous === status) return;
   await updateJob(job, { status, ...(status === 'enviada' ? { enviadaEm: nowIso() } : {}) });
-  if (status === 'enviada') celebrate('sent');
   const [, name] = STAGES.find(([key]) => key === status);
+  // Toda etapa tem pop: enviada mantém o avião; as outras, a trilha acendendo.
+  celebrate(status === 'enviada' ? 'sent' : 'stage', name);
   toast(t('Movida para {stage}.', { stage: t(name) }), () => updateJob(job, { status: previous }));
 }
 

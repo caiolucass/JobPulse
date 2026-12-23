@@ -410,6 +410,11 @@ class ApiIntegrationTest {
         assertThat(bia.post("/api/notifications/" + notificationId + "/read", "{}").statusCode()).isEqualTo(404);
         assertThat(n.post("/api/notifications/" + notificationId + "/read", "{}").statusCode()).isEqualTo(204);
         assertThat(n.get("/api/notifications").body()).contains("\"unread\":0", "\"read\":true");
+        // Limpar apaga só o histórico da própria conta: id alheio é 404 e o dela some.
+        assertThat(bia.send("DELETE", "/api/notifications/" + notificationId, null, "x-xsrf-token", bia.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(404);
+        assertThat(n.send("DELETE", "/api/notifications/" + notificationId, null, "x-xsrf-token", n.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(204);
+        assertThat(n.get("/api/notifications").body()).contains("\"notifications\":[]", "\"unread\":0");
+        assertThat(n.send("DELETE", "/api/notifications", null, "x-xsrf-token", n.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(204);
         // Mesma busca em menos de 30 minutos vem do cache.
         assertThat(SERVICES.searches).isEqualTo(1);
         String t = SERVICES.emails.get(1).replaceAll("(?s).*unsubscribe\\?token=([0-9a-f-]{36}).*", "$1");
