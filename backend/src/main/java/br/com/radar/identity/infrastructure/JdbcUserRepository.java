@@ -51,7 +51,9 @@ class JdbcUserRepository implements UserRepository {
 
     @Override
     public void changeDigestSubscription(UUID id, boolean active) {
-        jdbc.sql("update app_user set digest_active = :active where id = :id").param("active", active).param("id", id).update();
+        // Token novo a cada mudança: link de e-mail antigo (usado ou vazado) não vale mais.
+        jdbc.sql("update app_user set digest_active = :active, unsubscribe_token = gen_random_uuid() where id = :id")
+                .param("active", active).param("id", id).update();
     }
 
     @Override

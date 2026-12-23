@@ -31,16 +31,25 @@ class JdbcPushSubscriptionRepository implements PushSubscriptionRepository {
         this.encryptor = encryptor;
     }
 
-    /** Se outra conta entrou no mesmo aparelho, ele passa a ser só dela. */
+    /**
+     * Se outra conta entrou no mesmo aparelho, ele passa a ser só dela — mas só com as mesmas chaves da
+     * inscrição atual, que provam ser o mesmo navegador. Conhecer só o endereço não rouba o aparelho.
+     */
     @Override
     @Transactional
     public void save(UUID userId, PushSubscription subscription) {
+        String id = idOf(subscription.endpoint());
+        var current = jdbc.sql("select user_id, content from push_subscription where id = :id").param("id", id)
+                .query((row, number) -> new Object[] {row.getObject(1, UUID.class), row.getBytes(2)}).optional();
+        if (current.isPresent() && !current.get()[0].equals(userId) && !sameKeys((UUID) current.get()[0], (byte[]) current.get()[1], subscription)) {
+            return;
+        }
         jdbc.sql("""
                 insert into push_subscription (id, user_id, content) values (:id, :user, :content)
                 on conflict (id) do update set content = excluded.content, user_id = excluded.user_id,
                   last_sent_at = case when push_subscription.user_id = excluded.user_id then push_subscription.last_sent_at end
                 """)
-                .param("id", idOf(subscription.endpoint())).param("user", userId).param("content", encrypt(userId, subscription)).update();
+                .param("id", id).param("user", userId).param("content", encrypt(userId, subscription)).update();
         jdbc.sql("""
                 delete from push_subscription where user_id = :user and id not in
                   (select id from push_subscription where user_id = :user order by created_at desc limit :max)
@@ -78,6 +87,16 @@ class JdbcPushSubscriptionRepository implements PushSubscriptionRepository {
     @Override
     public void markSent(UUID userId, Instant sentAt) {
         jdbc.sql("update push_subscription set last_sent_at = :at where user_id = :user").param("at", sentAt.atOffset(ZoneOffset.UTC)).param("user", userId).update();
+    }
+
+    private boolean sameKeys(UUID owner, byte[] content, PushSubscription subscription) {
+        try {
+            PushSubscription existing = decrypt(owner, content);
+            return MessageDigest.isEqual(existing.publicKey(), subscription.publicKey())
+                    && MessageDigest.isEqual(existing.authSecret(), subscription.authSecret());
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private byte[] encrypt(UUID userId, PushSubscription subscription) {
