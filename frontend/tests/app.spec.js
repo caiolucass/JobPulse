@@ -594,6 +594,13 @@ test('a marca volta para as vagas de qualquer tela', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Vagas' })).toBeVisible();
 });
 
+test('endereço desconhecido avisa e mostra as vagas', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#endereco-que-nao-existe');
+  await expect(page.getByRole('status').filter({ hasText: 'Esse endereço não existe' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vagas' })).toBeVisible();
+});
+
 test('adicionar vaga: colar o link preenche os outros campos', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
