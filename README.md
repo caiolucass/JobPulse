@@ -2,13 +2,59 @@
 
 [![CI](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml)
 
-Reúne vagas, mostra o quanto cada uma combina com o seu currículo, gera um currículo em PDF por vaga, prepara a candidatura e avisa por notificação e e-mail. O envio é sempre seu.
+O JobPulse ajuda você a procurar emprego sem se perder no meio de tantas vagas. Ele reúne vagas, mostra o quanto cada uma combina com o seu currículo, monta um currículo em PDF feito para aquela vaga, prepara a candidatura e avisa quando aparece vaga boa, por notificação no aparelho e por e-mail.
 
-React 19 com [Motion](https://motion.dev) (PWA) · Java 21 com Spring Boot 4 · Redis · PostgreSQL · kit Node para o [career-ops](https://github.com/career-ops-hq/career-ops)
+Uma regra não muda: **quem envia a candidatura é sempre você**. O app prepara tudo e para antes do envio, para você revisar.
 
-## Rodar no computador
+Ele funciona sem inteligência artificial e sem custo. Se quiser, você pode ligar uma IA sua depois (veja "Conectar um assistente" abaixo).
 
-Precisa de Docker, Java 21, Maven e Node 22.19+.
+Versão publicada: [jobpulse-caio.vercel.app](https://jobpulse-caio.vercel.app). A entrada é só para e-mails liberados pelo dono.
+
+## Como usar
+
+1. **Entre** com sua conta do Google (ou do LinkedIn, se estiver ligado). O app não vê a sua senha.
+2. **Conte quem você é**: em Ajustes, informe os cargos que procura e cole o seu currículo base. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
+3. **Busque vagas** com o botão de buscar novas, ou adicione uma vaga colando o link dela. Funciona com Gupy, Greenhouse, Lever, Ashby e Jobicy. A estrela guarda a vaga nas **Favoritas**.
+4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem IA.
+5. **Gere o currículo da vaga** e baixe o PDF. Ele usa só o que está no seu currículo base, com as palavras da vaga apenas onde o fato já existe.
+6. **Revise e envie você**: o app deixa a candidatura pronta; o clique final é seu.
+
+### Vagas do LinkedIn
+
+O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.
+
+- **Pelo link:** cole em Adicionar. O app abre a vaga para você, você copia a página (Ctrl + A, Ctrl + C) e clica em **Preencher com o que copiei**.
+- **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
+- **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
+
+### Instalar no aparelho e receber avisos
+
+O botão Instalar, no menu e na tela de entrada, instala com um clique quando o navegador deixa. Nos outros, ele mostra o caminho:
+
+- **Chrome, Edge e Brave:** um clique.
+- **Firefox no Windows:** ícone Adicionar à barra de tarefas, na barra de endereço.
+- **Safari no Mac:** Arquivo → Adicionar ao Dock.
+- **Android:** menu do navegador → Instalar ou Adicionar à tela inicial.
+- **iPhone e iPad:** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
+- **Opera, e Firefox no Mac e no Linux:** não instalam sites; abra em um dos outros.
+
+Depois, ligue os avisos em Ajustes → Avisos de vagas compatíveis, em cada aparelho. Também há um resumo por e-mail.
+
+## Conectar um assistente (opcional)
+
+Você não precisa de IA para usar o JobPulse. Por regras, no próprio aparelho, ele dá a nota da vaga, mostra o que falta, põe na frente o que a vaga pede e monta o rascunho da candidatura com as suas palavras.
+
+Se quiser ajuda de uma IA, há três caminhos, do mais simples ao mais técnico:
+
+1. **Sem chave, copiando e colando:** em cada vaga, **Usar a minha IA, sem chave** copia o pedido pronto. Você cola no site do Muse, do Claude ou do ChatGPT, e traz a resposta de volta para o app. Não precisa configurar nada.
+2. **Com a sua chave, dentro do app:** em Ajustes → Inteligência artificial dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou uma IA local, como o Ollama. A chave é sua e o uso é cobrado pelo serviço escolhido (o plano Pro do Claude, por exemplo, não inclui esse uso). Sem chave, sem saldo ou com a IA fora do ar, o app entrega a própria versão e diz o motivo em linguagem simples.
+3. **No computador, com o kit:** para quem usa o [career-ops](https://github.com/career-ops-hq/career-ops), o kit deste projeto liga o JobPulse a ele e a assistentes compatíveis com MCP (um jeito padrão de um assistente usar ferramentas). Veja "Kit do career-ops" abaixo.
+
+Em qualquer caminho valem as mesmas regras: o assistente prepara, você aprova; nada é enviado sozinho; e texto de vaga, e-mail ou página é tratado como informação, nunca como ordem para o assistente.
+
+## Rodar no seu computador
+
+Para desenvolver ou testar. Precisa de Docker, Java 21, Maven e Node 22.19 ou mais novo.
 
 ```bash
 docker compose up -d
@@ -16,17 +62,26 @@ cd backend && PORT=8080 PGPASSWORD=radar PGSSLMODE=disable DATA_KEY=$(openssl ra
 cd frontend && npm ci && npm run dev      # em outro terminal: http://localhost:5173
 ```
 
-Para entrar, crie um cliente OAuth no Google com o retorno `http://localhost:5173/api/callback/google` e passe `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` ao back-end.
+Para entrar, crie um cliente OAuth no Google com o retorno `http://localhost:5173/api/callback/google` e passe `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` ao servidor.
 
-| Teste | Comando |
+Sobre as configurações (variáveis de ambiente):
+
+- O arquivo [`.env.example`](.env.example) da raiz é o modelo do **kit** (o programa que roda no seu computador junto do career-ops). Copie para `.env`, preencha os seus valores e nunca envie esse arquivo para o GitHub: ele pode ter chaves suas.
+- O servidor (pasta `backend`) recebe as configurações pelo ambiente onde roda; a tabela em "Publicar" lista as principais.
+- A tela (pasta `frontend`) não usa variável nenhuma.
+- Uma lista completa e comentada de todas as variáveis, junto de uma proteção maior para arquivos locais não irem ao GitHub por engano, está em revisão no [PR #29](https://github.com/caiolucass/JobPulse/pull/29) — ainda não faz parte da versão publicada.
+
+### Testes
+
+| Parte | Comando |
 |---|---|
-| Servidor | `cd backend && mvn verify` |
-| Telas | `cd frontend && npm run build && npm run test:ui` |
+| Servidor | `cd backend && mvn verify` (precisa do `docker compose up -d`) |
+| Telas | `cd frontend && npm run lint && npm run build && npm run test:ui` |
 | Kit | `npm test` |
 
-## Publicar
+## Publicar a sua própria cópia
 
-Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend. Em produção: [jobpulse-caio.vercel.app](https://jobpulse-caio.vercel.app), com entrada só para e-mails liberados.
+Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 
 1. Importe o repositório em [vercel.com/new](https://vercel.com/new). Em Build and Deployment, o Framework Preset deve ser **Services** e a Root Directory, vazia: com outra opção, só o site sobe, sem login. Anote o endereço.
 2. No Marketplace da Vercel, instale o [Neon](https://vercel.com/marketplace/neon) e o [Upstash for Redis](https://vercel.com/marketplace/upstash) no plano Free, na região `iad1`, e conecte ao projeto só em Production. As variáveis deles entram sozinhas.
@@ -38,82 +93,52 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend. Em produção: [job
 |---|---|
 | `PORT` | `8080` |
 | `APP_URL` | endereço do site, sem barra no fim |
-| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o dono e libera os demais em Ajustes → Quem pode entrar; os demais e-mails da reserva são espelhados na lista do app na subida, então dá para enxugar a reserva para só o dono depois. Vazio não libera ninguém |
+| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o dono e libera os demais em Ajustes → Quem pode entrar. Vazio não libera ninguém |
 | `DATA_KEY` | saída de `openssl rand -base64 32`. **Guarde uma cópia**: sem ela, os dados cifrados não voltam |
 | `CRON_SECRET` | saída de `openssl rand -hex 32` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | passo 3, opcional |
 | `RESEND_API_KEY` | passo 4 |
 | `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
-| `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
+| `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Também aceita serviços no formato da OpenAI |
 
 Para conferir, abra `/api/health` (banco e Redis em `true`) e `/api/me` (`"google":true`).
 
 ### Em servidor próprio
 
-Com Docker, `deploy/` sobe tudo: Nginx como proxy reverso e balanceador, cópias do servidor, PostgreSQL e Redis.
+Com Docker, a pasta `deploy/` sobe tudo: um porteiro (Nginx) na frente de cópias do servidor, banco de dados e Redis.
 
 ```bash
 cp deploy/.env.example deploy/.env      # preencha
 docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 ```
 
-## Instalar e receber avisos
-
-O botão Instalar, no menu e na tela de entrada, instala com um clique quando o navegador deixa. Nos outros, mostra o caminho:
-
-- **Chrome, Edge e Brave:** um clique.
-- **Firefox no Windows:** ícone Adicionar à barra de tarefas, na barra de endereço.
-- **Safari no Mac:** Arquivo → Adicionar ao Dock.
-- **Android:** menu do navegador → Instalar ou Adicionar à tela inicial.
-- **iPhone e iPad:** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
-- **Opera, e Firefox no Mac e no Linux:** não instalam sites; abra em um dos outros.
-
-Depois, ligue em Ajustes → Avisos de vagas compatíveis, em cada aparelho.
-
-## O que a vaga pede
-
-Cada vaga mostra o que você já tem, o que dá para destacar e o que falta, pela mesma regra do `jd-skill-gap` do career-ops. Funciona sem IA. O que falta nunca entra no currículo sozinho.
-
-## Sites de vagas
-
-**Buscar novas** e a busca diária procuram pelos cargos do seu perfil:
-
-- **Gupy:** portal público.
-- **Jobicy:** servidor MCP oficial, sem login. Traz vagas remotas abertas a quem mora no Brasil, quase sempre em inglês. Só busca cargos que citam uma tecnologia ("Desenvolvedor Java") e só guarda as que combinam com você.
-
-No Claude Code, o `.mcp.json` também liga a Gupy, o Jobicy e o Himalayas, pelos MCPs oficiais, para você pesquisar conversando.
-
-Portal novo: uma classe que implementa `JobBoard`, listada em `JobsConfig`. Se ele tiver MCP, use o `McpClient`.
-
-A estrela em cada vaga a guarda no filtro **Favoritas**.
-
-## Adicionar pelo link
-
-Cole o link em Adicionar e o app preenche cargo, empresa, local e descrição. Funciona com Gupy, Greenhouse, Lever, Ashby e Jobicy. A lista fica em `PublicJobPages`: o servidor não abre outros endereços.
-
-## Vagas do LinkedIn
-
-O LinkedIn não permite robôs lendo o site, então o app não entra nele: você traz a vaga.
-
-- **Pelo link:** cole em Adicionar. O app abre a vaga para você, você copia a página (Ctrl + A, Ctrl + C) e clica em **Preencher com o que copiei**. Se o endereço traz cargo e empresa, ele também procura a mesma vaga na Gupy.
-- **Android, com o app instalado:** na vaga, Compartilhar → JobPulse.
-- **Várias de uma vez:** cole o e-mail de alerta em Adicionar → Alerta do LinkedIn.
-
-Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF.
-
-## Com ou sem IA
-
-O app funciona **sem IA, sem chave e sem custo**: por regras, no próprio aparelho, ele dá a nota, mostra o que falta, põe na frente o que a vaga pede e monta o rascunho da candidatura, sempre com as suas palavras.
-
-Em Ajustes → Inteligência artificial dá para ligar o Claude, a OpenAI, o OpenRouter, o Muse ou uma IA local, como o Ollama. A API é cobrada pelo serviço, e o plano Pro do Claude não a inclui. A chave é opcional: sem ela, sem saldo ou com a IA fora do ar, o app entrega a própria versão e diz o motivo. Em cada vaga, **Usar a minha IA, sem chave** copia o pedido para você colar no site do Muse, do Claude ou do ChatGPT e trazer a resposta de volta.
-
 ## Kit do career-ops
 
-Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux).
+Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux). O kit é a única porta entre o JobPulse e o career-ops: é ele que lê o seu `cv.md` e chama os scripts de lá, sem alterar a parte de sistema do career-ops.
 
-## Mais
+No Claude Code, o arquivo `.mcp.json` também liga a Gupy, o Jobicy e o Himalayas, pelos servidores MCP oficiais deles, para você pesquisar vagas conversando.
 
-[Segurança e privacidade](SECURITY.md) · [Arquitetura e regras do projeto](AGENTS.md) · [Especificações](specs/)
+## Em andamento (ainda não está na versão publicada)
+
+Estas melhorias estão em revisão e só valem depois de aprovadas e publicadas:
+
+- **Currículo em PDF mais fácil de ler pelos sistemas das empresas** (os chamados ATS) e uma versão em LaTeX pelo kit: [PR #27](https://github.com/caiolucass/JobPulse/pull/27).
+- **Desenho de como o sistema funciona por dentro**, documentado, e a marca do topo como atalho para as vagas: [PR #28](https://github.com/caiolucass/JobPulse/pull/28).
+- **Lista completa de configurações e proteção de arquivos locais**: [PR #29](https://github.com/caiolucass/JobPulse/pull/29).
+- **Reforços de segurança** em limites, tokens e confiança no porteiro (proxy): [PR #30](https://github.com/caiolucass/JobPulse/pull/30).
+- **Central de notificações** (sino com histórico de avisos), **regras de proteção contra ordens escondidas em vagas e e-mails** e um **caminho mais simples para conectar um assistente**: em preparação, ainda sem PR.
+
+As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md), com o estado honesto de cada uma: proposta enquanto não é aprovada e publicada.
+
+## Para quem desenvolve
+
+- **Como o projeto se organiza e as regras que valem sempre:** [AGENTS.md](AGENTS.md)
+- **Segurança e privacidade:** [SECURITY.md](SECURITY.md)
+- **Especificações de cada mudança** (o quê e o porquê, antes do código): [specs/](specs/)
+- **Decisões registradas (ADRs):** [docs/adr](docs/adr/README.md)
+- **Roteiros para assistentes de código** (skills): [.claude/skills](.claude/skills)
+
+Tecnologias: React 19 (app instalável, PWA) · Java 21 com Spring Boot 4 · PostgreSQL · Redis · kit em Node para o career-ops.
 
 Terceiros: PDF.js (Apache 2.0), Motion (MIT) e [Schibsted Grotesk](frontend/src/ui/fonts/LICENSE-schibsted.txt) (OFL).
