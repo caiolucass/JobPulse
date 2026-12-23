@@ -58,6 +58,10 @@ function showNotification(event) {
     lang: 'pt-BR',
     tag: route,
     data: { route },
+    // O som é do aparelho; aqui só não silenciamos e pedimos vibração onde aceita.
+    silent: false,
+    vibrate: [200, 100, 200],
+    renotify: true,
   });
 }
 
@@ -69,7 +73,12 @@ async function openFromNotification({ data }) {
   return open.navigate(url);
 }
 
-self.addEventListener('push', (event) => event.waitUntil(showNotification(event)));
+async function tellOpenPages() {
+  const open = await self.clients.matchAll({ type: 'window' });
+  open.forEach((client) => client.postMessage({ type: 'notification' }));
+}
+
+self.addEventListener('push', (event) => event.waitUntil(Promise.all([showNotification(event), tellOpenPages()])));
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(openFromNotification(event.notification));

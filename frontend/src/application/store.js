@@ -28,6 +28,7 @@ let state = {
   resumes: [],
   applications: {},
   alerts: [],
+  notifications: [], // histórico do servidor, na central de Avisos
   profile: null,
   loaded: {},
   loadingText: 'Carregando suas vagas…',

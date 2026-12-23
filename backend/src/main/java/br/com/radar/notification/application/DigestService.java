@@ -23,6 +23,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -53,15 +55,17 @@ public class DigestService {
     private final JobRepository jobs;
     private final JobMatcher matcher;
     private final LockManager locks;
+    private final NotificationCenterService center;
 
     DigestService(List<NotificationChannel> channels, AccessPolicy accessPolicy, JobDiscoveryService discovery, JobRepository jobs,
-            JobMatcher matcher, LockManager locks) {
+            JobMatcher matcher, LockManager locks, NotificationCenterService center) {
         this.channels = channels;
         this.accessPolicy = accessPolicy;
         this.discovery = discovery;
         this.jobs = jobs;
         this.matcher = matcher;
         this.locks = locks;
+        this.center = center;
     }
 
     public Summary sendAll() {
@@ -112,14 +116,23 @@ public class DigestService {
             discovery.discover(userId, now);
             int deliveries = 0;
             int failures = 0;
+            List<MatchedJob> delivered = List.of();
             for (Subscriber subscriber : subscriptions) {
                 try {
-                    deliveries += send(subscriber.user(), subscriber.channel(), now) ? 1 : 0;
+                    List<MatchedJob> sent = send(subscriber.user(), subscriber.channel(), now);
+                    deliveries += sent.isEmpty() ? 0 : 1;
+                    if (delivered.isEmpty()) {
+                        delivered = sent;
+                    }
                 } catch (RuntimeException e) {
                     // Um canal com problema não impede o outro.
                     failures++;
                     logWithoutContent(e);
                 }
+            }
+            // No histórico entra uma vez só, mesmo saindo por e-mail e notificação.
+            if (!delivered.isEmpty()) {
+                record(userId, delivered);
             }
             return new Summary(1, deliveries, failures);
         } catch (RuntimeException e) {
@@ -131,15 +144,29 @@ public class DigestService {
         }
     }
 
-    private boolean send(User user, NotificationChannel channel, Instant now) {
+    /** As vagas que saíram neste canal, ou vazio quando não havia nada novo. */
+    private List<MatchedJob> send(User user, NotificationChannel channel, Instant now) {
         List<MatchedJob> matches = unsentMatches(user, channel.lastSentAt(user).orElse(now.minus(FIRST_DIGEST_RANGE)));
         if (matches.isEmpty()) {
-            return false;
+            return List.of();
         }
         channel.send(user, matches);
         // Só avança depois do envio: se falhar, amanhã tenta de novo.
         channel.markSent(user, now);
-        return true;
+        return matches;
+    }
+
+    private void record(UUID userId, List<MatchedJob> matches) {
+        if (matches.size() == 1) {
+            var job = matches.getFirst().job();
+            String place = Stream.of(job.company(), job.location())
+                    .filter(part -> !part.isBlank()).collect(Collectors.joining(" · "));
+            center.record(userId, "Vaga compatível: " + job.title(), place, "vaga-" + job.id());
+            return;
+        }
+        String titles = matches.stream().limit(3).map(match -> match.job().title())
+                .collect(Collectors.joining(", "));
+        center.record(userId, matches.size() + " vagas compatíveis com você", titles, "avisos");
     }
 
     private List<MatchedJob> unsentMatches(User user, Instant since) {

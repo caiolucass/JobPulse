@@ -1,5 +1,12 @@
 import { useEffect } from 'react';
-import { changeDigest, changePush, refreshPush, sendTest } from '../../../application/notifications.js';
+import { changePreference } from '../../../application/appearance.js';
+import {
+  changeDigest,
+  changePush,
+  playNotificationSound,
+  refreshPush,
+  sendTest,
+} from '../../../application/notifications.js';
 import { useStore } from '../../../application/store.js';
 import { Message, Panel } from '../../components/basics.jsx';
 
@@ -31,7 +38,7 @@ const Checkbox = ({ id, label, checked, disabled, hint, onChange }) => (
 );
 
 export function NotificationsPanel() {
-  const { account, push, busy } = useStore();
+  const { account, push, busy, preferences } = useStore();
   const isSignedIn = !!account?.user;
   useEffect(() => {
     if (isSignedIn) refreshPush();
@@ -59,6 +66,16 @@ export function NotificationsPanel() {
         disabled={!hasEmail}
         hint={hasEmail ? null : 'O envio de e-mail não está disponível agora.'}
         onChange={changeDigest}
+      />
+      <Checkbox
+        id="somAvisos"
+        label="Som quando chega aviso com o app aberto"
+        checked={preferences.sound !== 'off'}
+        hint="Com o app fechado, quem decide o som é o aparelho: confira o volume e o modo silencioso dele."
+        onChange={(active) => {
+          changePreference('sound', active ? '' : 'off');
+          if (active) playNotificationSound();
+        }}
       />
       {(push === 'on' || (hasEmail && account.digestActive)) && (
         <div className="linha">

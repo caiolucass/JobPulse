@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { markAllAsRead, markAsRead } from '../../application/alerts.js';
 import { guarded } from '../../application/feedback.js';
+import { loadNotifications, markAllNotificationsRead, markNotificationRead } from '../../application/notifications.js';
 import { useStore } from '../../application/store.js';
 import { ListItem } from '../components/motion.jsx';
 import { ScreenReaderText } from '../components/basics.jsx';
@@ -7,18 +9,47 @@ import { formatDateTime } from '../formatting.js';
 
 const MAX_ALERTS = 100;
 
+/** Junta os avisos do app com o histórico do servidor, do mais novo para o mais velho. */
+function mergeAlerts(alerts, notifications) {
+  const fromApp = alerts.map((alert) => ({
+    key: 'app-' + alert.id,
+    title: alert.tipo === 'cv' ? 'Novo currículo' : 'Possível match',
+    text: alert.texto,
+    at: alert.criado,
+    read: alert.lido,
+    jobId: alert.vagaId,
+    markRead: () => markAsRead(alert),
+  }));
+  const fromServer = notifications.map((item) => ({
+    key: 'srv-' + item.id,
+    title: item.title,
+    text: item.body,
+    at: item.createdAt,
+    read: item.read,
+    jobId: item.route?.startsWith('vaga-') ? item.route.slice('vaga-'.length) : '',
+    markRead: () => markNotificationRead(item),
+  }));
+  return [...fromApp, ...fromServer].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ALERTS);
+}
+
 const Alert = ({ alert, hasJob, index }) => (
-  <ListItem index={index} className={'recado-aviso' + (alert.lido ? '' : ' novo')}>
+  <ListItem index={index} className={'recado-aviso' + (alert.read ? '' : ' novo')}>
     <div>
-      <strong>{alert.tipo === 'cv' ? 'Novo currículo' : 'Possível match'}</strong>
-      {!alert.lido && <ScreenReaderText>, não lido</ScreenReaderText>}
-      <p>{alert.texto}</p>
-      <p className="s">{formatDateTime(alert.criado)}</p>
+      <strong>{alert.title}</strong>
+      {!alert.read && <ScreenReaderText>, não lido</ScreenReaderText>}
+      {alert.text && <p>{alert.text}</p>}
+      <p className="s">{formatDateTime(alert.at)}</p>
     </div>
-    {hasJob && (
-      <a className="btn" href={'#vaga-' + alert.vagaId} onClick={() => markAsRead(alert).catch(() => {})}>
-        Ver vaga<ScreenReaderText>: {alert.texto}</ScreenReaderText>
+    {hasJob ? (
+      <a className="btn" href={'#vaga-' + alert.jobId} onClick={() => alert.markRead().catch(() => {})}>
+        Ver vaga<ScreenReaderText>: {alert.text || alert.title}</ScreenReaderText>
       </a>
+    ) : (
+      !alert.read && (
+        <button onClick={guarded(alert.markRead)}>
+          Marcar como lido<ScreenReaderText>: {alert.title}</ScreenReaderText>
+        </button>
+      )
     )}
   </ListItem>
 );
@@ -31,11 +62,15 @@ const NoAlerts = () => (
 );
 
 export function AlertsPage() {
-  const { alerts, jobs, loaded } = useStore();
-  const newest = [...alerts].sort((a, b) => b.criado.localeCompare(a.criado)).slice(0, MAX_ALERTS);
+  const { alerts, notifications, jobs, loaded } = useStore();
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+  const items = mergeAlerts(alerts, notifications);
   const jobIds = new Set(jobs.map((job) => job.id));
+  const hasUnread = items.some((alert) => !alert.read);
   const readAll = guarded(async () => {
-    await markAllAsRead();
+    await Promise.all([markAllAsRead(), markAllNotificationsRead()]);
     document.getElementById('h-avisos')?.focus(); // o botão some: o foco não pode se perder
   });
   return (
@@ -44,13 +79,13 @@ export function AlertsPage() {
         <h1 id="h-avisos" tabIndex={-1}>
           Avisos
         </h1>
-        {alerts.some((alert) => !alert.lido) && <button onClick={readAll}>Marcar todos como lidos</button>}
+        {hasUnread && <button onClick={readAll}>Marcar todos como lidos</button>}
       </div>
       <ul id="avisos" className="cartoes">
-        {newest.map((alert, index) => (
-          <Alert key={alert.id} index={index} alert={alert} hasJob={jobIds.has(alert.vagaId)} />
+        {items.map((alert, index) => (
+          <Alert key={alert.key} index={index} alert={alert} hasJob={jobIds.has(alert.jobId)} />
         ))}
-        {!newest.length && loaded.avisos && <NoAlerts />}
+        {!items.length && loaded.avisos && <NoAlerts />}
       </ul>
     </section>
   );

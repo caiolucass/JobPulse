@@ -10,6 +10,7 @@ import {
 } from '../../../application/account.js';
 import { guarded } from '../../../application/feedback.js';
 import { useStore } from '../../../application/store.js';
+import { Icon } from '../../components/Icon.jsx';
 import { Message, Panel } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
 
@@ -43,8 +44,14 @@ export function AccountPanel() {
         {user.email}.
       </p>
       <div className="linha">
-        <button disabled={!!busy.account} onClick={syncAccount}>
-          Sincronizar agora
+        <button
+          className={'sincronizar' + (busy.account ? ' girando' : '')}
+          disabled={!!busy.account}
+          aria-busy={!!busy.account}
+          onClick={syncAccount}
+        >
+          <Icon name="sync" />
+          {busy.account ? 'Sincronizando…' : 'Sincronizar agora'}
         </button>
         {hasDeviceData && <button onClick={guarded(importDeviceData)}>Trazer o que está só neste aparelho</button>}
       </div>

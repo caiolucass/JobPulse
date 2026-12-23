@@ -72,6 +72,12 @@ const SHAPES = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  sync: (
+    <>
+      <path d="M20 12a8 8 0 11-2.3-5.6" />
+      <path d="M20 3v4h-4" />
+    </>
+  ),
 };
 
 export const Icon = ({ name }) => (

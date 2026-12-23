@@ -19,10 +19,12 @@ public class PushService {
 
     private final PushSubscriptionRepository subscriptions;
     private final PushSender sender;
+    private final NotificationCenterService center;
 
-    PushService(PushSubscriptionRepository subscriptions, PushSender sender) {
+    PushService(PushSubscriptionRepository subscriptions, PushSender sender, NotificationCenterService center) {
         this.subscriptions = subscriptions;
         this.sender = sender;
+        this.center = center;
     }
 
     public byte[] publicKey() {
@@ -43,6 +45,7 @@ public class PushService {
 
     public void sendTest(UUID userId) {
         sendToAll(userId, TEST);
+        center.record(userId, TEST.title(), TEST.body(), TEST.route());
     }
 
     @EventListener

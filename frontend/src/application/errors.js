@@ -22,6 +22,7 @@ const MESSAGES = {
   push_blocked:
     'Sem a permissão do navegador, não dá para mandar notificações. Você pode mudar nas permissões do site.',
   push_unsupported: 'Este navegador recusou as notificações. Confira a internet ou tente em outro navegador.',
+  not_found: 'Esse aviso não está mais aqui.',
   push_failed: 'A notificação não saiu. Desligue e ligue de novo neste aparelho.',
   // IA
   ai_not_configured: 'Falta configurar a IA em Ajustes.',

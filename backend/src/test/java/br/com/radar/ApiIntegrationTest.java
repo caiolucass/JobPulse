@@ -98,10 +98,11 @@ class ApiIntegrationTest {
         var n = new Browser(port);
         assertThat(n.get("/api/documents").statusCode()).isEqualTo(401);
         assertThat(n.get("/api/account/sign-ins").statusCode()).isEqualTo(401);
+        assertThat(n.get("/api/notifications").statusCode()).isEqualTo(401);
         var eu = n.get("/api/me");
         assertThat(eu.body()).contains("\"google\":true").doesNotContain("\"user\"", "assistantModel");
         assertThat(n.cookies).doesNotContainKey("radar");
-        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/jobs/lookup", "/api/jobs/read", "/api/digest/test", "/api/push/subscribe", "/api/push/test", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
+        for (String p : new String[] {"/api/documents", "/api/assistant", "/api/jobs/discover", "/api/jobs/lookup", "/api/jobs/read", "/api/digest/test", "/api/push/subscribe", "/api/push/test", "/api/notifications/read-all", "/api/account/sign-out-everywhere"}) assertThat(n.post(p, "{}").statusCode()).as(p).isEqualTo(401);
         assertThat(eu.headers().firstValue("x-content-type-options")).hasValue("nosniff");
         assertThat(eu.headers().firstValue("content-security-policy").orElse("")).contains("default-src 'none'");
         assertThat(eu.headers().firstValue("cache-control").orElse("")).contains("no-store");
@@ -318,6 +319,17 @@ class ApiIntegrationTest {
         assertThat(SERVICES.emails).hasSize(2);
         assertThat(SERVICES.emails.get(1)).contains("ana@exemplo.com", "&lt;b&gt;Java", "job/1", "List-Unsubscribe").doesNotContain("job/2", "job/3", "2443c4\\\">Dev <b>Java");
         assertThat(n.get("/api/documents").body()).contains("job/1", "job/3", "avisos/m-").doesNotContain("job/2");
+        // A rodada entra uma vez no histórico da conta, cifrada no banco.
+        var center = n.get("/api/notifications").body();
+        assertThat(center).contains("\"unread\":1", "Vaga compatível: Dev <b>Java</b>", "\"read\":false");
+        assertThat(new String(sql.sql("select content from user_notification").query(byte[].class).single(),
+                java.nio.charset.StandardCharsets.ISO_8859_1)).doesNotContain("Dev");
+        String notificationId = center.replaceAll("(?s).*\"id\":\"([^\"]+)\".*", "$1");
+        var bia = signedIn("bia@exemplo.com");
+        assertThat(bia.get("/api/notifications").body()).contains("\"unread\":0").doesNotContain("Dev");
+        assertThat(bia.post("/api/notifications/" + notificationId + "/read", "{}").statusCode()).isEqualTo(404);
+        assertThat(n.post("/api/notifications/" + notificationId + "/read", "{}").statusCode()).isEqualTo(204);
+        assertThat(n.get("/api/notifications").body()).contains("\"unread\":0", "\"read\":true");
         // Mesma busca em menos de 30 minutos vem do cache.
         assertThat(SERVICES.searches).isEqualTo(1);
         String t = SERVICES.emails.get(1).replaceAll("(?s).*unsubscribe\\?token=([0-9a-f-]{36}).*", "$1");

@@ -12,11 +12,13 @@ public class SubscriptionService {
     private final UserRepository users;
     private final EmailComposer composer;
     private final EmailSender emailSender;
+    private final NotificationCenterService center;
 
-    SubscriptionService(UserRepository users, EmailComposer composer, EmailSender emailSender) {
+    SubscriptionService(UserRepository users, EmailComposer composer, EmailSender emailSender, NotificationCenterService center) {
         this.users = users;
         this.composer = composer;
         this.emailSender = emailSender;
+        this.center = center;
     }
 
     public void change(UUID userId, boolean active) {
@@ -25,6 +27,7 @@ public class SubscriptionService {
 
     public void sendTest(User user) {
         emailSender.send(composer.test(user));
+        center.record(user.id(), "Teste por e-mail", "É por aqui que chegam as vagas compatíveis com você.", "avisos");
     }
 
     public boolean isValidToken(UUID token) {
