@@ -1,6 +1,6 @@
 # Plano
 
-- Migração `V5__access_requests.sql`: `access_request` com conteúdo cifrado,
+- Migração `V6__access_requests.sql`: `access_request` com conteúdo cifrado,
   resumo com chave do e-mail, estado e datas; índice único parcial de pendente.
 - Domínio `identity`: `AccessRequest` + `AccessRequestRepository`.
 - `AccessRequestService`: validação, resposta única anti-enumeração, tetos,
