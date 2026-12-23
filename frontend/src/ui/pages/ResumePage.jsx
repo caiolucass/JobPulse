@@ -52,17 +52,31 @@ const Preferences = () => (
   </div>
 );
 
-const ResumeEditor = () => (
-  <Field
-    id="cv"
-    label={t('Currículo completo')}
-    hint={t(
-      'Pode colar texto puro ou usar # no título, ## na parte, ### no emprego e - no item. Ao salvar, o app organiza a formatação sem mudar suas palavras.',
-    )}
-  >
-    <textarea rows="22" aria-describedby={hintId('cv')} {...bind('cv')} />
-  </Field>
-);
+const ResumeEditor = () => {
+  const text = getProfileField('cv');
+  const formatted = useMemo(() => normalizeResumeFormatting(text), [text]);
+  return (
+    <div className="cv-editor">
+      <Field
+        id="cv"
+        label={t('Currículo completo')}
+        hint={t(
+          'Markdown: # título, ## seção, ### emprego e - item. Pode colar texto puro; ao salvar, o app organiza sem mudar suas palavras.',
+        )}
+      >
+        <textarea className="markdown" rows="22" spellCheck="false" aria-describedby={hintId('cv')} {...bind('cv')} />
+      </Field>
+      {text.trim() && (
+        <div className="cv-previa">
+          <p className="rotulo">{t('Prévia formatada')}</p>
+          <div className="cv" tabIndex={0} role="region" aria-label={t('Prévia formatada')}>
+            <Markdown text={formatted} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const ResumeView = ({ text }) => (
   <div className="pilha">
@@ -98,27 +112,47 @@ function ResumeText() {
 }
 
 /** O que a busca e a análise estão usando agora, e de onde veio. */
+const Tags = ({ label, value, empty }) => (
+  <div className="perfil-grupo">
+    <p className="rotulo">{t(label)}</p>
+    {value ? (
+      <ul className="etiquetas">
+        {value.split(',').map((item) => (
+          <li key={item.trim()}>{item.trim()}</li>
+        ))}
+      </ul>
+    ) : (
+      <p className="s">{t(empty)}</p>
+    )}
+  </div>
+);
+
 function ProfileInEffect() {
   const { profile, profileDraft } = useStore();
-  const cargos = profile?.alvo?.trim();
-  const tecs = profile?.tecs?.trim();
   return (
-    <div className="pilha">
-      <p className="s" role="status">
-        {t('Valendo agora na busca e na análise:')}{' '}
-        {cargos ? t('cargos “{roles}”', { roles: cargos }) : t('nenhum cargo salvo ainda')}
-        {tecs ? ', ' + t('tecnologias “{techs}”', { techs: tecs }) : ''}
-        {profile?.cv?.trim() ? ', ' + t('com o currículo salvo abaixo.') : ', ' + t('sem currículo salvo ainda.')}
-        {profileDraft ? ' ' + t('Suas alterações na tela ainda não valem: salve para valer.') : ''}
-      </p>
+    <section className="perfil-valendo" role="status" aria-label={t('Valendo agora na busca e na análise:')}>
+      <p className="rotulo">{t('Valendo agora na busca e na análise:')}</p>
+      <div className="perfil-grupos">
+        <Tags label="Cargos" value={profile?.alvo?.trim()} empty="nenhum cargo salvo ainda" />
+        <Tags label="Tecnologias" value={profile?.tecs?.trim()} empty="nenhuma tecnologia salva ainda" />
+        <div className="perfil-grupo">
+          <p className="rotulo">{t('Currículo')}</p>
+          <p className="perfil-estado">
+            {profile?.cv?.trim() ? t('com o currículo salvo abaixo.') : t('sem currículo salvo ainda.')}
+          </p>
+        </div>
+      </div>
+      {profileDraft && (
+        <p className="perfil-alerta">{t('Suas alterações na tela ainda não valem: salve para valer.')}</p>
+      )}
       {!IS_CLAUDE && (
-        <p className="s">
+        <p className="perfil-nota">
           {t(
             'Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.',
           )}
         </p>
       )}
-    </div>
+    </section>
   );
 }
 

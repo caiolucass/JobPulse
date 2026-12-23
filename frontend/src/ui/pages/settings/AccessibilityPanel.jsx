@@ -16,16 +16,29 @@ const Choice = ({ id, label, field, options }) => {
       ))}
     </select>
   );
+  if (field === 'theme')
+    return (
+      <Field id={id} label={label}>
+        <div className="cores cores-ajustes" id={id} role="group" aria-label={t(label)}>
+          {options.map(([value, name]) => (
+            <button
+              key={value}
+              type="button"
+              data-tema={value || 'automatico'}
+              aria-label={t(name)}
+              aria-pressed={preferences.theme === value}
+              title={t(name)}
+              onClick={() => changePreference('theme', value)}
+            >
+              <Icon name={THEME_ICONS[value] || 'themeAuto'} />
+            </button>
+          ))}
+        </div>
+      </Field>
+    );
   return (
     <Field id={id} label={label}>
-      {field === 'theme' ? (
-        <span className="cores cores-ajustes" data-tema={preferences.theme || 'automatico'}>
-          <Icon name={THEME_ICONS[preferences.theme] || 'themeAuto'} />
-          {select}
-        </span>
-      ) : (
-        select
-      )}
+      {select}
     </Field>
   );
 };

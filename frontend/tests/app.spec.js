@@ -443,7 +443,7 @@ test('currículo base: editar, salvar e ler PDF', async ({ page }) => {
 test('preferências ficam num cookie e sobrevivem à saída', async ({ page, context }) => {
   await signIn(page);
   await page.getByRole('button', { name: 'Entendi' }).click();
-  await page.selectOption('#tema', 'escuro');
+  await page.locator('#tema button[data-tema="escuro"]').click();
   await page.locator('.barra').getByRole('button', { name: 'Sair' }).click();
   await expect(page.getByRole('heading', { name: 'Você saiu' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
@@ -687,10 +687,11 @@ test('versões: a lista vem do serviço, com a chave da pessoa', async ({ page, 
 test('cores mudam pelo atalho, em qualquer tela', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
-  await page.selectOption('#coresAtalho', 'escuro');
+  await page.locator('#coresAtalho').click();
+  await page.locator('#coresAtalho').click();
   await expect(page.locator('html')).toHaveAttribute('data-tema', 'escuro');
   await goTo(page, 'ajustes');
-  await expect(page.locator('#tema')).toHaveValue('escuro');
+  await expect(page.locator('#tema button[data-tema="escuro"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('a marca volta para as vagas de qualquer tela', async ({ page }) => {
