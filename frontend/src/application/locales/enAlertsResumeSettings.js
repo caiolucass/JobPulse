@@ -16,6 +16,10 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Editar texto': 'Edit text',
   'Ver formatado': 'See formatted',
   'Seu currículo base': 'Your base resume',
+  'como funciona': 'how it works',
+  Currículo: 'Resume',
+  'Comparação com a vaga': 'Compared with the job',
+  'PDF pronto': 'PDF ready',
   'Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como experiência.':
     'Every resume made here comes only from this text. Anything not in it shows up as a gap, never as experience.',
   'Enviar arquivo': 'Upload a file',
@@ -45,7 +49,11 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Prepara cada candidatura. Quem envia é você.': 'Prepares each application. You are the one who sends it.',
   Rodapé: 'Footer',
   'radar de vagas': 'job radar',
+  'seu radar de vagas': 'your job radar',
   'Você escolhe a vaga. O JobPulse prepara. Você envia.': 'You choose the job. JobPulse prepares it. You send it.',
+  'Pare de se candidatar no escuro.': 'Stop applying in the dark.',
+  'Comece a escolher onde vale entrar.': 'Start choosing where it is worth getting in.',
+  'Cookies necessários': 'Necessary cookies',
   'Voltar para a tela de entrada': 'Back to the sign-in screen',
   'Etapa atualizada': 'Stage updated',
 
