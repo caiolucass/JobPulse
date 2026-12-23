@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -17,6 +17,7 @@ test('instalar: cria o que falta e nunca sobrescreve o que é da pessoa', () => 
 test('instalar: o .env nasce uma vez e o da pessoa fica intacto', () => {
   const p = mkdtempSync(join(tmpdir(), 'in-')), env = join(p, '.env');
   assert.equal(writeIfMissing(env, 'inicial\n'), true);
+  if (process.platform !== 'win32') assert.equal(statSync(env).mode & 0o777, 0o600);
   writeFileSync(env, 'meu\n');
   assert.equal(writeIfMissing(env, 'outro\n'), false);
   assert.equal(readFileSync(env, 'utf8'), 'meu\n');

@@ -48,11 +48,7 @@ function whereDataLives(account) {
     : 'Ficam só neste aparelho. Para levar a outro, baixe uma cópia aqui e importe lá. Apagar os dados do navegador apaga tudo.';
 }
 
-const IMPORT_HINT = (
-  <>
-    Uma cópia baixada daqui, o <code>pipeline.md</code> do career-ops ou o JSON do kit. Nada do que já existe é apagado.
-  </>
-);
+const IMPORT_HINT = 'Uma cópia baixada daqui ou um arquivo de vagas do career-ops. Nada do que já existe é apagado.';
 
 function DataPanel() {
   const { account } = useStore();

@@ -40,3 +40,7 @@ export const encodeWinAnsi = (text) =>
     .flatMap((character) => [...(REPLACEMENTS.get(character) ?? character)])
     .map(encodeCharacter)
     .filter((code) => code !== null);
+
+/** Caminho inverso, para o mapa ToUnicode do PDF: código WinAnsi → código Unicode. */
+const UNICODE_OF = new Map([...HIGH_CODES].map(([character, code]) => [code, character.codePointAt(0)]));
+export const unicodeOf = (code) => UNICODE_OF.get(code) ?? code;

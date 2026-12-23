@@ -36,8 +36,8 @@ const FERRAMENTAS = [
   { name: 'importar_linkedin', description: 'Lê o texto de um e-mail de alerta de vagas do LinkedIn e grava as vagas no pipeline. Não acessa o LinkedIn.', annotations: { readOnlyHint: false, destructiveHint: false },
     inputSchema: obj({ texto: texto('Texto do alerta, com os links') }, ['texto']), rodar: async (a) => co.importLinkedIn(cfg, String(a.texto)) },
   { name: 'ler_curriculo', description: 'Lê o cv.md, a fonte de fatos do career-ops.', inputSchema: obj({}), annotations: ler, rodar: async () => ({ markdown: co.readResume(cfg) }) },
-  { name: 'salvar_curriculo', description: 'Salva um currículo adaptado em PDF e Markdown em output/radar/, confere os fatos contra o cv.md e notifica.', annotations: { readOnlyHint: false, destructiveHint: false },
-    inputSchema: obj({ empresa: texto('Empresa'), cargo: texto('Cargo'), markdown: texto('Currículo em Markdown') }, ['empresa', 'cargo', 'markdown']),
+  { name: 'salvar_curriculo', description: 'Salva um currículo adaptado em PDF e Markdown em output/radar/, confere os fatos contra o cv.md, confere a leitura por ATS e notifica. formato latex grava também o .tex e compila onde houver motor (career-ops, tectonic ou pdflatex); sem motor, entrega o PDF padrão com aviso.', annotations: { readOnlyHint: false, destructiveHint: false },
+    inputSchema: obj({ empresa: texto('Empresa'), cargo: texto('Cargo'), markdown: texto('Currículo em Markdown'), formato: { type: 'string', enum: ['pdf', 'latex'], description: 'pdf (padrão) ou latex' } }, ['empresa', 'cargo', 'markdown']),
     rodar: async (a) => {
       const r = await co.saveResume(cfg, a);
       const aviso = await notify(cfg, resumeNotification(`${a.cargo} · ${a.empresa}${r.fatos === 'reprovado' ? ' (revise os fatos)' : ''}`));

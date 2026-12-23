@@ -121,7 +121,7 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux). O kit é a única porta entre o JobPulse e o career-ops: é ele que lê o seu `cv.md` e chama os scripts de lá, sem alterar a parte de sistema do career-ops.
 
-No Claude Code, o arquivo `.mcp.json` também liga a Gupy, o Jobicy e o Himalayas, pelos servidores MCP oficiais deles, para você pesquisar vagas conversando.
+Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com o que está no seu currículo base, pronto para baixar em PDF com texto que o sistema de triagem (ATS) lê na ordem certa — ou em LaTeX (`.tex`), para compilar no kit ou no seu computador. Pelo kit, `salvar_curriculo` com `formato: "latex"` já entrega o PDF compilado onde houver motor (o do career-ops, tectonic ou pdflatex).
 
 ## Em andamento (ainda não está na versão publicada)
 

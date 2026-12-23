@@ -1,7 +1,8 @@
 // Currículo em PDF com texto de verdade: dá para selecionar, copiar e ler por sistemas de triagem (ATS).
 import { measure } from './fontMetrics.js';
 import { buildPdf, literal } from './pdfDocument.js';
-import { encodeWinAnsi } from './winAnsi.js';
+import { linkOf, parseResumeBlocks } from './resumeText.js';
+import { encodeWinAnsi, unicodeOf } from './winAnsi.js';
 
 const MM = 72 / 25.4;
 const PAGE = { width: 210 * MM, height: 297 * MM };
@@ -18,7 +19,13 @@ const STYLES = {
   bullet: { size: 10, indent: 12, bullet: true, after: 1.6 },
   paragraph: { size: 10, after: 2 },
 };
-const HEADING_STYLES = [STYLES.name, STYLES.section, STYLES.entry];
+const BLOCK_STYLES = {
+  name: STYLES.name,
+  section: STYLES.section,
+  entry: STYLES.entry,
+  bullet: STYLES.bullet,
+  paragraph: STYLES.paragraph,
+};
 
 const point = (value) => value.toFixed(2);
 
@@ -97,12 +104,12 @@ class ResumeLayout {
   }
 
   addPage() {
-    this.pages.push([]);
+    this.pages.push({ commands: [], links: [] });
     this.y = PAGE.height - MARGIN;
   }
 
   draw(command) {
-    this.pages.at(-1).push(command);
+    this.pages.at(-1).commands.push(command);
   }
 
   addBlock(text, { size, bold = false, indent = 0, before = 0, after = 0, bullet, rule, keepWithNext = 0 }) {
@@ -122,6 +129,17 @@ class ResumeLayout {
       for (const run of toRuns(line)) {
         this.draw(drawText(FONTS[run.weight], size, left + run.x, baseline, literal(run.codes)));
       }
+      // URL e e-mail viram link clicável sem sair do texto: o ATS lê a palavra,
+      // a pessoa clica nela. Palavra quebrada em pedaços anota cada pedaço.
+      for (const word of line) {
+        const url = linkOf(word.codes.map((code) => String.fromCodePoint(unicodeOf(code))).join(''));
+        if (!url) continue;
+        const x = left + word.x;
+        this.pages.at(-1).links.push({
+          url,
+          rect: [x, baseline - size * 0.25, x + measure(word.codes, word.weight, size), baseline + size * 0.85],
+        });
+      }
     });
     if (rule) this.addRule();
     this.y -= after;
@@ -134,29 +152,27 @@ class ResumeLayout {
 
   numberPages() {
     if (this.pages.length < 2) return;
-    this.pages.forEach((commands, index) => {
+    this.pages.forEach((page, index) => {
       const codes = encodeWinAnsi(`${index + 1} de ${this.pages.length}`);
       const x = PAGE.width - MARGIN - measure(codes, 'regular', 8);
-      commands.push('0.4 g', drawText(FONTS.regular, 8, x, MARGIN / 2, literal(codes)));
+      page.commands.push('0.4 g', drawText(FONTS.regular, 8, x, MARGIN / 2, literal(codes)));
     });
   }
 }
 
-function styleOf(line) {
-  const heading = /^(#{1,6})\s+(.*)/.exec(line);
-  if (heading) return [heading[2], HEADING_STYLES[Math.min(heading[1].length, HEADING_STYLES.length) - 1]];
-  const item = /^[-*•]\s+(.*)/.exec(line);
-  return item ? [item[1], STYLES.bullet] : [line, STYLES.paragraph];
-}
-
-/** Markdown do currículo → Uint8Array de um PDF A4. */
-export function renderResumePdf(markdown, { title = 'Currículo', author = '' } = {}) {
+/**
+ * Markdown do currículo → Uint8Array de um PDF A4 legível por ATS: coluna única,
+ * texto na ordem de leitura, mapa Unicode, metadados e links clicáveis.
+ */
+export function renderResumePdf(markdown, { title = 'Currículo', author = '', subject = '', keywords = '' } = {}) {
   const layout = new ResumeLayout();
-  const lines = String(markdown ?? '')
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line && !/^-{3,}$/.test(line));
-  for (const line of lines) layout.addBlock(...styleOf(line));
+  for (const block of parseResumeBlocks(markdown)) layout.addBlock(block.text, BLOCK_STYLES[block.kind]);
   layout.numberPages();
-  return buildPdf(layout.pages, { ...PAGE, title, author });
+  return buildPdf(layout.pages, {
+    ...PAGE,
+    title,
+    author,
+    subject: subject || 'Currículo',
+    keywords: keywords || 'currículo, CV',
+  });
 }
