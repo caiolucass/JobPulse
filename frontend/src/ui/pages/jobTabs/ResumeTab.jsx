@@ -1,4 +1,4 @@
-import { downloadResume, stopWriting, writeResume } from '../../../application/assistant.js';
+import { downloadResume, downloadResumeLatex, stopWriting, writeResume } from '../../../application/assistant.js';
 import { saveResumeToCareerOps } from '../../../application/careerOps.js';
 import { copyText } from '../../../application/files.js';
 import { getResumesOf } from '../../../application/jobList.js';
@@ -41,6 +41,7 @@ const Resume = ({ job, resume, version }) => (
       <button id="bPdf" className="p" onClick={() => downloadResume(job)}>
         Baixar PDF
       </button>
+      <button onClick={() => downloadResumeLatex(job)}>Baixar LaTeX</button>
       <button onClick={() => copyText(resume.markdown)}>Copiar</button>
       {IS_CLAUDE && <button onClick={() => saveResumeToCareerOps(job)}>Salvar no career-ops</button>}
     </div>
