@@ -38,7 +38,7 @@ export function SignedOutPage() {
           action={signedOut === 'apagada' ? 'Criar conta nova' : 'Entrar de novo'}
         />
       )}
-      <button onClick={() => setState({ signedOut: '' })}>Ir para a tela de login</button>
+      <button onClick={() => setState({ signedOut: '' })}>Ir para a tela de entrada</button>
       <p className="s">
         Está num computador que outras pessoas usam? Saia também da sua conta do Google: sair daqui não sai dela.
       </p>
