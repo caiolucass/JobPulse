@@ -118,7 +118,6 @@ class ApiIntegrationTest {
         // Mudança feita por fora não aparece: a leitura veio do cache.
         sql.sql("update app_user set digest_active = true").update();
         assertThat(n.get("/api/me").body()).contains("\"digestActive\":false");
-        assertThat(visitor.get("/api/unsubscribe?token=" + t).body()).as("token usado não vale de novo").doesNotContain("<form");
         // Mudança feita pelo app vale na hora.
         n.send("PUT", "/api/digest/subscription", "{\"active\":true}", "x-xsrf-token", n.cookies.get("XSRF-TOKEN"), "content-type", "application/json");
         assertThat(n.get("/api/me").body()).contains("\"digestActive\":true");
@@ -326,6 +325,7 @@ class ApiIntegrationTest {
         assertThat(visitor.get("/api/unsubscribe?token=" + t).body()).contains("<form");
         assertThat(visitor.get("/api/unsubscribe?token=" + UUID.randomUUID()).body()).doesNotContain("<form");
         assertThat(visitor.send("POST", "/api/unsubscribe?token=" + t, "List-Unsubscribe=One-Click", "content-type", "application/x-www-form-urlencoded").statusCode()).isEqualTo(200);
+        assertThat(visitor.get("/api/unsubscribe?token=" + t).body()).as("token usado não vale de novo").doesNotContain("<form");
         assertThat(n.get("/api/me").body()).contains("\"digestActive\":false");
     }
 
