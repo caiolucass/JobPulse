@@ -22,6 +22,7 @@ App de busca de emprego: React no front, Java com Spring Boot no back, Redis, Po
 - `mcp/server.mjs`: ferramentas MCP `radar-vagas`, usadas pelo app e por qualquer agente compatível com MCP.
 - `kit/daily-scan.mjs`: rodada agendada (varrer, pontuar, notificar).
 - `specs/constitution.md`: princípios. `specs/NNN-nome/`: `spec.md`, `plan.md`, `tasks.md`, `validation.md`.
+- `docs/system-design.md`: mapa da arquitetura e da navegação, com diagramas e os gaps conhecidos.
 - Raiz do career-ops: `CAREER_OPS_HOME` no `.env`. Antes de usar um modo dele, leia o `AGENTS.md` de lá.
 
 ## Nomes

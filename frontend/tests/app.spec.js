@@ -522,6 +522,14 @@ test('cores mudam pelo atalho, em qualquer tela', async ({ page }) => {
   await expect(page.locator('#tema')).toHaveValue('escuro');
 });
 
+test('a marca volta para as vagas de qualquer tela', async ({ page }) => {
+  await signIn(page);
+  await goTo(page, 'ajustes');
+  await page.getByRole('link', { name: 'JobPulse — voltar para as vagas' }).click();
+  await expect(page).toHaveURL(/#vagas$/);
+  await expect(page.getByRole('heading', { name: 'Vagas' })).toBeVisible();
+});
+
 test('adicionar vaga: colar o link preenche os outros campos', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');

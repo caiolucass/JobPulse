@@ -352,10 +352,17 @@ input[type='checkbox'] {
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
+/* a marca da barra é o atalho de volta às vagas: alvo de toque e cor do texto */
+a.marca {
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 2.75rem;
+  border-radius: 10px;
+}
 .barra ul {
   display: flex;
 }
-.barra a {
+.barra nav a {
   color: var(--soft);
   text-decoration: none;
   font-weight: 600;
@@ -364,7 +371,7 @@ input[type='checkbox'] {
   align-items: center;
 }
 /* marca do item atual, atrás do texto */
-.barra a {
+.barra nav a {
   isolation: isolate;
 }
 .marcador-atual {
@@ -372,7 +379,7 @@ input[type='checkbox'] {
   z-index: -1;
   background: var(--cor);
 }
-.barra a b {
+.barra nav a b {
   background: var(--lima);
   color: var(--on);
   border-radius: 20px;
@@ -460,7 +467,7 @@ input[type='checkbox'] {
   .barra li {
     flex: 1;
   }
-  .barra a {
+  .barra nav a {
     flex-direction: column;
     justify-content: center;
     gap: 2px;
@@ -469,16 +476,16 @@ input[type='checkbox'] {
     text-align: center;
     font-size: 0.8125rem;
   }
-  .barra a[aria-current='page'] {
+  .barra nav a[aria-current='page'] {
     font-weight: 750;
     color: var(--ink);
   }
-  .barra a svg {
+  .barra nav a svg {
     box-sizing: content-box;
     padding: 3px 16px;
     border-radius: 20px;
   }
-  .barra a[aria-current='page'] svg {
+  .barra nav a[aria-current='page'] svg {
     color: var(--sobre);
   }
   .barra .marcador-atual {
@@ -488,7 +495,7 @@ input[type='checkbox'] {
     height: calc(1.5rem + 6px);
     border-radius: 20px;
   }
-  .barra a b {
+  .barra nav a b {
     position: absolute;
     top: 4px;
     left: calc(50% + 10px);
@@ -531,27 +538,27 @@ input[type='checkbox'] {
     flex-direction: column;
     gap: 4px;
   }
-  .barra a {
+  .barra nav a {
     gap: 12px;
     padding: 11px 12px;
     border-radius: 10px;
     min-height: 46px;
   }
-  .barra a:hover {
+  .barra nav a:hover {
     background: var(--tinta);
     color: var(--ink);
   }
-  .barra a[aria-current='page'] {
+  .barra nav a[aria-current='page'] {
     color: var(--sobre);
   }
-  .barra a[aria-current='page']:hover {
+  .barra nav a[aria-current='page']:hover {
     background: transparent;
   }
   .barra .marcador-atual {
     inset: 0;
     border-radius: 10px;
   }
-  .barra a b {
+  .barra nav a b {
     margin-left: auto;
   }
   main {
@@ -636,13 +643,13 @@ input[type='checkbox'] {
     gap: 0;
     max-width: none;
   }
-  .barra a {
+  .barra nav a {
     flex-direction: column;
     gap: 3px;
     font-size: 0.8125rem;
     padding: 9px 2px;
   }
-  .barra a b {
+  .barra nav a b {
     position: absolute;
     top: 4px;
     right: 10px;
