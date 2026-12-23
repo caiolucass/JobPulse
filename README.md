@@ -38,7 +38,7 @@ O botão Instalar, no menu e na tela de entrada, instala com um clique quando o 
 - **iPhone e iPad:** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
 - **Opera, e Firefox no Mac e no Linux:** não instalam sites; abra em um dos outros.
 
-Depois, ligue os avisos em Ajustes → Avisos de vagas compatíveis, em cada aparelho. Também há um resumo por e-mail.
+Depois, ligue os avisos em Ajustes → Avisos de vagas compatíveis, em cada aparelho. Também há um resumo por e-mail. E tudo que o app avisou fica guardado na tela **Avisos**, a central de notificações: histórico do mais novo para o mais velho, com lidas e não lidas e o sino mostrando quantas faltam ler, no computador e no celular.
 
 ## Conectar um assistente (opcional)
 
@@ -125,14 +125,14 @@ Em **Salvar e gerar currículo**, o app monta um currículo para a vaga, só com
 
 ## Em andamento (ainda não está na versão publicada)
 
-Estas melhorias estão em revisão e só valem depois de aprovadas e publicadas:
+Estas melhorias estão em revisão ou em preparação e só valem depois de aprovadas e publicadas:
 
-- **Currículo em PDF mais fácil de ler pelos sistemas das empresas** (os chamados ATS) e uma versão em LaTeX pelo kit: [PR #27](https://github.com/caiolucass/JobPulse/pull/27).
-- **Desenho de como o sistema funciona por dentro**, documentado, e a marca do topo como atalho para as vagas: [PR #28](https://github.com/caiolucass/JobPulse/pull/28).
-- **Central de notificações** (sino com histórico de avisos, som e animação do botão de sincronizar): [PR #34](https://github.com/caiolucass/JobPulse/pull/34).
+- **Quadro do desenho do sistema no FigJam**, aviso em endereço desconhecido e "entrada" no lugar de "login" em textos da tela: [PR #35](https://github.com/caiolucass/JobPulse/pull/35), em revisão.
 - **Regras de proteção contra ordens escondidas em vagas e e-mails** e um **caminho mais simples para conectar um assistente**: em preparação, ainda sem PR.
 
-As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md), com o estado honesto de cada uma: proposta enquanto não é aprovada e publicada.
+Já publicados e valendo: o currículo em PDF legível pelos sistemas das empresas (ATS) com versão em LaTeX pelo kit ([PR #27](https://github.com/caiolucass/JobPulse/pull/27)), o desenho de como o sistema funciona por dentro, documentado em [docs/system-design.md](docs/system-design.md), com a marca do topo como atalho para as vagas ([PR #28](https://github.com/caiolucass/JobPulse/pull/28)), e a central de notificações com sino, histórico, som e animação do botão de sincronizar ([PR #34](https://github.com/caiolucass/JobPulse/pull/34)).
+
+As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md), com o estado honesto de cada uma: proposta enquanto não é aprovada e publicada, aceita depois que entra na `main`.
 
 ## Para quem desenvolve
 
@@ -140,6 +140,7 @@ As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md)
 - **Segurança e privacidade:** [SECURITY.md](SECURITY.md)
 - **Especificações de cada mudança** (o quê e o porquê, antes do código): [specs/](specs/)
 - **Decisões registradas (ADRs):** [docs/adr](docs/adr/README.md)
+- **Desenho de como o sistema funciona por dentro:** [docs/system-design.md](docs/system-design.md)
 - **Roteiros para assistentes de código** (skills): [.claude/skills](.claude/skills)
 
 Tecnologias: React 19 (app instalável, PWA) · Java 21 com Spring Boot 4 · PostgreSQL · Redis · kit em Node para o career-ops.
