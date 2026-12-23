@@ -22,6 +22,7 @@ Quando um PR de uma decisão proposta for aprovado e publicado, quem publicar at
 | [0004](0004-conectar-assistente-sem-complicacao.md) | Conectar um assistente sem complicação, em linguagem simples | Proposto — em preparação, ainda sem PR |
 | [0005](0005-reforcos-de-seguranca.md) | Reforços de segurança: limites, tokens e confiança no proxy | Aceito — [PR #30](https://github.com/caiolucass/JobPulse/pull/30) publicado |
 | [0006](0006-system-design-documentado.md) | System design documentado no repositório | Aceito — [PR #28](https://github.com/caiolucass/JobPulse/pull/28) publicado |
+| [0008](0008-mcp-reverso-somente-leitura.md) | JobPulse como servidor MCP, somente leitura por padrão | Proposto — em revisão |
 | [0007](0007-env-e-gitignore.md) | `.env.example` completo e `.gitignore` que protege arquivos locais | Aceito — [PR #29](https://github.com/caiolucass/JobPulse/pull/29) e [PR #32](https://github.com/caiolucass/JobPulse/pull/32) publicados |
 
 ## Como registrar uma decisão nova

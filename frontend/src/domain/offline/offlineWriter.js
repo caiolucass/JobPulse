@@ -19,21 +19,22 @@ const listOf = (items) => new Intl.ListFormat('pt-BR').format(items);
 const knownBy = (profile) => [...new Set([...findTechnologies(profile.tecs), ...findTechnologies(profile.cv)])];
 
 /* ---------- análise ---------- */
-function toRequirement({ options, isOptional }, known, statements) {
-  const item = options.join(' ou ') + (isOptional ? ' (diferencial)' : '');
+function toRequirement({ options, isOptional, isRequired }, known, statements) {
+  const item = options.join(' ou ') + (isOptional ? ' (diferencial)' : isRequired ? ' (obrigatório)' : '');
   const owned = options.find((option) => known.includes(option));
-  if (!owned) return { item, isOptional, status: 'falta', evidencia: '' };
+  if (!owned) return { item, isOptional, isRequired, status: 'falta', evidencia: '' };
   const proof = statements.find((text) => findTechnologies(text).includes(owned));
   return {
     item,
     isOptional,
+    isRequired,
     status: 'atende',
     evidencia: shorten(proof ?? 'Está nas suas tecnologias.', MAX_EVIDENCE),
   };
 }
 
 function scoreOf(requirements, { foreignLanguage }) {
-  const weightOf = ({ isOptional }) => (isOptional ? 0.5 : 1);
+  const weightOf = ({ isOptional, isRequired }) => (isOptional ? 0.5 : isRequired ? 1.5 : 1);
   const total = requirements.reduce((sum, requirement) => sum + weightOf(requirement), 0);
   const met = requirements.reduce(
     (sum, requirement) => sum + weightOf(requirement) * (requirement.status === 'atende'),
@@ -66,8 +67,57 @@ const currentEntry = (resume) =>
     .find(({ details }) => details.some((detail) => /atual|present|momento|hoje|now/i.test(detail)));
 const companyOf = (entry) => entry?.heading.split(/ [|—–-] /)[0].trim() ?? '';
 
-function findWarnings(job, { foreignLanguage }, resume) {
-  const years = /(\d+)\s*(?:\+|ou mais)?\s*(?:anos|years)\b/i.exec(job.descricao)?.[1];
+const fold = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+const ENGLISH_LEVELS = [
+  ['fluente', 4, /fluente|fluent/],
+  ['avançado', 3, /avan[çc]ado|advanced/],
+  ['intermediário', 2, /intermedi[áa]rio|intermediate/],
+  ['básico', 1, /b[áa]sico|basic/],
+];
+/** Nível de inglês citado perto da palavra inglês/english, ou null. */
+function englishLevel(text) {
+  const content = String(text ?? '');
+  let best = null;
+  for (const match of content.matchAll(/ingl[eê]s|english/gi)) {
+    const window = content.slice(Math.max(0, match.index - 25), match.index + 45);
+    const level = ENGLISH_LEVELS.find(([, , pattern]) => pattern.test(window));
+    if (level && (!best || level[1] > best[1])) best = level;
+  }
+  return best;
+}
+
+function englishWarning(job, profile) {
+  const wanted = englishLevel(job.descricao);
+  if (!wanted) return false;
+  const owned = englishLevel(profile.cv);
+  if (owned && owned[1] >= wanted[1]) return false;
+  return owned
+    ? `A vaga pede inglês ${wanted[0]} e o seu currículo cita ${owned[0]}: confira se dá para a rotina.`
+    : `A vaga pede inglês ${wanted[0]}, que não está no seu currículo.`;
+}
+
+/** Presencial ou híbrida longe da cidade do perfil é decisão, não detalhe. */
+function placeWarning(job, profile) {
+  const place = fold(job.local);
+  const city = fold(profile.cidade).split(/[,/]/)[0].trim();
+  if (!place || !city || place.includes(city) || /remoto|remote|home office/.test(place)) return false;
+  const modality = /presencial|h[íi]brido|hybrid|on-?site/i.test(`${job.local} ${job.descricao}`);
+  return (
+    modality &&
+    `A vaga é presencial ou híbrida em ${job.local} e o seu perfil diz ${profile.cidade}: confira a mudança ou o deslocamento.`
+  );
+}
+
+function findWarnings(job, { foreignLanguage }, resume, profile) {
+  // Só anos de experiência: "empresa com 10 anos de mercado" não é requisito.
+  const years =
+    /(?:m[íi]nimo de\s*)?(\d+)\s*(?:\+|ou mais)?\s*anos\s+(?:de\s+)?experi[êe]ncia/i.exec(job.descricao)?.[1] ??
+    /(\d+)\s*\+?\s*years?\s+of\s+experience/i.exec(job.descricao)?.[1];
   const company = companyOf(currentEntry(resume));
   return [
     job.descricao.length < SHORT_DESCRIPTION && 'A descrição é curta: a nota pode mudar com o anúncio completo.',
@@ -75,9 +125,9 @@ function findWarnings(job, { foreignLanguage }, resume) {
     company &&
       job.empresa.toLowerCase() === company.toLowerCase() &&
       'É a empresa em que você trabalha: veja a movimentação interna.',
-    /ingl[eê]s (avan[cç]ado|fluente)|(fluent|advanced) english/i.test(job.descricao) &&
-      'A vaga pede inglês avançado ou fluente.',
-    years && `O anúncio cita ${years} anos. Confira se é de experiência.`,
+    englishWarning(job, profile),
+    placeWarning(job, profile),
+    years && `A vaga pede ${years} anos de experiência. Confira se o seu tempo na área atende.`,
     'Análise do career-ops, sem chave: compara tecnologias. Requisitos de comportamento, idioma e formação ficam para você conferir.',
   ].filter(Boolean);
 }
@@ -88,7 +138,7 @@ export function analyzeOffline(job, profile) {
   const sentences = sentencesOf(`${job.cargo}\n${job.descricao}`);
   const requirements = groupRequirements(match.all, sentences, findTechnologies)
     .map((group) => toRequirement(group, match.common, listStatements(resume)))
-    .sort((a, b) => a.isOptional - b.isOptional);
+    .sort((a, b) => a.isOptional - b.isOptional || b.isRequired - a.isRequired);
   const nota = scoreOf(requirements, match);
   const missing = requirements
     .filter(({ status, isOptional }) => status === 'falta' && !isOptional)
@@ -99,7 +149,7 @@ export function analyzeOffline(job, profile) {
     requisitos: requirements
       .slice(0, MAX_REQUIREMENTS)
       .map(({ item, status, evidencia }) => ({ item, status, evidencia })),
-    alertas: findWarnings(job, match, resume),
+    alertas: findWarnings(job, match, resume, profile),
     perguntas: [
       missing.length > 0 && `${listOf(missing.slice(0, 3))}: é obrigatório ou dá para aprender no trabalho?`,
       !/R\$|sal[aá]rio|salary/i.test(job.descricao) && 'Qual é a faixa salarial e o regime de contratação?',
@@ -114,11 +164,46 @@ const HAS_RESULT = /\d/;
 const RESULT_WEIGHT = 2;
 const STEM = 7;
 const MIN_WORD = 6;
+// Palavra que toda vaga e todo currículo têm não prova combinação nenhuma.
+const GENERIC_STEMS = new Set([
+  'experi',
+  'desenv',
+  'trabal',
+  'sistem',
+  'aplica',
+  'utiliz',
+  'realiz',
+  'respon',
+  'conhec',
+  'tecnol',
+  'projet',
+  'equipe',
+  'empres',
+  'profis',
+  'softwa',
+  'soluçã',
+  'soluca',
+  'ambien',
+  'proces',
+  'ferram',
+  'plataf',
+  'serviç',
+  'servic',
+  'gestão',
+  'gestao',
+  'qualid',
+  'melhor',
+  'result',
+  'ativid',
+  'funçõe',
+  'funcoe',
+]);
 const stemsOf = (text) =>
   new Set(
     (text.toLowerCase().match(/\p{L}+/gu) ?? [])
       .filter((word) => word.length >= MIN_WORD)
-      .map((word) => word.slice(0, STEM)),
+      .map((word) => word.slice(0, STEM))
+      .filter((stem) => !GENERIC_STEMS.has(stem)),
   );
 
 /** Quanto uma frase fala do que a vaga pede: tecnologia pesa mais que palavra em comum. */
@@ -194,15 +279,28 @@ export function tailorResume(job, profile) {
 
 /* ---------- candidatura ---------- */
 
+/** Desafio de verdade tem ação de resolver ou resultado; o resto é exemplo, e é chamado de exemplo. */
+const LOOKS_LIKE_CHALLENGE =
+  /\d|reduz|melhor|migr|resolv|otimiz|automat|corrig|lider|criou|criei|implement|refator|escal/i;
+
 export function prepareOffline(job, profile) {
   const resume = readResume(profile.cv);
   const { common } = matchJob(job, knownBy(profile));
   const relevance = relevanceTo(job);
+  const seen = new Set();
   const bullets = resume.sections
     .flatMap(({ entries }) => entries)
     .flatMap((entry) => entry.bullets.map((text) => ({ text, company: companyOf(entry) })))
+    .filter(({ text }) => {
+      const key = fold(text)
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+      return key && !seen.has(key) && seen.add(key);
+    })
     .toSorted((a, b) => relevance(b.text) - relevance(a.text));
-  const [best, second] = bullets;
+  const best = bullets[0];
+  // Segundo exemplo de outra empresa mostra amplitude; sem outra, vale o próximo.
+  const second = bullets.find((item) => item !== best && item.company !== best?.company) ?? bullets[1];
   const quote = ({ company, text }) => `${company}: ${text.replace(/\.$/, '')}.`;
   const skills = common.length ? `A vaga pede ${listOf(common.slice(0, 5))}, que fazem parte do meu currículo.` : '';
   const carta = [
@@ -213,6 +311,15 @@ export function prepareOffline(job, profile) {
     'Fico à disposição para conversar e contar mais sobre esses trabalhos.',
     `Obrigado pela atenção.\n${resume.name}`,
   ];
+  // Lacuna pelo mesmo agrupador da análise: diferencial e requisito negado não entram.
+  const gaps = groupRequirements(
+    findTechnologies(`${job.cargo}\n${job.descricao}`),
+    sentencesOf(`${job.cargo}\n${job.descricao}`),
+    findTechnologies,
+  )
+    .filter(({ options, isOptional }) => !isOptional && !options.some((option) => common.includes(option)))
+    .map(({ options }) => options.join(' ou '))
+    .slice(0, 3);
   return {
     carta: carta
       .filter(Boolean)
@@ -220,13 +327,20 @@ export function prepareOffline(job, profile) {
       .replace('Dois exemplos', second ? 'Dois exemplos' : 'Um exemplo'),
     respostas: [
       best && { pergunta: 'Qual é a sua experiência mais relevante para esta vaga?', resposta: quote(best) },
-      second && { pergunta: 'Conte um desafio técnico que você resolveu.', resposta: quote(second) },
+      second && {
+        pergunta: LOOKS_LIKE_CHALLENGE.test(second.text)
+          ? 'Conte um desafio técnico que você resolveu.'
+          : 'Conte outro exemplo do seu trabalho que combine com esta vaga.',
+        resposta: quote(second),
+      },
     ].filter(Boolean),
     confirmar: [
       `Por que você quer trabalhar na ${job.empresa || 'empresa'}: escreva com as suas palavras.`,
+      gaps.length > 0 &&
+        `Não afirme experiência com ${listOf(gaps)}: não está no seu currículo. Se tiver, acrescente ao currículo base primeiro.`,
       'Pretensão salarial',
       'Disponibilidade para começar',
       'Regime de contratação: CLT ou PJ',
-    ],
+    ].filter(Boolean),
   };
 }

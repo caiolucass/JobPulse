@@ -18,7 +18,7 @@ function preparar() {
   return d;
 }
 function cliente(dados) {
-  const p = spawn(process.execPath, [join(ROOT, 'mcp', 'server.mjs')], { env: { ...process.env, CAREER_OPS_HOME: home, CAREER_OPS_ROOT: dados, RADAR_DESKTOP: '0', RADAR_NTFY_TOPICO: '', RADAR_IA_URL: '', RADAR_IA_MODELO: '', RADAR_ESTADO: join(dados, 'e.json') }, stdio: ['pipe', 'pipe', 'inherit'] });
+  const p = spawn(process.execPath, [join(ROOT, 'mcp', 'server.mjs')], { env: { ...process.env, CAREER_OPS_HOME: home, CAREER_OPS_ROOT: dados, RADAR_DESKTOP: '0', RADAR_NTFY_TOPICO: '', RADAR_IA_URL: '', RADAR_IA_MODELO: '', RADAR_ESTADO: join(dados, 'e.json'), JOBPULSE_MCP_ESCOPO: 'leitura,curriculo,escrita,ia' }, stdio: ['pipe', 'pipe', 'inherit'] });
   const espera = new Map(); let n = 0, resto = '';
   p.stdout.on('data', (b) => { const l = (resto + b).split('\n'); resto = l.pop(); for (const x of l) { const m = JSON.parse(x); espera.get(m.id)?.(m); } });
   const pedir = (method, params) => new Promise((ok) => { const id = ++n; espera.set(id, ok); p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); });
@@ -29,7 +29,7 @@ test('R1 R2 R3 servidor MCP contra o career-ops real', { skip: pular, timeout: 1
   const dados = preparar(), c = cliente(dados);
   try {
     assert.equal((await c.pedir('initialize', { protocolVersion: '2025-06-18' })).result.serverInfo.name, 'radar-vagas');
-    assert.equal((await c.pedir('tools/list')).result.tools.length, 10);
+    assert.equal((await c.pedir('tools/list')).result.tools.length, 15);
     const s = (await c.usar('status')).structuredContent;
     assert.ok(s.instalado && s.curriculo);
     const v = { url: 'https://acme.gupy.io/job/1', empresa: 'Acme | SA', cargo: 'Senior AI Engineer', local: 'Remoto' };

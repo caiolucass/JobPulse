@@ -28,10 +28,11 @@ const CLAUDE_OPTIONS = [
 ];
 const SERVICE_OPTIONS = Object.entries(AI_SERVICES).map(([id, { name }]) => [id, name]);
 
+const BROWSER_OPTION = ['navegador', 'Assistente do navegador — sem chave, neste aparelho'];
 function getOptions(account, source) {
   if (IS_CLAUDE) return CLAUDE_OPTIONS;
-  if (!account?.features?.assistantModel && source !== 'account') return SERVICE_OPTIONS;
-  return [['account', 'Assistente já ligado à sua conta'], ...SERVICE_OPTIONS];
+  if (!account?.features?.assistantModel && source !== 'account') return [BROWSER_OPTION, ...SERVICE_OPTIONS];
+  return [['account', 'Assistente já ligado à sua conta'], BROWSER_OPTION, ...SERVICE_OPTIONS];
 }
 
 /** Configuração antiga não tem caminho gravado: ele sai da fonte que já estava salva. */
@@ -151,6 +152,8 @@ const HELP = {
   claude:
     'Já está ligado aqui dentro: você não precisa colar chave nenhuma. Se um dia não responder, o career-ops faz, sem chave, e te avisa.',
   kit: 'Funciona pelo programa do JobPulse no seu computador. Se ele não estiver aberto, o career-ops faz, sem chave, e te avisa.',
+  navegador:
+    'Sem chave e sem enviar nada para fora: usa o assistente que já vem no Chrome de computador atualizado, quando o aparelho tem espaço e memória de sobra. Toque em “Testar a conexão” para preparar (na primeira vez ele pode baixar o assistente, alguns GB). O português dele é mais simples que o de um assistente com chave e, se não estiver pronto, o career-ops faz e te avisa.',
 };
 
 const CareerOpsSteps = () => (

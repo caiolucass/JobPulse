@@ -39,6 +39,8 @@ const MESSAGES = {
     'O assistente respondeu com erro. ' +
     RETRY +
     ' Se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+  ai_browser_not_ready:
+    'O assistente do navegador ainda não está pronto neste aparelho (ele existe no Chrome de computador atualizado, com espaço e memória de sobra). Em Ajustes → Meu assistente, toque em “Testar a conexão” para preparar, ou deixe o career-ops fazer, sem chave.',
   empty_completion: 'O assistente respondeu em branco. Tente de novo — ou deixe o career-ops fazer, sem chave.',
   invalid_json: 'A resposta veio incompleta. Tente de novo — ou deixe o career-ops fazer, sem chave.',
   refused:

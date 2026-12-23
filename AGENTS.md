@@ -19,7 +19,7 @@ App de busca de emprego: React no front, Java com Spring Boot no back, Redis, Po
 - `technologies.json` existe no front e no back e precisa ser igual. `matching-cases.json`, em `backend/src/test/resources`, roda nos dois lados. Há teste para os dois.
 - `vercel.json`: os dois serviços, cabeçalhos e o horário da rodada.
 - `kit/career-ops.mjs`: única porta para o career-ops. Todo acesso novo entra aqui.
-- `mcp/server.mjs`: ferramentas MCP `radar-vagas`, usadas pelo app e por qualquer agente compatível com MCP.
+- `mcp/server.mjs`: ferramentas MCP `radar-vagas`, usadas pelo app e por qualquer agente compatível com MCP no computador. Somente leitura por padrão; currículo/escrita/IA só com escopo (`JOBPULSE_MCP_ESCOPO`) ou aprovação da pessoa por elicitação.
 - `kit/daily-scan.mjs`: rodada agendada (varrer, pontuar, notificar).
 - `specs/constitution.md`: princípios. `specs/NNN-nome/`: `spec.md`, `plan.md`, `tasks.md`, `validation.md`.
 - `docs/system-design.md`: mapa da arquitetura e da navegação, com diagramas e os gaps conhecidos.

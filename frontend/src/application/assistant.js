@@ -16,7 +16,13 @@ import { renderResumeLatex } from '../domain/pdf/resumeLatex.js';
 import { renderResumePdf } from '../domain/pdf/resumePdf.js';
 import { analysisPrompt, applicationPrompt, resumePrompt } from '../domain/prompts.js';
 import { hash, nowIso, slug } from '../domain/text.js';
-import { createAccountAi, createClaudeAi, createKitAi, createServiceAi } from '../infrastructure/aiProviders.js';
+import {
+  createAccountAi,
+  createBrowserAi,
+  createClaudeAi,
+  createKitAi,
+  createServiceAi,
+} from '../infrastructure/aiProviders.js';
 import { requestApi, requestApiBinary } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { saveFile } from './files.js';
@@ -40,6 +46,8 @@ export function getAi() {
       return runtime.kit.isDirect ? createKitAi(runtime.kit.call) : null;
     case 'offline':
       return null;
+    case 'navegador':
+      return createBrowserAi();
     case 'account':
       return account?.user && account.features?.assistantModel ? createAccountAi(requestApi) : null;
     default:

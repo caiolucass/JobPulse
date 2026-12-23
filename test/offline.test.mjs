@@ -161,3 +161,35 @@ test('habilidades: já tem, dá para destacar e falta', () => {
   assert.deepEqual(classifySkills({ cargo: '', descricao: 'Datadog ou Grafana' }, { cv: 'Uso Grafana', tecs: '' }).gaps, []);
   assert.deepEqual(classifySkills({ cargo: 'Dev', descricao: '' }, { cv, tecs: '' }), { listed: [], supported: [], gaps: [] });
 });
+
+test('sem chave: requisito negado não conta como falta, obrigatório pesa mais', () => {
+  const vaga = {
+    cargo: 'Dev Java', empresa: 'Acme',
+    descricao: 'Java é obrigatório. Não exigimos Kafka, mas Spring é essencial. Docker não é necessário. Será um diferencial: Terraform. ' + 'Rotina do time. '.repeat(30),
+  };
+  const { requisitos, nota } = analyzeOffline(vaga, profile);
+  assert.deepEqual(requisitos.map(({ item, status }) => [item, status]), [
+    ['Java (obrigatório)', 'atende'], ['Spring (obrigatório)', 'atende'], ['Terraform (diferencial)', 'falta'],
+  ]);
+  assert.equal(nota, 4.3); // (1,5+1,5) de (1,5+1,5+0,5)
+  const { confirmar } = prepareOffline(vaga, profile);
+  assert.ok(!confirmar.some((item) => /Kafka|Docker/.test(item)), confirmar.join(' | '));
+});
+
+test('sem chave: avisos de anos, inglês e lugar só quando são de verdade', () => {
+  const base = { cargo: 'Dev Java', empresa: 'Acme', local: 'São Paulo, SP' };
+  const empresaVelha = analyzeOffline({ ...base, descricao: 'Empresa com 10 anos de mercado. Java, Spring e Kafka. Inglês avançado. ' + 'Detalhes. '.repeat(60) },
+    { cv: PDF_TEXT + '\nIdiomas\nInglês fluente', tecs: 'Spring', cidade: 'São Paulo' });
+  assert.ok(!empresaVelha.alertas.some((a) => /anos de experiência|inglês|presencial/.test(a)), empresaVelha.alertas.join(' | '));
+  const exigente = analyzeOffline({ ...base, descricao: 'Pedimos 5 anos de experiência. Java, Spring e Kafka. Inglês fluente. Trabalho presencial. ' + 'Detalhes. '.repeat(60) },
+    { cv: PDF_TEXT + '\nIdiomas\nInglês intermediário', tecs: 'Spring', cidade: 'Recife' });
+  for (const trecho of [/5 anos de experiência/, /inglês fluente.*intermediário/, /presencial ou híbrida em São Paulo.*Recife/])
+    assert.ok(exigente.alertas.some((a) => trecho.test(a)), trecho + ' em ' + exigente.alertas.join(' | '));
+});
+
+test('sem chave: candidatura não vende exemplo comum como desafio nem repete frase', () => {
+  const cv = '# Ana\n\n## Experiência\n\n### Banco Azul\n\n- Migrei filas para Kafka, com 40% menos atraso.\n- Organizei a festa do time.\n\n### Loja Verde\n\n- Organizei a festa do time.\n- APIs em Spring.';
+  const { carta, respostas } = prepareOffline(job, { cv, tecs: '' });
+  assert.equal(carta.split('festa do time').length - 1, carta.includes('festa') ? 1 : 0);
+  assert.ok(respostas.every(({ pergunta }) => !/desafio/.test(pergunta) || /Kafka|Spring/.test(respostas[1].resposta)));
+});

@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "radar-vagas": { "command": "node", "args": ["mcp/server.mjs"] },
+    "radar-vagas": { "command": "node", "args": ["mcp/server.mjs"], "env": { "JOBPULSE_MCP_ESCOPO": "leitura" } },
     "jobicy": { "type": "http", "url": "https://jobicy.com/mcp" },
     "himalayas": { "type": "http", "url": "https://mcp.himalayas.app/mcp" },
     "gupy": { "type": "http", "url": "https://candidates.mcp.api.gupy.io/mcp" }
