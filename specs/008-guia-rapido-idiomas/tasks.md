@@ -5,4 +5,4 @@
 - [x] Textos da interface nos dois idiomas (por área)
 - [x] Tela Guia rápido com índice e seções
 - [x] Testes, lint, build e suíte de tela
-- [ ] Backlog e PR (empilhado no PR #40)
+- [x] Backlog e PR (empilhado no PR #40)
