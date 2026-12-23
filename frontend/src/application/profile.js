@@ -1,6 +1,6 @@
 // Currículo base e preferências. O que a pessoa digita fica em profileDraft até ela salvar.
 import { normalizeProfile } from '../domain/documents.js';
-import { formatResume } from '../domain/offline/resumeFormat.js';
+import { formatResume, isSameResumeText } from '../domain/offline/resumeFormat.js';
 import { celebrate, showMessage } from './feedback.js';
 import { documentAt } from './runtime.js';
 import { getState, setState } from './store.js';
@@ -51,6 +51,9 @@ export async function importResumeFile(file) {
   }
   const current = formatResume(getProfileField('cv').trim());
   const imported = formatResume(text);
+  // Importar o mesmo currículo de novo não cola a segunda cópia no fim da primeira.
+  if (current && isSameResumeText(current, imported))
+    return showMessage(PLACE, 'Esse texto já é o seu currículo salvo. Mantive uma cópia só.');
   editProfile({ cv: current ? `${current}\n\n---\n\n${imported}` : imported });
   showMessage(PLACE, current ? 'Texto incluído no fim. Apague o que repetir e salve.' : 'Texto lido. Revise e salve.');
 }
