@@ -238,6 +238,15 @@ test('central de notificações: sino com número, histórico e marcar lidas', a
   await page.getByRole('button', { name: 'Marcar todos como lidos' }).click();
   await expect.poll(() => server.notifications.every((item) => item.read)).toBe(true);
   await expect(page.locator('nav a[href="#avisos"] b')).toHaveCount(0);
+  // limpar pede confirmação e apaga das duas fontes, sem tocar nas vagas
+  await page.getByRole('button', { name: 'Limpar avisos', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Limpar os avisos?' })).toBeVisible();
+  await page.locator('#okSim').click();
+  await expect(page.getByRole('heading', { name: 'Nenhum aviso ainda' })).toBeVisible();
+  await expect.poll(() => server.notifications).toEqual([]);
+  await expect.poll(() => Object.keys(server.documents).filter((path) => path.startsWith('avisos/'))).toEqual([]);
+  expect(Object.keys(server.documents).some((path) => path.startsWith('vagas/'))).toBe(true);
+  await expect(page.locator('.rodape')).toBeVisible();
 });
 
 test('som de aviso liga e desliga em Ajustes', async ({ page }) => {
@@ -743,6 +752,12 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   await expect(page.getByLabel('Reason, in a few words')).toBeVisible();
   await page.getByRole('link', { name: 'See how it works: quick guide' }).click();
   await expect(page.getByRole('heading', { name: 'Quick guide', level: 1 })).toBeVisible();
+  // guia sem login é tela apartada: sem menu do app nem caminho para telas internas
+  await expect(page.locator('.guia-publico')).toBeVisible();
+  await expect(page.locator('nav a[href="#vagas"]')).toHaveCount(0);
+  await expect(page.locator('nav a[href="#ajustes"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Back to the sign-in screen' })).toBeVisible();
+  await expect(page.locator('.rodape')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible();
   await expect(page.getByText('JobPulse stops before sending')).toBeVisible();
   await page.reload();

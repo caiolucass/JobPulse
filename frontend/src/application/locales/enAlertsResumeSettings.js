@@ -36,6 +36,18 @@ export const EN_ALERTS_RESUME_SETTINGS = {
     'They show up when a matching job arrives or when a resume is ready.',
   Avisos: 'Alerts',
   'Marcar todos como lidos': 'Mark all as read',
+  Apagar: 'Delete',
+  'Limpar avisos': 'Clear alerts',
+  'Limpar os avisos?': 'Clear the alerts?',
+  'Todos os avisos desta tela serão apagados, lidos e não lidos. Suas vagas, currículos e preferências ficam.':
+    'Every alert on this screen will be deleted, read and unread. Your jobs, resumes and preferences stay.',
+  'Avisos apagados.': 'Alerts deleted.',
+  'Prepara cada candidatura. Quem envia é você.': 'Prepares each application. You are the one who sends it.',
+  Rodapé: 'Footer',
+  'vagas que combinam com você': 'jobs that match you',
+  'Você escolhe a vaga. O JobPulse prepara. Você envia.': 'You choose the job. JobPulse prepares it. You send it.',
+  'Voltar para a tela de entrada': 'Back to the sign-in screen',
+  'Etapa atualizada': 'Stage updated',
 
   // First steps
   'Primeiros passos': 'First steps',

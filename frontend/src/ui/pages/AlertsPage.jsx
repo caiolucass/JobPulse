@@ -1,8 +1,14 @@
 import { useEffect } from 'react';
-import { markAllAsRead, markAsRead } from '../../application/alerts.js';
-import { guarded } from '../../application/feedback.js';
+import { clearAlerts, deleteAlert, markAllAsRead, markAsRead } from '../../application/alerts.js';
+import { confirm, guarded, toast } from '../../application/feedback.js';
 import { t } from '../../application/i18n.js';
-import { loadNotifications, markAllNotificationsRead, markNotificationRead } from '../../application/notifications.js';
+import {
+  clearNotifications,
+  deleteNotification,
+  loadNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from '../../application/notifications.js';
 import { useStore } from '../../application/store.js';
 import { ListItem } from '../components/motion.jsx';
 import { ScreenReaderText } from '../components/basics.jsx';
@@ -20,6 +26,7 @@ function mergeAlerts(alerts, notifications) {
     read: alert.lido,
     jobId: alert.vagaId,
     markRead: () => markAsRead(alert),
+    remove: () => deleteAlert(alert),
   }));
   const fromServer = notifications.map((item) => ({
     key: 'srv-' + item.id,
@@ -29,6 +36,7 @@ function mergeAlerts(alerts, notifications) {
     read: item.read,
     jobId: item.route?.startsWith('vaga-') ? item.route.slice('vaga-'.length) : '',
     markRead: () => markNotificationRead(item),
+    remove: () => deleteNotification(item),
   }));
   return [...fromApp, ...fromServer].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ALERTS);
 }
@@ -41,19 +49,25 @@ const Alert = ({ alert, hasJob, index }) => (
       {alert.text && <p>{alert.text}</p>}
       <p className="s">{formatDateTime(alert.at)}</p>
     </div>
-    {hasJob ? (
-      <a className="btn" href={'#vaga-' + alert.jobId} onClick={() => alert.markRead().catch(() => {})}>
-        {t('Ver vaga')}
-        <ScreenReaderText>: {alert.text || alert.title}</ScreenReaderText>
-      </a>
-    ) : (
-      !alert.read && (
-        <button onClick={guarded(alert.markRead)}>
-          {t('Marcar como lido')}
-          <ScreenReaderText>: {alert.title}</ScreenReaderText>
-        </button>
-      )
-    )}
+    <div className="acoes">
+      {hasJob ? (
+        <a className="btn" href={'#vaga-' + alert.jobId} onClick={() => alert.markRead().catch(() => {})}>
+          {t('Ver vaga')}
+          <ScreenReaderText>: {alert.text || alert.title}</ScreenReaderText>
+        </a>
+      ) : (
+        !alert.read && (
+          <button onClick={guarded(alert.markRead)}>
+            {t('Marcar como lido')}
+            <ScreenReaderText>: {alert.title}</ScreenReaderText>
+          </button>
+        )
+      )}
+      <button className="perigo" onClick={guarded(alert.remove)}>
+        {t('Apagar')}
+        <ScreenReaderText>: {alert.title}</ScreenReaderText>
+      </button>
+    </div>
   </ListItem>
 );
 
@@ -76,13 +90,31 @@ export function AlertsPage() {
     await Promise.all([markAllAsRead(), markAllNotificationsRead()]);
     document.getElementById('h-avisos')?.focus(); // o botão some: o foco não pode se perder
   });
+  const clearAll = guarded(async () => {
+    const ok = await confirm(
+      'Limpar os avisos?',
+      'Todos os avisos desta tela serão apagados, lidos e não lidos. Suas vagas, currículos e preferências ficam.',
+      'Limpar avisos',
+    );
+    if (!ok) return;
+    await Promise.all([clearAlerts(), clearNotifications()]);
+    toast(t('Avisos apagados.'));
+    document.getElementById('h-avisos')?.focus();
+  });
   return (
     <section className="pagina" aria-labelledby="h-avisos">
       <div className="cab">
         <h1 id="h-avisos" tabIndex={-1}>
           {t('Avisos')}
         </h1>
-        {hasUnread && <button onClick={readAll}>{t('Marcar todos como lidos')}</button>}
+        <div className="acoes">
+          {hasUnread && <button onClick={readAll}>{t('Marcar todos como lidos')}</button>}
+          {!!items.length && (
+            <button className="perigo" onClick={clearAll}>
+              {t('Limpar avisos')}
+            </button>
+          )}
+        </div>
       </div>
       <ul id="avisos" className="cartoes">
         {items.map((alert, index) => (

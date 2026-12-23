@@ -1,3 +1,5 @@
+import { t } from '../../application/i18n.js';
+import { Footer } from './Footer.jsx';
 import { Icon } from './Icon.jsx';
 import { InstallButton } from './InstallButton.jsx';
 import { LanguageSelect } from './LanguageSelect.jsx';
@@ -16,12 +18,17 @@ export const EntryLayout = ({ blips, children }) => (
     </header>
     <main id="conteudo" className="porta" tabIndex={-1}>
       <div className="porta-arte">
+        <p className="porta-eyebrow">{'// ' + t('vagas que combinam com você')}</p>
         <Radar blips={blips} />
+        <p className="porta-frase">{t('Você escolhe a vaga. O JobPulse prepara. Você envia.')}</p>
       </div>
-      <Entrance className="porta-cartao">
-        {children}
-        <InstallButton />
-      </Entrance>
+      <div className="porta-lado">
+        <Entrance className="porta-cartao">
+          {children}
+          <InstallButton />
+        </Entrance>
+      </div>
     </main>
+    <Footer />
   </>
 );

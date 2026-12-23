@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -55,5 +56,19 @@ class NotificationCenterController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void markAllRead(@CurrentUser User user) {
         center.markAllRead(user.id());
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(@CurrentUser User user, @PathVariable UUID id) {
+        if (!center.delete(user.id(), id)) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "not_found");
+        }
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void deleteAll(@CurrentUser User user) {
+        center.deleteAll(user.id());
     }
 }

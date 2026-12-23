@@ -126,6 +126,7 @@ test('etapa: selecionar anima o destaque, o progresso e confirma o novo estado',
   await page.click('#l-v1');
   const entrevista = page.getByRole('button', { name: 'Entrevista', exact: true });
   await entrevista.click();
+  await expect(page.locator('.festa')).toHaveText('Etapa: Entrevista');
   await expect(entrevista).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.etapa-confirmacao')).toHaveText('✓ Etapa: Entrevista');
   await expect(entrevista.locator('.marcador-atual')).toHaveCount(1);
@@ -140,6 +141,7 @@ test('etapa com menos movimento: muda sem animação', async ({ page }) => {
   await openJobs(page);
   await page.click('#l-v1');
   await page.getByRole('button', { name: 'Enviada', exact: true }).click();
+  await expect(page.locator('.festa')).toHaveCount(0);
   await expect(page.locator('.etapa-confirmacao')).toHaveText('✓ Etapa: Enviada');
   const duracao = await page.locator('.etapas-progresso').evaluate((el) => getComputedStyle(el).transitionDuration);
   expect(duracao).toBe('0s');
