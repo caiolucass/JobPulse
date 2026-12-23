@@ -48,4 +48,14 @@ test('dockerignore: segredo e dado pessoal fora do contexto da imagem', () => {
   const linhas = ler('.dockerignore').split('\n').map((l) => l.trim());
   for (const padrao of ['**/.env', '**/.env.*', '!**/.env.example', 'dados', '**/*.pem', '**/*.key'])
     assert.ok(linhas.includes(padrao), `falta ${padrao} no .dockerignore`);
+  // O back-end tem contexto próprio (deploy e Vercel): o .dockerignore da raiz não vale lá.
+  const back = ler('backend/.dockerignore').split('\n').map((l) => l.trim());
+  for (const padrao of ['.env', '.env.*', '!.env.example', '*.env', '*.pem', '*.key'])
+    assert.ok(back.includes(padrao), `falta ${padrao} no backend/.dockerignore`);
+});
+
+test('vercelignore: deploy pela CLI não sobe ambiente nem dado pessoal', () => {
+  const linhas = ler('.vercelignore').split('\n').map((l) => l.trim());
+  for (const padrao of ['.env', '.env.*', '!.env.example', '**/.env', '**/.env.*', '!**/.env.example', 'dados/'])
+    assert.ok(linhas.includes(padrao), `falta ${padrao} no .vercelignore`);
 });
