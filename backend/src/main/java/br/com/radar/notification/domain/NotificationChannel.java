@@ -14,5 +14,8 @@ public interface NotificationChannel {
 
     void send(User user, List<MatchedJob> matches);
 
+    /** Resumo do dia quando nada novo combinou, para quem ligou esse tipo. */
+    void sendSummary(User user);
+
     void markSent(User user, Instant sentAt);
 }

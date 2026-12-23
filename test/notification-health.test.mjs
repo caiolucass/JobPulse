@@ -54,3 +54,24 @@ test('avisos: aviso silencioso não pede vibração, limite da plataforma', () =
   // A chave nem pode estar presente, mesmo vazia: a plataforma recusa o aviso.
   assert.equal('vibrate' in options, false);
 });
+
+test('avisos: tipos têm texto simples em pt-BR e EN e padrão igual ao de antes', async () => {
+  const { NOTIFICATION_TYPES, DEFAULT_NOTIFICATION_PREFERENCES } = await import(
+    '../frontend/src/domain/notificationHealth.js'
+  );
+  assert.deepEqual(
+    NOTIFICATION_TYPES.map((type) => type.id),
+    ['matchedJobs', 'resumeReady', 'dailySummary'],
+  );
+  for (const type of NOTIFICATION_TYPES) {
+    assert.ok(type.pt.label && type.pt.hint, type.id);
+    assert.ok(type.en.label && type.en.hint, type.id);
+  }
+  assert.deepEqual(DEFAULT_NOTIFICATION_PREFERENCES, {
+    matchedJobs: true,
+    resumeReady: false,
+    dailySummary: false,
+    digestHour: 8,
+    timezone: 'America/Sao_Paulo',
+  });
+});

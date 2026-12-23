@@ -9,6 +9,7 @@ import br.com.radar.jobs.domain.SearchProfile;
 import br.com.radar.notification.domain.EmailDeliveryException;
 import br.com.radar.notification.domain.MatchedJob;
 import br.com.radar.notification.domain.NotificationChannel;
+import br.com.radar.notification.domain.NotificationPreferences;
 import br.com.radar.notification.domain.PushDeliveryException;
 import br.com.radar.shared.security.LockManager;
 import java.time.Duration;
@@ -29,7 +30,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-/** Rodada diária: busca vagas para cada assinante e envia, em cada canal ligado, as compatíveis que ele ainda não recebeu ali. */
+/**
+ * Rodada diária: a chamada chega de hora em hora e cada pessoa só entra na
+ * hora que escolheu, no fuso dela. Busca vagas e envia, em cada canal ligado,
+ * as compatíveis que ela ainda não recebeu ali; quem ligou o resumo recebe
+ * também o aviso de que hoje não apareceu nada novo.
+ */
 @Service
 public class DigestService {
 
@@ -56,9 +62,10 @@ public class DigestService {
     private final JobMatcher matcher;
     private final LockManager locks;
     private final NotificationCenterService center;
+    private final NotificationPreferencesService preferences;
 
     DigestService(List<NotificationChannel> channels, AccessPolicy accessPolicy, JobDiscoveryService discovery, JobRepository jobs,
-            JobMatcher matcher, LockManager locks, NotificationCenterService center) {
+            JobMatcher matcher, LockManager locks, NotificationCenterService center, NotificationPreferencesService preferences) {
         this.channels = channels;
         this.accessPolicy = accessPolicy;
         this.discovery = discovery;
@@ -66,12 +73,15 @@ public class DigestService {
         this.matcher = matcher;
         this.locks = locks;
         this.center = center;
+        this.preferences = preferences;
     }
 
     public Summary sendAll() {
+        Instant now = Instant.now();
         var slots = new Semaphore(PARALLEL_USERS);
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             List<CompletableFuture<Summary>> running = subscriptionsByUser().values().stream()
+                    .filter(subscriptions -> preferences.get(subscriptions.getFirst().user().id()).isDue(now))
                     .map(subscriptions -> CompletableFuture.supplyAsync(() -> sendWithin(slots, subscriptions), executor))
                     .toList();
             return running.stream().map(CompletableFuture::join).reduce(new Summary(0, 0, 0), Summary::plus);
@@ -99,9 +109,13 @@ public class DigestService {
         return byUser;
     }
 
-    /** A Vercel pode chamar a mesma rodada duas vezes: a trava deixa passar só uma. */
+    /** A chamada pode repetir na mesma hora: a trava e o dia marcado deixam passar só uma rodada. */
     private Summary sendOnce(List<Subscriber> subscriptions) {
         UUID userId = subscriptions.getFirst().user().id();
+        NotificationPreferences choice = preferences.get(userId);
+        if (!choice.wantsDigest()) {
+            return new Summary(1, 0, 0);
+        }
         String lock = "digest:" + userId;
         try {
             if (!locks.acquire(lock, LOCK)) {
@@ -117,10 +131,12 @@ public class DigestService {
             int deliveries = 0;
             int failures = 0;
             List<MatchedJob> delivered = List.of();
+            boolean summaryDelivered = false;
             for (Subscriber subscriber : subscriptions) {
                 try {
-                    List<MatchedJob> sent = send(subscriber.user(), subscriber.channel(), now);
-                    deliveries += sent.isEmpty() ? 0 : 1;
+                    List<MatchedJob> sent = send(subscriber.user(), subscriber.channel(), now, choice);
+                    deliveries += sent.isEmpty() && !choice.dailySummary() ? 0 : 1;
+                    summaryDelivered |= sent.isEmpty() && choice.dailySummary();
                     if (delivered.isEmpty()) {
                         delivered = sent;
                     }
@@ -133,6 +149,12 @@ public class DigestService {
             // No histórico entra uma vez só, mesmo saindo por e-mail e notificação.
             if (!delivered.isEmpty()) {
                 record(userId, delivered);
+            } else if (summaryDelivered) {
+                center.record(userId, "Resumo de hoje", "Nenhuma vaga nova que combina com você hoje.", "avisos");
+            }
+            // Só marca o dia quando deu certo: se falhar, a próxima chamada tenta de novo.
+            if (failures == 0) {
+                preferences.markDigestDone(userId, choice.localDate(now));
             }
             return new Summary(1, deliveries, failures);
         } catch (RuntimeException e) {
@@ -144,10 +166,14 @@ public class DigestService {
         }
     }
 
-    /** As vagas que saíram neste canal, ou vazio quando não havia nada novo. */
-    private List<MatchedJob> send(User user, NotificationChannel channel, Instant now) {
+    /** As vagas que saíram neste canal, ou vazio quando saiu só o resumo de nada novo. */
+    private List<MatchedJob> send(User user, NotificationChannel channel, Instant now, NotificationPreferences choice) {
         List<MatchedJob> matches = unsentMatches(user, channel.lastSentAt(user).orElse(now.minus(FIRST_DIGEST_RANGE)));
         if (matches.isEmpty()) {
+            if (choice.dailySummary()) {
+                channel.sendSummary(user);
+                channel.markSent(user, now);
+            }
             return List.of();
         }
         channel.send(user, matches);

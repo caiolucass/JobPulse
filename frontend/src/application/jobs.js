@@ -25,6 +25,10 @@ export async function createAlert(tipo, texto, vagaId) {
   // Um aviso de match por vaga; um de currículo a cada versão.
   const id = hash(tipo + vagaId + (tipo === 'cv' ? nowIso() : ''));
   await documentAt('avisos/' + id).set({ tipo, texto, vagaId, criado: nowIso(), lido: false });
+  // Currículo pronto também avisa fora do app, se a pessoa ligou esse tipo.
+  if (tipo === 'cv' && getState().account?.notificationPreferences?.resumeReady) {
+    requestApi('notifications/resume-ready', { method: 'POST', body: { jobId: vagaId } }).catch(() => {});
+  }
 }
 
 /** Grava as que ainda não estão no radar. Devolve { count, last, text }. */

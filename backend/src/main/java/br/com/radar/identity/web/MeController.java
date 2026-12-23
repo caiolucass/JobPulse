@@ -6,7 +6,9 @@ import br.com.radar.identity.domain.AccessPolicy;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.infrastructure.AuthenticatedUser;
 import br.com.radar.identity.infrastructure.IdentityProperties;
+import br.com.radar.notification.application.NotificationPreferencesService;
 import br.com.radar.notification.domain.EmailSender;
+import br.com.radar.notification.domain.NotificationPreferences;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,11 +24,21 @@ class MeController {
 
     record Features(boolean email, String assistantModel) {}
 
+    /** Tipos de aviso e horário do resumo, sem o controle interno do dia já rodado. */
+    record PreferencesView(boolean matchedJobs, boolean resumeReady, boolean dailySummary, int digestHour, String timezone) {
+
+        static PreferencesView of(NotificationPreferences preferences) {
+            return new PreferencesView(preferences.matchedJobs(), preferences.resumeReady(), preferences.dailySummary(),
+                    preferences.digestHour(), preferences.timezone());
+        }
+    }
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    record Response(Providers providers, Profile user, Boolean digestActive, Features features) {
+    record Response(Providers providers, Profile user, Boolean digestActive, Features features,
+            PreferencesView notificationPreferences) {
 
         static Response visitor(Providers providers) {
-            return new Response(providers, null, null, null);
+            return new Response(providers, null, null, null, null);
         }
     }
 
@@ -35,13 +47,16 @@ class MeController {
     private final IdentityProperties identity;
     private final EmailSender emailSender;
     private final AssistantService assistant;
+    private final NotificationPreferencesService notificationPreferences;
 
-    MeController(AccountService accounts, AccessPolicy accessPolicy, IdentityProperties identity, EmailSender emailSender, AssistantService assistant) {
+    MeController(AccountService accounts, AccessPolicy accessPolicy, IdentityProperties identity, EmailSender emailSender,
+            AssistantService assistant, NotificationPreferencesService notificationPreferences) {
         this.accounts = accounts;
         this.accessPolicy = accessPolicy;
         this.identity = identity;
         this.emailSender = emailSender;
         this.assistant = assistant;
+        this.notificationPreferences = notificationPreferences;
     }
 
     @GetMapping("/api/me")
@@ -57,6 +72,7 @@ class MeController {
 
     private Response signedIn(Providers providers, AuthenticatedUser session, User user) {
         var features = new Features(emailSender.isConfigured(), assistant.model().orElse(null));
-        return new Response(providers, new Profile(user.email(), session.displayName(), accessPolicy.isOwner(user.email())), user.digest().active(), features);
+        return new Response(providers, new Profile(user.email(), session.displayName(), accessPolicy.isOwner(user.email())),
+                user.digest().active(), features, PreferencesView.of(notificationPreferences.get(user.id())));
     }
 }

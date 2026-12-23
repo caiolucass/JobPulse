@@ -33,8 +33,8 @@ A vibração não era configurável, e o som desligado só valia com o app abert
    vibração desligados, e o aparelho decidindo som/vibração. Textos do
    diagnóstico em pt-BR e EN no domínio; a tela usa o idioma do app.
 6. Erro para a pessoa continua genérico, sem detalhe interno. Nada sensível
-   no repositório. Sem Kafka e sem mudança no servidor: a preferência de som
-   e vibração é deste aparelho, como a inscrição da notificação já era.
+   no repositório. Sem Kafka: a preferência de som e vibração é deste
+   aparelho, como a inscrição da notificação já era.
 
 ## Fora do alcance da plataforma (registrado, não prometido)
 
@@ -43,6 +43,26 @@ A vibração não era configurável, e o som desligado só valia com o app abert
 - Garantir vibração no iPhone pelo site: o pedido pode ser ignorado.
 - Aviso silencioso vibrando com o app fechado: a plataforma não aceita os
   dois pedidos juntos.
-- Preferência por tipo de vaga ou horário do resumo: hoje só existe um tipo
-  de aviso do servidor (vaga compatível) e o teste manual; um segundo tipo
-  pede mudança no servidor e fica para o backlog.
+- Minuto exato do resumo: o agendamento entrega dentro da hora escolhida,
+  não no minuto. A tela diz "perto das Xh, dentro daquela hora".
+
+## Tipos e horário escolhidos pela pessoa (servidor)
+
+7. Tipos configuráveis guardados na conta, cifrados como o resto:
+   **vaga que combina** (ligado por padrão, como antes), **currículo pronto**
+   e **resumo do dia mesmo sem novidade** (desligados por padrão, para não
+   mudar o comportamento de quem já usa). Sem linha guardada, vale o padrão;
+   a migração só cria a tabela, sem tocar nos dados existentes.
+8. Horário do resumo escolhido pela pessoa (hora cheia), no fuso detectado
+   neste aparelho. A chamada da rodada chega de hora em hora (24 agendamentos
+   diários, um por hora, dentro do limite do plano) e o servidor só roda para
+   quem está na hora escolhida, em dia útil no fuso dela, uma vez por dia.
+   A tela é honesta: chega perto da hora escolhida, dentro daquela hora.
+   Quem nunca rodou roda na próxima chamada; falha não marca o dia e a
+   próxima chamada tenta de novo.
+9. Currículo pronto avisa nos canais ligados (notificação e e-mail) e entra
+   na central, com texto nosso: do app só vem qual vaga, para abrir no lugar
+   certo. Resumo sem novidade também entra na central, uma vez por dia.
+10. Toque do aviso fechado é do aparelho: o site só pede som ou silêncio e a
+    tela diz isso. No iPhone/iPad, a tela detecta o aparelho e explica que a
+    vibração pedida pelo site pode ser ignorada, sem depender dela para avisar.

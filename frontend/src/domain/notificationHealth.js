@@ -3,6 +3,52 @@
 
 export const VIBRATION_PATTERN = [200, 100, 200];
 
+/** Tipos de aviso que a pessoa liga e desliga, com texto simples em pt-BR e EN. */
+export const NOTIFICATION_TYPES = [
+  {
+    id: 'matchedJobs',
+    pt: {
+      label: 'Vaga que combina com você',
+      hint: 'Quando aparece uma vaga nova que combina com o seu perfil, nos dias úteis.',
+    },
+    en: {
+      label: 'A job that matches you',
+      hint: 'When a new job that matches your profile shows up, on weekdays.',
+    },
+  },
+  {
+    id: 'resumeReady',
+    pt: {
+      label: 'Currículo pronto',
+      hint: 'Quando um currículo para uma vaga fica pronto para revisar.',
+    },
+    en: {
+      label: 'Resume ready',
+      hint: 'When a resume for a job is ready for you to review.',
+    },
+  },
+  {
+    id: 'dailySummary',
+    pt: {
+      label: 'Resumo do dia, mesmo sem novidade',
+      hint: 'Um aviso por dia útil no horário escolhido, mesmo quando nenhuma vaga nova combina.',
+    },
+    en: {
+      label: 'Daily summary, even with no news',
+      hint: 'One alert per weekday at the time you choose, even when no new job matches.',
+    },
+  },
+];
+
+/** Padrão igual ao de antes, para servidor antigo ou conta nova. */
+export const DEFAULT_NOTIFICATION_PREFERENCES = {
+  matchedJobs: true,
+  resumeReady: false,
+  dailySummary: false,
+  digestHour: 8,
+  timezone: 'America/Sao_Paulo',
+};
+
 /**
  * O que pedimos ao aparelho no aviso com o app fechado.
  * Limite da plataforma: aviso silencioso não pode pedir vibração, então som
