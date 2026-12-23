@@ -76,7 +76,7 @@ test('match, não match, currículo e envio têm a própria animação, que some
   await page.click('#bAnalisar'); // de novo
   await expect(scene).toHaveText('Combina com você');
   await expect(scene).toHaveCount(0);
-  await page.selectOption('#etapa', 'enviada');
+  await page.getByRole('button', { name: 'Enviada', exact: true }).click();
   await expect(scene).toHaveText('Candidatura enviada');
   await shot('enviada');
   await expect(scene).toHaveCount(0);
@@ -119,4 +119,28 @@ test('baixar PDF e copiar têm o próprio pop', async ({ page, context }) => {
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain('Dev com 5 anos de Java');
   expect(copied).not.toContain('Destaques para esta vaga');
+});
+
+test('etapa: selecionar anima o destaque, o progresso e confirma o novo estado', async ({ page }) => {
+  await openJobs(page);
+  await page.click('#l-v1');
+  const entrevista = page.getByRole('button', { name: 'Entrevista', exact: true });
+  await entrevista.click();
+  await expect(entrevista).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.etapa-confirmacao')).toHaveText('✓ Etapa: Entrevista');
+  await expect(entrevista.locator('.marcador-atual')).toHaveCount(1);
+  const progresso = await page.locator('.etapas-progresso').evaluate((el) => el.style.transform);
+  expect(progresso).toBe('scaleX(1)');
+  await page.waitForTimeout(700);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/etapa-entrevista.png` });
+});
+
+test('etapa com menos movimento: muda sem animação', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openJobs(page);
+  await page.click('#l-v1');
+  await page.getByRole('button', { name: 'Enviada', exact: true }).click();
+  await expect(page.locator('.etapa-confirmacao')).toHaveText('✓ Etapa: Enviada');
+  const duracao = await page.locator('.etapas-progresso').evaluate((el) => getComputedStyle(el).transitionDuration);
+  expect(duracao).toBe('0s');
 });

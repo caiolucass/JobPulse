@@ -1005,13 +1005,90 @@ body:has(.porta) {
   border-color: transparent;
   padding-left: 4px;
 }
-.etapa {
-  display: flex;
-  align-items: center;
+/* etapa da vaga: trilha com progresso e destaque que desliza entre etapas */
+.etapas-bloco {
+  display: grid;
   gap: 8px;
 }
-.etapa select {
-  width: auto;
+.etapas-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.etapas-rotulo {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.etapa-confirmacao {
+  font-size: 0.9rem;
+  font-weight: 650;
+  color: var(--ink);
+  animation: etapa-chegou 0.45s ease-out;
+}
+@keyframes etapa-chegou {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+.etapas {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+}
+.etapas-trilha {
+  position: absolute;
+  top: 0;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.etapas-progresso {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lima);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.etapa-chip {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  padding: 6px 14px;
+  min-height: 2.75rem;
+  font-size: 0.92rem;
+  color: var(--soft);
+  transition:
+    color 0.25s ease 0.15s,
+    border-color 0.25s ease;
+}
+.etapa-chip .marcador-atual {
+  inset: 0;
+  z-index: 0;
+  border-radius: 999px;
+}
+.etapa-chip > span:not(.marcador-atual) {
+  position: relative;
+  z-index: 1;
+}
+.etapa-chip[aria-pressed='true'] {
+  color: var(--sobre);
+  border-color: var(--cor);
+  font-weight: 750;
+}
+.etapa-chip.arquivar {
+  margin-left: auto;
 }
 [role='tablist'] {
   display: flex;

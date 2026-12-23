@@ -17,3 +17,10 @@ Alinhamento visual aos princípios da referência, sem copiar texto nem ativos:
 superfícies planas, bordas finas de 1px, cantos menores, fundo escuro neutro,
 títulos com tracking mais fechado e rótulos mono pontuais. Identidade própria
 mantida (azul/lima do JobPulse).
+
+Animação de etapa (pedido junto): o select de etapa virou trilha selecionável
+(Nova → Analisada → Currículo pronto → Enviada → Entrevista, Arquivada à
+parte), com destaque que desliza entre etapas, barra de progresso animada e
+confirmação "✓ Etapa: X" anunciada a leitores de tela. Botões nativos com
+aria-pressed, alvo de 44px, quebra de linha no celular e menos movimento
+respeitado (sem transição nem animação).

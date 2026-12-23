@@ -294,9 +294,12 @@ test('análise, currículo em PDF e candidatura', async ({ page }) => {
   await expect.poll(() => server.documents['candidaturas/v1']?.carta).toBe('minha carta');
 
   await page.click('#bEnviei');
-  await expect(page.locator('#etapa')).toHaveValue('enviada');
+  await expect(page.getByRole('button', { name: 'Enviada', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Desfazer' }).click();
-  await expect(page.locator('#etapa')).toHaveValue('curriculo');
+  await expect(page.getByRole('button', { name: 'Currículo pronto', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   expect(server.writes.every(({ token }) => token === 'token')).toBe(true);
   expect(await page.evaluate(() => window.XSS)).toBeUndefined();
@@ -320,7 +323,7 @@ test('sem internet continua, e envia quando volta', async ({ page }) => {
   await page.reload();
   await page.click('#l-v2');
   await expect(page.locator('#tituloVaga')).toHaveText('Dev Python Pleno');
-  await page.selectOption('#etapa', 'arquivada');
+  await page.getByRole('button', { name: 'Arquivada', exact: true }).click();
   await expect(page.locator('#recado')).toContainText('Arquivada');
 
   server.isDown = false;
