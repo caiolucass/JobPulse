@@ -1,6 +1,7 @@
 // Avisos de vagas compatíveis: por e-mail e por notificação neste aparelho.
 import { VIBRATION_PATTERN } from '../domain/notificationHealth.js';
 import { requestApi } from '../infrastructure/apiClient.js';
+import { writeNotificationPreferences } from '../infrastructure/notificationPreferences.js';
 import {
   createPushSubscription,
   findPushSubscription,
@@ -34,23 +35,14 @@ export async function changeDigest(active) {
 
 /* ---------- som e vibração: preferência que o aviso fechado também lê ---------- */
 // O service worker mostra o aviso com o app fechado e não lê cookie: a escolha
-// fica espelhada numa cópia guardada que ele consegue abrir. Sem a cópia, vale
-// o padrão (som e vibração ligados), como antes.
-const PREFERENCES_CACHE = 'jobpulse-avisos';
-const PREFERENCES_KEY = 'jobpulse-preferencias-avisos';
-
+// fica espelhada num banco deste aparelho que ele consegue abrir. Sem o
+// espelho, vale o padrão (som e vibração ligados), como antes.
 export async function syncNotificationPreferences() {
   try {
     const { sound, vibration } = getState().preferences;
-    const cache = await caches.open(PREFERENCES_CACHE);
-    await cache.put(
-      PREFERENCES_KEY,
-      new Response(JSON.stringify({ sound: sound !== 'off', vibration: vibration !== 'off' }), {
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    await writeNotificationPreferences({ sound: sound !== 'off', vibration: vibration !== 'off' });
   } catch {
-    // sem cópia guardada neste navegador: o aviso fechado usa o padrão
+    // sem banco neste navegador: o aviso fechado usa o padrão
   }
 }
 

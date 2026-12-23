@@ -49,9 +49,8 @@ test('avisos: som e vibração pedidos ao aparelho respeitam a escolha', () => {
 });
 
 test('avisos: aviso silencioso não pede vibração, limite da plataforma', () => {
-  assert.deepEqual(pushNotificationOptions({ sound: false, vibration: true }), {
-    silent: true,
-    vibrate: [],
-    renotify: true,
-  });
+  const options = pushNotificationOptions({ sound: false, vibration: true });
+  assert.deepEqual(options, { silent: true, renotify: true });
+  // A chave nem pode estar presente, mesmo vazia: a plataforma recusa o aviso.
+  assert.equal('vibrate' in options, false);
 });

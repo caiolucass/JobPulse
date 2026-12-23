@@ -11,11 +11,9 @@ export const VIBRATION_PATTERN = [200, 100, 200];
  * arquivo sozinho, sem imports: mudar aqui pede mudar lá.
  */
 export function pushNotificationOptions({ sound = true, vibration = true } = {}) {
-  return {
-    silent: !sound,
-    vibrate: sound && vibration ? [...VIBRATION_PATTERN] : [],
-    renotify: true,
-  };
+  // Silencioso com vibração pedida, mesmo vazia, é recusado: a chave some.
+  if (!sound) return { silent: true, renotify: true };
+  return { silent: false, vibrate: vibration ? [...VIBRATION_PATTERN] : [], renotify: true };
 }
 
 const TEXTS = {

@@ -78,14 +78,24 @@ test('avisos: som e vibração desligados valem também para o aviso com o app f
 
   await page.uncheck('#somAvisos');
   await page.uncheck('#vibracaoAvisos');
-  // A escolha precisa chegar à cópia que o service worker lê.
+  // A escolha precisa chegar ao espelho que o service worker lê.
   await expect
     .poll(() =>
-      page.evaluate(async () => {
-        const cache = await caches.open('jobpulse-avisos');
-        const saved = await cache.match('jobpulse-preferencias-avisos');
-        return saved ? saved.json() : null;
-      }),
+      page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const opening = indexedDB.open('jobpulse-avisos', 1);
+            opening.onsuccess = () => {
+              const request = opening.result
+                .transaction('preferencias')
+                .objectStore('preferencias')
+                .get('som-vibracao');
+              request.onsuccess = () => resolve(request.result ?? null);
+              request.onerror = () => resolve(null);
+            };
+            opening.onerror = () => resolve(null);
+          }),
+      ),
     )
     .toEqual({ sound: false, vibration: false });
 

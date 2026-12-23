@@ -49,17 +49,30 @@ const isAppFile = ({ method, url }) => {
 };
 
 /**
- * Som e vibração escolhidos em Ajustes, espelhados pelo app numa cópia guardada
- * (este arquivo não lê cookie). Sem a cópia, vale o padrão: os dois ligados.
- * A regra é a de domain/notificationHealth.js, repetida aqui por este arquivo
- * ser sozinho, sem imports: aviso silencioso não pode pedir vibração.
+ * Som e vibração escolhidos em Ajustes, espelhados pelo app num banco deste
+ * aparelho (este arquivo não lê cookie). Sem o espelho, vale o padrão: os dois
+ * ligados. A regra é a de domain/notificationHealth.js, repetida aqui por este
+ * arquivo ser sozinho, sem imports: aviso silencioso não pode pedir vibração,
+ * nem vazia, então a chave some nesse caso.
  */
 async function notificationPreferences() {
   try {
-    const cache = await caches.open('jobpulse-avisos');
-    const saved = await cache.match('jobpulse-preferencias-avisos');
-    const preferences = saved ? await saved.json() : {};
-    return { sound: preferences.sound !== false, vibration: preferences.vibration !== false };
+    const database = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('jobpulse-avisos', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('preferencias');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const preferences = await new Promise((resolve, reject) => {
+        const request = database.transaction('preferencias').objectStore('preferencias').get('som-vibracao');
+        request.onsuccess = () => resolve(request.result ?? {});
+        request.onerror = () => reject(request.error);
+      });
+      return { sound: preferences.sound !== false, vibration: preferences.vibration !== false };
+    } finally {
+      database.close();
+    }
   } catch {
     return { sound: true, vibration: true };
   }
@@ -69,18 +82,19 @@ async function notificationPreferences() {
 async function showNotification(event) {
   const { title = 'JobPulse', body = '', route = 'avisos' } = event.data?.json() ?? {};
   const { sound, vibration } = await notificationPreferences();
-  return self.registration.showNotification(title, {
+  // Pedimos som e vibração conforme a escolha da pessoa; a palavra final é do aparelho.
+  const options = {
     body,
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',
     lang: 'pt-BR',
     tag: route,
     data: { route },
-    // Pedimos som e vibração conforme a escolha da pessoa; a palavra final é do aparelho.
     silent: !sound,
-    vibrate: sound && vibration ? [200, 100, 200] : [],
     renotify: true,
-  });
+  };
+  if (sound) options.vibrate = vibration ? [200, 100, 200] : [];
+  return self.registration.showNotification(title, options);
 }
 
 async function openFromNotification({ data }) {
