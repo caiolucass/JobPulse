@@ -56,5 +56,10 @@ class LatexResumeCompilerTest {
                 assertThrows(LatexResumeCompiler.LatexCompileException.class,
                         () -> compiler.compile(UUID.randomUUID(), LATEX.replace("Ana Souza", "\\write18{rm -rf /}")))
                         .code());
+        // Comando seguido de número também é o comando: \openout15 abre arquivo.
+        assertEquals("invalid_latex",
+                assertThrows(LatexResumeCompiler.LatexCompileException.class,
+                        () -> compiler.compile(UUID.randomUUID(), LATEX.replace("Ana Souza", "\\openout15=saida.txt")))
+                        .code());
     }
 }

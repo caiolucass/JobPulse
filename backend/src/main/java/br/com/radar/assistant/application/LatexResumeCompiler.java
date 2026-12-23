@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
@@ -31,12 +32,18 @@ public class LatexResumeCompiler {
     private static final Duration TIMEOUT = Duration.ofSeconds(60);
     private static final String MARKER = "% Currículo gerado pelo JobPulse";
     // Defesa em profundidade: o documento do app nunca usa estes comandos.
+    // Sem \b no fim: \write18 é o comando \write seguido do número, e \b não
+    // casa entre letra e dígito. Comando do TeX só tem letras, então basta
+    // exigir que o próximo caractere não seja letra.
     private static final Pattern FORBIDDEN = Pattern.compile(
-            "\\\\(input|include|openin|openout|write|read|catcode|def|let|csname|expandafter|immediate|special|pdfobj|pdfliteral)\\b");
+            "\\\\(input|include|openin|openout|write|read|catcode|def|let|csname|expandafter|immediate|special|pdfobj|pdfliteral)(?![a-zA-Z])");
 
     private final RateLimiter rateLimiter;
     private final String pdflatex;
 
+    // Com dois construtores, o Spring precisa saber qual usar; sem isto ele
+    // procura um construtor padrão e o contexto inteiro não sobe.
+    @Autowired
     LatexResumeCompiler(RateLimiter rateLimiter) {
         this(rateLimiter, System.getenv().getOrDefault("PDFLATEX_PATH", "pdflatex"));
     }
