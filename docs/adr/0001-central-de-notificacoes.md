@@ -1,6 +1,6 @@
 # 0001 — Central de notificações dentro do app
 
-- **Estado:** Proposto — em preparação, ainda sem PR (22/12/2026)
+- **Estado:** Proposto — [PR #34](https://github.com/caiolucass/JobPulse/pull/34) aberto, ainda não publicado (22/12/2026)
 - **Relacionado:** pedidos anotados no backlog: sino de notificações no computador e no celular, som nos avisos e animação no botão "Sincronizar agora"
 
 ## Contexto

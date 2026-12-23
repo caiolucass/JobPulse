@@ -1,13 +1,13 @@
 # 0005 — Reforços de segurança: limites, tokens e confiança no proxy
 
-- **Estado:** Proposto — [PR #30](https://github.com/caiolucass/JobPulse/pull/30) aberto, ainda não publicado (22/12/2026)
+- **Estado:** Aceito — [PR #30](https://github.com/caiolucass/JobPulse/pull/30) aprovado e publicado na `main` (22/12/2026)
 - **Relacionado:** [SECURITY.md](../../SECURITY.md), [0003](0003-conteudo-externo-e-dado-nao-instrucao.md)
 
 ## Contexto
 
 Uma revisão de segurança do código e da configuração encontrou pontos para apertar, mesmo sem nenhum deles ser, sozinho, uma porta aberta: respostas de serviços externos sem teto de tamanho, corpo de pedido contado só pelo cabeçalho, confiança implícita em cabeçalho de endereço vindo de fora, resumo de endereço reversível, inscrição de notificação que podia trocar de conta conhecendo só o endereço dela, link de cancelamento de e-mail reutilizável, cabeçalhos de segurança diferentes entre os dois jeitos de publicar, ambiente inteiro do computador passando para scripts filhos, imagens de banco e Redis fora da revisão automática de dependências e teto de uso de IA só por conta.
 
-## Decisão proposta
+## Decisão
 
 Corrigir todos os pontos encontrados, independente do nível, seguindo três ideias:
 
@@ -26,4 +26,4 @@ Os dois jeitos de publicar (Vercel e servidor próprio) passam a ter os mesmos c
 
 - Menos superfície para abuso e para vazamento, sem mudar nada do uso normal.
 - Quem publica a própria cópia precisa declarar quando está atrás de proxy confiável; o README e o PR dizem onde.
-- Enquanto o PR não for aprovado e publicado, vale a configuração atual descrita no `SECURITY.md`.
+- A configuração vigente é a descrita no `SECURITY.md`.

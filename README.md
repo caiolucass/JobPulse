@@ -69,7 +69,6 @@ Sobre as configurações (variáveis de ambiente):
 - O arquivo [`.env.example`](.env.example) da raiz é o modelo do **kit** (o programa que roda no seu computador junto do career-ops). Copie para `.env`, preencha os seus valores e nunca envie esse arquivo para o GitHub: ele pode ter chaves suas.
 - O servidor (pasta `backend`) recebe as configurações pelo ambiente onde roda; a tabela em "Publicar" lista as principais.
 - A tela (pasta `frontend`) não usa variável nenhuma.
-- Uma lista completa e comentada de todas as variáveis, junto de uma proteção maior para arquivos locais não irem ao GitHub por engano, está em revisão no [PR #29](https://github.com/caiolucass/JobPulse/pull/29) — ainda não faz parte da versão publicada.
 
 A lista completa de variáveis, com o que cada uma é e onde obter, está em [`.env.example`](.env.example) (e, para servidor próprio, em [`deploy/.env.example`](deploy/.env.example)). O `.env` da raiz é só do kit local; o back-end recebe as variáveis pelo terminal, pelo painel da Vercel ou pelo `deploy/.env`. Nenhum `.env` de verdade vai para o git: o `.gitignore` cobre `.env` e variantes, `dados/`, currículo, chaves e certificados, e só os arquivos `.env.example`, sem valores reais, são versionados.
 
@@ -130,9 +129,8 @@ Estas melhorias estão em revisão e só valem depois de aprovadas e publicadas:
 
 - **Currículo em PDF mais fácil de ler pelos sistemas das empresas** (os chamados ATS) e uma versão em LaTeX pelo kit: [PR #27](https://github.com/caiolucass/JobPulse/pull/27).
 - **Desenho de como o sistema funciona por dentro**, documentado, e a marca do topo como atalho para as vagas: [PR #28](https://github.com/caiolucass/JobPulse/pull/28).
-- **Lista completa de configurações e proteção de arquivos locais**: [PR #29](https://github.com/caiolucass/JobPulse/pull/29).
-- **Reforços de segurança** em limites, tokens e confiança no porteiro (proxy): [PR #30](https://github.com/caiolucass/JobPulse/pull/30).
-- **Central de notificações** (sino com histórico de avisos), **regras de proteção contra ordens escondidas em vagas e e-mails** e um **caminho mais simples para conectar um assistente**: em preparação, ainda sem PR.
+- **Central de notificações** (sino com histórico de avisos, som e animação do botão de sincronizar): [PR #34](https://github.com/caiolucass/JobPulse/pull/34).
+- **Regras de proteção contra ordens escondidas em vagas e e-mails** e um **caminho mais simples para conectar um assistente**: em preparação, ainda sem PR.
 
 As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md), com o estado honesto de cada uma: proposta enquanto não é aprovada e publicada.
 
