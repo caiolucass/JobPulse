@@ -163,8 +163,10 @@ export async function startApp() {
     runtime.database = await (IS_CLAUDE ? connect('db') : openDatabase());
   } catch {
     clearTimeout(timer);
+    setState({ checkingEntry: false });
     return finishLoading('Este navegador bloqueou o armazenamento. Saia do modo anônimo e tente de novo.');
   }
+  setState({ checkingEntry: false });
   if (runtime.database) {
     loadNotifications();
     return watchData(timer);

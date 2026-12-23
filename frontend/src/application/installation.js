@@ -78,7 +78,8 @@ const edgeUrlFor = (guide) =>
 /** Com canInstall, um toque instala. Sem ele, steps ensina o caminho neste navegador. */
 function describeInBrowser() {
   if (isInstalled()) return { text: 'Este app já está instalado.' };
-  const text = 'Instale para abrir direto da tela inicial, mesmo sem internet.';
+  const text =
+    'Instale para abrir o JobPulse direto da tela inicial, como um aplicativo. Sem internet, você ainda vê o que já estava salvo neste aparelho; vagas novas e o envio das suas mudanças precisam de internet.';
   if (installPrompt) return { text, canInstall: true };
   const [, guide] = GUIDES.find(([matches]) => matches());
   return { text, steps: STEPS[guide], edgeUrl: edgeUrlFor(guide) };

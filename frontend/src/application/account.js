@@ -78,7 +78,7 @@ export async function openDatabase() {
     confirmSession(database, remembered);
     return database;
   }
-  setState({ loadingText: hasJustSignedIn() ? 'Entrando…' : 'Conectando ao servidor…' });
+  setState({ loadingText: hasJustSignedIn() ? 'Entrando…' : 'Verificando se você já entrou…' });
   const me = await fetchMe();
   if (!me) return openLocalDatabase();
   if (!me.user) {

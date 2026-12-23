@@ -15,6 +15,7 @@ import { ScreenReaderText } from './components/basics.jsx';
 import { THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
 import { JobsPage } from './pages/JobsPage.jsx';
+import { EntryLayout } from './components/EntryLayout.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { ResumePage } from './pages/ResumePage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
@@ -161,6 +162,15 @@ function MainScreen({ Page }) {
   );
 }
 
+/** Abertura sem conta lembrada: nada de vagas piscando antes de saber se a pessoa já entrou. */
+const CheckingEntry = () => (
+  <EntryLayout blips={5}>
+    <h1>JobPulse</h1>
+    <p role="status">Verificando se você já entrou…</p>
+    <p>O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura.</p>
+  </EntryLayout>
+);
+
 export function App() {
   const state = useStore();
   const { name, Page } = PAGES.find(({ id }) => id === state.page);
@@ -168,7 +178,17 @@ export function App() {
   usePageTitle(state.page, name);
   return (
     <MotionRoot>
-      {state.mustSignIn ? state.signedOut ? <SignedOutPage /> : <LoginPage /> : <MainScreen Page={Page} />}
+      {state.checkingEntry && !state.mustSignIn ? (
+        <CheckingEntry />
+      ) : state.mustSignIn ? (
+        state.signedOut ? (
+          <SignedOutPage />
+        ) : (
+          <LoginPage />
+        )
+      ) : (
+        <MainScreen Page={Page} />
+      )}
       <ConfirmDialog />
       <Toast />
       <Celebration />

@@ -10,7 +10,7 @@ const FAREWELLS = {
   todos: { title: 'Você saiu de todos os aparelhos', items: ['Todas as sessões acabaram.', KEPT, CLEANED] },
   apagada: {
     title: 'Conta apagada',
-    items: ['Vagas, currículos, textos e avisos foram apagados do servidor e deste aparelho.'],
+    items: ['Vagas, currículos, textos e avisos foram apagados da sua conta e deste aparelho.'],
   },
 };
 
