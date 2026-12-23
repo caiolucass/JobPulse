@@ -69,6 +69,14 @@ export async function fakeServer(page, initial = {}) {
     user: null,
     documents: {},
     digestActive: false,
+    notificationPreferences: {
+      matchedJobs: true,
+      resumeReady: false,
+      dailySummary: false,
+      digestHour: 8,
+      timezone: 'America/Sao_Paulo',
+    },
+    resumeReadyNotices: [],
     pushEndpoints: new Set(),
     tests: [],
     notifications: [],
@@ -87,7 +95,12 @@ export async function fakeServer(page, initial = {}) {
   const features = { email: true, assistantModel: 'muse-spark-1.3' };
   const me = () => ({
     providers: server.providers || { google: true, linkedin: true },
-    ...(server.user && { user: server.user, digestActive: server.digestActive, features }),
+    ...(server.user && {
+      user: server.user,
+      digestActive: server.digestActive,
+      features,
+      notificationPreferences: server.notificationPreferences,
+    }),
   });
   const signOut = () => {
     server.user = null;
@@ -120,6 +133,12 @@ export async function fakeServer(page, initial = {}) {
     'GET account/sign-ins': () => [{ at: '2026-12-22T13:00:00Z', provider: 'google', device: 'Chrome, Windows' }],
     'PUT digest/subscription': ({ active }) => {
       server.digestActive = active;
+    },
+    'PUT notifications/preferences': (preferences) => {
+      server.notificationPreferences = preferences;
+    },
+    'POST notifications/resume-ready': ({ jobId }) => {
+      server.resumeReadyNotices.push(jobId);
     },
     'POST digest/test': () => {
       server.tests.push('email');

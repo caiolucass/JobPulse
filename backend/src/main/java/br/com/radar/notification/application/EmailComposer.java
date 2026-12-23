@@ -40,6 +40,22 @@ class EmailComposer {
         return compose(user, subject, digestHtml(matches, shown, subject), digestText(shown, subject), Optional.of(idempotencyKey(user, matches)));
     }
 
+    Email summary(User user) {
+        String message = "Nenhuma vaga nova que combina com você hoje. Amanhã a gente procura de novo.";
+        return compose(user, "Resumo de hoje do JobPulse",
+                "<h1 style=\"font-size:22px\">Resumo de hoje</h1><p>" + message + "</p>"
+                        + "<p><a href=\"" + appUrl + "/\" style=\"" + BUTTON + "\">Abrir o JobPulse</a></p>",
+                "Resumo de hoje. " + message + "\n\nVer no app: " + appUrl + "/", Optional.empty());
+    }
+
+    Email resumeReady(User user) {
+        String message = "Seu currículo para a vaga ficou pronto para revisar no app.";
+        return compose(user, "Currículo pronto no JobPulse",
+                "<h1 style=\"font-size:22px\">Currículo pronto</h1><p>" + message + "</p>"
+                        + "<p><a href=\"" + appUrl + "/\" style=\"" + BUTTON + "\">Revisar no JobPulse</a></p>",
+                "Currículo pronto. " + message + "\n\nVer no app: " + appUrl + "/", Optional.empty());
+    }
+
     private Email compose(User user, String subject, String html, String text, Optional<String> idempotencyKey) {
         String unsubscribeUrl = appUrl + "/api/unsubscribe?token=" + user.digest().unsubscribeToken();
         String fullHtml = "<div style=\"font:16px/1.5 Arial,sans-serif;color:#0f1424;max-width:600px\">" + html

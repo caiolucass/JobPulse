@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
 import { changePreference } from '../../../application/appearance.js';
-import { isEnglish, t } from '../../../application/i18n.js';
-import { install, isAppInstalled, refreshInstallation } from '../../../application/installation.js';
+import { install, isAppInstalled, isAppleMobile, refreshInstallation } from '../../../application/installation.js';
 import {
   changeDigest,
+  changeNotificationPreference,
   changePush,
+  notificationPreferencesOf,
   playNotificationSound,
   refreshPush,
   sendTest,
@@ -12,7 +13,7 @@ import {
   vibrateNow,
 } from '../../../application/notifications.js';
 import { useStore } from '../../../application/store.js';
-import { diagnoseNotifications } from '../../../domain/notificationHealth.js';
+import { NOTIFICATION_TYPES, diagnoseNotifications } from '../../../domain/notificationHealth.js';
 import { InstallSteps } from '../../components/InstallButton.jsx';
 import { Message, Panel } from '../../components/basics.jsx';
 
@@ -93,6 +94,48 @@ function Diagnosis({ push, emailOn, emailAvailable, preferences }) {
   );
 }
 
+const TYPE_IDS = { matchedJobs: 'tipoVaga', resumeReady: 'tipoCurriculo', dailySummary: 'tipoResumo' };
+const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+
+/** O que a pessoa quer receber e a que horas, no fuso detectado neste aparelho. */
+function TypesAndTime({ account }) {
+  const choice = notificationPreferencesOf(account);
+  return (
+    <div>
+      <h3>O que você quer receber</h3>
+      {NOTIFICATION_TYPES.map(({ id, pt }) => (
+        <Checkbox
+          key={id}
+          id={TYPE_IDS[id]}
+          label={pt.label}
+          checked={!!choice[id]}
+          hint={pt.hint}
+          onChange={(active) => changeNotificationPreference(id, active)}
+        />
+      ))}
+      <div>
+        <label htmlFor="horaResumo">Horário do resumo nos dias úteis</label>{' '}
+        <select
+          id="horaResumo"
+          value={choice.digestHour}
+          aria-describedby="d-horaResumo"
+          onChange={(event) => changeNotificationPreference('digestHour', Number(event.target.value))}
+        >
+          {HOURS.map((hour) => (
+            <option key={hour} value={hour}>
+              {hour}h
+            </option>
+          ))}
+        </select>
+        <p className="s" id="d-horaResumo">
+          Perto das {choice.digestHour}h, dentro daquela hora, no seu fuso ({choice.timezone}). Vale para a vaga que
+          combina e para o resumo do dia.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function NotificationsPanel() {
   const { account, push, busy, preferences } = useStore();
   const isSignedIn = !!account?.user;
@@ -108,10 +151,11 @@ export function NotificationsPanel() {
   return (
     <Panel id="notificacoes" title={t('Avisos de vagas compatíveis')}>
       <p>
-        {t(
-          'O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã na Gupy e no Jobicy, mesmo com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado na central de Avisos, no sino.',
-        )}
+        O que chega: os tipos que você ligar abaixo, buscados nos dias úteis na Gupy e no Jobicy, mesmo com o app
+        fechado. Tudo fica guardado na central de Avisos, no sino.
       </p>
+      <TypesAndTime account={account} />
+      <h3>Como chega</h3>
       <Checkbox
         id="pushAvisos"
         label={t('Notificação neste aparelho')}
@@ -137,9 +181,7 @@ export function NotificationsPanel() {
         id="somAvisos"
         label={t('Som ao chegar aviso')}
         checked={preferences.sound !== 'off'}
-        hint={t(
-          'Com o app aberto, o som é nosso. Com ele fechado, pedimos som ao aparelho; desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam.',
-        )}
+        hint="Com o app aberto, o som é nosso. Com ele fechado, o toque é do aparelho: o site só pede som ou silêncio, não escolhe o toque. Desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam."
         onChange={(active) => {
           changePreference('sound', active ? '' : 'off');
           syncNotificationPreferences();
@@ -150,9 +192,11 @@ export function NotificationsPanel() {
         id="vibracaoAvisos"
         label={t('Vibrar ao chegar aviso')}
         checked={preferences.vibration !== 'off'}
-        hint={t(
-          'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos, como o iPhone, ignoram o pedido do site: confira a vibração nos ajustes dele.',
-        )}
+        hint={
+          isAppleMobile()
+            ? 'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica na central. Confira a vibração nos ajustes do aparelho.'
+            : 'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos ignoram o pedido do site: confira a vibração nos ajustes dele.'
+        }
         onChange={(active) => {
           changePreference('vibration', active ? '' : 'off');
           syncNotificationPreferences();

@@ -39,6 +39,11 @@ class EmailChannel implements NotificationChannel {
     }
 
     @Override
+    public void sendSummary(User user) {
+        sender.send(composer.summary(user));
+    }
+
+    @Override
     public void markSent(User user, Instant sentAt) {
         users.markDigestSent(user.id(), sentAt);
     }

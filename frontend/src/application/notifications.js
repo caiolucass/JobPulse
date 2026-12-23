@@ -1,5 +1,5 @@
 // Avisos de vagas compatíveis: por e-mail e por notificação neste aparelho.
-import { VIBRATION_PATTERN } from '../domain/notificationHealth.js';
+import { DEFAULT_NOTIFICATION_PREFERENCES, VIBRATION_PATTERN } from '../domain/notificationHealth.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { writeNotificationPreferences } from '../infrastructure/notificationPreferences.js';
 import {
@@ -30,6 +30,37 @@ export async function changeDigest(active) {
     showMessage(PLACE, active ? t('E-mails ligados.') : t('E-mails desligados.'));
   } catch (error) {
     setDigestActive(!active);
+    reportFailure(error);
+  }
+}
+
+/* ---------- tipos de aviso e horário do resumo, guardados na conta ---------- */
+export const notificationPreferencesOf = (account) => ({
+  ...DEFAULT_NOTIFICATION_PREFERENCES,
+  ...account?.notificationPreferences,
+});
+
+const deviceTimezone = () => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULT_NOTIFICATION_PREFERENCES.timezone;
+  } catch {
+    return DEFAULT_NOTIFICATION_PREFERENCES.timezone;
+  }
+};
+
+/** Muda um tipo ou a hora; o fuso vai junto, detectado neste aparelho. */
+export async function changeNotificationPreference(field, value) {
+  const { account } = getState();
+  const previous = notificationPreferencesOf(account);
+  const next = { ...previous, [field]: value, timezone: deviceTimezone() };
+  setState({ account: { ...account, notificationPreferences: next } });
+  try {
+    await requestApi('notifications/preferences', { method: 'PUT', body: next });
+    showMessage(PLACE, 'Escolha guardada.');
+  } catch (error) {
+    setState(({ account: current }) => ({
+      account: { ...current, notificationPreferences: previous },
+    }));
     reportFailure(error);
   }
 }
