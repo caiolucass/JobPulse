@@ -48,6 +48,8 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend. Em produção: [job
 | `RESEND_API_KEY` | passo 4 |
 | `EMAIL_FROM` | opcional: remetente dos e-mails; sem domínio próprio, deixe o padrão do Resend |
 | `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
+| `TRUST_PROXY_HEADERS` | `true` na Vercel (a plataforma sobrescreve o `x-real-ip`); sem isso o limite por endereço usa o endereço do proxy |
+| `FORWARD_HEADERS_STRATEGY` | `framework` na Vercel, junto com o item acima |
 | `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
 | `AI_DAILY_LIMIT` | opcional: teto de chamadas de IA por dia (padrão 60) |
 | `PGHOST`, `PGHOST_UNPOOLED`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGSSLMODE`, `REDIS_URL`/`KV_URL` | preenchidas pelas integrações do Neon e do Upstash no passo 2; não preencha na mão |

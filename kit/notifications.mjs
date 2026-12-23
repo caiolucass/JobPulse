@@ -14,7 +14,7 @@ export function desktopCommand(plataforma, titulo, corpo) {
 function desktop(titulo, corpo) {
   const c = desktopCommand(process.platform, titulo, corpo);
   return new Promise((ok, falha) => {
-    const p = spawn(c.cmd, c.args, { stdio: 'ignore', windowsHide: true, env: { ...process.env, ...c.env } });
+    const p = spawn(c.cmd, c.args, { stdio: 'ignore', windowsHide: true, env: { PATH: process.env.PATH, HOME: process.env.HOME, SystemRoot: process.env.SystemRoot, TEMP: process.env.TEMP, ...c.env } });
     p.on('error', falha);
     p.on('close', (n) => (n === 0 ? ok() : falha(new Error(`${c.cmd} saiu com ${n}`))));
   });
