@@ -18,7 +18,7 @@ export const EntryLayout = ({ blips, children }) => (
     </header>
     <main id="conteudo" className="porta" tabIndex={-1}>
       <div className="porta-arte">
-        <p className="porta-eyebrow">{'// ' + t('vagas que combinam com você')}</p>
+        <p className="porta-eyebrow">{'// ' + t('radar de vagas')}</p>
         <Radar blips={blips} />
         <p className="porta-frase">{t('Você escolhe a vaga. O JobPulse prepara. Você envia.')}</p>
       </div>

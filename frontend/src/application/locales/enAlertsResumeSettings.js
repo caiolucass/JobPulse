@@ -44,7 +44,7 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Avisos apagados.': 'Alerts deleted.',
   'Prepara cada candidatura. Quem envia é você.': 'Prepares each application. You are the one who sends it.',
   Rodapé: 'Footer',
-  'vagas que combinam com você': 'jobs that match you',
+  'radar de vagas': 'job radar',
   'Você escolhe a vaga. O JobPulse prepara. Você envia.': 'You choose the job. JobPulse prepares it. You send it.',
   'Voltar para a tela de entrada': 'Back to the sign-in screen',
   'Etapa atualizada': 'Stage updated',
