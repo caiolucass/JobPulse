@@ -11,17 +11,25 @@ const HTML_TAG = /<\/?[a-zA-Z][^>]*>/g;
 
 /** Limpa as marcações de uma linha, mantendo **negrito** e *itálico* para quem desenha. */
 export function cleanInline(line) {
-  return String(line)
-    .replace(IMAGE, '$1')
-    .replace(LINK, (_, text, url) => {
-      const cleanUrl = url.replace(/^mailto:/, '');
-      return !text.trim() || text.trim() === cleanUrl ? cleanUrl : `${text.trim()} (${cleanUrl})`;
-    })
-    .replace(REFERENCE_LINK, '$1')
-    .replace(AUTOLINK, (_, url) => url.replace(/^mailto:/, ''))
-    .replace(HTML_TAG, '')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/~~([^~]+)~~/g, '$1')
+  let value = String(line);
+  let previous;
+  do {
+    previous = value;
+    value = value
+      .replace(IMAGE, '$1')
+      .replace(LINK, (_, text, url) => {
+        const cleanUrl = url.replace(/^mailto:/, '');
+        return !text.trim() || text.trim() === cleanUrl ? cleanUrl : `${text.trim()} (${cleanUrl})`;
+      })
+      .replace(REFERENCE_LINK, '$1')
+      .replace(AUTOLINK, (_, url) => url.replace(/^mailto:/, ''))
+      .replace(HTML_TAG, '')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/~~([^~]+)~~/g, '$1');
+  } while (value !== previous);
+
+  return value
+    .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
