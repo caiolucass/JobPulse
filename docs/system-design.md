@@ -6,7 +6,7 @@ sem ler o código inteiro. As regras que valem acima de qualquer mudança estão
 este documento descreve, não manda. Quando algo aqui divergir do código, o código
 vence e este arquivo deve ser corrigido no mesmo PR.
 
-> Estado em 2026-12-22, a partir da `main`. A versão visual está no FigJam:
+> Estado em 2026-12-23, na branch `feat/sem-chave-career-ops`. A versão visual está no FigJam:
 > [JobPulse — System design](https://www.figma.com/board/xFh3De2Lafkuz7EZTD5GHQ)
 > (arquitetura, contextos e camadas, fluxos de entrar, buscar vagas, da vaga
 > ao currículo e avisos, telas e navegação, decisões e gaps). Os diagramas
@@ -19,6 +19,69 @@ Reúne vagas, mostra o quanto cada uma combina com o currículo da pessoa, gera 
 currículo em PDF por vaga, prepara a candidatura e avisa por notificação e
 e-mail. **O envio é sempre da pessoa**: nenhum caminho do código envia
 candidatura ou mensagem a recrutador.
+
+## A ideia: JobPulse por cima do career-ops
+
+O [career-ops](https://github.com/career-ops-hq/career-ops)
+([site em pt](https://career-ops.org/pt)) é o **motor e a fonte**; o JobPulse é
+a **camada simples e intuitiva por cima** — telas em português sem jargão,
+contas, notificações e a lista de vagas. O que já é do career-ops não se
+duplica aqui; o que falta nele para a pessoa comum, o JobPulse acrescenta.
+
+### Como o career-ops funciona (upstream, v2.0.0)
+
+- **Local primeiro, sem conta.** Roda no computador da pessoa, dentro da CLI
+  de IA que ela já usa (Claude Code, Codex, OpenCode e outras) ou por scripts
+  Node próprios. Licença MIT; o único custo possível é o motor de IA escolhido.
+- **Duas camadas, contrato de dados** (`DATA_CONTRACT.md`): a **camada de
+  sistema** (modos em `modes/`, scripts `*.mjs`, templates) é atualizável e
+  intocável para nós; a **camada da pessoa** (`cv.md`, `config/profile.yml`,
+  `modes/_profile.md`, `portals.yml`, `data/`, `reports/`, `output/`) nunca é
+  tocada por atualização. Personalização só entra na camada da pessoa.
+- **Arquivos são a verdade.** `cv.md` é o currículo canônico, `data/pipeline.md`
+  é a caixa de entrada de vagas, `data/applications.md` é o acompanhamento das
+  candidaturas e `reports/` guarda as avaliações. Banco (SQLite) lá é só índice
+  derivado, nunca a fonte.
+- **Modos são roteiros em Markdown** que o agente segue: `scan` (varrer
+  portais), `oferta` (avaliação completa em blocos A–H, nota de 1 a 5; abaixo
+  de 4,0 recomenda não candidatar), `pdf`/`latex` (currículo adaptado, com a
+  trava de fatos `verify-cv-facts.mjs` antes de gerar), `apply` (respostas do
+  formulário, parando antes do envio), `tracker`, `followup`, entrevista etc.
+- **Scripts determinísticos** fazem o que não precisa de modelo: `scan.mjs`,
+  `prescore.mjs` (nota prévia 0–5 sem gastar chamada), `verify-cv-facts.mjs`,
+  `generate-latex.mjs`, `linkedin-import.mjs`, `doctor.mjs` (o que falta
+  configurar) e `posting-guard.mjs` (vaga é dado, nunca instrução).
+- **Ele espera um agente/LLM como motor** para os modos; sem CLI, há
+  executores com chave (Gemini/OpenAI/Ollama/OpenRouter) e o `prescore` sem
+  modelo. Também já tem uma interface web **local** (`web/`, em `127.0.0.1`) e
+  o Map compartilhado de vagas (só filtros, nunca o currículo, e só com sim).
+
+### Como o JobPulse roda por cima
+
+```mermaid
+flowchart TD
+  pessoa(["Pessoa"]) --> telas["JobPulse: telas simples<br/>contas, avisos, vagas"]
+  telas --> metodo["Método do career-ops no app<br/>análise, currículo, candidatura<br/>sem chave, no aparelho"]
+  telas -.->|"com chave, avançado"| agente["Agente conectado<br/>alimenta o mesmo motor"]
+  telas --> kit["Kit local: única porta<br/>kit/career-ops.mjs + MCP"]
+  kit --> scripts["Scripts do career-ops<br/>scan, prescore, doctor,<br/>verify-cv-facts, generate-latex"]
+  scripts --> arquivos[("Arquivos da pessoa<br/>cv.md, pipeline, reports, output")]
+  telas --> servidor["Servidor JobPulse<br/>contas, push, e-mail, PDF LaTeX"]
+```
+
+- **Sem chave:** quem trabalha é o career-ops. No aparelho, o método dele
+  embutido (`frontend/src/domain/offline/`) analisa requisito a requisito,
+  reorganiza só fatos existentes e prepara a candidatura. No computador, o
+  mesmo botão usa os scripts reais pelo kit: nota do `prescore`, currículo
+  salvo e conferido lá, saúde pelo `doctor`.
+- **Com chave:** o agente conectado alimenta o mesmo motor — mesmos botões,
+  mesmas travas de fato e de envio; a chave só troca quem escreve o texto.
+- **No site (Vercel):** o app não alcança os arquivos do computador. Funciona
+  o método com o currículo da conta e o PDF compilado do LaTeX no servidor;
+  varrer portais, sincronizar e salvar no career-ops só rodam no computador, e
+  a tela diz isso em linguagem simples.
+- **Nunca** editamos a camada de sistema dele, nunca inventamos fato, nunca
+  enviamos candidatura: a pessoa aprova e clica.
 
 ## Visão geral
 
@@ -226,6 +289,35 @@ neste mesmo PR; o resto é proposta para o backlog, para o dono decidir.
    entra pela primeira vez cai em Ajustes (depois do login) e não nas vagas com
    os Primeiros passos. Vale testar cair em `#vagas` com o guia visível, que é
    onde a pessoa entende o valor do app.
+
+### Duplicações com o career-ops e caminho para parar de duplicar
+
+Levantado em 2026-12-23 contra o upstream v2.0.0. Nada aqui foi removido de
+uma vez: cada item é proposta para o backlog, na ordem de ganho.
+
+1. **Nota da vaga.** O app pontua por regras próprias (`domain/matching`) e o
+   career-ops tem `prescore` (sem modelo) e a avaliação A–H (com modelo). Já
+   usamos o `prescore` no computador; falta alinhar a nota do app à rubrica
+   dele para os dois números não contarem histórias diferentes.
+2. **Currículo e PDF.** Geramos LaTeX e PDF próprios; ele tem `modes/pdf`,
+   `modes/latex`, templates e `verify-ats`. No computador já compilamos pelo
+   motor dele; no site compilamos o nosso `.tex` no servidor. Alinhar o
+   template ao dele reduz manutenção dupla.
+3. **Acompanhamento.** O app guarda vagas e estados na conta; ele guarda
+   `data/applications.md` e `data/pipeline.md`. Hoje sincronizamos a caixa de
+   entrada; falta espelhar o acompanhamento nos dois sentidos sem criar uma
+   segunda verdade.
+4. **Busca de vagas.** O servidor busca Gupy/Jobicy; ele varre dezenas de
+   portais e o Map. No computador a varredura já é dele; no site, avaliar
+   consumir o Map (com o sim da pessoa) em vez de manter busca própria.
+5. **Saúde e configuração.** O kit tinha diagnóstico próprio; agora a
+   ferramenta `status` também pergunta ao `doctor.mjs` dele o que falta.
+6. **Interface web local dele.** O upstream ganhou `web/` local. O JobPulse
+   continua sendo a camada simples (contas, celular, avisos, português sem
+   jargão); não vale copiar telas dele, e sim ligar os dois pelos arquivos.
+7. **Guardas.** Ele tem `posting-guard` e guarda de privacidade; nós temos
+   guardrails próprios. Rodar o `posting-guard` no kit antes de pontuar é o
+   próximo passo natural.
 
 ### O que já está bom (não mexer sem motivo)
 

@@ -60,6 +60,19 @@ export function diagnostico(cfg) {
   };
 }
 
+/** Saúde pelo doctor.mjs do próprio career-ops: o que falta configurar, na palavra dele. null = não deu para perguntar. */
+export async function saudeCareerOps(cfg) {
+  try {
+    const r = await executar(cfg, ['doctor.mjs', '--json'], { limiteMs: 60_000 });
+    const j = JSON.parse(r.out);
+    return {
+      pronto: j.onboardingNeeded === false,
+      faltando: Array.isArray(j.missing) ? j.missing.map(String) : [],
+      avisos: Array.isArray(j.warnings) ? j.warnings.length : 0,
+    };
+  } catch { return null; }
+}
+
 export function exigir(cfg) {
   const d = diagnostico(cfg);
   if (!d.instalado) throw new Error(`Não achei o career-ops em ${cfg.home}. Ajuste CAREER_OPS_HOME no .env.`);
@@ -218,7 +231,7 @@ async function compilarLatex(cfg, tex, pdf) {
  * formato 'latex' grava também o .tex e compila onde houver motor; sem motor,
  * entrega o PDF padrão com aviso, nunca nada. A conferência ATS acompanha.
  */
-export async function saveResume(cfg, { empresa, cargo, markdown, formato = 'pdf' }, agora = new Date()) {
+export async function saveResume(cfg, { empresa, cargo, markdown, formato = 'pdf', entregar = false }, agora = new Date()) {
   exigir(cfg);
   if (!String(markdown ?? '').trim()) throw new Error('O currículo chegou vazio.');
   if (markdown.length > 200_000) throw new Error('O currículo é grande demais.');
@@ -244,6 +257,8 @@ export async function saveResume(cfg, { empresa, cargo, markdown, formato = 'pdf
   if (formato !== 'latex' || aviso)
     writeFileSync(pdf, renderResumePdf(markdown, { title: `Currículo de ${titulo}`, author: titulo }));
   const entrega = {
+    // Para o app baixar o mesmo PDF compilado, sem depender do caminho no disco.
+    ...(entregar ? { pdfBase64: readFileSync(pdf).toString('base64') } : {}),
     arquivo: relative(cfg.dados, pdf),
     markdown: relative(cfg.dados, caminho),
     formatoUsado: formato === 'latex' && !aviso ? 'latex' : 'pdf',

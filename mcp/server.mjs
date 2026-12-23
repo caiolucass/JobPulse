@@ -22,7 +22,7 @@ async function comNota(vagas) {
 }
 
 const FERRAMENTAS = [
-  { name: 'status', description: 'Diz se o career-ops foi encontrado e o que falta configurar.', inputSchema: obj({}), annotations: ler, rodar: async () => ({ ...co.diagnostico(cfg), ia: describeAi(cfg) }) },
+  { name: 'status', description: 'Diz se o career-ops foi encontrado e o que falta configurar.', inputSchema: obj({}), annotations: ler, rodar: async () => ({ ...co.diagnostico(cfg), saude: await co.saudeCareerOps(cfg), ia: describeAi(cfg) }) },
   { name: 'perguntar_ia', description: 'Envia um texto para a IA configurada no .env do kit (Muse, OpenRouter, Ollama ou outra no formato da OpenAI) e devolve a resposta. Pode custar na conta desse serviço. ' + REGRA, annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     inputSchema: obj({ texto: texto('Pergunta completa, com os dados') }, ['texto']), rodar: async (a) => askAi(cfg, String(a.texto)) },
   { name: 'buscar_gupy', description: 'Busca vagas abertas na Gupy por termo do título. Não grava nada.', annotations: { readOnlyHint: true, openWorldHint: true },
@@ -38,9 +38,15 @@ const FERRAMENTAS = [
     rodar: async ({ vagas }) => { if (!Array.isArray(vagas)) throw new Error('vagas precisa ser uma lista.'); return co.addJobs(cfg, vagas.slice(0, 200)); } },
   { name: 'importar_linkedin', description: 'Lê o texto de um e-mail de alerta de vagas do LinkedIn e grava as vagas no pipeline. Não acessa o LinkedIn.' + GRAVA, annotations: { readOnlyHint: false, destructiveHint: false },
     inputSchema: obj({ texto: texto('Texto do alerta, com os links') }, ['texto']), rodar: async (a) => co.importLinkedIn(cfg, String(a.texto)) },
+  { name: 'pontuar_vaga', description: 'Nota de 0 a 5 da vaga pelo prescore do career-ops, sem gastar chamada de assistente. Devolve nota null quando ele não consegue julgar (sem evidência ou sem configuração). ' + REGRA, annotations: ler,
+    inputSchema: obj({ url: texto('Link https da vaga'), cargo: texto('Cargo'), empresa: texto('Empresa'), descricao: texto('Descrição da vaga') }, ['cargo', 'descricao']),
+    rodar: async (a) => {
+      const r = await co.scoreJobs(cfg, { url: String(a.url ?? ''), cargo: String(a.cargo), empresa: String(a.empresa ?? ''), descricao: String(a.descricao).slice(0, 100_000) });
+      return r ? { nota: r.nota, motivo: r.motivo } : { nota: null, motivo: '' };
+    } },
   { name: 'ler_curriculo', description: 'Lê o cv.md, a fonte de fatos do career-ops.', inputSchema: obj({}), annotations: ler, rodar: async () => ({ markdown: co.readResume(cfg) }) },
   { name: 'salvar_curriculo', description: 'Salva um currículo adaptado em PDF e Markdown em output/radar/, confere os fatos contra o cv.md (devolve conferir com números e tecnologias sem prova), confere a leitura por ATS e notifica. formato latex grava também o .tex e compila onde houver motor (career-ops, tectonic ou pdflatex); sem motor, entrega o PDF padrão com aviso.' + GRAVA, annotations: { readOnlyHint: false, destructiveHint: false },
-    inputSchema: obj({ empresa: texto('Empresa'), cargo: texto('Cargo'), markdown: texto('Currículo em Markdown'), formato: { type: 'string', enum: ['pdf', 'latex'], description: 'pdf (padrão) ou latex' } }, ['empresa', 'cargo', 'markdown']),
+    inputSchema: obj({ empresa: texto('Empresa'), cargo: texto('Cargo'), markdown: texto('Currículo em Markdown'), formato: { type: 'string', enum: ['pdf', 'latex'], description: 'pdf (padrão) ou latex' }, entregar: { type: 'boolean', description: 'devolve também os bytes do PDF em pdfBase64, para o app baixar' } }, ['empresa', 'cargo', 'markdown']),
     rodar: async (a) => {
       const r = await co.saveResume(cfg, a);
       const aviso = await notify(cfg, resumeNotification(`${a.cargo} · ${a.empresa}${r.fatos === 'reprovado' ? ' (revise os fatos)' : ''}`));

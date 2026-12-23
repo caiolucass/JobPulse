@@ -26,22 +26,26 @@ const MESSAGES = {
   push_failed: 'A notificação não saiu. Desligue e ligue de novo neste aparelho.',
   // assistente: toda falha diz onde arrumar e lembra a saída grátis
   ai_not_configured:
-    'Falta terminar de conectar o assistente em Ajustes → Meu assistente. Enquanto isso, o JobPulse faz tudo de graça.',
+    'Falta terminar de conectar o assistente em Ajustes → Meu assistente. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
   ai_invalid_key:
-    'A chave foi recusada. Confira em Ajustes → Meu assistente se copiou a chave inteira, sem espaços. Enquanto isso, o JobPulse faz tudo de graça.',
+    'A chave foi recusada. Confira em Ajustes → Meu assistente se copiou a chave inteira, sem espaços. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
   ai_unknown_model:
-    'Essa versão não existe nesse serviço. Em Ajustes → Meu assistente, toque em “Ver opções” e escolha uma da lista. Enquanto isso, o JobPulse faz tudo de graça.',
+    'Essa versão não existe nesse serviço. Em Ajustes → Meu assistente, toque em “Ver opções” e escolha uma da lista. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
   ai_no_credit:
-    'Sua conta nesse serviço está sem saldo. Para continuar com ele, adicione saldo no site do serviço — a assinatura do Claude não cobre esse caminho. Enquanto isso, o JobPulse faz tudo de graça, e o caminho sem chave usa o assistente que você já tem.',
+    'Sua conta nesse serviço está sem saldo. Para continuar com ele, adicione saldo no site do serviço — a assinatura do Claude não cobre esse caminho. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
   ai_unreachable:
-    'Não consegui falar com o assistente. Pode ser a internet, ou esse serviço não aceita ser chamado direto do navegador. Confira a conexão e tente de novo; se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o JobPulse faz tudo de graça.',
+    'Não consegui falar com o assistente. Pode ser a internet, ou esse serviço não aceita ser chamado direto do navegador. Confira a conexão e tente de novo; se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
   ai_unavailable:
     'O assistente respondeu com erro. ' +
     RETRY +
-    ' Se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o JobPulse faz tudo de graça.',
-  empty_completion: 'O assistente respondeu em branco. Tente de novo — ou deixe o JobPulse fazer, de graça.',
-  invalid_json: 'A resposta veio incompleta. Tente de novo — ou deixe o JobPulse fazer, de graça.',
-  refused: 'O assistente não respondeu a este texto. Revise a descrição da vaga ou deixe o JobPulse fazer, de graça.',
+    ' Se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+  empty_completion: 'O assistente respondeu em branco. Tente de novo — ou deixe o career-ops fazer, sem chave.',
+  invalid_json: 'A resposta veio incompleta. Tente de novo — ou deixe o career-ops fazer, sem chave.',
+  refused:
+    'O assistente não respondeu a este texto. Revise a descrição da vaga ou deixe o career-ops fazer, sem chave.',
+  latex_failed: 'Não consegui compilar o PDF em LaTeX agora. Baixei o PDF padrão, legível pelo sistema de triagem.',
+  invalid_latex:
+    'Não consegui montar o PDF em LaTeX deste currículo. Baixei o PDF padrão, legível pelo sistema de triagem.',
   // Claude e kit
   not_granted: 'Você não autorizou o app a usar esse recurso. Recarregue a página para decidir de novo.',
   approval_required: 'Falta autorizar. Toque de novo e escolha Permitir.',

@@ -29,7 +29,7 @@ test('R1 R2 R3 servidor MCP contra o career-ops real', { skip: pular, timeout: 1
   const dados = preparar(), c = cliente(dados);
   try {
     assert.equal((await c.pedir('initialize', { protocolVersion: '2025-06-18' })).result.serverInfo.name, 'radar-vagas');
-    assert.equal((await c.pedir('tools/list')).result.tools.length, 9);
+    assert.equal((await c.pedir('tools/list')).result.tools.length, 10);
     const s = (await c.usar('status')).structuredContent;
     assert.ok(s.instalado && s.curriculo);
     const v = { url: 'https://acme.gupy.io/job/1', empresa: 'Acme | SA', cargo: 'Senior AI Engineer', local: 'Remoto' };
@@ -44,6 +44,8 @@ test('R1 R2 R3 servidor MCP contra o career-ops real', { skip: pular, timeout: 1
     assert.equal(bom.fatos, 'ok'); assert.ok(existsSync(join(dados, bom.arquivo)));
     const mau = (await c.usar('salvar_curriculo', { empresa: 'Acme', cargo: 'AI Engineer', markdown: cv + '\n- Reduced costs by 87% and led 45 engineers\n' })).structuredContent;
     assert.equal(mau.fatos, 'reprovado'); assert.notEqual(mau.arquivo, bom.arquivo);
+    const nota = (await c.usar('pontuar_vaga', { cargo: 'Senior AI Engineer', empresa: 'Acme', descricao: 'Python e LLMs em produção.' })).structuredContent;
+    assert.ok(nota.nota === null || (nota.nota >= 0 && nota.nota <= 5));
     assert.ok((await c.usar('varrer_portais')).isError, 'sem portals.yml deve explicar o erro');
     assert.ok((await c.usar('salvar_curriculo', {})).isError);
     assert.match((await c.usar('perguntar_ia', { texto: 'oi' })).content[0].text, /RADAR_IA_URL/);

@@ -63,13 +63,36 @@ const tableCells = (line) =>
     .filter(Boolean)
     .join(' · ');
 
+const fold = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/** A seção de destaques para a vaga não entra no documento nem na prévia dele. */
+export function stripHighlightsSection(markdown) {
+  const lines = [];
+  let skipping = false;
+  for (const raw of String(markdown ?? '').split('\n')) {
+    const heading = /^(#{1,6})\s+(.*)/.exec(raw.trim());
+    if (heading) {
+      const level = heading[1].length;
+      if (level <= 2) skipping = fold(cleanInline(heading[2])) === 'destaques para esta vaga';
+    }
+    if (!skipping) lines.push(raw);
+  }
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+}
+
 /**
  * [{ kind, text }] com kind: name | section | entry | bullet | paragraph.
  * Linha de contato com barras ("e-mail | telefone") não é tabela: fica como está.
  */
 export function parseResumeBlocks(markdown) {
   const blocks = [];
-  for (const raw of String(markdown ?? '').split('\n')) {
+  for (const raw of stripHighlightsSection(markdown).split('\n')) {
     const line = raw.trim();
     if (!line || /^```/.test(line) || /^-{3,}$/.test(line) || /^={3,}$/.test(line)) continue;
     if (TABLE_SEPARATOR.test(line) && line.includes('-')) continue;

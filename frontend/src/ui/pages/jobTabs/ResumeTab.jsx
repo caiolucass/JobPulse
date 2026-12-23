@@ -3,12 +3,12 @@ import { saveResumeToCareerOps } from '../../../application/careerOps.js';
 import { copyText } from '../../../application/files.js';
 import { getResumesOf } from '../../../application/jobList.js';
 import { IS_CLAUDE, useStore } from '../../../application/store.js';
+import { stripHighlightsSection } from '../../../domain/pdf/resumeText.js';
 import { Entrance } from '../../components/motion.jsx';
 import { Markdown } from '../../components/Markdown.jsx';
 import { Message, Notice } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
 import { AiButton, AiRequirements, useAiStatus } from './AiRequirements.jsx';
-import { OwnAi } from './OwnAi.jsx';
 import { GapNotice } from './SkillGap.jsx';
 
 const LABELS = { first: 'Gerar currículo', again: 'Gerar nova versão', running: 'Escrevendo…' };
@@ -40,15 +40,15 @@ const Resume = ({ job, resume, version }) => (
     {resume.alertas?.length > 0 && <Notice>{resume.alertas.join(' ')}</Notice>}
     <div className="linha">
       <button id="bPdf" className="p" onClick={() => downloadResume(job)}>
-        Baixar PDF
+        Baixar PDF (LaTeX)
       </button>
-      <button onClick={() => downloadResumeLatex(job)}>Baixar LaTeX</button>
+      <button onClick={() => downloadResumeLatex(job)}>Baixar .tex</button>
       <button onClick={() => copyText(resume.markdown)}>Copiar</button>
       {IS_CLAUDE && <button onClick={() => saveResumeToCareerOps(job)}>Salvar no career-ops</button>}
     </div>
     <Message place="resume" id="msgCv" />
     <Entrance key={resume.criado} className="cv" tabIndex={0} role="region" aria-label="Currículo gerado">
-      <Markdown text={resume.markdown} />
+      <Markdown text={stripHighlightsSection(resume.markdown)} />
     </Entrance>
     <p className="s">
       Versão {version}, de {formatDateTime(resume.criado)}
@@ -77,7 +77,6 @@ export function ResumeTab({ job }) {
         labels={LABELS}
         onClick={writeResume}
       />
-      <OwnAi job={job} />
     </>
   );
 }

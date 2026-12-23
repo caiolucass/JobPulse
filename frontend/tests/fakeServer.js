@@ -74,6 +74,8 @@ export async function fakeServer(page, initial = {}) {
     notifications: [],
     isDown: false,
     writes: [],
+    latexRequests: [],
+    latexFails: false,
     allowedEmails: [
       { email: 'ana@exemplo.com', removable: false, owner: true },
       { email: 'bia@exemplo.com', removable: true, owner: false },
@@ -169,6 +171,16 @@ export async function fakeServer(page, initial = {}) {
       const item = server.notifications.find((entry) => entry.id === readOne[1]);
       if (item) item.read = true;
       return item ? reply(204) : reply(404, { error: 'not_found' });
+    }
+    if (method === 'POST' && path === 'resume/pdf') {
+      const { latex } = request.postDataJSON();
+      server.latexRequests.push(latex);
+      if (server.latexFails) return reply(502, { error: 'latex_failed' });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/pdf',
+        body: Buffer.from('%PDF-1.7\n% compilado do LaTeX pelo servidor\n%%EOF'),
+      });
     }
     const handler = routes[`${method} ${path}`];
     return handler ? reply(200, handler(request.postDataJSON())) : reply(404, { error: 'invalid_request' });

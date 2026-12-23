@@ -14,9 +14,8 @@ const UNAVAILABLE = {
 };
 
 /** Toda falha nesse fluxo termina com a saída simples: o app continua resolvendo, de graça. */
-const EXIT = 'Enquanto isso, o JobPulse continua fazendo tudo de graça.';
-const WITHOUT_KEY =
-  'Sem chave, o próprio app faz tudo, de graça. Se você já usa um assistente, o caminho do meio usa ele sem chave.';
+const EXIT = 'Enquanto isso, o career-ops continua fazendo tudo de graça, sem chave.';
+const WITHOUT_KEY = 'Sem chave, quem trabalha é o career-ops: os mesmos botões, dentro do app, de graça.';
 const isMissingKey = ({ source }, key) => !!AI_SERVICES[source] && source !== 'local' && !key;
 
 /**
@@ -26,7 +25,7 @@ const isMissingKey = ({ source }, key) => !!AI_SERVICES[source] && source !== 'l
 function whatIsMissing(config, key) {
   if (!AI_SERVICES[config.source]) return '';
   if (!normalizeAiUrl(config.url ?? ''))
-    return 'Esse endereço não parece certo: ele precisa começar com https://. Confira o campo “Endereço do serviço” — ou volte para “Só o JobPulse”, que já funciona de graça.';
+    return 'Esse endereço não parece certo: ele precisa começar com https://. Confira o campo “Endereço do serviço” — ou volte para “Usar o career-ops”, que já funciona de graça.';
   if (!config.model?.trim())
     return 'Falta dizer qual versão usar. Toque em “Ver opções” e escolha uma, ou escreva o nome que o serviço mostra.';
   if (isMissingKey(config, key))
@@ -37,8 +36,7 @@ function whatIsMissing(config, key) {
 export const isKeyRemembered = () => !!deviceStorage.get('ai-key');
 
 const SAVED = {
-  solo: 'Salvo. Só o JobPulse, de graça — nada sai do seu aparelho.',
-  own: 'Salvo. Em cada vaga, abra “Usar o assistente que já tenho, sem chave” para copiar o pedido e trazer a resposta.',
+  careerops: 'Salvo. Sem chave, quem trabalha é o career-ops: os mesmos botões em cada vaga, dentro do app.',
 };
 
 export function saveAiSettings(config, key, rememberKey) {

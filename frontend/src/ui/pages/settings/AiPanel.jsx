@@ -4,28 +4,21 @@ import { IS_CLAUDE, useStore } from '../../../application/store.js';
 import { AI_SERVICES, normalizeAiUrl } from '../../../infrastructure/aiProviders.js';
 import { Field, Message, Panel, hintId } from '../../components/basics.jsx';
 
-/** Os três caminhos, pelo efeito. Só o avançado pede chave; os outros dois já funcionam. */
+/** Dois caminhos, pelo efeito. Sem chave, quem trabalha é o career-ops, a fonte do projeto. */
 const PATHS = [
   {
-    id: 'solo',
-    inputId: 'caminhoSolo',
-    title: 'Só o JobPulse — grátis',
+    id: 'careerops',
+    inputId: 'caminhoCareerOps',
+    title: 'Usar o career-ops — sem chave',
     effect:
-      'O padrão, e já resolve: compara cada vaga com o seu currículo, mostra o que falta, reorganiza o currículo para a vaga e prepara os textos com as suas palavras. Sem conta, sem chave, e nada sai do seu aparelho.',
-  },
-  {
-    id: 'own',
-    inputId: 'caminhoProprio',
-    title: 'Usar o assistente que já tenho — sem chave',
-    effect:
-      'Para quem já usa o Muse, o Claude, o ChatGPT ou outro assistente. Você não configura nada aqui: em cada vaga, copia o pedido pronto, cola lá e traz a resposta de volta. Sem custo extra além do que você já paga lá.',
+      'O padrão, e já resolve: o JobPulse usa o método do career-ops com o seu currículo — compara cada vaga requisito a requisito, mostra o que falta, reorganiza o currículo para a vaga e prepara os textos, sem inventar nada e sem você copiar e colar em outro lugar. No computador, com o kit ligado, ele usa também os arquivos e as conferências do seu career-ops.',
   },
   {
     id: 'key',
     inputId: 'caminhoChave',
     title: IS_CLAUDE ? 'Conectar outro assistente — avançado' : 'Conectar com uma chave — avançado',
     effect:
-      'Para o assistente responder dentro do app, sem copiar e colar. Só vale a pena se você já tem uma chave: o uso pode ser cobrado pelo serviço escolhido, à parte da assinatura que você já tem.',
+      'Para um assistente responder dentro do app, com textos mais elaborados. Só vale a pena se você já tem uma chave: o uso pode ser cobrado pelo serviço escolhido, à parte da assinatura que você já tem. Sem chave, o career-ops faz o mesmo trabalho, de graça.',
   },
 ];
 
@@ -43,7 +36,7 @@ function getOptions(account, source) {
 
 /** Configuração antiga não tem caminho gravado: ele sai da fonte que já estava salva. */
 const savedPath = ({ path, source }) =>
-  PATHS.some(({ id }) => id === path) ? path : source === 'offline' ? 'solo' : 'key';
+  PATHS.some(({ id }) => id === path) ? path : source === 'offline' ? 'careerops' : 'key';
 
 function toConfig(form) {
   if (form.path !== 'key') return { source: 'offline', path: form.path };
@@ -112,7 +105,7 @@ const ServiceFields = ({ form, change }) => (
     <Field
       id="iaChave"
       label={form.source === 'local' ? 'Sua chave (se tiver)' : 'Sua chave'}
-      hint="Cole a chave que o serviço te deu. Ela fica só neste aparelho e só é usada para falar com esse serviço. Prefira uma chave com limite de gasto. Não tem chave? Volte para um dos caminhos de cima: funciona do mesmo jeito, de graça."
+      hint="Cole a chave que o serviço te deu. Ela fica só neste aparelho e só é usada para falar com esse serviço. Prefira uma chave com limite de gasto. Não tem chave? Volte para o career-ops, aqui em cima: funciona do mesmo jeito, de graça."
     >
       <input
         id="iaChave"
@@ -154,23 +147,24 @@ const ServiceFields = ({ form, change }) => (
 
 const HELP = {
   account:
-    'Já está ligado à sua conta: você não precisa colar chave nenhuma. Se um dia não responder, o JobPulse faz a própria versão, de graça, e te avisa.',
+    'Já está ligado à sua conta: você não precisa colar chave nenhuma. Se um dia não responder, o career-ops faz, sem chave, e te avisa.',
   claude:
-    'Já está ligado aqui dentro: você não precisa colar chave nenhuma. Se um dia não responder, o JobPulse faz a própria versão, de graça, e te avisa.',
-  kit: 'Funciona pelo programa do JobPulse no seu computador. Se ele não estiver aberto, o app faz a própria versão, de graça, e te avisa.',
+    'Já está ligado aqui dentro: você não precisa colar chave nenhuma. Se um dia não responder, o career-ops faz, sem chave, e te avisa.',
+  kit: 'Funciona pelo programa do JobPulse no seu computador. Se ele não estiver aberto, o career-ops faz, sem chave, e te avisa.',
 };
 
-const OwnPathSteps = () => (
+const CareerOpsSteps = () => (
   <div className="pilha">
-    <p className="s">Nada para preencher aqui. Quando abrir uma vaga:</p>
+    <p className="s">Nada para preencher aqui. Quando abrir uma vaga, os botões já trabalham pelo career-ops:</p>
     <ol className="passos">
-      <li>Na vaga, abra “Usar o assistente que já tenho, sem chave”.</li>
-      <li>Copie o pedido pronto e cole no assistente que você já usa.</li>
-      <li>Copie a resposta e cole de volta na vaga. O app confere tudo com o seu currículo.</li>
+      <li>Analisar vaga compara cada requisito com o seu currículo e mostra o que falta.</li>
+      <li>Gerar currículo reorganiza só fatos que já estão no seu currículo.</li>
+      <li>Preparar candidatura deixa os textos prontos e para antes do envio: quem envia é você.</li>
     </ol>
     <p className="s">
-      O pedido leva a vaga e o seu currículo para o assistente que você escolher — é você quem cola, então você vê
-      exatamente o que vai.
+      {IS_CLAUDE
+        ? 'Neste computador, com o kit ligado, a análise usa também a nota do seu career-ops e o currículo gerado é salvo e conferido lá.'
+        : 'Aqui no site, o JobPulse não alcança os arquivos do seu computador: ele usa o método do career-ops com o currículo salvo na sua conta. Sincronizar as vagas e salvar o currículo no seu career-ops é a parte que só roda no computador, com o kit ligado.'}
     </p>
   </div>
 );
@@ -207,9 +201,9 @@ export function AiPanel() {
   return (
     <Panel id="ia" title="Meu assistente (opcional)">
       <p>
-        Você não precisa conectar nada para usar o JobPulse: ele já compara as vagas com o seu currículo e prepara os
-        textos, de graça. Se quiser textos mais elaborados, escolha um caminho abaixo. Em todos eles, quem envia a
-        candidatura é sempre você.
+        Você não precisa de chave para usar o JobPulse: sem chave, quem trabalha é o career-ops, a fonte do projeto, com
+        o seu currículo. Se quiser textos mais elaborados, conecte um assistente com chave. Em todos os caminhos, quem
+        envia a candidatura é sempre você.
       </p>
       {/* noValidate: quem explica o erro é a validação guiada, em português simples, não o navegador. */}
       <form id="fIA" className="pilha" noValidate onSubmit={handleSubmit}>
@@ -232,7 +226,7 @@ export function AiPanel() {
             </label>
           ))}
         </fieldset>
-        {form.path === 'own' && <OwnPathSteps />}
+        {form.path === 'careerops' && <CareerOpsSteps />}
         {form.path === 'key' && (
           <div className="pilha">
             <Field id="iaFonte" label="Qual assistente?">
@@ -248,7 +242,7 @@ export function AiPanel() {
             {HELP[form.source] && <p className="s">{HELP[form.source]}</p>}
             <p className="s">
               Com o assistente conectado, o seu currículo e a vaga são enviados para ele quando você pede um texto. Se
-              ele falhar, o JobPulse faz a própria versão, de graça, e te avisa o motivo.
+              ele falhar, o career-ops faz, sem chave, e te avisa o motivo.
             </p>
           </div>
         )}

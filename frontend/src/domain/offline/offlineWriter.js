@@ -1,4 +1,4 @@
-// Análise, currículo e candidatura sem IA: só regras, no próprio aparelho.
+// Análise, currículo e candidatura pelo método do career-ops, sem chave: só regras, no próprio aparelho.
 // Compara e reorganiza o que a pessoa escreveu. Nunca reescreve um fato.
 import { findTechnologies, matchJob } from '../matching.js';
 import { groupRequirements, sentencesOf, shorten } from './requirements.js';
@@ -78,7 +78,7 @@ function findWarnings(job, { foreignLanguage }, resume) {
     /ingl[eê]s (avan[cç]ado|fluente)|(fluent|advanced) english/i.test(job.descricao) &&
       'A vaga pede inglês avançado ou fluente.',
     years && `O anúncio cita ${years} anos. Confira se é de experiência.`,
-    'Análise sem IA: compara tecnologias. Requisitos de comportamento, idioma e formação ficam para você conferir.',
+    'Análise do career-ops, sem chave: compara tecnologias. Requisitos de comportamento, idioma e formação ficam para você conferir.',
   ].filter(Boolean);
 }
 
@@ -174,13 +174,11 @@ export function tailorResume(job, profile) {
       .filter(Boolean)
       .join('\n\n');
   };
-  const { common } = matchJob(job, knownBy(profile));
   const isNew = (contact) => !resume.intro.some((line) => line.includes(contact));
   const sections = resume.sections
     .filter(({ kind, entries, items }) => kind !== 'contact' && entries.length + items.length > 0)
     .toSorted((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind))
     .map((section) => ({ kind: section.kind, text: renderSection(section) }));
-  const highlight = common.length > 0 && `## Destaques para esta vaga\n\n${common.join(' · ')}`;
   const summaries = sections.filter(({ kind }) => kind === 'summary');
   const others = sections.filter(({ kind }) => kind !== 'summary');
   return [
@@ -188,7 +186,6 @@ export function tailorResume(job, profile) {
     ...resume.intro,
     resume.contact.filter(isNew).join(' · '),
     ...summaries.map(({ text }) => text),
-    highlight,
     ...others.map(({ text }) => text),
   ]
     .filter(Boolean)

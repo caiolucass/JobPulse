@@ -25,3 +25,7 @@ O PDF anterior já era de coluna única e com texto de verdade, mas faltavam cui
 - O currículo fica mais fácil de ler por máquina e por pessoa, sem mudar nenhum fato.
 - Limitações registradas na spec: a fonte do PDF do navegador não vai embutida (é fonte padrão de todo leitor; quem precisa de fonte embutida usa o LaTeX) e não há marcação de estrutura de acessibilidade do PDF, porque a ordem de leitura já é a ordem do texto.
 - Publicado no PR #27: o PDF padrão do app e do kit já sai com os cuidados de leitura por máquina, a conferência automática avisa no download e o botão **Baixar LaTeX** entrega o `.tex`.
+
+## Atualização (23/12/2026, em revisão)
+
+O PDF entregue passa a ser o compilado do LaTeX em todos os caminhos, inclusive no app online: o `pdflatex` roda dentro do container do próprio backend, com pacotes fixos na imagem, compilação isolada e nenhum serviço externo recebendo o currículo. No computador, o kit compila pelo motor do career-ops e devolve os bytes ao app. Motor no navegador foi descartado pelo tamanho (dezenas de MB de motor mais 90–400 MB de dados) e tectonic no servidor por baixar pacotes em tempo de uso. Falha de compilação degrada para o PDF padrão com aviso em linguagem simples.

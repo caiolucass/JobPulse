@@ -588,7 +588,7 @@ test('versões: a lista vem do serviço, com a chave da pessoa', async ({ page, 
   await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'anthropic');
   await page.click('#bModelos');
-  await expect(page.locator('#msgIA')).toContainText('Sem chave, o próprio app faz tudo, de graça.');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
   let key;
   await context.route('https://api.anthropic.com/v1/models**', (route) => {
     key = route.request().headers()['x-api-key'];

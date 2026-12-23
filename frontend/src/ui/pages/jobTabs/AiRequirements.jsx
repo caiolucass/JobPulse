@@ -36,16 +36,16 @@ export function AiRequirements({ job }) {
       )}
       {isIdle && aiFallback && (
         <p className="s">
-          Feito pelo próprio app, de graça, porque{' '}
+          Feito pelo career-ops, sem chave, porque{' '}
           {FALLBACK_REASONS[aiFallback] ?? 'o assistente conectado não respondeu'}. Para arrumar ou trocar de caminho,
           veja <a href="#ajustes">Ajustes → Meu assistente</a>.
         </p>
       )}
       {isOffline && (
         <p className="s">
-          Só o JobPulse, grátis: compara o que a vaga pede com o seu currículo e reorganiza o currículo para a vaga, sem
-          inventar nada. Para textos mais elaborados, use o assistente que você já tem aqui embaixo, sem chave — ou
-          conecte um em Ajustes → Meu assistente.
+          Sem chave, quem trabalha é o career-ops: compara o que a vaga pede com o seu currículo, reorganiza o currículo
+          para a vaga e prepara os textos, sem inventar nada e sem copiar e colar em outro lugar. Para textos mais
+          elaborados, conecte um assistente com chave em Ajustes → Meu assistente.
         </p>
       )}
     </>
