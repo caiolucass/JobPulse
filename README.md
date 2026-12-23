@@ -45,6 +45,8 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend. Em produção: [job
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | passo 3, opcional |
 | `RESEND_API_KEY` | passo 4 |
 | `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
+| `TRUST_PROXY_HEADERS` | `true` na Vercel (a plataforma sobrescreve o `x-real-ip`); sem isso o limite por endereço usa o endereço do proxy |
+| `FORWARD_HEADERS_STRATEGY` | `framework` na Vercel, junto com o item acima |
 | `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
 
 Para conferir, abra `/api/health` (banco e Redis em `true`) e `/api/me` (`"google":true`).

@@ -1,6 +1,7 @@
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: framework
+  # Só atrás de proxy confiável que sobrescreve os cabeçalhos: FORWARD_HEADERS_STRATEGY=framework e TRUST_PROXY_HEADERS=true.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
   shutdown: graceful
   error:
     whitelabel:
@@ -48,6 +49,8 @@ radar:
     allowed-origins: ${ALLOWED_ORIGINS:}
     # A cada 5 minutos.
     requests-per-address: 450
+    # Confiar no x-real-ip do proxy (Vercel/Nginx sobrescrevem o que o visitante manda). Sem isso, só proxy local/rede interna.
+    trust-proxy-headers: ${TRUST_PROXY_HEADERS:false}
   jobs:
     gupy-url: https://portal.gupy.io/api/job-search/jobs
     jobicy-mcp-url: https://jobicy.com/mcp
@@ -63,6 +66,8 @@ radar:
     model: ${AI_MODEL:}
     api-key: ${AI_API_KEY:}
     daily-limit: ${AI_DAILY_LIMIT:60}
+    # Teto de todas as contas juntas, para a chave do dono não somar por e-mail liberado.
+    global-daily-limit: ${AI_GLOBAL_DAILY_LIMIT:200}
   identity:
     allowed-emails: ${ALLOWED_EMAILS:}
     providers:

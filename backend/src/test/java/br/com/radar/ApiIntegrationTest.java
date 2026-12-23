@@ -118,6 +118,7 @@ class ApiIntegrationTest {
         // Mudança feita por fora não aparece: a leitura veio do cache.
         sql.sql("update app_user set digest_active = true").update();
         assertThat(n.get("/api/me").body()).contains("\"digestActive\":false");
+        assertThat(visitor.get("/api/unsubscribe?token=" + t).body()).as("token usado não vale de novo").doesNotContain("<form");
         // Mudança feita pelo app vale na hora.
         n.send("PUT", "/api/digest/subscription", "{\"active\":true}", "x-xsrf-token", n.cookies.get("XSRF-TOKEN"), "content-type", "application/json");
         assertThat(n.get("/api/me").body()).contains("\"digestActive\":true");
@@ -422,8 +423,11 @@ class ApiIntegrationTest {
 
         n.post("/api/push/subscribe", device(SERVICES.url + "/push/a"));
         assertThat(n.post("/api/push/test", "{}").statusCode()).isEqualTo(204);
-        // Outra pessoa entra no mesmo navegador: o aparelho passa a ser dela.
+        // Outra conta que só conhece o endereço, sem as chaves do aparelho, não rouba a inscrição.
         var bia = signedIn("bia@exemplo.com");
+        bia.post("/api/push/subscribe", device(SERVICES.url + "/push/a").replace("BTBZMqHH6r4Tts7J_aSIgg", "AAAAAAAAAAAAAAAAAAAAAA"));
+        assertThat(n.post("/api/push/test", "{}").statusCode()).isEqualTo(204);
+        // Outra pessoa entra no mesmo navegador: o aparelho passa a ser dela.
         bia.post("/api/push/subscribe", device(SERVICES.url + "/push/a"));
         assertThat(n.post("/api/push/test", "{}").body()).contains("push_failed");
         n.post("/api/push/unsubscribe", device(SERVICES.url + "/push/a"));

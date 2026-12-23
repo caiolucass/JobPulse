@@ -23,14 +23,15 @@ class JsonHttpClientTest {
     private URI uri;
     private int failures;
     private int failureStatus = 503;
+    private int bodyBytes = 2;
 
     @BeforeEach
     void start() throws Exception {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", exchange -> {
             int status = requests.incrementAndGet() <= failures ? failureStatus : 200;
-            exchange.sendResponseHeaders(status, 2);
-            exchange.getResponseBody().write("{}".getBytes());
+            exchange.sendResponseHeaders(status, bodyBytes);
+            exchange.getResponseBody().write(bodyBytes == 2 ? "{}".getBytes() : "x".repeat(bodyBytes).getBytes());
             exchange.close();
         });
         server.start();
@@ -99,6 +100,13 @@ class JsonHttpClientTest {
             http.post(uri, TIMEOUT, Map.of(), Map.of());
         }
         assertThat(requests).hasValue(12);
+    }
+
+    @Test
+    void refusesAResponseBiggerThanTheCeiling() {
+        var capped = new JsonHttpClient(JsonMapper.builder().build(), Duration.ofMillis(200), 1024);
+        bodyBytes = 4096;
+        assertThat(capped.post(uri, TIMEOUT, Map.of(), Map.of()).status()).isEqualTo(JsonHttpClient.NO_RESPONSE);
     }
 
     @Test
