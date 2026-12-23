@@ -366,6 +366,8 @@ test('vagas: validar, adicionar e apagar', async ({ page }) => {
 test('currículo base: editar, salvar e ler PDF', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'curriculo');
+  await expect(page.getByText(/Valendo agora na busca e na análise/)).toBeVisible();
+  await expect(page.getByText(/não atualizam esta cópia sozinhos/)).toBeVisible();
   await page.fill('#cidade', 'Olinda');
   await expect(page.locator('#msgPerfil')).toHaveText('Alterações não salvas.');
   await page.getByRole('button', { name: 'Salvar currículo' }).click();

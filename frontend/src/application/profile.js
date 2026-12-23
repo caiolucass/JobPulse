@@ -28,11 +28,13 @@ export async function saveProfile() {
   const saved = normalizeProfile({ ...profile, ...profileDraft });
   try {
     await documentAt('config/perfil').set(saved);
-    setState({ profileDraft: null });
+    setState({ profile: saved, profileDraft: null });
     showMessage(PLACE, 'Salvo.');
     if (saved.cv) celebrate('saved');
+    return saved;
   } catch {
     showMessage(PLACE, 'Não consegui salvar. Seu texto continua aqui; tente de novo.');
+    return null;
   }
 }
 

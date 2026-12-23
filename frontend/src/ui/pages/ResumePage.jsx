@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
-import { importResumeFromCareerOps } from '../../application/careerOps.js';
+import {
+  importResumeFromCareerOps,
+  pushProfileToCareerOps,
+  sendProfileToCareerOps,
+} from '../../application/careerOps.js';
 import {
   editProfile,
   getProfileField,
@@ -91,11 +95,36 @@ function ResumeText() {
   );
 }
 
+/** O que a busca e a análise estão usando agora, e de onde veio. */
+function ProfileInEffect() {
+  const { profile, profileDraft } = useStore();
+  const cargos = profile?.alvo?.trim();
+  const tecs = profile?.tecs?.trim();
+  return (
+    <div className="pilha">
+      <p className="s" role="status">
+        Valendo agora na busca e na análise: {cargos ? `cargos “${cargos}”` : 'nenhum cargo salvo ainda'}
+        {tecs ? `, tecnologias “${tecs}”` : ''}
+        {profile?.cv?.trim() ? ', com o currículo salvo abaixo.' : ', sem currículo salvo ainda.'}
+        {profileDraft ? ' Suas alterações na tela ainda não valem: salve para valer.' : ''}
+      </p>
+      {!IS_CLAUDE && (
+        <p className="s">
+          Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam
+          no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado
+          no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ResumePage() {
   useStore(); // redesenha a cada mudança do rascunho
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    saveProfile();
+    const saved = await saveProfile();
+    if (saved && IS_CLAUDE) pushProfileToCareerOps(saved);
   };
   return (
     <section className="pagina" aria-labelledby="h-curriculo">
@@ -106,6 +135,7 @@ export function ResumePage() {
         Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como
         experiência.
       </p>
+      <ProfileInEffect />
       <form id="fPerfil" className="perfil" onSubmit={handleSubmit}>
         <FilePicker
           id="pdf"
@@ -120,9 +150,14 @@ export function ResumePage() {
         <div className="fixa">
           <button className="p">Salvar currículo</button>
           {IS_CLAUDE && (
-            <button type="button" onClick={importResumeFromCareerOps}>
-              Trazer do career-ops
-            </button>
+            <>
+              <button type="button" onClick={importResumeFromCareerOps}>
+                Trazer do career-ops
+              </button>
+              <button type="button" onClick={sendProfileToCareerOps}>
+                Enviar para o career-ops
+              </button>
+            </>
           )}
           <Message place="profile" id="msgPerfil" className="s" />
         </div>
