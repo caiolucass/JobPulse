@@ -4,6 +4,7 @@ import { parseIndeedResults } from '../domain/importers.js';
 import { requestApi } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { plural, showError, showMessage, whileBusy } from './feedback.js';
+import { t } from './i18n.js';
 import { getMatch } from './jobList.js';
 import { addJobs, findSameJob, updateJob } from './jobs.js';
 import { runtime } from './runtime.js';
@@ -49,7 +50,7 @@ async function readDescription(job) {
 /** Fora do perfil: pede outra linguagem no título ou não cita nada que a pessoa saiba. */
 async function describeIfRelevant(job, canRead) {
   if (getMatch({ ...job, descricao: '' }).foreignLanguage) return null;
-  if (canRead) showMessage(PLACE, `Lendo ${job.cargo}, ${job.empresa}…`);
+  if (canRead) showMessage(PLACE, t('Lendo {title}, {company}…', { title: job.cargo, company: job.empresa }));
   const descricao = canRead ? await readDescription(job) : '';
   return descricao && !getMatch({ ...job, descricao }).common.length ? null : { ...job, descricao };
 }
@@ -68,7 +69,10 @@ async function discoverOnIndeed() {
   const failures = [];
   let ignored = 0;
   for (const { title, location } of searches) {
-    showMessage(PLACE, `Buscando ${title}, ${location === 'remote' ? 'remoto' : location}…`);
+    showMessage(
+      PLACE,
+      t('Buscando {title}, {location}…', { title, location: location === 'remote' ? t('remoto') : location }),
+    );
     let found;
     try {
       found = await searchIndeed(title, location);
@@ -87,9 +91,12 @@ async function discoverOnIndeed() {
   }
   if (failures.length === searches.length) throw failures.at(-1);
   const { text } = await addJobs(relevant);
-  const ignoredText = ignored
-    ? ` ${plural(ignored, 'fora do seu perfil ficou', 'fora do seu perfil ficaram')} de lado.`
-    : '';
+  const ignoredText = !ignored
+    ? ''
+    : ' ' +
+      (ignored === 1
+        ? t('1 fora do seu perfil ficou de lado.')
+        : t('{count} fora do seu perfil ficaram de lado.', { count: ignored }));
   return text + ignoredText + partialFailure(failures.length);
 }
 
@@ -103,7 +110,7 @@ async function fillMissingLogos() {
 }
 
 async function discoverOnServer() {
-  showMessage(PLACE, 'Buscando na Gupy e no Jobicy…');
+  showMessage(PLACE, t('Buscando na Gupy e no Jobicy…'));
   if (!(await runtime.database.sync())) throw { code: 'offline' };
   const result = await requestApi('jobs/discover', { method: 'POST', body: {}, timeout: 120_000 });
   if (result.searches && result.failedSearches === result.searches) throw { code: 'server_unavailable' };
@@ -111,16 +118,16 @@ async function discoverOnServer() {
   await fillMissingLogos();
   const text = result.newJobs
     ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')}.`
-    : 'Nenhuma vaga nova na Gupy nem no Jobicy.';
+    : t('Nenhuma vaga nova na Gupy nem no Jobicy.');
   return text + partialFailure(result.failedSearches);
 }
 
-const partialFailure = (count) => (count ? ' Uma parte da busca falhou; tente de novo mais tarde.' : '');
+const partialFailure = (count) => (count ? ' ' + t('Uma parte da busca falhou; tente de novo mais tarde.') : '');
 
 const describeDiscoveryError = (error) =>
   IS_CLAUDE && error?.code === 'server_not_connected'
-    ? 'O Indeed não está ligado na sua conta Claude. Ligue em Conectores e tente de novo.'
-    : describeError(error, 'A busca falhou. Tente de novo em alguns minutos.');
+    ? t('O Indeed não está ligado na sua conta Claude. Ligue em Conectores e tente de novo.')
+    : describeError(error, t('A busca falhou. Tente de novo em alguns minutos.'));
 
 export const canDiscover = () => IS_CLAUDE || !!getState().account?.user;
 
@@ -128,7 +135,7 @@ export const discoverJobs = () =>
   whileBusy(PLACE, async () => {
     const { profile } = getState();
     if (!profile) return;
-    if (!profile.alvo.trim()) return showError(PLACE, 'Preencha os cargos que você busca, em Currículo.');
+    if (!profile.alvo.trim()) return showError(PLACE, t('Preencha os cargos que você busca, em Currículo.'));
     try {
       showMessage(PLACE, await (IS_CLAUDE ? discoverOnIndeed() : discoverOnServer()));
     } catch (error) {

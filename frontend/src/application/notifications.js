@@ -8,6 +8,7 @@ import {
 } from '../infrastructure/pushSubscriptions.js';
 import { describeError } from './errors.js';
 import { showError, showMessage, whileBusy } from './feedback.js';
+import { t } from './i18n.js';
 import { isAppleMobile } from './installation.js';
 import { getState, setState } from './store.js';
 
@@ -15,7 +16,7 @@ const PLACE = 'notifications';
 const FAILED = 'O servidor não respondeu agora. Tente de novo em alguns minutos.';
 
 const post = (path, body = {}) => requestApi(path, { method: 'POST', body });
-const reportFailure = (error) => showError(PLACE, describeError(error, FAILED));
+const reportFailure = (error) => showError(PLACE, describeError(error, t(FAILED)));
 
 /* ---------- e-mail ---------- */
 const setDigestActive = (digestActive) => setState(({ account }) => ({ account: { ...account, digestActive } }));
@@ -24,7 +25,7 @@ export async function changeDigest(active) {
   setDigestActive(active);
   try {
     await requestApi('digest/subscription', { method: 'PUT', body: { active } });
-    showMessage(PLACE, active ? 'E-mails ligados.' : 'E-mails desligados.');
+    showMessage(PLACE, active ? t('E-mails ligados.') : t('E-mails desligados.'));
   } catch (error) {
     setDigestActive(!active);
     reportFailure(error);
@@ -69,7 +70,10 @@ export const changePush = (active) =>
   whileBusy('push', async () => {
     try {
       await (active ? turnPushOn() : turnPushOff());
-      showMessage(PLACE, active ? 'Notificações ligadas neste aparelho.' : 'Notificações desligadas neste aparelho.');
+      showMessage(
+        PLACE,
+        active ? t('Notificações ligadas neste aparelho.') : t('Notificações desligadas neste aparelho.'),
+      );
     } catch (error) {
       reportFailure(error);
     }
@@ -80,13 +84,16 @@ export const changePush = (active) =>
 export const sendTest = () =>
   whileBusy('test-notification', async () => {
     const { account, push } = getState();
-    showMessage(PLACE, 'Enviando…');
+    showMessage(PLACE, t('Enviando…'));
     try {
       if (push === 'on') await post('push/test');
       if (account.digestActive) await post('digest/test');
-      const places = [push === 'on' && 'notificação', account.digestActive && `e-mail para ${account.user.email}`];
-      const spam = account.digestActive ? ' Veja também o spam.' : '';
-      showMessage(PLACE, `Enviado: ${places.filter(Boolean).join(' e ')}.${spam}`);
+      const places = [
+        push === 'on' && t('notificação'),
+        account.digestActive && t('e-mail para {email}', { email: account.user.email }),
+      ];
+      const sent = t('Enviado: {places}.', { places: places.filter(Boolean).join(t(' e ')) });
+      showMessage(PLACE, account.digestActive ? `${sent} ${t('Veja também o spam.')}` : sent);
       loadNotifications();
     } catch (error) {
       reportFailure(error);

@@ -10,6 +10,8 @@ Ele funciona sozinho e sem custo. Se quiser, você pode usar um assistente seu d
 
 Versão publicada: [jobpulse-caio.vercel.app](https://jobpulse-caio.vercel.app). A entrada é só para e-mails liberados pelo dono.
 
+O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da tela (a escolha fica salva no aparelho; seu currículo e suas vagas não mudam). E a tela **Guia rápido**, no menu e na entrada, ensina a usar e configurar o app passo a passo, nos dois idiomas.
+
 ## Como usar
 
 1. **Entre** com sua conta do Google (ou do LinkedIn, se estiver ligado). O app não vê a sua senha.

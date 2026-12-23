@@ -1,4 +1,5 @@
 import { getAi } from '../../../application/assistant.js';
+import { t } from '../../../application/i18n.js';
 import { useStore } from '../../../application/store.js';
 import { Notice } from '../../components/basics.jsx';
 
@@ -22,30 +23,31 @@ export function AiRequirements({ job }) {
   const isOffline = isIdle && !aiFallback && !getAi();
   return (
     <>
-      {failures[job.id] && <Notice>{failures[job.id]}</Notice>}
+      {failures[job.id] && <Notice>{t(failures[job.id])}</Notice>}
       {!profile?.cv && (
         <Notice
           action={
             <a className="btn" href="#curriculo">
-              Adicionar currículo
+              {t('Adicionar currículo')}
             </a>
           }
         >
-          Falta seu currículo base para analisar e gerar textos.
+          {t('Falta seu currículo base para analisar e gerar textos.')}
         </Notice>
       )}
       {isIdle && aiFallback && (
         <p className="s">
-          Feito pelo career-ops, sem chave, porque{' '}
-          {FALLBACK_REASONS[aiFallback] ?? 'o assistente conectado não respondeu'}. Para arrumar ou trocar de caminho,
-          veja <a href="#ajustes">Ajustes → Meu assistente</a>.
+          {t('Feito pelo career-ops, sem chave, porque {reason}. Para arrumar ou trocar de caminho, veja', {
+            reason: t(FALLBACK_REASONS[aiFallback] ?? 'o assistente conectado não respondeu'),
+          })}{' '}
+          <a href="#ajustes">{t('Ajustes → Meu assistente')}</a>.
         </p>
       )}
       {isOffline && (
         <p className="s">
-          Sem chave, quem trabalha é o career-ops: compara o que a vaga pede com o seu currículo, reorganiza o currículo
-          para a vaga e prepara os textos, sem inventar nada e sem copiar e colar em outro lugar. Para textos mais
-          elaborados, conecte um assistente com chave em Ajustes → Meu assistente.
+          {t(
+            'Sem chave, quem trabalha é o career-ops: compara o que a vaga pede com o seu currículo, reorganiza o currículo para a vaga e prepara os textos, sem inventar nada e sem copiar e colar em outro lugar. Para textos mais elaborados, conecte um assistente com chave em Ajustes → Meu assistente.',
+          )}
         </p>
       )}
     </>
@@ -59,7 +61,7 @@ export function AiButton({ id, job, task, hasResult, labels, onClick }) {
   return (
     <div className="linha">
       <button id={id} className={hasResult ? '' : 'p'} disabled={status.isBlocked} onClick={() => onClick(job)}>
-        {status.task === task ? labels.running : label}
+        {t(status.task === task ? labels.running : label)}
       </button>
     </div>
   );

@@ -10,6 +10,7 @@ const FIELDS = {
   motion: ['', 'menos'],
   noticeSeen: ['', '1'],
   sound: ['', 'off'], // som de aviso com o app aberto; vazio = ligado
+  language: ['', 'en'], // idioma da interface; vazio = PT-BR
 };
 
 const isInClaude = () => !!window.claude?.use;

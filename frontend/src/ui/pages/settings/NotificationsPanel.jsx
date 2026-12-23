@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { changePreference } from '../../../application/appearance.js';
+import { t } from '../../../application/i18n.js';
 import {
   changeDigest,
   changePush,
@@ -46,32 +47,33 @@ export function NotificationsPanel() {
   if (!isSignedIn) return null;
   const hasEmail = !!account.features?.email;
   return (
-    <Panel id="notificacoes" title="Avisos de vagas compatíveis">
+    <Panel id="notificacoes" title={t('Avisos de vagas compatíveis')}>
       <p>
-        Nos dias úteis de manhã, o servidor busca na Gupy e no Jobicy pelos cargos do seu perfil e avisa do que combina,
-        mesmo com o app fechado. Se nada combinar, não avisa.
+        {t(
+          'Nos dias úteis de manhã, o servidor busca na Gupy e no Jobicy pelos cargos do seu perfil e avisa do que combina, mesmo com o app fechado. Se nada combinar, não avisa.',
+        )}
       </p>
       <Checkbox
         id="pushAvisos"
-        label="Notificação neste aparelho"
+        label={t('Notificação neste aparelho')}
         checked={push === 'on'}
         disabled={!!busy.push || !['on', 'off'].includes(push)}
-        hint={PUSH_HINTS[push]}
+        hint={PUSH_HINTS[push] && t(PUSH_HINTS[push])}
         onChange={changePush}
       />
       <Checkbox
         id="emailAvisos"
-        label="E-mail"
+        label={t('E-mail')}
         checked={hasEmail && !!account.digestActive}
         disabled={!hasEmail}
-        hint={hasEmail ? null : 'O envio de e-mail não está disponível agora.'}
+        hint={hasEmail ? null : t('O envio de e-mail não está disponível agora.')}
         onChange={changeDigest}
       />
       <Checkbox
         id="somAvisos"
-        label="Som quando chega aviso com o app aberto"
+        label={t('Som quando chega aviso com o app aberto')}
         checked={preferences.sound !== 'off'}
-        hint="Com o app fechado, quem decide o som é o aparelho: confira o volume e o modo silencioso dele."
+        hint={t('Com o app fechado, quem decide o som é o aparelho: confira o volume e o modo silencioso dele.')}
         onChange={(active) => {
           changePreference('sound', active ? '' : 'off');
           if (active) playNotificationSound();
@@ -80,7 +82,7 @@ export function NotificationsPanel() {
       {(push === 'on' || (hasEmail && account.digestActive)) && (
         <div className="linha">
           <button id="bTestarAviso" disabled={!!busy['test-notification']} onClick={sendTest}>
-            Enviar um teste
+            {t('Enviar um teste')}
           </button>
         </div>
       )}

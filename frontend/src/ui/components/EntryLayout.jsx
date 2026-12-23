@@ -1,5 +1,6 @@
 import { Icon } from './Icon.jsx';
 import { InstallButton } from './InstallButton.jsx';
+import { LanguageSelect } from './LanguageSelect.jsx';
 import { Radar } from './Radar.jsx';
 import { Entrance } from './motion.jsx';
 
@@ -15,6 +16,7 @@ export const EntryLayout = ({ blips, children }) => (
     </div>
     <Entrance className="porta-cartao">
       {children}
+      <LanguageSelect />
       <InstallButton />
     </Entrance>
   </main>

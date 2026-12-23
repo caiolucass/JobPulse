@@ -1,4 +1,5 @@
 // Texto de cada falha. O código vem do servidor, da IA, do kit ou do Claude.
+import { t } from './i18n.js';
 const RETRY = 'Tente de novo em alguns minutos.';
 
 const MESSAGES = {
@@ -65,8 +66,8 @@ const MESSAGES = {
 
 export function describeError(error, fallback = 'Não consegui salvar. Tente de novo.') {
   // O detalhe que o serviço mandou é interno: nunca aparece para a pessoa.
-  if (MESSAGES[error?.code]) return MESSAGES[error.code];
-  if (error?.code === 'kit_failed') return `Não consegui abrir o kit. ${error.message || ''}`;
+  if (MESSAGES[error?.code]) return t(MESSAGES[error.code]);
+  if (error?.code === 'kit_failed') return t('Não consegui abrir o kit. {detail}', { detail: error.message || '' });
   if (error?.code === 'tool_error' && error.message) return error.message;
-  return fallback;
+  return t(fallback);
 }

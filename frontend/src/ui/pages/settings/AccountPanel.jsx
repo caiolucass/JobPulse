@@ -9,6 +9,7 @@ import {
   syncAccount,
 } from '../../../application/account.js';
 import { guarded } from '../../../application/feedback.js';
+import { t } from '../../../application/i18n.js';
 import { useStore } from '../../../application/store.js';
 import { Icon } from '../../components/Icon.jsx';
 import { Message, Panel } from '../../components/basics.jsx';
@@ -18,11 +19,15 @@ const PROVIDERS = { google: 'Google', linkedin: 'LinkedIn' };
 
 const RecentSignIns = ({ signIns }) => (
   <div className="pilha">
-    <h3>Últimos acessos</h3>
+    <h3>{t('Últimos acessos')}</h3>
     <ul className="itens">
       {signIns.map(({ at, device, provider }) => (
         <li key={at}>
-          {formatDateTime(at)}, {device}, com {PROVIDERS[provider] ?? provider}
+          {t('{date}, {device}, com {provider}', {
+            date: formatDateTime(at),
+            device,
+            provider: PROVIDERS[provider] ?? provider,
+          })}
         </li>
       ))}
     </ul>
@@ -38,11 +43,8 @@ export function AccountPanel() {
   }, [isSignedIn]);
   if (!user) return null;
   return (
-    <Panel id="conta" title="Sua conta">
-      <p>
-        Você entrou como {user.name && user.name + ', '}
-        {user.email}.
-      </p>
+    <Panel id="conta" title={t('Sua conta')}>
+      <p>{t('Você entrou como {name}{email}.', { name: user.name ? user.name + ', ' : '', email: user.email })}</p>
       <div className="linha">
         <button
           className={'sincronizar' + (busy.account ? ' girando' : '')}
@@ -51,26 +53,28 @@ export function AccountPanel() {
           onClick={syncAccount}
         >
           <Icon name="sync" />
-          {busy.account ? 'Sincronizando…' : 'Sincronizar agora'}
+          {busy.account ? t('Sincronizando…') : t('Sincronizar agora')}
         </button>
-        {hasDeviceData && <button onClick={guarded(importDeviceData)}>Trazer o que está só neste aparelho</button>}
+        {hasDeviceData && (
+          <button onClick={guarded(importDeviceData)}>{t('Trazer o que está só neste aparelho')}</button>
+        )}
       </div>
       {signIns?.length > 0 && <RecentSignIns signIns={signIns} />}
       <div className="linha">
         <button disabled={!!busy.signOut} onClick={guarded(signOut)}>
-          {busy.signOut ? 'Saindo…' : 'Sair'}
+          {busy.signOut ? t('Saindo…') : t('Sair')}
         </button>
         <button disabled={!!busy.signOut} onClick={guarded(goToLogin)}>
-          Trocar conta
+          {t('Trocar conta')}
         </button>
-        <button onClick={guarded(signOutEverywhere)}>Sair de todos os aparelhos</button>
+        <button onClick={guarded(signOutEverywhere)}>{t('Sair de todos os aparelhos')}</button>
       </div>
       <Message place="account" id="msgConta" />
       <details>
-        <summary>Encerrar a conta</summary>
-        <p>Apaga do servidor e deste aparelho suas vagas, currículos, textos e avisos.</p>
+        <summary>{t('Encerrar a conta')}</summary>
+        <p>{t('Apaga do servidor e deste aparelho suas vagas, currículos, textos e avisos.')}</p>
         <button className="perigo" onClick={guarded(deleteAccount)}>
-          Apagar conta
+          {t('Apagar conta')}
         </button>
       </details>
     </Panel>

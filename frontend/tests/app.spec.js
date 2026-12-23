@@ -653,3 +653,32 @@ test('adicionar vaga: colar o link preenche os outros campos', async ({ page }) 
   await page.fill('#fUrl', 'https://exemplo.com/vaga/3');
   await expect(notice).toContainText('ainda não lê vagas deste site');
 });
+
+test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async ({ page }) => {
+  await fakeServer(page, { providers: { google: true, linkedin: false } });
+  await page.goto('/');
+  await expect(loginHeading(page)).toBeVisible();
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('link', { name: 'See how it works: quick guide' }).click();
+  await expect(page.getByRole('heading', { name: 'Quick guide', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible();
+  await expect(page.getByText('JobPulse stops before sending')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Quick guide', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Português (Brasil)' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Guia rápido', level: 1 })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+});
+
+test('idioma no app: menu e guia em inglês, dados da vaga intactos', async ({ page }) => {
+  await signIn(page);
+  await page.getByRole('button', { name: 'English' }).first().click();
+  await expect(page.getByRole('link', { name: 'Quick guide' })).toBeVisible();
+  await goTo(page, 'guia');
+  await expect(page.getByRole('heading', { name: 'Resume PDF (LaTeX)' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Common questions' })).toBeVisible();
+  await goTo(page, 'vagas');
+  await expect(page.getByRole('heading', { name: 'Jobs', level: 1 })).toBeVisible();
+});

@@ -1,5 +1,6 @@
 // Salvar arquivo e copiar texto, no navegador ou dentro do Claude.
 import { celebrate, toast } from './feedback.js';
+import { t } from './i18n.js';
 import { runtime } from './runtime.js';
 import { IS_CLAUDE } from './store.js';
 
@@ -30,9 +31,9 @@ export async function saveFile(name, data, type = 'application/json') {
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
-    toast('Copiado.');
+    toast(t('Copiado.'));
     celebrate('copied');
   } catch {
-    toast('O navegador bloqueou a cópia. Selecione o texto e copie.');
+    toast(t('O navegador bloqueou a cópia. Selecione o texto e copie.'));
   }
 }

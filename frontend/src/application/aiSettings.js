@@ -4,6 +4,7 @@ import { deviceStorage, tabStorage } from '../infrastructure/browserStorage.js';
 import { getAi } from './assistant.js';
 import { describeError } from './errors.js';
 import { plural, showError, showMessage, whileBusy } from './feedback.js';
+import { t } from './i18n.js';
 import { IS_CLAUDE, setState } from './store.js';
 
 const PLACE = 'ai';
@@ -23,14 +24,26 @@ const isMissingKey = ({ source }, key) => !!AI_SERVICES[source] && source !== 'l
  * Endereço e versão já vêm preenchidos: só faltam se a pessoa apagou ou colou algo que não serve.
  */
 function whatIsMissing(config, key) {
-  if (!AI_SERVICES[config.source]) return '';
+  if (!AI_SERVICES[config.source]) return { text: '' };
   if (!normalizeAiUrl(config.url ?? ''))
-    return 'Esse endereço não parece certo: ele precisa começar com https://. Confira o campo “Endereço do serviço” — ou volte para “Usar o career-ops”, que já funciona de graça.';
+    return {
+      text: t(
+        'Esse endereço não parece certo: ele precisa começar com https://. Confira o campo “Endereço do serviço” — ou volte para “Usar o career-ops”, que já funciona de graça.',
+      ),
+    };
   if (!config.model?.trim())
-    return 'Falta dizer qual versão usar. Toque em “Ver opções” e escolha uma, ou escreva o nome que o serviço mostra.';
+    return {
+      text: t(
+        'Falta dizer qual versão usar. Toque em “Ver opções” e escolha uma, ou escreva o nome que o serviço mostra.',
+      ),
+    };
   if (isMissingKey(config, key))
-    return 'Falta a sua chave: cole a que o serviço te deu no campo “Sua chave”. Não tem chave? ' + WITHOUT_KEY;
-  return '';
+    return {
+      onlyKeyMissing: true,
+      text:
+        t('Falta a sua chave: cole a que o serviço te deu no campo “Sua chave”. Não tem chave?') + ' ' + t(WITHOUT_KEY),
+    };
+  return { text: '' };
 }
 
 export const isKeyRemembered = () => !!deviceStorage.get('ai-key');
@@ -41,12 +54,11 @@ const SAVED = {
 
 export function saveAiSettings(config, key, rememberKey) {
   const missing = whatIsMissing(config, key);
-  const onlyKeyMissing = missing.startsWith('Falta a sua chave');
-  if (onlyKeyMissing)
+  if (missing.onlyKeyMissing)
     // Sem chave não é erro: a escolha fica salva e o app faz a própria versão, de graça.
-    showMessage(PLACE, 'Salvo. ' + WITHOUT_KEY);
-  else if (missing) return showError(PLACE, missing);
-  else showMessage(PLACE, SAVED[config.path] ?? 'Salvo. Toque em “Testar a conexão” para conferir se responde.');
+    showMessage(PLACE, t('Salvo.') + ' ' + t(WITHOUT_KEY));
+  else if (missing.text) return showError(PLACE, missing.text);
+  else showMessage(PLACE, t(SAVED[config.path] ?? 'Salvo. Toque em “Testar a conexão” para conferir se responde.'));
   setState({ aiConfig: config, aiKey: key, aiFallback: null });
   deviceStorage.set('ai', JSON.stringify(config));
   if (!IS_CLAUDE) {
@@ -59,33 +71,45 @@ export function saveAiSettings(config, key, rememberKey) {
 export const loadModels = ({ source, url }, key) =>
   whileBusy('models', async () => {
     if (!normalizeAiUrl(url ?? ''))
-      return showError(PLACE, 'Confira o campo “Endereço do serviço”: ele precisa começar com https://. ' + EXIT);
+      return showError(
+        PLACE,
+        t('Confira o campo “Endereço do serviço”: ele precisa começar com https://.') + ' ' + t(EXIT),
+      );
     if (isMissingKey({ source }, key))
-      return showMessage(PLACE, 'O serviço só mostra as opções com a sua chave. ' + WITHOUT_KEY);
-    showMessage(PLACE, 'Buscando as opções…');
+      return showMessage(PLACE, t('O serviço só mostra as opções com a sua chave.') + ' ' + t(WITHOUT_KEY));
+    showMessage(PLACE, t('Buscando as opções…'));
     try {
       const models = await listAiModels({ url, key });
       setState({ aiModels: { url, models } });
       if (models.length) showMessage(PLACE, plural(models.length, 'opção disponível', 'opções disponíveis') + '.');
       else
-        showError(PLACE, 'O serviço não mostrou opções. Escreva o nome da versão que ele mostra no site dele. ' + EXIT);
+        showError(
+          PLACE,
+          t('O serviço não mostrou opções. Escreva o nome da versão que ele mostra no site dele.') + ' ' + t(EXIT),
+        );
     } catch (error) {
-      showError(PLACE, describeError(error, 'Não consegui buscar as opções. ' + EXIT));
+      showError(PLACE, describeError(error, t('Não consegui buscar as opções.') + ' ' + t(EXIT)));
     }
   });
 
 export const testAi = (config, key) =>
   whileBusy(PLACE, async () => {
     const missing = whatIsMissing(config, key);
-    if (missing) return showMessage(PLACE, missing);
+    if (missing.text) return showMessage(PLACE, missing.text);
     setState({ aiConfig: config, aiKey: key, aiFallback: null });
     const ai = getAi();
-    if (!ai) return showError(PLACE, (UNAVAILABLE[config.source] || 'Confira os campos acima.') + ' ' + EXIT);
-    showMessage(PLACE, 'Testando a conexão…');
+    if (!ai) return showError(PLACE, t(UNAVAILABLE[config.source] || 'Confira os campos acima.') + ' ' + t(EXIT));
+    showMessage(PLACE, t('Testando a conexão…'));
     try {
       const { text } = await ai.text('Responda só com a palavra: funcionando');
-      showMessage(PLACE, `Pronto: ${ai.name} respondeu “${text.trim().slice(0, 80)}”. Pode salvar a escolha.`);
+      showMessage(
+        PLACE,
+        t('Pronto: {name} respondeu “{answer}”. Pode salvar a escolha.', {
+          name: ai.name,
+          answer: text.trim().slice(0, 80),
+        }),
+      );
     } catch (error) {
-      showError(PLACE, describeError(error, 'O assistente não respondeu. ' + EXIT));
+      showError(PLACE, describeError(error, t('O assistente não respondeu.') + ' ' + t(EXIT)));
     }
   });

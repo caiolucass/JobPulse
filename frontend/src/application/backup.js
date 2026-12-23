@@ -5,6 +5,7 @@ import { nowIso } from '../domain/text.js';
 import { describeError } from './errors.js';
 import { copyText, saveFile } from './files.js';
 import { plural, showError, showMessage } from './feedback.js';
+import { t } from './i18n.js';
 import { addJobs } from './jobs.js';
 import { documentAt } from './runtime.js';
 import { getState } from './store.js';
@@ -34,9 +35,9 @@ const createBackup = () =>
 export async function downloadBackup() {
   try {
     const saved = await saveFile(`jobpulse-${nowIso().slice(0, 10)}.json`, createBackup());
-    if (saved) showMessage(PLACE, 'Cópia baixada. Ela tem seu currículo: guarde em lugar seguro.');
+    if (saved) showMessage(PLACE, t('Cópia baixada. Ela tem seu currículo: guarde em lugar seguro.'));
   } catch {
-    showError(PLACE, 'Não consegui baixar aqui. Use Copiar como texto.');
+    showError(PLACE, t('Não consegui baixar aqui. Use Copiar como texto.'));
   }
 }
 export const copyBackup = () => copyText(createBackup());
@@ -53,7 +54,7 @@ async function restore(backup) {
   const text = plural(missing.length, 'item importado', 'itens importados') + '.';
   if (!backup.perfil?.cv || profile.cv) return text;
   await documentAt('config/perfil').set(backup.perfil);
-  return text + ' Seu currículo base também veio.';
+  return text + ' ' + t('Seu currículo base também veio.');
 }
 
 async function importText(text) {
@@ -67,10 +68,10 @@ async function importText(text) {
 
 export async function importFile(file) {
   try {
-    if (file.size > MAX_FILE_BYTES) throw { code: 'tool_error', message: 'Arquivo grande demais.' };
-    showMessage(PLACE, 'Importando…');
+    if (file.size > MAX_FILE_BYTES) throw { code: 'tool_error', message: t('Arquivo grande demais.') };
+    showMessage(PLACE, t('Importando…'));
     showMessage(PLACE, await importText(await file.text()));
   } catch (error) {
-    showError(PLACE, error instanceof SyntaxError ? 'Não consegui ler esse arquivo.' : describeError(error));
+    showError(PLACE, error instanceof SyntaxError ? t('Não consegui ler esse arquivo.') : describeError(error));
   }
 }

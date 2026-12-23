@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isKeyRemembered, loadModels, saveAiSettings, testAi } from '../../../application/aiSettings.js';
+import { t } from '../../../application/i18n.js';
 import { IS_CLAUDE, useStore } from '../../../application/store.js';
 import { AI_SERVICES, normalizeAiUrl } from '../../../infrastructure/aiProviders.js';
 import { Field, Message, Panel, hintId } from '../../components/basics.jsx';
@@ -67,19 +68,21 @@ function ModelField({ form, change }) {
   return (
     <Field
       id="iaModelo"
-      label="Qual versão usar"
-      hint="Já vem uma escolhida, e ela costuma bastar. Para trocar, veja as opções com a sua chave ou escreva o nome que o serviço mostra."
+      label={t('Qual versão usar')}
+      hint={t(
+        'Já vem uma escolhida, e ela costuma bastar. Para trocar, veja as opções com a sua chave ou escreva o nome que o serviço mostra.',
+      )}
     >
       <div className="com-acao">
         {showList ? (
           <select id="iaModelo" aria-describedby={hintId('iaModelo')} value={form.model} onChange={choose}>
-            {!isKnown && <option value={form.model}>{form.model || 'Escolha uma opção'}</option>}
+            {!isKnown && <option value={form.model}>{form.model || t('Escolha uma opção')}</option>}
             {models.map(({ id, name }) => (
               <option key={id} value={id}>
                 {name === id ? id : `${name} (${id})`}
               </option>
             ))}
-            {form.model && <option value={OTHER_MODEL}>Escrever outra…</option>}
+            {form.model && <option value={OTHER_MODEL}>{t('Escrever outra…')}</option>}
           </select>
         ) : (
           <input
@@ -92,7 +95,7 @@ function ModelField({ form, change }) {
           />
         )}
         <button type="button" id="bModelos" disabled={!!busy.models} onClick={load}>
-          {models.length ? 'Atualizar opções' : 'Ver opções'}
+          {models.length ? t('Atualizar opções') : t('Ver opções')}
         </button>
       </div>
     </Field>
@@ -101,11 +104,13 @@ function ModelField({ form, change }) {
 
 const ServiceFields = ({ form, change }) => (
   <>
-    <p className="s">{AI_SERVICES[form.source].help}</p>
+    <p className="s">{t(AI_SERVICES[form.source].help)}</p>
     <Field
       id="iaChave"
-      label={form.source === 'local' ? 'Sua chave (se tiver)' : 'Sua chave'}
-      hint="Cole a chave que o serviço te deu. Ela fica só neste aparelho e só é usada para falar com esse serviço. Prefira uma chave com limite de gasto. Não tem chave? Volte para o career-ops, aqui em cima: funciona do mesmo jeito, de graça."
+      label={form.source === 'local' ? t('Sua chave (se tiver)') : t('Sua chave')}
+      hint={t(
+        'Cole a chave que o serviço te deu. Ela fica só neste aparelho e só é usada para falar com esse serviço. Prefira uma chave com limite de gasto. Não tem chave? Volte para o career-ops, aqui em cima: funciona do mesmo jeito, de graça.',
+      )}
     >
       <input
         id="iaChave"
@@ -123,13 +128,13 @@ const ServiceFields = ({ form, change }) => (
         checked={form.rememberKey}
         onChange={(event) => change({ rememberKey: event.target.checked })}
       />{' '}
-      Lembrar a chave neste aparelho
+      {t('Lembrar a chave neste aparelho')}
     </label>
     <ModelField key={form.source} form={form} change={change} />
     <Field
       id="iaUrl"
-      label="Endereço do serviço"
-      hint="Já vem preenchido. Só mude se o serviço tiver te passado outro endereço."
+      label={t('Endereço do serviço')}
+      hint={t('Já vem preenchido. Só mude se o serviço tiver te passado outro endereço.')}
     >
       <input
         id="iaUrl"
@@ -155,16 +160,20 @@ const HELP = {
 
 const CareerOpsSteps = () => (
   <div className="pilha">
-    <p className="s">Nada para preencher aqui. Quando abrir uma vaga, os botões já trabalham pelo career-ops:</p>
+    <p className="s">{t('Nada para preencher aqui. Quando abrir uma vaga, os botões já trabalham pelo career-ops:')}</p>
     <ol className="passos">
-      <li>Analisar vaga compara cada requisito com o seu currículo e mostra o que falta.</li>
-      <li>Gerar currículo reorganiza só fatos que já estão no seu currículo.</li>
-      <li>Preparar candidatura deixa os textos prontos e para antes do envio: quem envia é você.</li>
+      <li>{t('Analisar vaga compara cada requisito com o seu currículo e mostra o que falta.')}</li>
+      <li>{t('Gerar currículo reorganiza só fatos que já estão no seu currículo.')}</li>
+      <li>{t('Preparar candidatura deixa os textos prontos e para antes do envio: quem envia é você.')}</li>
     </ol>
     <p className="s">
       {IS_CLAUDE
-        ? 'Neste computador, com o kit ligado, a análise usa também a nota do seu career-ops e o currículo gerado é salvo e conferido lá.'
-        : 'Aqui no site, o JobPulse não alcança os arquivos do seu computador: ele usa o método do career-ops com o currículo salvo na sua conta. Sincronizar as vagas e salvar o currículo no seu career-ops é a parte que só roda no computador, com o kit ligado.'}
+        ? t(
+            'Neste computador, com o kit ligado, a análise usa também a nota do seu career-ops e o currículo gerado é salvo e conferido lá.',
+          )
+        : t(
+            'Aqui no site, o JobPulse não alcança os arquivos do seu computador: ele usa o método do career-ops com o currículo salvo na sua conta. Sincronizar as vagas e salvar o currículo no seu career-ops é a parte que só roda no computador, com o kit ligado.',
+          )}
     </p>
   </div>
 );
@@ -199,16 +208,16 @@ export function AiPanel() {
     saveAiSettings(toConfig(form), form.path === 'key' ? form.key.trim() : '', form.rememberKey);
   };
   return (
-    <Panel id="ia" title="Meu assistente (opcional)">
+    <Panel id="ia" title={t('Meu assistente (opcional)')}>
       <p>
-        Você não precisa de chave para usar o JobPulse: sem chave, quem trabalha é o career-ops, a fonte do projeto, com
-        o seu currículo. Se quiser textos mais elaborados, conecte um assistente com chave. Em todos os caminhos, quem
-        envia a candidatura é sempre você.
+        {t(
+          'Você não precisa de chave para usar o JobPulse: sem chave, quem trabalha é o career-ops, a fonte do projeto, com o seu currículo. Se quiser textos mais elaborados, conecte um assistente com chave. Em todos os caminhos, quem envia a candidatura é sempre você.',
+        )}
       </p>
       {/* noValidate: quem explica o erro é a validação guiada, em português simples, não o navegador. */}
       <form id="fIA" className="pilha" noValidate onSubmit={handleSubmit}>
         <fieldset className="caminhos">
-          <legend>Como você quer ajuda com os textos?</legend>
+          <legend>{t('Como você quer ajuda com os textos?')}</legend>
           {PATHS.map(({ id, inputId, title, effect }) => (
             <label key={id} className="caminho" htmlFor={inputId}>
               <input
@@ -220,8 +229,8 @@ export function AiPanel() {
                 onChange={() => choosePath(id)}
               />
               <span>
-                <strong>{title}</strong>
-                <span className="s">{effect}</span>
+                <strong>{t(title)}</strong>
+                <span className="s">{t(effect)}</span>
               </span>
             </label>
           ))}
@@ -229,25 +238,26 @@ export function AiPanel() {
         {form.path === 'careerops' && <CareerOpsSteps />}
         {form.path === 'key' && (
           <div className="pilha">
-            <Field id="iaFonte" label="Qual assistente?">
+            <Field id="iaFonte" label={t('Qual assistente?')}>
               <select id="iaFonte" value={form.source} onChange={(event) => changeSource(event.target.value)}>
                 {getOptions(account, aiConfig.source).map(([id, name]) => (
                   <option key={id} value={id}>
-                    {name}
+                    {t(name)}
                   </option>
                 ))}
               </select>
             </Field>
             {AI_SERVICES[form.source] && <ServiceFields form={form} change={change} />}
-            {HELP[form.source] && <p className="s">{HELP[form.source]}</p>}
+            {HELP[form.source] && <p className="s">{t(HELP[form.source])}</p>}
             <p className="s">
-              Com o assistente conectado, o seu currículo e a vaga são enviados para ele quando você pede um texto. Se
-              ele falhar, o career-ops faz, sem chave, e te avisa o motivo.
+              {t(
+                'Com o assistente conectado, o seu currículo e a vaga são enviados para ele quando você pede um texto. Se ele falhar, o career-ops faz, sem chave, e te avisa o motivo.',
+              )}
             </p>
           </div>
         )}
         <div className="linha">
-          <button className="p">Salvar escolha</button>
+          <button className="p">{t('Salvar escolha')}</button>
           {form.path === 'key' && (
             <button
               type="button"
@@ -255,7 +265,7 @@ export function AiPanel() {
               disabled={!!busy.ai}
               onClick={() => testAi(toConfig(form), form.key.trim())}
             >
-              Testar a conexão
+              {t('Testar a conexão')}
             </button>
           )}
         </div>

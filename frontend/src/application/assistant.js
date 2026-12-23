@@ -21,6 +21,7 @@ import { requestApi, requestApiBinary } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { saveFile } from './files.js';
 import { celebrate, showError, showMessage, toast } from './feedback.js';
+import { t } from './i18n.js';
 import { getResumesOf } from './jobList.js';
 import { createAlert, updateJob } from './jobs.js';
 import { documentAt, runtime } from './runtime.js';
@@ -106,10 +107,10 @@ async function run(job, task, action) {
   setEntry('running', job.id, task);
   try {
     await action();
-    toast(DONE[task]);
+    toast(t(DONE[task]));
   } catch (error) {
     if (error?.code !== 'cancelled')
-      setEntry('failures', job.id, describeError(error, 'A resposta foi interrompida. Tente de novo.'));
+      setEntry('failures', job.id, describeError(error, t('A resposta foi interrompida. Tente de novo.')));
   } finally {
     abortControllers.delete(job.id);
     setEntry('running', job.id, undefined);
@@ -153,13 +154,22 @@ async function saveResumeInCareerOps(job, markdown) {
     if (fatos === 'reprovado')
       showError(
         'resume',
-        `Currículo pronto aqui e salvo no seu career-ops (${arquivo}), mas a conferência de fatos de lá achou problemas: confira antes de usar.`,
+        t(
+          'Currículo pronto aqui e salvo no seu career-ops ({file}), mas a conferência de fatos de lá achou problemas: confira antes de usar.',
+          { file: arquivo },
+        ),
       );
-    else showMessage('resume', `Currículo pronto e salvo no seu career-ops (${arquivo}), com os fatos conferidos lá.`);
+    else
+      showMessage(
+        'resume',
+        t('Currículo pronto e salvo no seu career-ops ({file}), com os fatos conferidos lá.', { file: arquivo }),
+      );
   } catch {
     showMessage(
       'resume',
-      'Currículo pronto aqui. Não consegui salvar no seu career-ops agora; tente “Salvar no career-ops” quando o kit estiver ligado.',
+      t(
+        'Currículo pronto aqui. Não consegui salvar no seu career-ops agora; tente “Salvar no career-ops” quando o kit estiver ligado.',
+      ),
     );
   }
 }
@@ -294,10 +304,15 @@ export async function downloadResume(job) {
     const base = compiled
       ? 'PDF em LaTeX baixado, com fonte embutida e texto que o sistema de triagem (ATS) lê na ordem certa.'
       : 'Não consegui compilar o LaTeX agora, então baixei o PDF padrão, com texto que o sistema de triagem (ATS) lê na ordem certa.';
-    showMessage('resume', ats.aprovado ? base : `${base} Atenção para o sistema de triagem (ATS): ${ats.problemas[0]}`);
+    showMessage(
+      'resume',
+      ats.aprovado
+        ? t(base)
+        : `${t(base)} ${t('Atenção para o sistema de triagem (ATS): {problem}', { problem: ats.problemas[0] })}`,
+    );
     celebrate('downloaded');
   } catch {
-    showError('resume', 'Não consegui baixar aqui. Use Copiar.');
+    showError('resume', t('Não consegui baixar aqui. Use Copiar.'));
   }
 }
 
@@ -310,8 +325,8 @@ export async function downloadResumeLatex(job) {
   try {
     const saved = await saveFile(name, renderResumeLatex(markdown, { title, author }), 'text/x-tex');
     if (!saved) return;
-    showMessage('resume', 'Arquivo LaTeX baixado. O botão Baixar PDF já entrega o PDF compilado dele.');
+    showMessage('resume', t('Arquivo LaTeX baixado. O botão Baixar PDF já entrega o PDF compilado dele.'));
   } catch {
-    showError('resume', 'Não consegui baixar aqui. Use Copiar.');
+    showError('resume', t('Não consegui baixar aqui. Use Copiar.'));
   }
 }
