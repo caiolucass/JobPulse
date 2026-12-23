@@ -48,9 +48,27 @@ const isAppFile = ({ method, url }) => {
   return method === 'GET' && origin === location.origin && !pathname.startsWith('/api/');
 };
 
+/**
+ * Som e vibração escolhidos em Ajustes, espelhados pelo app numa cópia guardada
+ * (este arquivo não lê cookie). Sem a cópia, vale o padrão: os dois ligados.
+ * A regra é a de domain/notificationHealth.js, repetida aqui por este arquivo
+ * ser sozinho, sem imports: aviso silencioso não pode pedir vibração.
+ */
+async function notificationPreferences() {
+  try {
+    const cache = await caches.open('jobpulse-avisos');
+    const saved = await cache.match('jobpulse-preferencias-avisos');
+    const preferences = saved ? await saved.json() : {};
+    return { sound: preferences.sound !== false, vibration: preferences.vibration !== false };
+  } catch {
+    return { sound: true, vibration: true };
+  }
+}
+
 /** Mensagem já decifrada pelo navegador: { title, body, route }. */
-function showNotification(event) {
+async function showNotification(event) {
   const { title = 'JobPulse', body = '', route = 'avisos' } = event.data?.json() ?? {};
+  const { sound, vibration } = await notificationPreferences();
   return self.registration.showNotification(title, {
     body,
     icon: 'icons/icon-192.png',
@@ -58,9 +76,9 @@ function showNotification(event) {
     lang: 'pt-BR',
     tag: route,
     data: { route },
-    // O som é do aparelho; aqui só não silenciamos e pedimos vibração onde aceita.
-    silent: false,
-    vibrate: [200, 100, 200],
+    // Pedimos som e vibração conforme a escolha da pessoa; a palavra final é do aparelho.
+    silent: !sound,
+    vibrate: sound && vibration ? [200, 100, 200] : [],
     renotify: true,
   });
 }

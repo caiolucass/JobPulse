@@ -20,6 +20,8 @@ export function markInstalled() {
 }
 
 const isInstalled = () => wasInstalled || matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+/** Para o diagnóstico dos avisos: aberto pelo ícone instalado ou pelo navegador. */
+export const isAppInstalled = () => !!isInstalled();
 export const isAppleMobile = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
