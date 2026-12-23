@@ -6,26 +6,26 @@
 }
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f7f7f4, #0a0c10);
-  --sup: light-dark(#fff, #12151c);
-  --ink: light-dark(#0f1424, #e9edf7);
-  --soft: light-dark(#525c73, #a3adc2);
-  --line: light-dark(#e3e3dc, #262b36);
-  --borda: light-dark(#7a859c, #6b7790);
-  --cor: light-dark(#2f54eb, #8aa4ff);
-  --cor2: light-dark(#2443c4, #a5b9ff);
-  --sobre: light-dark(#fff, #0b1020);
-  --tinta: light-dark(#e8edff, #1c2745);
-  --lima: #c6f24e;
-  --on: #0f1424;
-  --link: light-dark(#2443c4, #a5b9ff);
+  --bg: light-dark(#faf8f2, #161210);
+  --sup: light-dark(#fffdf8, #211b16);
+  --ink: light-dark(#1c1710, #f6efe4);
+  --soft: light-dark(#5f574c, #cdbfa9);
+  --line: light-dark(#e8e0d0, #3b332a);
+  --borda: light-dark(#8a7d68, #9a8a72);
+  --cor: light-dark(#c2410c, #ff8a3d);
+  --cor2: light-dark(#9a3412, #ffab5e);
+  --sobre: light-dark(#fff, #241105);
+  --tinta: light-dark(#fdf0e2, #33241a);
+  --lima: light-dark(#ffb25e, #ffab5e);
+  --on: #2a1503;
+  --link: light-dark(#9a3412, #ffab5e);
   --bad: light-dark(#b4142f, #ff9ba8);
   --ruim: light-dark(#ffecee, #3a1a21);
   --sombra: 0 1px 2px light-dark(#0f14240f, #0006), 0 8px 24px light-dark(#0f142412, #0006);
-  --fundo-arte: #0d1017;
+  --fundo-arte: light-dark(#fffdf8, #211b16);
   --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
-  --sobre-arte: #fff;
-  --traco-arte: #8aa4ff;
+  --sobre-arte: light-dark(#1c1710, #f6efe4);
+  --traco-arte: light-dark(#c2410c, #ff8a3d);
   --barra: 4.25rem;
   --topo: 4rem;
   font-size: 100%;
@@ -2204,5 +2204,485 @@ main.porta {
   }
   .porta-cartao {
     padding: 36px 32px;
+  }
+}
+
+/* ===== sistema visual da referência: papel quente, laranja, editorial =====
+   Barra fina no topo, conteúdo centralizado em coluna, cartões discretos,
+   documento como texto corrido. Vale para todas as telas. */
+:root {
+  --largura: 76rem;
+  --topo: 4rem;
+}
+body {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--cor) 7%, transparent), transparent 70%), var(--bg);
+}
+h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 1.3rem;
+}
+.abre {
+  font-size: 1.08rem;
+  color: var(--soft);
+  max-width: 62ch;
+}
+button,
+.btn {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.bloco,
+.cartao,
+.cv,
+.guia,
+.arquivo,
+.recado-aviso {
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* barra superior única: marca, navegação e ações na mesma linha */
+.barra-topo {
+  padding-inline: 24px;
+  background: var(--bg);
+}
+.marca svg {
+  color: var(--cor);
+}
+.atalhos {
+  flex: none;
+  gap: 2px;
+}
+.atalhos button,
+.atalhos .cores select {
+  border-color: transparent;
+  background: transparent;
+  color: var(--soft);
+  font-weight: 600;
+  padding-inline: 10px;
+}
+.atalhos button:hover:not(:disabled),
+.atalhos .cores select:hover {
+  background: var(--tinta);
+  color: var(--ink);
+  border-color: transparent;
+}
+@media (min-width: 900px) {
+  #raiz {
+    display: block;
+  }
+  .barra {
+    display: block;
+  }
+  .barra nav {
+    position: static;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    margin-inline: auto;
+  }
+  .barra ul {
+    flex-direction: row;
+    gap: 2px;
+  }
+  .barra nav a {
+    padding: 8px 12px;
+    min-height: 44px;
+    border-radius: 10px;
+    font-size: 0.96rem;
+  }
+  .barra nav a svg {
+    display: none;
+  }
+  .barra nav a[aria-current='page'] {
+    color: var(--ink);
+    font-weight: 750;
+  }
+  .barra .marcador-atual {
+    inset: auto 12px 4px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--cor);
+  }
+  .barra nav a b {
+    margin: 0;
+    background: var(--cor);
+    color: var(--sobre);
+  }
+  main {
+    max-width: var(--largura);
+    margin-inline: auto;
+    padding: 40px 24px 72px;
+  }
+  .cores select {
+    padding-left: 2.4rem;
+    width: auto;
+  }
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .atalhos .instalar,
+  .atalhos .conta {
+    width: 2.75rem;
+    padding: 9px;
+  }
+  .atalhos .instalar {
+    font-size: 0;
+    gap: 0;
+  }
+  .atalhos .conta span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cores select {
+    width: 2.75rem;
+    color: transparent;
+    padding: 0;
+  }
+}
+
+/* rodapé inteiro, alinhado à mesma coluna do conteúdo */
+.rodape {
+  display: block;
+  padding: 0;
+  background: transparent;
+}
+.rodape > * {
+  max-width: var(--largura);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+.rodape-marca {
+  padding-top: 32px;
+}
+.rodape nav {
+  padding-top: 12px;
+}
+.rodape-ano {
+  padding-top: 8px;
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+}
+@media (max-width: 899px) {
+  .rodape {
+    padding-bottom: calc(var(--barra) + env(safe-area-inset-bottom));
+  }
+  .rodape > * {
+    padding-inline: 16px;
+  }
+}
+
+/* entrada: hero editorial à esquerda, cartão de login à direita */
+main.porta {
+  max-width: var(--largura);
+  margin-inline: auto;
+  padding: clamp(24px, 5vh, 56px) 24px 72px;
+  gap: clamp(28px, 5vw, 72px);
+  align-items: center;
+  background: transparent;
+}
+.porta-arte {
+  justify-items: start;
+  align-content: center;
+  gap: 20px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+}
+.porta-eyebrow {
+  color: var(--cor);
+  text-align: left;
+}
+.porta-frase {
+  max-width: 13ch;
+  font-size: clamp(2.4rem, 5.2vw, 4.2rem);
+  line-height: 1.04;
+  text-align: left;
+}
+.porta-arte .radar {
+  width: min(11rem, 40vw);
+}
+.porta-lado {
+  padding: 0;
+  place-items: stretch;
+}
+.porta-cartao {
+  width: 100%;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: 16px;
+}
+.porta-cartao h1 {
+  font-size: clamp(1.7rem, 3vw, 2.1rem);
+}
+@media (min-width: 900px) {
+  main.porta {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .porta-arte {
+    padding: 0;
+    border: 0;
+  }
+  .porta-lado {
+    padding: 0;
+  }
+}
+@media (max-width: 899px) {
+  main.porta {
+    padding-inline: 16px;
+  }
+  .porta-arte .radar {
+    display: none;
+  }
+}
+
+/* guia: documento com índice lateral, sem cartões largos nem botões-índice */
+main.guia-publico {
+  max-width: var(--largura);
+  padding: 40px 24px 72px;
+}
+.guia-rapido {
+  max-width: none;
+  gap: 8px;
+}
+.guia-rapido h1 {
+  font-size: clamp(2.2rem, 4.5vw, 3.2rem);
+}
+.guia-rapido .abre {
+  margin-bottom: 24px;
+}
+.guia-indice {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.guia-indice h2 {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.guia-indice ol {
+  display: grid;
+  gap: 0;
+}
+.guia-indice button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  border: 0;
+  border-left: 2px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--soft);
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.guia-indice button:hover {
+  background: transparent;
+  color: var(--cor);
+  border-left-color: var(--cor);
+}
+.guia-secao {
+  display: grid;
+  gap: 12px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--topo) + 20px);
+}
+.guia-secao h2 {
+  font-size: 1.45rem;
+}
+.guia-secao .passos {
+  gap: 8px;
+  max-width: 68ch;
+}
+@media (min-width: 900px) {
+  .guia-rapido {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 56px;
+  }
+  .guia-rapido h1,
+  .guia-rapido .abre {
+    grid-column: 1 / -1;
+  }
+  .guia-indice {
+    position: sticky;
+    top: calc(var(--topo) + 28px);
+    align-self: start;
+  }
+  .guia-rapido .pagina {
+    gap: 0;
+  }
+  .guia-secao:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+
+/* currículo: texto principal e preferências alinhados, mesma coluna do site */
+.perfil {
+  align-items: start;
+}
+.perfil .dois {
+  background: var(--sup);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  gap: 16px;
+}
+.cv {
+  padding: clamp(20px, 3vw, 32px);
+  max-width: 72ch;
+}
+.cv h3 {
+  font-size: 1.7rem;
+  letter-spacing: -0.03em;
+}
+.cv h4 {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor);
+  border-bottom: 0;
+  margin-top: 26px;
+}
+@media (min-width: 1180px) {
+  .perfil {
+    grid-template-columns: minmax(0, 7fr) minmax(17rem, 4fr);
+  }
+  .perfil .dois {
+    grid-template-columns: minmax(0, 1fr);
+    position: sticky;
+    top: calc(var(--topo) + 28px);
+  }
+}
+
+/* vagas: destaque editorial claro, sem bloco escuro desproporcional */
+.destaque {
+  background: var(--sup);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(20px, 3vw, 32px);
+}
+.destaque h1 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+}
+.destaque .radar {
+  width: 7.5rem;
+}
+.destaque button.p {
+  background: var(--cor);
+  border-color: var(--cor);
+  color: var(--sobre);
+}
+.destaque button.p:hover:not(:disabled) {
+  background: var(--cor2);
+  border-color: var(--cor2);
+}
+.destaque button:not(.p) {
+  background: transparent;
+  border-color: var(--borda);
+  color: var(--ink);
+}
+.destaque button:not(.p):hover {
+  background: var(--tinta);
+}
+.destaque :focus-visible {
+  outline-color: var(--link);
+}
+.nota {
+  background: var(--tinta);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.selo.m .medidor > span,
+.tags .ok,
+.guia .feito .marcador {
+  background: var(--lima);
+  color: var(--on);
+}
+.etapas-progresso {
+  background: var(--cor);
+}
+#detalhe {
+  border-radius: 16px;
+  box-shadow: none;
+}
+.lendo {
+  background: var(--tinta);
+}
+
+/* barra em uma linha só: ações secundárias só com ícone, como na referência */
+.barra-topo .idioma {
+  margin-left: 0;
+}
+.guia-entrar {
+  margin-left: auto;
+}
+@media (min-width: 900px) {
+  .atalhos .instalar,
+  .atalhos .conta {
+    width: 2.75rem;
+    padding: 9px;
+  }
+  .atalhos .instalar {
+    font-size: 0;
+    gap: 0;
+  }
+  .atalhos .conta span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cores select {
+    width: 2.75rem;
+    color: transparent;
+    padding: 0;
+  }
+  .cores select option {
+    color: var(--ink);
+  }
+  .cores svg {
+    left: 0.65rem;
+  }
+  .barra nav {
+    margin-inline: 8px auto;
+  }
+}
+.porta-cartao > p .btn,
+.porta-cartao > .btn {
+  width: 100%;
+}
+
+.barra-topo .idioma {
+  margin-left: auto;
+}
+.guia-entrar ~ .idioma {
+  margin-left: 0;
+}
+@media (max-width: 899px) {
+  .barra-topo .idioma {
+    order: 2;
+  }
+  .barra-topo .atalhos {
+    order: 3;
   }
 }
