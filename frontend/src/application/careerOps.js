@@ -1,4 +1,5 @@
 // Integração com o career-ops, pelo kit no computador. Os nomes das ferramentas são o contrato do servidor MCP.
+import { normalizeProfile } from '../domain/documents.js';
 import { jobId } from '../domain/jobs.js';
 import { nowIso } from '../domain/text.js';
 import { describeError } from './errors.js';
@@ -6,7 +7,7 @@ import { plural, showError, showMessage, whileBusy } from './feedback.js';
 import { getResumesOf } from './jobList.js';
 import { addJobs } from './jobs.js';
 import { editProfile } from './profile.js';
-import { runtime } from './runtime.js';
+import { documentAt, runtime } from './runtime.js';
 import { IS_CLAUDE, getState, setState } from './store.js';
 
 const NO_ANSWER = 'O career-ops não respondeu.';
@@ -58,6 +59,34 @@ export async function managePermissions() {
   refreshKitStatus();
 }
 
+const temPerfil = (p) => !!(p?.cv?.trim() || p?.alvo?.trim());
+const mesmoPerfil = (a, b) =>
+  (a?.cv ?? '').trim() === (b?.cv ?? '').trim() && (a?.alvo ?? '').trim() === (b?.alvo ?? '').trim();
+
+/**
+ * O perfil também conversa: lado vazio recebe do outro. Os dois lados com
+ * conteúdo diferente nunca são sobrescritos em silêncio — a pessoa escolhe
+ * em Currículo, com "Trazer do career-ops" ou "Enviar para o career-ops".
+ */
+async function exchangeProfile() {
+  const deLa = await callKit('ler_perfil').catch(() => null);
+  if (!deLa) return '';
+  const daqui = getState().profile ?? {};
+  if (!temPerfil(daqui) && temPerfil(deLa)) {
+    const saved = normalizeProfile({ ...daqui, cv: deLa.cv, alvo: deLa.alvo, cidade: deLa.cidade || daqui.cidade });
+    await documentAt('config/perfil').set(saved);
+    setState({ profile: saved });
+    return 'Perfil trazido do career-ops e salvo na sua conta.';
+  }
+  if (temPerfil(daqui) && !temPerfil(deLa)) {
+    await callKit('salvar_perfil', { cv: daqui.cv, alvo: daqui.alvo, cidade: daqui.cidade });
+    return 'Perfil enviado para o seu career-ops.';
+  }
+  if (temPerfil(daqui) && temPerfil(deLa) && !mesmoPerfil(daqui, deLa))
+    return 'Seu perfil aqui e o do career-ops estão diferentes: em Currículo, escolha trazer de lá ou enviar daqui. Nada foi sobrescrito.';
+  return '';
+}
+
 /** Traz as vagas de lá e leva as daqui que faltam. */
 async function exchangeJobs() {
   const status = await callKit('status');
@@ -72,10 +101,12 @@ async function exchangeJobs() {
     .map(({ url, empresa, cargo, local }) => ({ url, empresa, cargo, local }));
   const received = await addJobs(remoteJobs);
   const sent = toSend.length ? (await callKit('adicionar_vagas', { vagas: toSend })).adicionadas : 0;
+  const perfil = await exchangeProfile();
   return [
     `Sincronizado com o career-ops ${status.versao}: ${plural(remoteIds.size + sent, 'vaga', 'vagas')} lá.`,
     received.count && received.text,
     sent && plural(sent, 'enviada agora', 'enviadas agora') + '.',
+    perfil,
   ]
     .filter(Boolean)
     .join(' ');
@@ -118,14 +149,42 @@ export const searchGupy = (termo, modalidade) =>
   });
 
 export async function importResumeFromCareerOps() {
-  showMessage('profile', 'Lendo cv.md…');
+  showMessage('profile', 'Lendo seu perfil no career-ops…');
   try {
-    const { markdown } = await callKit('ler_curriculo');
-    editProfile({ cv: markdown });
-    showMessage('profile', 'Trazido do career-ops. Revise e salve.');
+    const { cv, alvo, cidade } = await callKit('ler_perfil');
+    if (!cv?.trim() && !alvo?.trim())
+      return showMessage('profile', 'Não achei currículo nem cargos no seu career-ops. Nada foi mudado aqui.');
+    editProfile({
+      ...(cv?.trim() ? { cv } : {}),
+      ...(alvo?.trim() ? { alvo } : {}),
+      ...(cidade?.trim() ? { cidade } : {}),
+    });
+    showMessage('profile', 'Perfil trazido do career-ops: currículo, cargos e cidade. Revise e salve para valer aqui.');
   } catch (error) {
     showMessage('profile', describeError(error, NO_ANSWER));
   }
+}
+
+/** Salvar aqui também grava lá, com o kit ligado: os dois lados ficam iguais. */
+export async function pushProfileToCareerOps(profile) {
+  if (!runtime.kit?.isDirect || !temPerfil(profile)) return;
+  try {
+    await callKit('salvar_perfil', { cv: profile.cv, alvo: profile.alvo, cidade: profile.cidade });
+    showMessage('profile', 'Salvo aqui e no seu career-ops.');
+  } catch {
+    showMessage(
+      'profile',
+      'Salvo na sua conta. Não consegui gravar no seu career-ops agora; sincronize em Ajustes quando o kit estiver ligado.',
+    );
+  }
+}
+
+export async function sendProfileToCareerOps() {
+  const profile = getState().profile ?? {};
+  if (!temPerfil(profile))
+    return showMessage('profile', 'Salve seu currículo aqui primeiro; depois ele vai para o career-ops.');
+  showMessage('profile', 'Enviando seu perfil para o career-ops…');
+  await pushProfileToCareerOps(profile);
 }
 
 export async function saveResumeToCareerOps(job) {

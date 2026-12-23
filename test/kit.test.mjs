@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { config } from '../kit/config.mjs';
 import { ambiente } from '../kit/career-ops.mjs';
-import { parsePipeline, saudeCareerOps, scoreJobs, slug, safeUrl } from '../kit/career-ops.mjs';
+import { parsePipeline, parseProfileYml, readProfile, saudeCareerOps, scoreJobs, slug, safeUrl, updateProfileYml, writeProfile } from '../kit/career-ops.mjs';
 import { searchGupy, toJob } from '../kit/gupy.mjs';
 import { matchNotification, desktopCommand, notify } from '../kit/notifications.mjs';
 import { runDailyScan } from '../kit/daily-scan.mjs';
@@ -102,4 +102,60 @@ test('saúde vem do doctor do career-ops, e falha vira null sem quebrar', async 
   assert.deepEqual(await saudeCareerOps(cfg), { pronto: false, faltando: ['cv.md'], avisos: 2 });
   writeFileSync(join(home, 'doctor.mjs'), "process.exit(1);\n");
   assert.equal(await saudeCareerOps(cfg), null);
+});
+
+const YML = `candidate:
+  full_name: "Ana Souza"
+  location: "Olinda, PE"
+target_roles:
+  primary:
+    - "Desenvolvedora Java"
+  archetypes:
+    - name: "Backend"
+      fit: "primary"
+compensation:
+  target_range: "R$ 10K"
+`;
+
+test('perfil: lê cargos e cidade do profile.yml sem misturar arquétipos', () => {
+  assert.deepEqual(parseProfileYml(YML), { alvo: 'Desenvolvedora Java', cidade: 'Olinda, PE' });
+  assert.deepEqual(parseProfileYml('target_roles:\n  primary: ["Java Sênior", "Backend"]\n'), { alvo: 'Java Sênior, Backend', cidade: '' });
+});
+
+test('perfil: atualizar cargos e cidade preserva o resto do profile.yml', () => {
+  const novo = updateProfileYml(YML, { alvo: 'Java Sênior, Backend Sênior', cidade: 'Recife, PE' });
+  assert.deepEqual(parseProfileYml(novo), { alvo: 'Java Sênior, Backend Sênior', cidade: 'Recife, PE' });
+  assert.match(novo, /full_name: "Ana Souza"/);
+  assert.match(novo, /archetypes:/);
+  assert.match(novo, /target_range: "R\$ 10K"/);
+  assert.equal((novo.match(/primary:/g) ?? []).length, 1);
+});
+
+test('perfil: gravar no career-ops e ler de volta devolve o mesmo perfil', () => {
+  const home = mkdtempSync(join(tmpdir(), 'radar-co-'));
+  mkdirSync(join(home, 'modes'), { recursive: true });
+  mkdirSync(join(home, 'node_modules'), { recursive: true });
+  mkdirSync(join(home, 'config'), { recursive: true });
+  writeFileSync(join(home, 'AGENTS.md'), '# career-ops\n');
+  writeFileSync(join(home, 'config', 'profile.yml'), YML);
+  const cfg = novoCfg({ home, dados: home });
+  const cv = '# Ana Souza\n\n## Experiência\n\n- Backend Java na Beta\n';
+  assert.deepEqual(writeProfile(cfg, { cv, alvo: 'Java Sênior', cidade: 'Recife, PE' }).arquivos, ['cv.md', 'config/profile.yml']);
+  const lido = readProfile(cfg);
+  assert.equal(lido.cv, cv);
+  assert.equal(lido.alvo, 'Java Sênior');
+  assert.equal(lido.cidade, 'Recife, PE');
+  assert.match(readFileSync(join(home, 'config', 'profile.yml'), 'utf8'), /target_range/);
+});
+
+test('perfil: sem arquivos ainda, ler devolve vazio e gravar cria os dois', () => {
+  const home = mkdtempSync(join(tmpdir(), 'radar-co-'));
+  mkdirSync(join(home, 'modes'), { recursive: true });
+  mkdirSync(join(home, 'node_modules'), { recursive: true });
+  writeFileSync(join(home, 'AGENTS.md'), '# career-ops\n');
+  const cfg = novoCfg({ home, dados: home });
+  assert.deepEqual(readProfile(cfg), { cv: '', alvo: '', cidade: '', temCurriculo: false, temPerfil: false });
+  writeProfile(cfg, { cv: '# Ana\n', alvo: 'Java', cidade: '' });
+  assert.equal(readProfile(cfg).alvo, 'Java');
+  assert.throws(() => writeProfile(cfg, {}), /vazio/);
 });

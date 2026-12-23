@@ -45,6 +45,10 @@ const FERRAMENTAS = [
       return r ? { nota: r.nota, motivo: r.motivo } : { nota: null, motivo: '' };
     } },
   { name: 'ler_curriculo', description: 'Lê o cv.md, a fonte de fatos do career-ops.', inputSchema: obj({}), annotations: ler, rodar: async () => ({ markdown: co.readResume(cfg) }) },
+  { name: 'ler_perfil', description: 'Lê o perfil do career-ops: cv.md, cargos buscados (target_roles.primary) e cidade (candidate.location) do config/profile.yml.', inputSchema: obj({}), annotations: ler, rodar: async () => co.readProfile(cfg) },
+  { name: 'salvar_perfil', description: 'Grava o perfil do app nos arquivos da pessoa no career-ops: cv.md e config/profile.yml (só cargos buscados e cidade; o resto do arquivo fica como está). Nunca edita a camada de sistema.' + GRAVA,
+    inputSchema: obj({ cv: texto('Currículo completo em Markdown'), alvo: texto('Cargos buscados, separados por vírgula'), cidade: texto('Cidade') }),
+    rodar: async (a) => co.writeProfile(cfg, { cv: String(a.cv ?? ''), alvo: String(a.alvo ?? ''), cidade: String(a.cidade ?? '') }) },
   { name: 'salvar_curriculo', description: 'Salva um currículo adaptado em PDF e Markdown em output/radar/, confere os fatos contra o cv.md (devolve conferir com números e tecnologias sem prova), confere a leitura por ATS e notifica. formato latex grava também o .tex e compila onde houver motor (career-ops, tectonic ou pdflatex); sem motor, entrega o PDF padrão com aviso.' + GRAVA, annotations: { readOnlyHint: false, destructiveHint: false },
     inputSchema: obj({ empresa: texto('Empresa'), cargo: texto('Cargo'), markdown: texto('Currículo em Markdown'), formato: { type: 'string', enum: ['pdf', 'latex'], description: 'pdf (padrão) ou latex' }, entregar: { type: 'boolean', description: 'devolve também os bytes do PDF em pdfBase64, para o app baixar' } }, ['empresa', 'cargo', 'markdown']),
     rodar: async (a) => {

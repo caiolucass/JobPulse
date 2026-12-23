@@ -59,8 +59,9 @@ export function CareerOpsPanel() {
         </p>
         <p className="s">
           O que só roda no seu computador, com o kit ligado, é a parte que mexe nos arquivos do seu career-ops:
-          sincronizar as vagas com ele, varrer os portais configurados lá e salvar o currículo gerado lá, com a
-          conferência de fatos dele. O site não alcança esses arquivos.
+          sincronizar vagas e perfil com ele, varrer os portais configurados lá e salvar o currículo gerado lá, com a
+          conferência de fatos dele. O site não alcança esses arquivos, então o perfil salvo na sua conta e o perfil do
+          seu career-ops só se encontram por lá.
         </p>
       </Panel>
     );

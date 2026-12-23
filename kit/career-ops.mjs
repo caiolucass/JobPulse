@@ -1,6 +1,6 @@
 // Única porta entre este projeto e o career-ops. Nada aqui edita arquivo de sistema dele.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
 import { findUnsupportedClaims } from '../frontend/src/domain/matching.js';
@@ -174,6 +174,97 @@ export function readResume(cfg) {
   const f = join(cfg.dados, 'cv.md');
   if (!existsSync(f)) throw new Error('Falta o cv.md no career-ops.');
   return readFileSync(f, 'utf8');
+}
+
+/* ---------- perfil: cv.md + config/profile.yml, camada da pessoa ----------
+   O app guarda o perfil na conta; aqui ele conversa com os arquivos do
+   career-ops. Só os campos que o app usa entram e saem (currículo, cargos
+   buscados, cidade); o resto do profile.yml fica como está. */
+const semAspas = (s) => {
+  const t = String(s ?? '').trim().replace(/\s+#.*$/, '');
+  try { return t.startsWith('"') ? JSON.parse(t) : t.replace(/^'|'$/g, ''); } catch { return t; }
+};
+
+/** Lê só candidate.location e target_roles.primary do profile.yml, sem dependência de YAML. */
+export function parseProfileYml(texto) {
+  let secao = '', cidade = '', cargos = [], coletando = false;
+  for (const linha of String(texto ?? '').split(/\r?\n/)) {
+    const topo = linha.match(/^([A-Za-z_][\w-]*):/);
+    if (topo) { secao = topo[1]; coletando = false; continue; }
+    if (secao === 'candidate') {
+      const m = linha.match(/^\s+location:\s*(.+)$/);
+      if (m) cidade = semAspas(m[1]);
+    }
+    if (secao === 'target_roles') {
+      const inline = linha.match(/^\s+primary:\s*\[(.*)\]\s*$/);
+      if (inline) { cargos = inline[1].split(',').map(semAspas).filter(Boolean); coletando = false; }
+      else if (/^\s+primary:\s*$/.test(linha)) { cargos = []; coletando = true; }
+      else if (coletando && /^\s+-\s+/.test(linha)) cargos.push(semAspas(linha.replace(/^\s+-\s+/, '')));
+      else if (/^\s+\w[\w-]*:/.test(linha)) coletando = false;
+    }
+  }
+  return { alvo: cargos.join(', '), cidade };
+}
+
+/** Troca só location e primary no profile.yml, preservando todo o resto do arquivo. */
+export function updateProfileYml(texto, { alvo = '', cidade = '' } = {}) {
+  const cargos = String(alvo).split(',').map((c) => c.trim()).filter(Boolean).slice(0, 10);
+  const blocoCargos = ['  primary:', ...cargos.map((c) => `    - ${JSON.stringify(c)}`)];
+  let linhas = String(texto ?? '').split(/\r?\n/);
+  const secaoDe = (nome) => {
+    const inicio = linhas.findIndex((l) => new RegExp(`^${nome}:`).test(l));
+    if (inicio < 0) return null;
+    let fim = linhas.findIndex((l, i) => i > inicio && /^[A-Za-z_][\w-]*:/.test(l));
+    if (fim < 0) fim = linhas.length;
+    return { inicio, fim };
+  };
+  const trocar = (nome, chave, novas) => {
+    const secao = secaoDe(nome);
+    if (!secao) { linhas.push(`${nome}:`, ...novas); return; }
+    const dentro = linhas.slice(secao.inicio + 1, secao.fim);
+    const ini = dentro.findIndex((l) => new RegExp(`^\\s+${chave}:`).test(l));
+    if (ini < 0) { linhas.splice(secao.inicio + 1, 0, ...novas); return; }
+    let fim = ini + 1;
+    while (fim < dentro.length && (/^\s+-\s/.test(dentro[fim]) || /^\s{4,}\S/.test(dentro[fim]))) fim++;
+    linhas.splice(secao.inicio + 1 + ini, fim - ini, ...novas);
+  };
+  if (cidade) trocar('candidate', 'location', [`  location: ${JSON.stringify(String(cidade).trim())}`]);
+  if (cargos.length) trocar('target_roles', 'primary', blocoCargos);
+  return linhas.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n';
+}
+
+export function readProfile(cfg) {
+  const cv = join(cfg.dados, 'cv.md');
+  const yml = join(cfg.dados, 'config', 'profile.yml');
+  const { alvo, cidade } = existsSync(yml) ? parseProfileYml(readFileSync(yml, 'utf8')) : { alvo: '', cidade: '' };
+  return {
+    cv: existsSync(cv) ? readFileSync(cv, 'utf8') : '',
+    alvo, cidade,
+    temCurriculo: existsSync(cv), temPerfil: existsSync(yml),
+  };
+}
+
+const gravar = (arquivo, texto) => {
+  mkdirSync(dirname(arquivo), { recursive: true });
+  const tmp = `${arquivo}.tmp-${process.pid}`;
+  writeFileSync(tmp, texto, { mode: 0o600 });
+  renameSync(tmp, arquivo);
+};
+
+/** Grava o perfil do app nos arquivos da pessoa no career-ops. Nunca toca a camada de sistema. */
+export function writeProfile(cfg, { cv = '', alvo = '', cidade = '' } = {}) {
+  exigir(cfg);
+  if (String(cv).length > 200_000) throw new Error('O currículo é grande demais.');
+  const arquivos = [];
+  if (String(cv).trim()) { gravar(join(cfg.dados, 'cv.md'), String(cv).trimEnd() + '\n'); arquivos.push('cv.md'); }
+  if (String(alvo).trim() || String(cidade).trim()) {
+    const yml = join(cfg.dados, 'config', 'profile.yml');
+    const atual = existsSync(yml) ? readFileSync(yml, 'utf8') : '';
+    gravar(yml, updateProfileYml(atual, { alvo, cidade }));
+    arquivos.push('config/profile.yml');
+  }
+  if (!arquivos.length) throw new Error('O perfil chegou vazio: nada para gravar no career-ops.');
+  return { arquivos };
 }
 
 export const slug = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'vaga';
