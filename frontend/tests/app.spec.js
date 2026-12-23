@@ -39,7 +39,7 @@ test('sem login só aparece a porta, explicando o app e o próximo passo', async
   await expect(page.getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute('href', '/api/login/google');
   await expect(page.getByRole('button', { name: /Instalar no aparelho/ })).toBeVisible();
   await expect(page.getByText(/arquivos necessários do navegador/)).toBeVisible();
-  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
 });
 
 test('abertura sem sessão não pisca a tela de vagas', async ({ page }) => {
@@ -52,7 +52,7 @@ test('abertura sem sessão não pisca a tela de vagas', async ({ page }) => {
   });
   await page.goto('/');
   await expect(page.getByText('Verificando se você já entrou…')).toBeVisible();
-  await expect(page.getByRole('navigation')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
   await expect(page.getByText(/servidor/i)).toHaveCount(0);
   releaseMe();
   await expect(loginHeading(page)).toBeVisible();
@@ -230,7 +230,7 @@ test('central de notificações: sino com número, histórico e marcar lidas', a
   // 1 aviso do app + 2 do servidor, no sino do menu.
   await expect(page.locator('nav a[href="#avisos"] b')).toHaveText(/3/);
   await goTo(page, 'avisos');
-  await expect(page.getByText('Vaga compatível: Dev Java Sênior')).toBeVisible();
+  await expect(page.getByText('Vaga compatível: Dev Java Sênior', { exact: true })).toBeVisible();
   await expect(page.getByText('Funcionou', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Marcar como lido.*Funcionou/ }).click();
   await expect.poll(() => server.notifications[1].read).toBe(true);
@@ -238,6 +238,15 @@ test('central de notificações: sino com número, histórico e marcar lidas', a
   await page.getByRole('button', { name: 'Marcar todos como lidos' }).click();
   await expect.poll(() => server.notifications.every((item) => item.read)).toBe(true);
   await expect(page.locator('nav a[href="#avisos"] b')).toHaveCount(0);
+  // limpar pede confirmação e apaga das duas fontes, sem tocar nas vagas
+  await page.getByRole('button', { name: 'Limpar avisos', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Limpar os avisos?' })).toBeVisible();
+  await page.locator('#okSim').click();
+  await expect(page.getByRole('heading', { name: 'Nenhum aviso ainda' })).toBeVisible();
+  await expect.poll(() => server.notifications).toEqual([]);
+  await expect.poll(() => Object.keys(server.documents).filter((path) => path.startsWith('avisos/'))).toEqual([]);
+  expect(Object.keys(server.documents).some((path) => path.startsWith('vagas/'))).toBe(true);
+  await expect(page.locator('.rodape')).toBeVisible();
 });
 
 test('som de aviso liga e desliga em Ajustes', async ({ page }) => {
@@ -743,6 +752,12 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   await expect(page.getByLabel('Reason, in a few words')).toBeVisible();
   await page.getByRole('link', { name: 'See how it works: quick guide' }).click();
   await expect(page.getByRole('heading', { name: 'Quick guide', level: 1 })).toBeVisible();
+  // guia sem login é tela apartada: sem menu do app nem caminho para telas internas
+  await expect(page.locator('.guia-publico')).toBeVisible();
+  await expect(page.locator('nav a[href="#vagas"]')).toHaveCount(0);
+  await expect(page.locator('nav a[href="#ajustes"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Back to the sign-in screen' })).toBeVisible();
+  await expect(page.locator('.rodape')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible();
   await expect(page.getByText('JobPulse stops before sending')).toBeVisible();
   await page.reload();
@@ -763,7 +778,7 @@ test('idioma no app: menu e guia em inglês, dados da vaga intactos', async ({ p
   expect(caixa.x + caixa.width).toBeGreaterThan(360 - 48);
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
   await page.getByRole('button', { name: 'English' }).click();
-  await expect(page.getByRole('link', { name: 'Quick guide' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Quick guide' })).toBeVisible();
   await goTo(page, 'guia');
   await expect(page.getByRole('heading', { name: 'Resume PDF (LaTeX)' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Common questions' })).toBeVisible();

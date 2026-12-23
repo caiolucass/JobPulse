@@ -39,6 +39,15 @@ public class NotificationCenterService {
         history.markAllRead(userId);
     }
 
+    /** @return false quando o aviso não é desta conta */
+    public boolean delete(UUID userId, UUID notificationId) {
+        return history.delete(userId, notificationId);
+    }
+
+    public void deleteAll(UUID userId) {
+        history.deleteAll(userId);
+    }
+
     /**
      * Grava no histórico o que acabou de ser enviado. Se gravar falhar, o envio
      * continua valendo: o histórico é apoio, não pode derrubar o aviso.
