@@ -11,6 +11,7 @@ import {
 } from '../../application/jobs.js';
 import { useStore } from '../../application/store.js';
 import { isLinkedinPage } from '../../domain/importers.js';
+import { safeUrl } from '../../domain/text.js';
 import { Dialog } from './Dialog.jsx';
 import { Icon } from './Icon.jsx';
 import { Field, ScreenReaderText, hintId } from './basics.jsx';
@@ -98,7 +99,7 @@ const LinkedinGuide = ({ form }) => (
   <div className="guia-linkedin">
     <ol className="passos">
       <li>
-        <a className="btn" href={form.url.trim()} target="_blank" rel="noopener noreferrer">
+        <a className="btn" href={safeUrl(form.url.trim())} target="_blank" rel="noopener noreferrer">
           Abrir a vaga
           <Icon name="external" />
           <ScreenReaderText>em outra janela</ScreenReaderText>

@@ -75,6 +75,7 @@ Mudança de comportamento segue: `/sdd-spec` → `/sdd-plan` → `/sdd-implement
 | `implementer` | uma tarefa do `tasks.md`, teste primeiro | mudar a spec |
 | `tester` | casos de borda e testes por requisito | mexer no código que está testando |
 | `validator` | confere requisito a requisito, com evidência | corrigir |
+| `pentester` | audita segurança em modo leitura, achado com evidência e severidade | corrigir, testar terceiro ou produção além de leitura pública |
 
 ## Comandos
 
