@@ -318,8 +318,11 @@ test('busca vagas novas no servidor', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
   await page.click('#bBuscar');
-  await expect(page.locator('#msgBusca')).toHaveText('1 vaga nova.');
-  await expect(page.locator('strong', { hasText: 'Dev Java da Gupy' })).toBeVisible();
+  await expect(page.locator('#msgBusca')).toContainText('1 vaga nova.');
+  await expect(page.locator('#msgBusca')).toContainText('42 encontradas');
+  await expect(page.locator('#msgBusca')).toContainText('20 já estavam aqui');
+  await expect(page.locator('strong', { hasText: 'Senior Java Developer' })).toBeVisible();
+  await expect(page.locator('#lista')).toContainText('Himalayas');
 });
 
 test('sem internet continua, e envia quando volta', async ({ page }) => {

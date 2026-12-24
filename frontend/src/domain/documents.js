@@ -34,6 +34,7 @@ export function normalizeJob(v) {
     empresa: text(v.empresa, 200),
     local: text(v.local, 200),
     publicada: /^\d{4}-\d\d-\d\d/.test(v.publicada) ? v.publicada.slice(0, 10) : '',
+    expira: /^\d{4}-\d\d-\d\d/.test(v.expira) ? v.expira.slice(0, 10) : '',
     fonte: jobSource(url),
     descricao: text(v.descricao, 20_000),
     status: STAGES.some(([k]) => k === v.status) ? v.status : 'nova',

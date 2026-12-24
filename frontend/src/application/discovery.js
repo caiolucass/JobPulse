@@ -1,4 +1,4 @@
-// Busca de vagas novas: pelo Indeed, dentro do Claude; pela Gupy e pelo MCP do Jobicy, no servidor.
+// Busca de vagas novas: pelo Indeed, dentro do Claude; no servidor, Gupy, Jobicy, Himalayas e ATS das empresas.
 import { jobId, safeLogo } from '../domain/jobs.js';
 import { parseIndeedResults } from '../domain/importers.js';
 import { requestApi } from '../infrastructure/apiClient.js';
@@ -110,7 +110,7 @@ async function fillMissingLogos() {
 }
 
 async function discoverOnServer() {
-  showMessage(PLACE, t('Buscando na Gupy e no Jobicy…'));
+  showMessage(PLACE, t('Buscando vagas novas…'));
   if (!(await runtime.database.sync())) throw { code: 'offline' };
   const result = await requestApi('jobs/discover', { method: 'POST', body: {}, timeout: 120_000 });
   if (result.searches && result.failedSearches === result.searches) throw { code: 'server_unavailable' };
@@ -118,9 +118,19 @@ async function discoverOnServer() {
   await fillMissingLogos();
   const text = result.newJobs
     ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')}.`
-    : t('Nenhuma vaga nova na Gupy nem no Jobicy.');
-  return text + partialFailure(result.failedSearches);
+    : t('Nenhuma vaga nova desta vez.');
+  return text + funnelText(result) + partialFailure(result.failedSearches);
 }
+
+const funnelText = (result) => {
+  const parts = [];
+  if (result.found) parts.push(plural(result.found, 'encontrada', 'encontradas'));
+  if (result.alreadyKnown) parts.push(plural(result.alreadyKnown, 'já estava aqui', 'já estavam aqui'));
+  if (result.tooOld) parts.push(plural(result.tooOld, 'antiga ou expirada', 'antigas ou expiradas'));
+  if (result.outsideProfile) parts.push(plural(result.outsideProfile, 'fora do seu perfil', 'fora do seu perfil'));
+  if (result.removedExpired) parts.push(plural(result.removedExpired, 'expirada removida', 'expiradas removidas'));
+  return parts.length ? ' ' + t('Busca: {parts}.', { parts: parts.join(', ') }) : '';
+};
 
 const partialFailure = (count) => (count ? ' ' + t('Uma parte da busca falhou; tente de novo mais tarde.') : '');
 

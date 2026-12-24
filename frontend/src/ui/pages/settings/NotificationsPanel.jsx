@@ -153,7 +153,7 @@ export function NotificationsPanel() {
     <Panel id="notificacoes" title={t('Avisos de vagas compatíveis')}>
       <p>
         {t(
-          'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis na Gupy e no Jobicy, mesmo com o app fechado. Tudo fica guardado na central de Avisos, no sino.',
+          'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis nas fontes de vagas, mesmo com o app fechado. Tudo fica guardado na central de Avisos, no sino.',
         )}
       </p>
       <TypesAndTime account={account} />

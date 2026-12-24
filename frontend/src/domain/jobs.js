@@ -14,6 +14,7 @@ const SOURCES = [
   ['linkedin.com', 'LinkedIn'],
   ['gupy.io', 'Gupy'],
   ['jobicy.com', 'Jobicy'],
+  ['himalayas.app', 'Himalayas'],
   ['indeed.com', 'Indeed'],
   ['greenhouse.io', 'Greenhouse'],
   ['lever.co', 'Lever'],

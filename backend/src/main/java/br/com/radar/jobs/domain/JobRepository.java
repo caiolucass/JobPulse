@@ -1,6 +1,7 @@
 package br.com.radar.jobs.domain;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -15,6 +16,9 @@ public interface JobRepository {
     void add(UUID userId, Job job, Instant foundAt);
 
     void addMatchAlert(UUID userId, Job job, Instant foundAt);
+
+    /** Remove vaga expirada ainda não enviada, como pede a fonte. Devolve quantas saíram. */
+    int removeExpired(UUID userId, LocalDate today);
 
     /** Vagas que a busca automática avisou desde então, ainda não lidas nem arquivadas. */
     List<Job> findUnreadMatches(UUID userId, Instant since);

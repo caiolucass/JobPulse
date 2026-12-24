@@ -47,6 +47,8 @@ public final class ExternalServices {
         server.createContext("/userinfo", x -> respond(x, 200, "{\"sub\":\"" + email + "\",\"name\":\"Ana\",\"email\":\"" + email + "\",\"email_verified\":" + emailVerified + "}"));
         server.createContext("/gupy", x -> { searches++; respond(x, 200, "{\"data\":" + jobs + "}"); });
         server.createContext("/jobicy", x -> { mcpCalls.add(x.getRequestHeaders().getFirst("accept") + " " + readBody(x)); respond(x, 200, "text/event-stream", "event: message\ndata: {\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[],\"structuredContent\":{\"jobs\":" + remoteJobs + "}}}\n\n"); });
+        server.createContext("/himalayas", x -> respond(x, 200, "{\"jobs\":[]}"));
+        server.createContext("/ats", x -> respond(x, 200, "{\"jobs\":[]}"));
         server.createContext("/email", x -> { emails.add(readBody(x)); respond(x, emailStatus, "{}"); });
         server.createContext("/push", x -> { pushes.add(x.getRequestHeaders().getFirst("authorization") + " " + x.getRequestHeaders().getFirst("content-encoding") + " " + readBody(x)); respond(x, pushStatus, ""); });
         server.createContext("/ai/v1/chat/completions", x -> { prompts.add(x.getRequestHeaders().getFirst("authorization") + " " + readBody(x)); respond(x, 200, "{\"choices\":[{\"message\":{\"content\":\"funcionando\"},\"finish_reason\":\"stop\"}]}"); });
