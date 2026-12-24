@@ -98,6 +98,43 @@ class JobDiscoveryServiceTest {
         assertThat(terms).containsExactly("Desenvolvedor Backend");
     }
 
+    @Test
+    void duplicateAcrossSourcesCountsAsAlreadyKnown() throws Exception {
+        JobBoard first = boardWith(List.of(job("https://a.gupy.io/1", "Desenvolvedor Java Pleno", "Java")));
+        JobBoard second = boardWith(List.of(job("https://a.gupy.io/1", "Desenvolvedor Java Pleno", "Java")));
+        var profile = SearchProfile.of("Desenvolvedor Java", "Java", "", 1);
+        var service = new JobDiscoveryService(repository(profile), new JobBoards(List.of(first, second)),
+                new JobMatcher(JobsConfig.readCatalog(JsonMapper.builder().build())));
+        var result = service.discover(UUID.randomUUID(), NOW);
+        assertThat(result.newJobs()).isEqualTo(1);
+        assertThat(result.found()).isEqualTo(2);
+        assertThat(result.alreadyKnown()).as("duplicada entre fontes conta como já estava").isEqualTo(1);
+    }
+
+    @Test
+    void capCountsWhatWasLeftForNextSearch() throws Exception {
+        var many = new ArrayList<Job>();
+        for (int i = 1; i <= 65; i++) {
+            many.add(job("https://a.gupy.io/" + i, "Desenvolvedor Java Pleno", "Java"));
+        }
+        var profile = SearchProfile.of("Desenvolvedor Java", "Java", "", 1);
+        var service = new JobDiscoveryService(repository(profile), new JobBoards(List.of(boardWith(many))),
+                new JobMatcher(JobsConfig.readCatalog(JsonMapper.builder().build())));
+        var result = service.discover(UUID.randomUUID(), NOW);
+        assertThat(result.newJobs()).isEqualTo(60);
+        assertThat(result.found()).isEqualTo(65);
+        assertThat(result.capped()).as("teto honesto: 5 ficaram para a próxima busca").isEqualTo(5);
+    }
+
+    private JobBoard boardWith(List<Job> jobs) {
+        return new JobBoard() {
+            @Override
+            public List<Job> search(String term) {
+                return jobs;
+            }
+        };
+    }
+
     private JobDiscoveryService.Discovery discover(SearchProfile profile) throws Exception {
         JobBoard byTitle = board(false);
         JobBoard byDescription = board(true);

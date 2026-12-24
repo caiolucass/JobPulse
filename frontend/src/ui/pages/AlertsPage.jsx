@@ -46,7 +46,7 @@ function mergeAlerts(alerts, notifications, jobIds) {
   return [...fromApp, ...fromServer].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ALERTS);
 }
 
-const Alert = ({ alert, index }) => (
+const Alert = ({ alert, index, onRemove }) => (
   <ListItem index={index} className={'recado-aviso' + (alert.read ? '' : ' novo')}>
     <div>
       <strong>{alert.title}</strong>
@@ -122,15 +122,16 @@ export function AlertsPage() {
         </h1>
         <div className="acoes">
           {hasUnread && <button onClick={readAll}>{t('Marcar todos como lidos')}</button>}
-          {/* Sempre disponível: pode haver aviso no servidor que esta tela ainda não viu. */}
-          <button className="perigo" onClick={clearAll}>
-            {t('Limpar avisos')}
-          </button>
+          {(items.length > 0 || !loaded.avisos) && (
+            <button className="perigo" onClick={clearAll}>
+              {t('Limpar avisos')}
+            </button>
+          )}
         </div>
       </div>
       <ul id="avisos" className="cartoes">
         {items.map((alert, index) => (
-          <Alert key={alert.key} index={index} alert={alert} />
+          <Alert key={alert.key} index={index} alert={alert} onRemove={removeOne} />
         ))}
         {!items.length && !loaded.avisos && (
           <li className="vazio" role="status">

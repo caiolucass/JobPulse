@@ -16,11 +16,19 @@ export async function finishTutorial() {
   const { profile } = getState();
   setState({ tutorialReaberto: false });
   if (!profile || profile.tutorialVisto) return;
-  const saved = normalizeProfile({ ...profile, tutorialVisto: true });
-  setState({ profile: saved });
+  setState({ profile: normalizeProfile({ ...profile, tutorialVisto: true }) });
   try {
-    await documentAt('config/perfil').set(saved);
+    // Só o tutorialVisto: gravar o perfil inteiro aqui poderia passar por
+    // cima de uma edição feita em outro aparelho.
+    await documentAt('config/perfil').update({ tutorialVisto: true });
   } catch {
+    // Conta antiga sem documento de perfil: update não tem o que atualizar.
+    // Cria só com o tutorialVisto, sem inventar o resto do perfil.
+    const empty = !profile.cv?.trim() && !profile.alvo?.trim() && !profile.tecs?.trim();
+    if (empty)
+      await documentAt('config/perfil')
+        .set({ tutorialVisto: true })
+        .catch(() => {});
     /* fecha agora; tenta de novo no próximo acesso */
   }
 }

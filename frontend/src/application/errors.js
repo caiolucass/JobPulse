@@ -14,6 +14,8 @@ const MESSAGES = {
   forbidden: 'Você não tem permissão para fazer isso.',
   access_forbidden: 'Você não tem permissão para fazer isso.',
   invalid_request: 'Confira os dados e tente de novo.',
+  invalid_prompt: 'Não consegui preparar esse pedido. Confira a vaga e tente de novo.',
+  invalid_changes: 'Algumas mudanças não puderam ser salvas. Confira os dados e sincronize de novo.',
   invalid_body: 'Confira os dados e tente de novo.',
   sync_rejected:
     'Algumas mudanças não foram aceitas pelo servidor e continuam neste aparelho. Confira os dados e sincronize de novo.',

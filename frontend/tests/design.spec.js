@@ -142,7 +142,10 @@ test('design: rodapé no fim em Avisos e menu sem quebrar com os modos de tela',
   const barra = await page.locator('.barra-topo').boundingBox();
   expect(barra.height).toBeLessThanOrEqual(72);
   const tema = await page.locator('.atalhos .cores').boundingBox();
-  expect(tema.width).toBeLessThanOrEqual(45);
+  // O botão de tema mostra o nome do modo escolhido, não é só ícone:
+  // cabe o rótulo mais longo sem quebrar a barra (conferido pelos links abaixo).
+  expect(tema.width).toBeLessThanOrEqual(160);
+  expect(tema.height).toBeLessThanOrEqual(48);
   const links = await page
     .locator('.barra nav a')
     .evaluateAll((itens) => itens.map((item) => item.getBoundingClientRect().y));

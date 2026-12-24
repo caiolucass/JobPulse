@@ -99,7 +99,7 @@ public class JobDiscoveryService {
             }
         }
         return new Discovery(funnel.newJobs, searches, failedSearches, funnel.found,
-                funnel.alreadyKnown, funnel.tooOld, funnel.outsideProfile, 0);
+                funnel.alreadyKnown, funnel.tooOld, funnel.outsideProfile, 0, funnel.capped);
     }
 
     private void addRelevant(UUID userId, JobBoard board, String term, SearchProfile profile, Set<String> knownIds,
@@ -107,9 +107,7 @@ public class JobDiscoveryService {
         LocalDate today = LocalDate.ofInstant(now, ZONE);
         LocalDate oldest = today.minusDays(MAX_AGE_DAYS);
         for (Job job : board.search(term)) {
-            if (funnel.newJobs >= MAX_NEW_JOBS) {
-                break;
-            }
+            // Duplicada entre fontes/cargos conta como já estava, não some do funil.
             if (!seenUrls.add(job.url())) {
                 funnel.found++;
                 funnel.alreadyKnown++;
