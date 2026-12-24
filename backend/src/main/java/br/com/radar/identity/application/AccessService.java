@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-/** A lista de e-mails liberados, gerenciada só pelo dono. */
+/** A lista de e-mails liberados, gerenciada só pelo administrador. */
 @Service
 public class AccessService {
 
@@ -29,7 +29,7 @@ public class AccessService {
     }
 
     public List<Entry> list(User requester) {
-        requireOwner(requester);
+        requireAdmin(requester);
         List<Entry> entries = new ArrayList<>();
         for (String email : accessPolicy.bootstrapEmails()) {
             entries.add(new Entry(email, false, accessPolicy.isOwner(email)));
@@ -41,7 +41,7 @@ public class AccessService {
     }
 
     public Entry add(User requester, String rawEmail) {
-        requireOwner(requester);
+        requireAdmin(requester);
         String email = AccessPolicy.normalize(rawEmail);
         if (email.length() > MAX_EMAIL || !EMAIL.matcher(email).matches()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_email");
@@ -53,7 +53,7 @@ public class AccessService {
     }
 
     public void remove(User requester, String rawEmail) {
-        requireOwner(requester);
+        requireAdmin(requester);
         String email = AccessPolicy.normalize(rawEmail);
         if (accessPolicy.isBootstrap(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "email_protected");
@@ -63,8 +63,8 @@ public class AccessService {
         }
     }
 
-    private void requireOwner(User requester) {
-        if (!accessPolicy.isOwner(requester.email())) {
+    private void requireAdmin(User requester) {
+        if (!accessPolicy.isAdmin(requester.email())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "access_forbidden");
         }
     }

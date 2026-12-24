@@ -83,7 +83,7 @@ const GUIDE = {
         id: 'acesso',
         title: 'Quem pode entrar',
         steps: [
-          'Só e-mails liberados conseguem entrar. Quem administra o app libera e remove e-mails em Ajustes → Quem pode entrar.',
+          'Só e-mails liberados conseguem entrar. Quem administra o app libera e remove e-mails em Ajustes → Administração. Usuário comum não vê a lista de usuários.',
           'Remover um e-mail vale na hora, inclusive para quem já está dentro.',
           'Se o seu e-mail ainda não foi liberado, peça acesso na tela de entrada. Quem administra avalia o pedido e aprova ou recusa no mesmo painel.',
         ],
@@ -199,7 +199,7 @@ const GUIDE = {
         id: 'acesso',
         title: 'Who can sign in',
         steps: [
-          'Only allowed emails can sign in. Whoever runs the app allows and removes emails under Settings → Who can sign in.',
+          'Only allowed emails can sign in. Whoever runs the app allows and removes emails under Settings → Administration. Regular users do not see the user list.',
           'Removing an email takes effect right away, even for someone already signed in.',
           'If your email is not allowed yet, ask for access on the sign-in screen. Whoever runs the app reviews the request and approves or declines it in the same panel.',
         ],

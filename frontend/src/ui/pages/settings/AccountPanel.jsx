@@ -11,6 +11,7 @@ import {
 import { guarded } from '../../../application/feedback.js';
 import { t } from '../../../application/i18n.js';
 import { useStore } from '../../../application/store.js';
+import { isAdmin, roleLabel } from '../../../domain/roles.js';
 import { Icon } from '../../components/Icon.jsx';
 import { Message, Panel } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
@@ -45,6 +46,12 @@ export function AccountPanel() {
   return (
     <Panel id="conta" title={t('Sua conta')}>
       <p>{t('Você entrou como {name}{email}.', { name: user.name ? user.name + ', ' : '', email: user.email })}</p>
+      <p>
+        <span className={'papel' + (isAdmin(user) ? ' papel-adm' : '')}>{t(roleLabel(user))}</span>{' '}
+        {isAdmin(user)
+          ? t('Você administra quem pode entrar, em Administração.')
+          : t('Sua conta vê só as suas vagas, currículos e avisos.')}
+      </p>
       <div className="linha">
         <button
           className={'sincronizar' + (busy.account ? ' girando' : '')}

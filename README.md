@@ -97,7 +97,7 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 |---|---|
 | `PORT` | `8080` |
 | `APP_URL` | endereço do site, sem barra no fim |
-| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o dono e libera os demais em Ajustes → Quem pode entrar, onde também aprova ou recusa pedidos de acesso feitos na tela de entrada. Vazio não libera ninguém |
+| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o administrador (dono da instalação) e libera os demais em Ajustes → Administração; usuário comum não vê a lista de usuários, onde também aprova ou recusa pedidos de acesso feitos na tela de entrada. Vazio não libera ninguém |
 | `DATA_KEY` | saída de `openssl rand -base64 32`. **Guarde uma cópia**: sem ela, os dados cifrados não voltam |
 | `CRON_SECRET` | saída de `openssl rand -hex 32` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |
