@@ -44,6 +44,7 @@ let state = {
   question: null,
 
   profileDraft: null,
+  tutorialReaberto: false,
   jobForm: null,
 
   aiConfig: loadAiConfig(),

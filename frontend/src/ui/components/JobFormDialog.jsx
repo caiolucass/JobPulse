@@ -64,8 +64,8 @@ const SingleJobFields = ({ form }) => (
       <Field id="fCargo" label="Cargo (obrigatório)">
         <input autoComplete="off" required {...bind(form, 'cargo', 'fCargo')} />
       </Field>
-      <Field id="fEmpresa" label="Empresa">
-        <input autoComplete="off" {...bind(form, 'empresa', 'fEmpresa')} />
+      <Field id="fEmpresa" label="Empresa (obrigatório)">
+        <input autoComplete="off" required {...bind(form, 'empresa', 'fEmpresa')} />
       </Field>
     </div>
     <Field id="fLocal" label="Local e modelo de trabalho">

@@ -47,6 +47,7 @@ export const createDocuments = () => ({
     cidade: 'Recife',
     pref: '',
     minimo: 3,
+    tutorialVisto: true,
   },
   'vagas/v1': createJob(1, 'Dev Java Sênior <script>window.XSS=1</script>'),
   'vagas/v2': createJob(2, 'Dev Python Pleno'),

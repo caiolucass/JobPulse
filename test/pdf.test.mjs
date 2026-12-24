@@ -21,7 +21,7 @@ test('P3 currículo longo vira várias páginas; palavra gigante quebra', () => 
 test('P4 caracteres fora da fonte são simplificados', () => { assert.deepEqual(encodeWinAnsi('→ 😀ā'), [...Buffer.from('-> a')]); });
 
 import { checkResumeAts } from '../frontend/src/domain/pdf/atsCheck.js';
-import { cleanInline } from '../frontend/src/domain/pdf/resumeText.js';
+import { cleanInline, parseResumeBlocks } from '../frontend/src/domain/pdf/resumeText.js';
 import { escapeLatex, renderResumeLatex } from '../frontend/src/domain/pdf/resumeLatex.js';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -201,4 +201,36 @@ test('P12 sem seção de destaques para a vaga no PDF nem no LaTeX', () => {
   const tex = renderResumeLatex(markdown, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' });
   assert.ok(!tex.includes('Destaques para esta vaga'), tex);
   assert.ok(tex.includes('Idiomas') && tex.includes('Português nativo'), tex);
+});
+
+test('P14 mesmo emprego com períodos diferentes não some do PDF nem do LaTeX', () => {
+  const markdown = [
+    '# Ana Exemplo', '',
+    '## Experiência profissional',
+    '### Empresa Exemplo | Desenvolvedora Backend',
+    '**2020 - 2022**',
+    '- Reduziu o tempo de resposta em 30% otimizando consultas SQL e índices no PostgreSQL.', '',
+    '### Empresa Exemplo | Desenvolvedora Backend',
+    '**2022 - atual**',
+    '- Liderou a migração dos serviços de pagamento para microsserviços em Spring Boot.',
+  ].join('\n');
+  const blocks = parseResumeBlocks(markdown);
+  assert.equal(blocks.filter(({ kind }) => kind === 'entry').length, 2);
+  assert.deepEqual(
+    blocks.filter(({ kind, text }) => kind === 'paragraph' && text.includes(' - ')).map(({ text }) => text),
+    ['**2020 - 2022**', '**2022 - atual**'],
+  );
+  const tex = renderResumeLatex(markdown, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' });
+  assert.equal(tex.split('Empresa Exemplo').length - 1, 2, tex);
+  assert.ok(tex.includes('2020 - 2022') && tex.includes('2022 - atual'), tex);
+  const pdfText = extractText(renderResumePdf(markdown, { title: 'Currículo de Ana Exemplo', author: 'Ana Exemplo' }));
+  assert.equal(pdfText.split('Empresa Exemplo').length - 1, 2, pdfText);
+  // Duplicata contígua verdadeira e bloco idêntico colado de novo somem.
+  const contigua = markdown.replace('**2020 - 2022**', '### Empresa Exemplo | Desenvolvedora Backend\n**2020 - 2022**');
+  assert.equal(parseResumeBlocks(contigua).filter(({ kind }) => kind === 'entry').length, 2);
+  const bloco = '### Empresa Exemplo | Desenvolvedora Backend\n**2020 - 2022**\n- Reduziu o tempo de resposta em 30% otimizando consultas SQL e índices no PostgreSQL.';
+  const repetido = '# Ana Exemplo\n\n## Experiência profissional\n' + bloco + '\n\n' + bloco;
+  const repetidos = parseResumeBlocks(repetido);
+  assert.equal(repetidos.filter(({ kind }) => kind === 'entry').length, 1);
+  assert.equal(repetidos.filter(({ text }) => text.includes('2020 - 2022')).length, 1);
 });

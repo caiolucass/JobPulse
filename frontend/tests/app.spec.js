@@ -515,6 +515,7 @@ test('currículo tirado de PDF aparece organizado e continua editável', async (
   await signIn(page, {
     'config/perfil': {
       alvo: 'Dev',
+      tutorialVisto: true,
       cv: 'Ana\nDev\nResumo\nTrabalho com pagamentos em\nJava.\nExperiência\nBanco Azul\nDev pleno\njaneiro de 2023 - Present (3 anos)\n• Migrei filas\npara Kafka.',
     },
   });
@@ -590,6 +591,7 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
 test('primeiros passos guiam quem está começando', async ({ page }) => {
   await fakeServer(page, { user: ANA });
   await page.goto('/#vagas');
+  await page.getByRole('button', { name: 'Pular tutorial' }).click();
   const guide = page.getByRole('region', { name: 'Primeiros passos' });
   await expect(guide).toContainText('0 de 2 prontos');
   await expect(guide).toContainText('Meu assistente (opcional)');

@@ -159,3 +159,24 @@ test('perfil: sem arquivos ainda, ler devolve vazio e gravar cria os dois', () =
   assert.equal(readProfile(cfg).alvo, 'Java');
   assert.throws(() => writeProfile(cfg, {}), /vazio/);
 });
+
+test('perfil: linha em branco na lista do profile.yml não ressuscita cargo antigo', () => {
+  const comBranco = YML.replace(
+    '    - "Desenvolvedora Java"\n',
+    '    - "Cargo Velho"\n\n    - "Cargo Ressuscitado"\n',
+  );
+  assert.equal(parseProfileYml(comBranco).alvo, 'Cargo Velho, Cargo Ressuscitado');
+  const novo = updateProfileYml(comBranco, { alvo: 'Java Sênior', cidade: 'Recife, PE' });
+  assert.deepEqual(parseProfileYml(novo), { alvo: 'Java Sênior', cidade: 'Recife, PE' });
+  assert.doesNotMatch(novo, /Cargo Velho|Cargo Ressuscitado/);
+  assert.match(novo, /archetypes:/);
+  assert.match(novo, /target_range: "R\$ 10K"/);
+});
+
+test('perfil: sync compara a cidade também, não só currículo e cargos', () => {
+  // careerOps.js é da tela (window) e não importa no Node: a guarda é na fonte.
+  const fonte = readFileSync(new URL('../frontend/src/application/careerOps.js', import.meta.url), 'utf8');
+  const mesmoPerfil = /const mesmoPerfil = \(a, b\) =>([\s\S]*?);/.exec(fonte)?.[1] ?? '';
+  assert.match(mesmoPerfil, /a\?\.cidade/);
+  assert.match(mesmoPerfil, /b\?\.cidade/);
+});

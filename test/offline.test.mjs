@@ -85,6 +85,45 @@ test('career-ops, sem chave: currículo base duplicado não duplica o currículo
   }
 });
 
+test('currículo: empresa e cargo na mesma linha não cortam o primeiro emprego', () => {
+  // Formato comum de PDF gerado: "Empresa | Cargo" numa linha e o período na seguinte.
+  const cv = [
+    'Ana Souza', 'Engenheira', 'Resumo profissional', 'Backend Java.',
+    'Competências técnicas', '• Java e Spring.',
+    'Experiência profissional',
+    'Banco Exemplo | Engenheira de software plena',
+    'janeiro de 2025 - atual (1 ano) · Belo Horizonte, Minas Gerais, Brasil',
+    'Serviços de backend do banco.',
+    '• Construí microsserviços em Spring Boot.',
+    '• Reduzi incidentes em produção.',
+    'Outra Empresa | Engenheira de software plena',
+    'novembro de 2023 - janeiro de 2025 (1 ano) · São Paulo, Brasil',
+    'Backend financeiro.',
+    '• Serviços em Java.',
+    'Certificações', '• Certificação Java',
+  ].join('\n');
+  const entries = readResume(cv).sections.find(({ kind }) => kind === 'experience').entries;
+  assert.deepEqual(entries.map(({ heading }) => heading), [
+    'Banco Exemplo | Engenheira de software plena',
+    'Outra Empresa | Engenheira de software plena',
+  ]);
+  assert.deepEqual(entries[0].bullets, [
+    'Construí microsserviços em Spring Boot.',
+    'Reduzi incidentes em produção.',
+  ]);
+  const text = tailorResume(job, { cv, tecs: '' });
+  assert.match(text, /### Banco Exemplo \| Engenheira de software plena/);
+  assert.match(text, /- Construí microsserviços em Spring Boot\./);
+  assert.match(text, /### Outra Empresa \| Engenheira de software plena/);
+  // O PDF lê os mesmos blocos do Markdown gerado: o emprego entra nos dois.
+  const blocks = parseResumeBlocks(text);
+  assert.ok(blocks.some(({ kind, text: block }) => kind === 'entry' && block.startsWith('Banco Exemplo')));
+  assert.ok(blocks.some(({ text: block }) => block.includes('Construí microsserviços')));
+  const saved = normalizeResumeFormatting(cv);
+  assert.match(saved, /### Banco Exemplo \| Engenheira de software plena/);
+  assert.equal(normalizeResumeFormatting(saved), saved);
+});
+
 test('career-ops, sem chave: texto fora do padrão não se perde', () => {
   const text = tailorResume(job, { cv: 'Ana Souza\nExperiência\nFiz de tudo um pouco na Loja Verde', tecs: '' });
   assert.match(text, /Fiz de tudo um pouco na Loja Verde/);
@@ -121,8 +160,12 @@ test('currículo: organiza o texto do PDF sem perder nem inventar palavra', () =
   assert.equal(formatResume(text), text);
   assert.deepEqual(readResume(text).sections.find(({ kind }) => kind === 'experience').entries.map(({ bullets }) => bullets.length), [2, 1]);
   assert.equal(formatResume('Dev com 5 anos de Java'), 'Dev com 5 anos de Java');
+  // Linha solta antes do primeiro emprego não some: fica na seção, antes dele.
   const partial = 'Ana\nExperiência\nlinha solta\noutra\nBanco\nDev\nmaio de 2020 - junho de 2021';
-  assert.equal(formatResume(partial), partial);
+  assert.equal(
+    formatResume(partial),
+    '# Ana\n\n## Experiência\n\nlinha solta outra\n\n### Banco | Dev\n\n**maio de 2020 - junho de 2021**',
+  );
 });
 
 test('currículo: importar o mesmo texto de novo é reconhecido, texto novo não', () => {
@@ -231,4 +274,103 @@ test('currículo: texto misto de Markdown e PDF vira Markdown de verdade', () =>
   assert.match(saved, /## Competências técnicas\n\n- Backend: Java, Spring, Clean Architecture e testes/);
   assert.match(saved, /- Migrei filas para Kafka\.$/);
   assert.equal(normalizeResumeFormatting(saved), saved);
+});
+
+test('currículo: seção menor do mesmo tipo com título próprio não some do gerado', () => {
+  const cv = [
+    '# Ana Souza', '',
+    '## Competências técnicas',
+    '- Java, Spring Boot, PostgreSQL, Docker, Kafka e testes automatizados em produção', '',
+    '## Habilidades',
+    '- Comunicação com o time e mentoria de pessoas juniores', '',
+    '## Experiência profissional',
+    '### Banco Azul | Desenvolvedora',
+    '**2020 - 2023**',
+    '- APIs em Java.', '',
+    '## Certificações',
+    '- Certificação Java da Oracle, nível profissional', '',
+    '## Cursos',
+    '- Curso de arquitetura de microsserviços e mensageria',
+  ].join('\n');
+  const text = tailorResume(job, { cv, tecs: '' });
+  for (const trecho of ['## Competências técnicas', '## Habilidades', 'mentoria de pessoas juniores',
+    '## Certificações', '## Cursos', 'arquitetura de microsserviços'])
+    assert.ok(text.includes(trecho), trecho + '\n' + text);
+  // Cópia quase idêntica continua saindo uma vez só (lateral do LinkedIn).
+  const lateral = cv.replace('## Habilidades\n- Comunicação com o time e mentoria de pessoas juniores',
+    '## Principais competências\n- Java');
+  assert.equal(readResume(lateral).sections.filter(({ kind }) => kind === 'skills').length, 1);
+});
+
+test('currículo: atualizado com 90% em comum não é recusado como o mesmo', () => {
+  const palavras = Array.from({ length: 100 }, (_, i) => 'palavra' + i);
+  const base = palavras.join(' ');
+  const atualizado = [...palavras.slice(0, 90), ...Array.from({ length: 10 }, (_, i) => 'nova' + i)].join(' ');
+  assert.equal(isSameResumeText(base, atualizado), false);
+  // Duplicado exato e quase exato continuam reconhecidos.
+  assert.equal(isSameResumeText(base, base), true);
+  assert.equal(isSameResumeText(base, [...palavras.slice(0, 99), 'nova'].join(' ')), true);
+});
+
+test('currículo: período só com anos marca o emprego', () => {
+  const cv = [
+    'Ana Souza', 'Desenvolvedora', 'Experiência',
+    'Banco Azul', 'Desenvolvedora', '2020 - 2023',
+    '• APIs em Java e Spring.',
+    'Loja Verde', 'Desenvolvedora sênior', '2023 - atual',
+    '• Filas com Kafka.',
+  ].join('\n');
+  const entries = readResume(cv).sections.find(({ kind }) => kind === 'experience').entries;
+  assert.deepEqual(entries.map(({ heading }) => heading), [
+    'Banco Azul | Desenvolvedora',
+    'Loja Verde | Desenvolvedora sênior',
+  ]);
+  assert.deepEqual(entries.map(({ details }) => details[0]), ['2020 - 2023', '2023 - atual']);
+  const text = tailorResume(job, { cv, tecs: '' });
+  assert.match(text, /### Banco Azul \| Desenvolvedora/);
+  assert.match(text, /2020 - 2023/);
+  assert.match(formatResume(cv), /### Loja Verde \| Desenvolvedora sênior/);
+});
+
+test('sem chave: candidatura usa parágrafos da experiência, não só itens', () => {
+  const cv = [
+    '# Ana Souza', '',
+    '## Experiência profissional',
+    '### Banco Azul | Desenvolvedora',
+    '**jan 2022 - atual**',
+    'Migrei filas para Kafka, com 40% menos atraso nos pagamentos.', '',
+    '### Loja Verde | Desenvolvedora',
+    '**jan 2020 - dez 2021**',
+    'Construí APIs em Java e Spring para o catálogo da loja.',
+  ].join('\n');
+  const { carta, respostas } = prepareOffline(job, { cv, tecs: '' });
+  assert.match(carta, /Banco Azul: Migrei filas para Kafka, com 40% menos atraso nos pagamentos\./);
+  assert.ok(respostas.length >= 1);
+  assert.match(respostas[0].resposta, /Kafka/);
+});
+
+test('sem chave: só cargo buscado Java não vira falta seca nem nota 0 sem explicação', () => {
+  const vagaJava = {
+    cargo: 'Desenvolvedora Java', empresa: 'Acme', local: 'Remoto',
+    descricao: 'Java e Spring Boot no dia a dia. ' + 'Detalhes da rotina do time. '.repeat(25),
+  };
+  const { nota, resumo, requisitos, alertas, perguntas } = analyzeOffline(vagaJava, {
+    cv: 'Ana Souza', tecs: '', alvo: 'Desenvolvedora Java', cidade: '',
+  });
+  assert.equal(nota, 0);
+  assert.match(resumo, /cargos que você busca/);
+  assert.match(resumo, /nota conta só a evidência/);
+  assert.doesNotMatch(resumo, /Combina pouco/);
+  const java = requisitos.find(({ item }) => item === 'Java');
+  assert.equal(java.status, 'falta');
+  assert.match(java.evidencia, /sem prova no currículo/);
+  assert.ok(alertas.some((alerta) => /cargos que você busca/.test(alerta)), alertas.join(' | '));
+  assert.ok(!alertas.includes('O cargo pede Java, que não está no seu currículo.'));
+  assert.ok(!perguntas.some((pergunta) => pergunta.startsWith('Java')), perguntas.join(' | '));
+  // Cargo Java no título do currículo é evidência e a prova é ele mesmo.
+  const comTitulo = analyzeOffline(vagaJava, { cv: 'Ana Souza\nDesenvolvedora Java', tecs: '', alvo: '', cidade: '' });
+  const javaComProva = comTitulo.requisitos.find(({ item }) => item === 'Java');
+  assert.equal(javaComProva.status, 'atende');
+  assert.equal(javaComProva.evidencia, 'Desenvolvedora Java');
+  assert.ok(comTitulo.nota > 0);
 });

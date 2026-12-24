@@ -252,6 +252,7 @@ test('design: navbar fixa, dicas de ícone, LinkedIn e guia animado alinhado', a
         cidade: 'Recife',
         pref: '',
         minimo: 3,
+        tutorialVisto: true,
       },
     },
   });

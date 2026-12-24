@@ -50,7 +50,15 @@ export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
 
   async function push() {
     for (let batch = nextBatch(local.snapshot()); batch.length && !closed; batch = nextBatch(local.snapshot())) {
-      await requestApi('documents', { method: 'POST', body: { changes: batch.map(({ change }) => change) } });
+      const { rejected } =
+        (await requestApi('documents', {
+          method: 'POST',
+          body: { changes: batch.map(({ change }) => change) },
+        })) ?? {};
+      // Recusada não é enviada: a fila fica como está (o que foi aceito vai de
+      // novo sem dano) e o erro aparece, em vez de a mudança sumir em silêncio
+      // e a próxima leitura por cima apagar a cópia deste aparelho.
+      if (rejected) throw { code: 'sync_rejected' };
       for (const { key, version } of batch) {
         // Se o item mudou durante o envio, a marca é outra e ele vai de novo.
         await exclusively(async () => {
@@ -75,7 +83,11 @@ export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
     timer = setTimeout(sync, delay);
   }
   function retryLater(error) {
-    if (closed || !pendingCount() || error?.code === 'sign_in_required') return;
+    // Vale também sem nada na fila: uma leitura (pull) que falhou precisa de
+    // nova tentativa sozinha, senão a tela fica velha até a pessoa agir.
+    // Recusa do servidor não se resolve repetindo igual: espera a pessoa
+    // corrigir e sincronizar, com a fila guardada e o erro na tela.
+    if (closed || error?.code === 'sign_in_required' || error?.code === 'sync_rejected') return;
     schedule(runAgain ? 500 : retryDelay);
     retryDelay = Math.min(retryDelay * 2, LAST_RETRY);
   }

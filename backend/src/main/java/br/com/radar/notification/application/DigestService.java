@@ -150,7 +150,7 @@ public class DigestService {
             if (!delivered.isEmpty()) {
                 record(userId, delivered);
             } else if (summaryDelivered) {
-                center.record(userId, "Resumo de hoje", "Nenhuma vaga nova que combina com você hoje.", "avisos");
+                center.record(userId, "Resumo de hoje", "Seu resumo de hoje está pronto. Abra o JobPulse para ver.", "avisos");
             }
             // Só marca o dia quando deu certo: se falhar, a próxima chamada tenta de novo.
             if (failures == 0) {
@@ -166,8 +166,17 @@ public class DigestService {
         }
     }
 
-    /** As vagas que saíram neste canal, ou vazio quando saiu só o resumo de nada novo. */
+    /** As vagas que saíram neste canal, ou vazio quando saiu só o resumo genérico. */
     private List<MatchedJob> send(User user, NotificationChannel channel, Instant now, NotificationPreferences choice) {
+        // Vaga compatível desligada manda no resumo: com o resumo ligado sai só o
+        // aviso genérico, sem título de vaga, mesmo havendo vaga nova esperando.
+        if (!choice.matchedJobs()) {
+            if (choice.dailySummary()) {
+                channel.sendSummary(user);
+                channel.markSent(user, now);
+            }
+            return List.of();
+        }
         List<MatchedJob> matches = unsentMatches(user, channel.lastSentAt(user).orElse(now.minus(FIRST_DIGEST_RANGE)));
         if (matches.isEmpty()) {
             if (choice.dailySummary()) {

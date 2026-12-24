@@ -119,7 +119,11 @@ async function discoverOnServer() {
   const text = result.newJobs
     ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')}.`
     : t('Nenhuma vaga nova desta vez.');
-  return text + funnelText(result) + partialFailure(result.failedSearches);
+  const hint =
+    !result.newJobs && result.outsideProfile
+      ? ' ' + t('Confira os cargos e as tecnologias em Currículo: é com eles que a busca filtra.')
+      : '';
+  return text + funnelText(result) + hint + partialFailure(result.failedSearches);
 }
 
 const funnelText = (result) => {
@@ -143,8 +147,8 @@ export const canDiscover = () => IS_CLAUDE || !!getState().account?.user;
 
 export const discoverJobs = () =>
   whileBusy(PLACE, async () => {
-    const { profile } = getState();
-    if (!profile) return;
+    const { profile, loaded } = getState();
+    if (!profile || !loaded.perfil) return showError(PLACE, t('Espere seu perfil carregar e tente de novo.'));
     if (!profile.alvo.trim()) return showError(PLACE, t('Preencha os cargos que você busca, em Currículo.'));
     try {
       showMessage(PLACE, await (IS_CLAUDE ? discoverOnIndeed() : discoverOnServer()));

@@ -47,6 +47,44 @@ class NewJobBoardsTest {
     }
 
     @Test
+    void atsTechnologyDoesNotMatchSubstringOfAnotherWord() throws Exception {
+        var catalog = JobsConfig.readCatalog(json);
+        assertThat(AtsJobBoard.matchesAny("JavaScript Developer", List.of("Java"), catalog)).isFalse();
+        assertThat(AtsJobBoard.matchesAny("Java Developer", List.of("Java"), catalog)).isTrue();
+        assertThat(AtsJobBoard.matchesAny("Google Cloud Engineer, good communication", List.of("Go"), catalog))
+                .isFalse();
+        assertThat(AtsJobBoard.matchesAny("Backend Engineer (Go)", List.of("Go"), catalog)).isTrue();
+        assertThat(AtsJobBoard.matchesAny("We write Golang services", List.of("Go"), catalog)).isTrue();
+    }
+
+    @Test
+    void atsTechnologyMatchesKnownAliases() throws Exception {
+        var catalog = JobsConfig.readCatalog(json);
+        assertThat(AtsJobBoard.matchesAny("Experience with Postgres", List.of("PostgreSQL"), catalog)).isTrue();
+        assertThat(AtsJobBoard.matchesAny("Deploys on k8s", List.of("Kubernetes"), catalog)).isTrue();
+        assertThat(AtsJobBoard.matchesAny("Microservices architecture", List.of("Microsserviços"), catalog))
+                .isTrue();
+        assertThat(AtsJobBoard.matchesAny("Microsserviços e filas", List.of("Microsserviços"), catalog)).isTrue();
+    }
+
+    @Test
+    void atsJobEntersByAliasAndStaysOutBySubstring() throws Exception {
+        var catalog = JobsConfig.readCatalog(json);
+        var lever = AtsJobBoard.COMPANIES.stream()
+                .filter(company -> company.toString().contains("ciandt")).findFirst().orElseThrow();
+        var postgres = json.readTree("""
+                {"text":"Backend Developer","hostedUrl":"https://jobs.lever.co/ciandt/1",
+                 "descriptionPlain":"APIs with Postgres and k8s","categories":{"location":"Brazil"},
+                 "createdAt":1798070400000}""");
+        assertThat(AtsJobBoard.toJob(lever, postgres, List.of("PostgreSQL"), catalog)).isPresent();
+        var javascript = json.readTree("""
+                {"text":"JavaScript Developer","hostedUrl":"https://jobs.lever.co/ciandt/2",
+                 "descriptionPlain":"React and Google Cloud, good English","categories":{"location":"Brazil"},
+                 "createdAt":1798070400000}""");
+        assertThat(AtsJobBoard.toJob(lever, javascript, List.of("Java", "Go"), catalog)).isEmpty();
+    }
+
+    @Test
     void curatedCompaniesCoverTheThreeAts() {
         assertThat(AtsJobBoard.COMPANIES).hasSize(9);
         assertThat(List.of("vtex", "ciandt", "nubank"))
