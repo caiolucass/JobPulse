@@ -17,6 +17,26 @@ export const EN_COMPONENTS = {
 
   // FavoriteButton
   'Favorita: {cargo}': 'Favorite: {cargo}',
+  Favorita: 'Favorite',
+
+  // GuideFlow
+  'Você envia': 'You send it',
+  'Comparação com a vaga': 'Comparison with the job',
+  'PDF pronto': 'PDF ready',
+  Adicionar: 'Add',
+  Todas: 'All',
+  Novas: 'New',
+  Analisadas: 'Analyzed',
+  Nova: 'New',
+  Analisada: 'Analyzed',
+  Candidatura: 'Application',
+  Vaga: 'Job',
+  parcial: 'partial',
+  'Desenvolvedora backend Java': 'Java backend developer',
+  'Resumo profissional': 'Professional summary',
+  'APIs e sistemas distribuídos em Java e Spring, com foco em arquitetura orientada a eventos.':
+    'APIs and distributed systems in Java and Spring, focused on event-driven architecture.',
+  'Competências técnicas': 'Technical skills',
 
   // JobFormDialog
   'Uma vaga': 'One job',

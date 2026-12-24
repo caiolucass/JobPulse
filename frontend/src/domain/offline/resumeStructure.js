@@ -21,6 +21,8 @@ const BULLET = /^[-*•]\s+/;
 const MAX_PLACE = 70;
 
 const sectionKind = (line) => SECTIONS.find(([, pattern]) => pattern.test(line.replace(/:$/, '')))?.[0];
+/** A linha solta é o título de uma seção conhecida do currículo? */
+export const isResumeSectionTitle = (line) => !!sectionKind(String(line ?? '').trim());
 const isPlace = (line) => !!line && line.length < MAX_PLACE && line.includes(',') && !/[.:]$/.test(line);
 
 /** Uma linha quebrada pelo PDF volta para a frase dela; cada marcador começa um item novo. */

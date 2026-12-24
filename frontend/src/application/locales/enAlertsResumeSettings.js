@@ -289,8 +289,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   Tecnologias: 'Technologies',
   'nenhuma tecnologia salva ainda': 'no technologies saved yet',
   'Prévia formatada': 'Formatted preview',
-  'Markdown: # título, ## seção, ### emprego e - item. Pode colar texto puro; ao salvar, o app organiza sem mudar suas palavras.':
-    'Markdown: # title, ## section, ### job and - item. You can paste plain text; when you save, the app organizes it without changing your words.',
+  'Markdown: # título, ## seção, ### emprego e - item. Pode colar texto puro; o app gera o Markdown sem mudar suas palavras.':
+    'Markdown: # title, ## section, ### job and - item. You can paste plain text; the app generates the Markdown without changing your words.',
   'cargos “{roles}”': 'roles “{roles}”',
   'nenhum cargo salvo ainda': 'no saved role yet',
   'tecnologias “{techs}”': 'technologies “{techs}”',

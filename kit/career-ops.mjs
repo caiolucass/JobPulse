@@ -282,7 +282,8 @@ export function motorLatex(cfg, env = process.env) {
 /** Compila sem shell, com tempo limite. Devolve true só se o PDF saiu. */
 function compilar(comando, args, cwd, limiteMs = 180_000) {
   return new Promise((ok) => {
-    const p = spawn(comando, args, { cwd, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    const env = { ...process.env, openin_any: 'p', openout_any: 'p', shell_escape: 'f' };
+    const p = spawn(comando, args, { cwd, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
     const relogio = setTimeout(() => p.kill(), limiteMs);
     p.stdout.resume();
     p.stderr.resume();
@@ -307,9 +308,9 @@ async function compilarLatex(cfg, tex, pdf) {
     compilou = r?.codigo === 0 && existsSync(pdf);
     if (!compilou && existsSync(pdf)) rmSync(pdf, { force: true });
   } else if (motor === 'tectonic') {
-    compilou = (await compilar('tectonic', ['--outdir', dirname(pdf), tex], dirname(tex))) && existsSync(pdf);
+    compilou = (await compilar('tectonic', ['--untrusted', '--outdir', dirname(pdf), tex], dirname(tex))) && existsSync(pdf);
   } else {
-    const args = ['-interaction=nonstopmode', '-halt-on-error', '-output-directory', dirname(pdf), tex];
+    const args = ['-interaction=nonstopmode', '-halt-on-error', '-no-shell-escape', '-output-directory', dirname(pdf), tex];
     compilou = (await compilar('pdflatex', args, dirname(tex))) && (await compilar('pdflatex', args, dirname(tex))) && existsSync(pdf);
   }
   // Auxiliares de compilação não são entrega: fica .md, .tex e .pdf.

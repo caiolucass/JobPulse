@@ -83,7 +83,8 @@ const FERRAMENTAS = [
       const r = await co.scoreJobs(cfg, vaga);
       return r ? { nota: r.nota, motivo: r.motivo } : { nota: null, motivo: '' };
     } },
-  { name: 'analisar_vaga', escopo: 'leitura', description: 'Analisa a vaga pelo método do career-ops, sem modelo e sem gravar nada: nota, requisito a requisito com evidência do currículo, lacunas e alertas (inclusive ordem escondida no texto). ' + REGRA, annotations: ler,
+  { name: 'analisar_vaga', escopo: 'curriculo', description: 'Analisa a vaga pelo método do career-ops, sem modelo e sem gravar nada: nota, requisito a requisito com evidência do currículo, lacunas e alertas (inclusive ordem escondida no texto). Devolve trechos do currículo: exige escopo curriculo ou aprovação da pessoa na hora. ' + REGRA, annotations: ler,
+    aprovacao: () => 'O assistente quer analisar uma vaga usando o seu currículo (a resposta traz trechos dele). Permitir?',
     inputSchema: obj(VAGA, ['cargo', 'descricao']),
     rodar: async (a) => {
       const vaga = vagaDe(a);
@@ -95,7 +96,8 @@ const FERRAMENTAS = [
         ...(prescore ? { notaCareerOps: prescore.nota, motivoCareerOps: prescore.motivo } : {}),
       };
     } },
-  { name: 'montar_curriculo', escopo: 'leitura', description: 'Monta o currículo para a vaga reorganizando só fatos do cv.md, sem gravar nada. Devolve o Markdown, os números/tecnologias sem prova (conferir) e alertas. Para gravar, use salvar_curriculo com aprovação da pessoa. ' + REGRA, annotations: ler,
+  { name: 'montar_curriculo', escopo: 'curriculo', description: 'Monta o currículo para a vaga reorganizando só fatos do cv.md, sem gravar nada. Devolve o Markdown, os números/tecnologias sem prova (conferir) e alertas. Devolve o currículo adaptado: exige escopo curriculo ou aprovação da pessoa na hora. Para gravar, use salvar_curriculo com aprovação da pessoa. ' + REGRA, annotations: ler,
+    aprovacao: () => 'O assistente quer montar um currículo a partir do seu cv.md e receber o texto. Permitir?',
     inputSchema: obj(VAGA, ['cargo', 'descricao']),
     rodar: async (a) => {
       const vaga = vagaDe(a);
@@ -103,7 +105,8 @@ const FERRAMENTAS = [
       const markdown = tailorResume(vaga, base);
       return { markdown, conferir: findUnsupportedClaims(markdown, base.cv).slice(0, 20), alertas: resumeAlerts(vaga, markdown), gravado: false };
     } },
-  { name: 'preparar_candidatura', escopo: 'leitura', description: 'Prepara carta e respostas só com fatos do cv.md e lista o que a pessoa precisa confirmar. Nunca envia: quem envia é a pessoa. ' + REGRA, annotations: ler,
+  { name: 'preparar_candidatura', escopo: 'curriculo', description: 'Prepara carta e respostas só com fatos do cv.md e lista o que a pessoa precisa confirmar. Nunca envia: quem envia é a pessoa. Devolve textos com fatos do currículo: exige escopo curriculo ou aprovação da pessoa na hora. ' + REGRA, annotations: ler,
+    aprovacao: () => 'O assistente quer preparar uma candidatura usando fatos do seu currículo. Nada é enviado. Permitir?',
     inputSchema: obj(VAGA, ['cargo', 'descricao']),
     rodar: async (a) => {
       const vaga = vagaDe(a);

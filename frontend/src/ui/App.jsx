@@ -80,10 +80,10 @@ const ThemeSelect = () => {
     <button
       type="button"
       id="coresAtalho"
-      className="cores"
+      className="cores dica-direita"
       data-tema={value || 'automatico'}
       aria-label={t('Cores') + ': ' + t(name)}
-      title={t('Cores') + ': ' + t(name)}
+      data-dica={t('Cores') + ': ' + t(name)}
       onClick={() => changePreference('theme', next[0])}
     >
       <Icon name={THEME_ICONS[value] || 'themeAuto'} />
@@ -98,11 +98,23 @@ function AccountButtons() {
   const isLeaving = !!busy.signOut;
   return (
     <>
-      <button className="conta" disabled={isLeaving} onClick={guarded(goToLogin)}>
+      <button
+        className="conta dica-direita"
+        data-dica={t('Trocar conta')}
+        aria-label={t('Trocar conta')}
+        disabled={isLeaving}
+        onClick={guarded(goToLogin)}
+      >
         <Icon name="switchAccount" />
         <span>{t('Trocar conta')}</span>
       </button>
-      <button className="conta sair" disabled={isLeaving} onClick={guarded(signOut)}>
+      <button
+        className="conta sair dica-direita"
+        data-dica={t('Sair')}
+        aria-label={t('Sair')}
+        disabled={isLeaving}
+        onClick={guarded(signOut)}
+      >
         <Icon name="signOut" />
         <span>{isLeaving ? t('Saindo…') : t('Sair')}</span>
       </button>

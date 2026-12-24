@@ -19,6 +19,8 @@ export function LanguageSelect() {
           type="button"
           aria-pressed={preferences.language === value}
           aria-label={`${short} — ${name}`}
+          data-dica={name}
+          className="dica-direita"
           lang={value === 'en' ? 'en' : 'pt-BR'}
           onClick={() => changePreference('language', value)}
         >

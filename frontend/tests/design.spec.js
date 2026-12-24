@@ -120,7 +120,7 @@ test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone',
 
   await page.click('nav a[href="#ajustes"]');
   await expect(page.locator('.cores-ajustes [data-icon="themeContrast"]')).toBeVisible();
-  await expect(page.locator('.referencia-git [data-icon="github"]')).toBeVisible();
+  await expect(page.locator('p [data-icon="github"]')).toHaveCount(0);
   await expect(page.locator('a[href*="github.com/caiolucass/JobPulse/issues"] [data-icon="github"]')).toBeVisible();
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/icones.png` });
 });
@@ -234,4 +234,101 @@ test('design: menu inferior e filtros inteiros no celular', async ({ page }) => 
   const larguraPagina = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(larguraPagina).toBeLessThanOrEqual(360);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/mobile-vagas.png` });
+});
+
+test('design: navbar fixa, dicas de ícone, LinkedIn e guia animado alinhado', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fakeServer(page, {
+    user: ANA,
+    documents: {
+      ...createDocuments(),
+      'config/perfil': {
+        cv:
+          'Ana Souza\nEngenheira\nResumo profissional\nTexto longo em\nduas linhas.\n' +
+          'Competências técnicas\n• Backend: Java, Spring, Clean\nArchitecture\n' +
+          '## Experiência profissional\n\n### Banco Azul | Dev\n\n- Migrei filas\npara Kafka.',
+        alvo: 'Dev Java',
+        tecs: 'Java, Spring',
+        cidade: 'Recife',
+        pref: '',
+        minimo: 3,
+      },
+    },
+  });
+  await page.goto('/#login-ok');
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  await page.getByRole('button', { name: 'Entendi' }).click();
+
+  // navbar fixa: rola a página e a barra continua no topo, sem cobrir o título
+  await page.click('nav a[href="#guia"]');
+  await expect(page.getByRole('heading', { name: 'Guia rápido', level: 1 })).toBeVisible();
+  await expect(page.locator('.guia-fluxo')).toBeVisible();
+  await expect(page.locator('.guia-fluxo')).toContainText('Você envia');
+  // animação do guia: versão anterior (vagas, comparação, PDF pronto)
+  await expect(page.locator('.guia-fluxo')).toContainText('COMPARAÇÃO COM A VAGA');
+  await expect(page.locator('.guia-fluxo')).toContainText('PDF PRONTO');
+  await expect(page.locator('.guia-vaga')).toHaveCount(3);
+  const tituloGuia = await page.locator('#h-guia').boundingBox();
+  const secaoGuia = await page.locator('.guia-secao').first().boundingBox();
+  expect(Math.abs(tituloGuia.x - secaoGuia.x)).toBeLessThanOrEqual(1);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia-topo.png` });
+  await page.evaluate(() => scrollTo(0, 900));
+  await page.waitForTimeout(250);
+  const barra = await page.locator('.barra-topo').boundingBox();
+  expect(Math.abs(barra.y)).toBeLessThanOrEqual(1);
+  const posicaoBarra = await page.locator('.barra-topo').evaluate((item) => getComputedStyle(item).position);
+  expect(posicaoBarra).toBe('sticky');
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia-animado.png` });
+
+  // dica ao passar o mouse no botão só com ícone
+  await page.locator('#coresAtalho').hover();
+  await page.waitForTimeout(300);
+  const dica = await page.locator('#coresAtalho').evaluate((item) => getComputedStyle(item, '::after').opacity);
+  expect(dica).toBe('1');
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/dica-hover.png` });
+  await expect(page.locator('#coresAtalho')).toHaveAttribute('data-dica', /Cores:/);
+  await expect(page.locator('.idioma button').first()).toHaveAttribute('data-dica', 'Português (Brasil)');
+
+  // LinkedIn no rodapé, com ícone, ao lado do GitHub
+  const linkedin = page.locator('.rodape a[href*="linkedin.com/in/"]');
+  await expect(linkedin).toBeVisible();
+  await expect(linkedin.locator('[data-icon="linkedin"]')).toBeVisible();
+  await expect(linkedin).toContainText('LinkedIn');
+  await linkedin.scrollIntoViewIfNeeded();
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/rodape-linkedin.png` });
+
+  // currículo: Salvar e Editar alinhados; editar mostra Markdown gerado
+  await page.click('nav a[href="#curriculo"]');
+  await expect(page.getByRole('heading', { name: 'Seu currículo base' })).toBeVisible();
+  const tituloCv = await page.locator('#h-curriculo').boundingBox();
+  const fluxoCv = await page.locator('.cv-fluxo').boundingBox();
+  expect(Math.abs(tituloCv.x - fluxoCv.x)).toBeLessThanOrEqual(1);
+  await expect
+    .poll(async () => {
+      const salvar = await page.getByRole('button', { name: 'Salvar currículo' }).boundingBox();
+      const editar = await page.getByRole('button', { name: 'Editar texto' }).boundingBox();
+      return Math.max(Math.abs(salvar.y - editar.y), Math.abs(salvar.height - editar.height));
+    })
+    .toBeLessThanOrEqual(1);
+  await page.getByRole('button', { name: 'Editar texto' }).click();
+  await expect(page.locator('#cv')).toHaveValue(/## Resumo profissional\n\nTexto longo em duas linhas\./);
+  await expect(page.locator('#cv')).toHaveValue(
+    /## Competências técnicas\n\n- Backend: Java, Spring, Clean Architecture/,
+  );
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/curriculo-markdown.png` });
+
+  // mobile: barra fixa no topo e menu inferior inteiro, sem quebra
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.click('nav a[href="#guia"]');
+  await expect(page.locator('.guia-fluxo')).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(250);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia-mobile-topo.png` });
+  await page.evaluate(() => scrollTo(0, 700));
+  await page.waitForTimeout(250);
+  const barraMobile = await page.locator('.barra-topo').boundingBox();
+  expect(Math.abs(barraMobile.y)).toBeLessThanOrEqual(1);
+  const larguraPagina = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(larguraPagina).toBeLessThanOrEqual(360);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia-mobile.png` });
 });

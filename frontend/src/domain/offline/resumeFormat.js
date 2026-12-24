@@ -1,5 +1,5 @@
 // Organiza o texto que sai de um PDF em títulos e listas. Só mexe na forma: as palavras são as mesmas.
-import { readResume } from './resumeStructure.js';
+import { isResumeSectionTitle, readResume } from './resumeStructure.js';
 
 const TITLES = {
   summary: 'Resumo profissional',
@@ -156,12 +156,85 @@ function tidyMarkdown(text) {
   return lines.join('\n');
 }
 
+const SUMMARY_TITLE = /^(resumo( profissional)?|sobre( mim)?|perfil( profissional)?|summary|about)$/i;
+const EXPERIENCE_TITLE = /^(experi[eê]ncias?( profissional| profissionais)?|(work |professional )?experience)$/i;
+const DATE_LINE =
+  /^(?:jan|fev|feb|mar|abr|apr|mai|may|jun|jul|ago|aug|set|sep|out|oct|nov|dez|dec)[a-zç]*\.?\s+(?:de\s+)?\d{4}\b|^\d{4}\b/i;
+const CONNECTOR_END = /\b(e|a|o|de|do|da|dos|das|com|para|em|no|na|nos|nas|ao|à|aos|às)$/i;
+
+/**
+ * Texto salvo meio Markdown, meio PDF: uma seção já tem ##, outra ficou com o
+ * título solto e as frases quebradas linha a linha. Sem isto, o formatador
+ * via o ## e devolvia tudo como estava — o campo nunca virava Markdown.
+ * Aqui só a forma muda: título conhecido ganha ##, o nome ganha # e a quebra
+ * de linha do PDF volta para a frase. Nenhuma palavra muda nem sai do lugar.
+ */
+function completeMixedMarkdown(text) {
+  if (!/^## /m.test(text)) return text;
+  const lines = text.split('\n');
+  const hasName = lines.some((line) => /^# /.test(line));
+  // Markdown puro da pessoa fica como ela escreveu: só completa quando há
+  // sinal de mistura — título de seção solto, marcador de PDF ou nome sem #.
+  const firstContent = lines.find((line) => line.trim()) ?? '';
+  const isMixed =
+    lines.some((line) => isResumeSectionTitle(line) || /^\s*•\s+/.test(line)) ||
+    (!hasName && !!firstContent && !/^#/.test(firstContent));
+  if (!isMixed) return text;
+  const out = [];
+  let section = '';
+  let isFirstLine = true;
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      out.push('');
+      continue;
+    }
+    const heading = /^#{1,6} (.+)$/.exec(trimmed);
+    if (heading) {
+      section = heading[1].trim();
+      out.push(trimmed);
+      isFirstLine = false;
+      continue;
+    }
+    if (isResumeSectionTitle(trimmed)) {
+      section = trimmed.replace(/:$/, '');
+      out.push(`## ${section}`);
+      isFirstLine = false;
+      continue;
+    }
+    if (isFirstLine && !hasName && trimmed.split(/\s+/).length <= 6 && !/[@.:;]$/.test(trimmed)) {
+      out.push(`# ${trimmed}`);
+      isFirstLine = false;
+      continue;
+    }
+    isFirstLine = false;
+    const previous = out.at(-1);
+    const isBullet = /^(\s*)(- |\d+[.)] )/.test(line);
+    const canJoin =
+      previous &&
+      previous !== '' &&
+      !/^#{1,6} /.test(previous) &&
+      !isBullet &&
+      (previous.startsWith('- ') ||
+        SUMMARY_TITLE.test(section) ||
+        (!EXPERIENCE_TITLE.test(section) &&
+          !DATE_LINE.test(trimmed) &&
+          !/[.!?:;]$/.test(previous) &&
+          (/^[\p{Ll}\d]/u.test(trimmed) || CONNECTOR_END.test(previous))));
+    if (canJoin) out[out.length - 1] = `${previous} ${trimmed}`;
+    else out.push(line);
+  }
+  return out.join('\n');
+}
+
 /**
  * A formatação que vale ao salvar o currículo completo: texto puro é
- * organizado em títulos e listas; Markdown da pessoa só é acertado na forma.
- * Idempotente — salvar a versão formatada devolve a mesma versão.
+ * organizado em títulos e listas; Markdown da pessoa só é acertado na forma,
+ * e o texto misto (Markdown + quebras de PDF) é completado até virar
+ * Markdown de verdade. Idempotente — salvar a versão formatada devolve a
+ * mesma versão.
  */
 export function normalizeResumeFormatting(text) {
   const tidy = tidyMarkdown(text);
-  return tidyMarkdown(formatResume(tidy));
+  return tidyMarkdown(completeMixedMarkdown(formatResume(tidy)));
 }
