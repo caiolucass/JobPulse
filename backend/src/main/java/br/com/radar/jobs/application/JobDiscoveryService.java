@@ -60,7 +60,9 @@ public class JobDiscoveryService {
     public Discovery discover(UUID userId, Instant now) {
         SearchProfile profile = jobs.findProfile(userId);
         int removedExpired = jobs.removeExpired(userId, LocalDate.ofInstant(now, ZONE));
-        Set<String> knownIds = jobs.findJobIds(userId);
+        // Cópia mutável: a busca marca o que acabou de entrar para não repetir entre fontes,
+        // e o conjunto vindo do repositório pode ser imutável.
+        Set<String> knownIds = new HashSet<>(jobs.findJobIds(userId));
         Set<String> seenUrls = new HashSet<>();
         Discovery total = new Discovery(0, 0, 0, 0, 0, 0, 0, removedExpired);
         for (JobBoard board : boards.all()) {
