@@ -64,10 +64,20 @@ test('servidor fora do ar no primeiro acesso', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Não conseguimos falar com o JobPulse agora');
 });
 
-test('dono libera e remove e-mail em Ajustes; quem não é dono não vê o painel', async ({ page }) => {
-  const server = await fakeServer(page, { user: { ...ANA, owner: true }, documents: createDocuments() });
+test('administrador libera e remove e-mail em Ajustes, com a lista de usuários suspensa', async ({ page }) => {
+  const server = await fakeServer(page, {
+    user: { ...ANA, owner: true, role: 'admin' },
+    documents: createDocuments(),
+  });
   await page.goto('/#ajustes');
   const panel = page.locator('#acesso');
+  await expect(panel.getByRole('heading', { name: 'Administração' })).toBeVisible();
+  await expect(page.getByText('Administrador', { exact: true })).toBeVisible();
+  const lista = panel.locator('details.lista-usuarios');
+  await expect(lista).not.toHaveAttribute('open', '');
+  await expect(panel.getByText('ana@exemplo.com (você)')).toBeHidden();
+  await lista.locator('summary').click();
+  await expect(panel.getByText('Usuários cadastrados (2)')).toBeVisible();
   await expect(panel.getByText('ana@exemplo.com (você)')).toBeVisible();
   await panel.getByLabel('E-mail para liberar').fill('caio@exemplo.com');
   await panel.getByRole('button', { name: 'Liberar' }).click();
@@ -77,6 +87,19 @@ test('dono libera e remove e-mail em Ajustes; quem não é dono não vê o paine
   await panel.getByRole('button', { name: 'Remover caio@exemplo.com' }).click();
   await page.getByRole('button', { name: 'Remover', exact: true }).click();
   await expect(panel.getByText('caio@exemplo.com')).toHaveCount(0);
+});
+
+test('usuário comum não vê administração nem a lista de usuários', async ({ page }) => {
+  await fakeServer(page, {
+    user: { email: 'bia@exemplo.com', name: 'Bia', owner: false, role: 'user' },
+    documents: createDocuments(),
+  });
+  await page.goto('/#ajustes');
+  await expect(page.getByText('Usuário', { exact: true })).toBeVisible();
+  await expect(page.locator('#acesso')).toHaveCount(0);
+  await expect(page.getByText('Administração')).toHaveCount(0);
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+  await expect(page.getByText('Usuários cadastrados')).toHaveCount(0);
 });
 
 test('quem não foi liberado pede acesso na entrada, sem entrar', async ({ page }) => {
@@ -91,9 +114,9 @@ test('quem não foi liberado pede acesso na entrada, sem entrar', async ({ page 
   await expect(loginHeading(page)).toBeVisible();
 });
 
-test('dono aprova e recusa pedidos em Ajustes', async ({ page }) => {
+test('administrador aprova e recusa pedidos em Ajustes', async ({ page }) => {
   const server = await fakeServer(page, {
-    user: { ...ANA, owner: true },
+    user: { ...ANA, owner: true, role: 'admin' },
     documents: createDocuments(),
     accessRequests: [
       {
@@ -116,6 +139,7 @@ test('dono aprova e recusa pedidos em Ajustes', async ({ page }) => {
   const panel = page.locator('#acesso');
   await expect(panel.getByText('Novo Pedido')).toBeVisible();
   await panel.getByRole('button', { name: 'Aprovar pedido de novo@exemplo.com' }).click();
+  await panel.locator('details.lista-usuarios summary').click();
   await expect(panel.getByText('novo@exemplo.com')).toBeVisible();
   await expect.poll(() => server.allowedEmails.map((entry) => entry.email)).toContain('novo@exemplo.com');
   await panel.getByRole('button', { name: 'Recusar pedido de outro@exemplo.com' }).click();
@@ -318,8 +342,11 @@ test('busca vagas novas no servidor', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'vagas');
   await page.click('#bBuscar');
-  await expect(page.locator('#msgBusca')).toHaveText('1 vaga nova.');
-  await expect(page.locator('strong', { hasText: 'Dev Java da Gupy' })).toBeVisible();
+  await expect(page.locator('#msgBusca')).toContainText('1 vaga nova.');
+  await expect(page.locator('#msgBusca')).toContainText('42 encontradas');
+  await expect(page.locator('#msgBusca')).toContainText('20 já estavam aqui');
+  await expect(page.locator('strong', { hasText: 'Senior Java Developer' })).toBeVisible();
+  await expect(page.locator('#lista')).toContainText('Himalayas');
 });
 
 test('sem internet continua, e envia quando volta', async ({ page }) => {

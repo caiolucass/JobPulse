@@ -16,7 +16,7 @@ O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da te
 
 1. **Entre** com sua conta do Google (ou do LinkedIn, se estiver ligado). O app não vê a sua senha.
 2. **Conte quem você é**: em Ajustes, informe os cargos que procura e cole o seu currículo base. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
-3. **Busque vagas** com o botão de buscar novas, ou adicione uma vaga colando o link dela. Funciona com Gupy, Greenhouse, Lever, Ashby e Jobicy. A estrela guarda a vaga nas **Favoritas**.
+3. **Busque vagas** com o botão de buscar novas, ou adicione uma vaga colando o link dela. Busca na Gupy, no Jobicy, no Himalayas e nos sites de carreiras Greenhouse, Lever e Ashby de empresas curadas. A estrela guarda a vaga nas **Favoritas**.
 4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem conectar nada.
 5. **Gere o currículo da vaga** e baixe o PDF. Ele usa só o que está no seu currículo base, com as palavras da vaga apenas onde o fato já existe.
 6. **Revise e envie você**: o app deixa a candidatura pronta; o clique final é seu.
@@ -97,7 +97,7 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 |---|---|
 | `PORT` | `8080` |
 | `APP_URL` | endereço do site, sem barra no fim |
-| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o dono e libera os demais em Ajustes → Quem pode entrar, onde também aprova ou recusa pedidos de acesso feitos na tela de entrada. Vazio não libera ninguém |
+| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o administrador (dono da instalação) e libera os demais em Ajustes → Administração; usuário comum não vê a lista de usuários, onde também aprova ou recusa pedidos de acesso feitos na tela de entrada. Vazio não libera ninguém |
 | `DATA_KEY` | saída de `openssl rand -base64 32`. **Guarde uma cópia**: sem ela, os dados cifrados não voltam |
 | `CRON_SECRET` | saída de `openssl rand -hex 32` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |

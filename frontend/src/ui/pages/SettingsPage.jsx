@@ -2,6 +2,7 @@ import { copyBackup, downloadBackup, importFile } from '../../application/backup
 import { t } from '../../application/i18n.js';
 import { enableNotifications, install } from '../../application/installation.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
+import { isAdmin } from '../../domain/roles.js';
 import { InstallSteps } from '../components/InstallButton.jsx';
 import { FilePicker } from '../components/FilePicker.jsx';
 import { Message, Panel } from '../components/basics.jsx';
@@ -79,10 +80,10 @@ function DataPanel() {
   );
 }
 
-const getSections = (isSignedIn, isOwner) =>
+const getSections = (isSignedIn, admin) =>
   [
     isSignedIn && ['conta', 'Conta'],
-    isOwner && ['acesso', 'Quem pode entrar'],
+    admin && ['acesso', 'Administração'],
     isSignedIn && ['notificacoes', 'Avisos'],
     ['inst', 'Instalar'],
     ['ia', 'Meu assistente (opcional)'],
@@ -99,7 +100,7 @@ export function SettingsPage() {
       <h1 id="h-ajustes" tabIndex={-1}>
         {t('Ajustes')}
       </h1>
-      <SectionIndex sections={getSections(!!account?.user, !!account?.user?.owner)} />
+      <SectionIndex sections={getSections(!!account?.user, isAdmin(account?.user))} />
       <div className="pagina">
         <AccountPanel />
         <AccessPanel />

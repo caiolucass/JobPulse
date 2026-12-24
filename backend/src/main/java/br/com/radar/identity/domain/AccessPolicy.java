@@ -59,6 +59,15 @@ public class AccessPolicy {
         return owner().map(owner -> owner.equals(normalize(email))).orElse(false);
     }
 
+    /** O dono da instalação é o administrador; qualquer outra conta liberada é usuário comum. */
+    public boolean isAdmin(String email) {
+        return isOwner(email);
+    }
+
+    public String role(String email) {
+        return isAdmin(email) ? "admin" : "user";
+    }
+
     /** Sair da lista ou encerrar as sessões vale na hora, sem esperar a sessão vencer. */
     public boolean isSessionValid(User user, Instant signedInAt, Instant now) {
         return allows(user.email()) && !signedInAt.isBefore(user.sessionsValidSince()) && signedInAt.isAfter(now.minus(MAX_SESSION_AGE));

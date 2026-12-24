@@ -6,6 +6,7 @@ import br.com.radar.jobs.domain.Job;
 import br.com.radar.jobs.domain.JobRepository;
 import br.com.radar.jobs.domain.SearchProfile;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -48,6 +49,27 @@ class DocumentJobRepository implements JobRepository {
     @Override
     public void addMatchAlert(UUID userId, Job job, Instant foundAt) {
         documents.save(userId, new DocumentPath(AUTOMATIC_ALERT + job.id()), mapper.toAlertDocument(job, foundAt));
+    }
+
+    @Override
+    public int removeExpired(UUID userId, LocalDate today) {
+        String expired = """
+                select path from document
+                where user_id = :user and path like 'vagas/%'
+                  and coalesce(content ->> 'expira', '') <> '' and content ->> 'expira' < :today
+                  and coalesce(content ->> 'status', 'nova') in ('nova', 'analisada')""";
+        jdbc.sql("""
+                delete from document alert
+                where alert.user_id = :user and alert.path like :prefix
+                  and exists (select 1 from document job
+                              where job.user_id = alert.user_id
+                                and job.path = 'vagas/' || (alert.content ->> 'vagaId')
+                                and coalesce(job.content ->> 'expira', '') <> ''
+                                and job.content ->> 'expira' < :today
+                                and coalesce(job.content ->> 'status', 'nova') in ('nova', 'analisada'))""")
+                .param("user", userId).param("prefix", AUTOMATIC_ALERT + "%").param("today", today.toString()).update();
+        return jdbc.sql("delete from document where user_id = :user and path in (" + expired + ")")
+                .param("user", userId).param("today", today.toString()).update();
     }
 
     @Override

@@ -7,7 +7,11 @@ import java.time.LocalDate;
 import java.util.Objects;
 
 /** Uma vaga anunciada. Só existe com link seguro. Sem logotipo, logo é vazio. */
-public record Job(String url, String title, String company, String location, LocalDate publishedOn, String description, String logo) implements Serializable {
+public record Job(String url, String title, String company, String location, LocalDate publishedOn, String description, String logo, LocalDate expiresOn) implements Serializable {
+
+    public Job(String url, String title, String company, String location, LocalDate publishedOn, String description, String logo) {
+        this(url, title, company, location, publishedOn, description, logo, null);
+    }
 
     private static final long UNSIGNED_INT = 0xffffffffL;
 
@@ -44,5 +48,9 @@ public record Job(String url, String title, String company, String location, Loc
 
     public boolean isPublishedSince(LocalDate date) {
         return publishedOn != null && !publishedOn.isBefore(date);
+    }
+
+    public boolean isExpiredOn(LocalDate date) {
+        return expiresOn != null && expiresOn.isBefore(date);
     }
 }

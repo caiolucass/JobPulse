@@ -10,28 +10,30 @@ import {
 import { guarded } from '../../../application/feedback.js';
 import { t } from '../../../application/i18n.js';
 import { useStore } from '../../../application/store.js';
+import { isAdmin } from '../../../domain/roles.js';
 import { Message, Panel } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
 
-/** Só o dono vê este painel; o servidor confere de novo em cada pedido. */
+/** Só o administrador vê este painel; o servidor confere de novo em cada pedido. */
 export function AccessPanel() {
   const { account, accessRequests, allowedEmails } = useStore();
   const [email, setEmail] = useState('');
-  const isOwner = !!account?.user?.owner;
+  const admin = isAdmin(account?.user);
   useEffect(() => {
-    if (isOwner) {
+    if (admin) {
       loadAllowedEmails();
       loadAccessRequests();
     }
-  }, [isOwner]);
-  if (!isOwner) return null;
+  }, [admin]);
+  if (!admin) return null;
 
   const add = guarded(async () => {
     if (await addAllowedEmail(email.trim())) setEmail('');
   });
 
   return (
-    <Panel id="acesso" title={t('Quem pode entrar')}>
+    <Panel id="acesso" title={t('Administração')}>
+      <p>{t('Só você, como administrador, vê esta parte. Usuário comum não vê a lista de usuários.')}</p>
       <p>{t('Libere um e-mail e a pessoa já consegue entrar com ele, sem esperar nada. Remover vale na hora.')}</p>
       <h3>{t('Pedidos esperando')}</h3>
       {accessRequests && accessRequests.length === 0 && <p>{t('Nenhum pedido esperando agora.')}</p>}
@@ -58,26 +60,28 @@ export function AccessPanel() {
           ))}
         </ul>
       )}
-      <h3>{t('Quem já pode entrar')}</h3>
       {allowedEmails && (
-        <ul className="itens">
-          {allowedEmails.map((entry) => (
-            <li key={entry.email}>
-              {entry.email}
-              {entry.owner && t(' (você)')}
-              {entry.removable ? (
-                <button
-                  onClick={guarded(() => removeAllowedEmail(entry.email))}
-                  aria-label={t('Remover {email}', { email: entry.email })}
-                >
-                  {t('Remover')}
-                </button>
-              ) : (
-                !entry.owner && <span>{t(' — não sai por aqui')}</span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <details className="lista-usuarios">
+          <summary>{t('Usuários cadastrados ({count})', { count: allowedEmails.length })}</summary>
+          <ul className="itens">
+            {allowedEmails.map((entry) => (
+              <li key={entry.email}>
+                {entry.email}
+                {entry.owner && t(' (você)')}
+                {entry.removable ? (
+                  <button
+                    onClick={guarded(() => removeAllowedEmail(entry.email))}
+                    aria-label={t('Remover {email}', { email: entry.email })}
+                  >
+                    {t('Remover')}
+                  </button>
+                ) : (
+                  !entry.owner && <span>{t(' — não sai por aqui')}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       <div className="linha">
         <label htmlFor="novoEmail">{t('E-mail para liberar')}</label>

@@ -93,6 +93,8 @@ flowchart LR
   back --> redis[("Redis<br/>sessão, limites, travas, cache")]
   back --> gupy["Gupy<br/>(portal público)"]
   back --> jobicy["Jobicy<br/>(servidor MCP oficial)"]
+  back --> himalayas["Himalayas<br/>(API oficial)"]
+  back --> ats["ATS das empresas<br/>Greenhouse, Lever, Ashby"]
   back --> push["Web Push<br/>(navegador da pessoa)"]
   back --> resend["Resend<br/>(e-mail)"]
   back -.->|"opcional"| ia["IA da conta<br/>(formato Anthropic ou OpenAI)"]
@@ -207,7 +209,7 @@ sequenceDiagram
   actor P as Pessoa
   participant App
   participant Back as Servidor
-  participant Portais as Gupy e Jobicy
+  participant Portais as Gupy, Jobicy, Himalayas e ATS
   P->>App: Buscar novas (ou a rodada agendada)
   App->>Back: POST /api/jobs/discover
   Back->>Portais: procura pelos cargos do perfil
@@ -313,7 +315,7 @@ uma vez: cada item é proposta para o backlog, na ordem de ganho.
    `data/applications.md` e `data/pipeline.md`. Hoje sincronizamos a caixa de
    entrada; falta espelhar o acompanhamento nos dois sentidos sem criar uma
    segunda verdade.
-4. **Busca de vagas.** O servidor busca Gupy/Jobicy; ele varre dezenas de
+4. **Busca de vagas.** O servidor busca Gupy, Jobicy, Himalayas e ATS curados; ele varre dezenas de
    portais e o Map. No computador a varredura já é dele; no site, avaliar
    consumir o Map (com o sim da pessoa) em vez de manter busca própria.
 5. **Saúde e configuração.** O kit tinha diagnóstico próprio; agora a

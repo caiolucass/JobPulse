@@ -29,7 +29,7 @@ class JobDocumentMapper {
 
     Job toJob(String document) {
         JsonNode node = json.readTree(document);
-        return new Job(text(node, "url"), text(node, "cargo"), text(node, "empresa"), text(node, "local"), date(text(node, "publicada")), text(node, "descricao"), text(node, "logo"));
+        return new Job(text(node, "url"), text(node, "cargo"), text(node, "empresa"), text(node, "local"), date(text(node, "publicada")), text(node, "descricao"), text(node, "logo"), date(text(node, "expira")));
     }
 
     String toJobDocument(Job job, Instant foundAt) {
@@ -39,6 +39,7 @@ class JobDocumentMapper {
         document.put("empresa", job.company());
         document.put("local", job.location());
         document.put("publicada", job.publishedOn() == null ? "" : job.publishedOn().toString());
+        document.put("expira", job.expiresOn() == null ? "" : job.expiresOn().toString());
         document.put("logo", job.logo());
         document.put("fonte", sourceOf(job));
         document.put("descricao", job.description());
@@ -59,7 +60,13 @@ class JobDocumentMapper {
 
     /** Mesmos nomes de jobSource() em frontend/src/domain/jobs.js. */
     private static String sourceOf(Job job) {
-        return URI.create(job.url()).getHost().endsWith("jobicy.com") ? "Jobicy" : "Gupy";
+        String host = URI.create(job.url()).getHost();
+        if (host.endsWith("jobicy.com")) return "Jobicy";
+        if (host.endsWith("himalayas.app")) return "Himalayas";
+        if (host.endsWith("greenhouse.io")) return "Greenhouse";
+        if (host.endsWith("lever.co")) return "Lever";
+        if (host.endsWith("ashbyhq.com")) return "Ashby";
+        return "Gupy";
     }
 
     private static String text(JsonNode node, String field) {

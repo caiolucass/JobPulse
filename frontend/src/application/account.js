@@ -8,6 +8,7 @@ import { confirm, showError, showMessage, toast, whileBusy } from './feedback.js
 import { t } from './i18n.js';
 import { hasJustSignedIn, signOutRoute } from './navigation.js';
 import { turnPushOff } from './notifications.js';
+import { isAdmin } from '../domain/roles.js';
 import { documentAt, runtime } from './runtime.js';
 import { getState, setState } from './store.js';
 
@@ -96,8 +97,14 @@ export async function openDatabase() {
 /* ---------- ações ---------- */
 export const syncAccount = () => whileBusy(PLACE, () => runtime.database.sync());
 
-/* ---------- quem pode entrar (só o dono) ---------- */
+/* ---------- quem pode entrar (só o administrador) ---------- */
+const adminOnly = () => {
+  if (isAdmin(getState().account?.user)) return true;
+  setState({ allowedEmails: null, accessRequests: null });
+  return false;
+};
 export async function loadAllowedEmails() {
+  if (!adminOnly()) return;
   try {
     setState({ allowedEmails: await requestApi('account/allowed-emails') });
   } catch (error) {
@@ -130,13 +137,14 @@ export async function removeAllowedEmail(email) {
   }
 }
 
-/* ---------- pedir acesso (sem login) e decidir pedidos (só o dono) ---------- */
+/* ---------- pedir acesso (sem login) e decidir pedidos (só o administrador) ---------- */
 /** A resposta é sempre a mesma: não diz se o e-mail já entra ou já pediu. */
 export async function requestAccess({ name, email, reason, website }) {
   await requestApi('access-requests', { method: 'POST', body: { name, email, reason, website } });
 }
 
 export async function loadAccessRequests() {
+  if (!adminOnly()) return;
   try {
     setState({ accessRequests: await requestApi('account/access-requests') });
   } catch (error) {

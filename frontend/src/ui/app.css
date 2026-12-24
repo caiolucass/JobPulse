@@ -3999,3 +3999,29 @@ button:hover:not(:disabled),
     height: 100%;
   }
 }
+
+/* Papel da conta e lista suspensa de usuários (só administrador) */
+.papel {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+.papel-adm {
+  border-color: var(--cor);
+  color: var(--cor);
+}
+.lista-usuarios {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 14px 10px;
+}
+.lista-usuarios summary {
+  min-height: 44px;
+}
+.lista-usuarios .itens {
+  margin: 4px 0 8px;
+  overflow-wrap: anywhere;
+}

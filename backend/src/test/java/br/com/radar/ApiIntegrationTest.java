@@ -37,6 +37,10 @@ class ApiIntegrationTest {
         r.add("radar.cron-secret", () -> "cron-secret-123");
         r.add("radar.jobs.gupy-url", () -> SERVICES.url + "/gupy");
         r.add("radar.jobs.jobicy-mcp-url", () -> SERVICES.url + "/jobicy");
+        r.add("radar.jobs.himalayas-url", () -> SERVICES.url + "/himalayas");
+        r.add("radar.jobs.greenhouse-url", () -> SERVICES.url + "/ats/");
+        r.add("radar.jobs.lever-url", () -> SERVICES.url + "/ats/");
+        r.add("radar.jobs.ashby-url", () -> SERVICES.url + "/ats/");
         r.add("radar.email.url", () -> SERVICES.url + "/email");
         r.add("radar.email.api-key", () -> "re_teste");
         r.add("radar.push.allowed-origins", () -> SERVICES.url.replace(".", "\\."));
@@ -200,9 +204,9 @@ class ApiIntegrationTest {
 
         // Ana é a primeira da reserva: é a dona. Bia entra, mas não gerencia a lista.
         var ana = signedIn("ana@exemplo.com");
-        assertThat(ana.get("/api/me").body()).contains("\"owner\":true");
+        assertThat(ana.get("/api/me").body()).contains("\"owner\":true", "\"role\":\"admin\"");
         var bia = signedIn("bia@exemplo.com");
-        assertThat(bia.get("/api/me").body()).contains("\"owner\":false");
+        assertThat(bia.get("/api/me").body()).contains("\"owner\":false", "\"role\":\"user\"");
         assertThat(bia.get("/api/account/allowed-emails").statusCode()).isEqualTo(403);
         assertThat(bia.post("/api/account/allowed-emails", "{\"email\":\"caio@exemplo.com\"}").statusCode()).isEqualTo(403);
 
