@@ -45,6 +45,8 @@ class DigestServiceTest {
     private final List<String> sentTitles = new ArrayList<>();
     private final List<UserNotification> history = new ArrayList<>();
     private int summaries;
+    private int markSentCalls;
+    private boolean failFirstChannelOnce;
 
     @Test
     void matchedJobsOffWithDailySummaryOnSendsOnlyGenericSummary() throws Exception {
@@ -66,6 +68,71 @@ class DigestServiceTest {
     }
 
     @Test
+    void withoutAnyChannelSummaryStillLandsInCenter() throws Exception {
+        // A1: escolheu tipos/horário, não ligou e-mail nem push: a rodada roda
+        // pelas preferências e a central recebe a vaga compatível.
+        var summary = digest(List.of(), true, true).sendAll();
+        assertThat(summary.failures()).isZero();
+        assertThat(summary.deliveries()).isEqualTo(1);
+        assertThat(history).hasSize(1);
+        assertThat(history.getFirst().title()).contains(SECRET_TITLE);
+    }
+
+    @Test
+    void withoutAnyChannelDailySummaryLandsInCenter() throws Exception {
+        var summary = digest(List.of(), false, true).sendAll();
+        assertThat(summary.failures()).isZero();
+        assertThat(history).hasSize(1);
+        assertThat(history.getFirst().title()).isEqualTo("Resumo de hoje");
+        assertThat(history.getFirst().body()).doesNotContain(SECRET_TITLE);
+    }
+
+    @Test
+    void matchedJobsOffDoesNotAdvanceChannelCursor() throws Exception {
+        // A2: resumo genérico sai, mas o cursor fica: religar não perde o período.
+        digest(false, true).sendAll();
+        assertThat(summaries).isEqualTo(1);
+        assertThat(markSentCalls).isZero();
+    }
+
+    @Test
+    void partialChannelFailureDoesNotDuplicateCenterOnRetry() throws Exception {
+        // A3: um canal falha, outro entrega; central só grava quando todos dão
+        // certo, então a nova tentativa não duplica o aviso.
+        failFirstChannelOnce = true;
+        var service = digest(List.of(channel(true), channel(false)), true, false);
+        var first = service.sendAll();
+        assertThat(first.failures()).isEqualTo(1);
+        assertThat(history).as("central espera todos os canais").isEmpty();
+        var second = service.sendAll();
+        assertThat(second.failures()).isZero();
+        assertThat(history).hasSize(1);
+    }
+
+    @Test
+    void resumeReadyEmailFailureDoesNotBreakNotice() {
+        // A4: e-mail fora do ar não derruba central/push nem o pedido.
+        var center = new NotificationCenterService(historyRepository());
+        var composer = new EmailComposer(new AppProperties("https://exemplo.com", "", List.of(), 100, false));
+        EmailSender broken = new EmailSender() {
+            @Override
+            public boolean isConfigured() {
+                return true;
+            }
+
+            @Override
+            public void send(Email email) {
+                throw new IllegalStateException("resend fora do ar");
+            }
+        };
+        var preferences = new NotificationPreferencesService(
+                preferencesRepository(true, false, true), null, composer, broken, center);
+        preferences.notifyResumeReady(user, "v1");
+        assertThat(history).hasSize(1);
+        assertThat(history.getFirst().title()).isEqualTo("Currículo pronto");
+    }
+
+    @Test
     void unconfiguredEmailChannelIsNotActive() {
         var composer = new EmailComposer(new AppProperties("https://exemplo.com", "", List.of(), 100, false));
         assertThat(new EmailChannel(users(), composer, sender(false)).recipients())
@@ -78,7 +145,11 @@ class DigestServiceTest {
     }
 
     private DigestService digest(boolean matchedJobs, boolean dailySummary) throws Exception {
-        NotificationChannel channel = new NotificationChannel() {
+        return digest(List.of(channel(false)), matchedJobs, dailySummary);
+    }
+
+    private NotificationChannel channel(boolean failsOnce) {
+        return new NotificationChannel() {
             @Override
             public List<User> recipients() {
                 return List.of(user);
@@ -91,6 +162,10 @@ class DigestServiceTest {
 
             @Override
             public void send(User recipient, List<MatchedJob> matches) {
+                if (failsOnce && failFirstChannelOnce) {
+                    failFirstChannelOnce = false;
+                    throw new IllegalStateException("canal fora do ar");
+                }
                 matches.forEach(match -> sentTitles.add(match.job().title()));
             }
 
@@ -100,8 +175,14 @@ class DigestServiceTest {
             }
 
             @Override
-            public void markSent(User recipient, Instant sentAt) {}
+            public void markSent(User recipient, Instant sentAt) {
+                markSentCalls++;
+            }
         };
+    }
+
+    private DigestService digest(List<NotificationChannel> channels, boolean matchedJobs, boolean dailySummary)
+            throws Exception {
         var matcher = new JobMatcher(JobsConfig.readCatalog(JsonMapper.builder().build()));
         var center = new NotificationCenterService(historyRepository());
         var preferences = new NotificationPreferencesService(
@@ -115,9 +196,9 @@ class DigestServiceTest {
             @Override
             public void release(String name) {}
         };
-        return new DigestService(List.of(channel), new AccessPolicy(List.of(user.email()), allowedEmails()),
+        return new DigestService(channels, new AccessPolicy(List.of(user.email()), allowedEmails()),
                 new JobDiscoveryService(jobs(), new JobBoards(List.of()), matcher), jobs(), matcher, locks,
-                center, preferences);
+                center, preferences, users());
     }
 
     private JobRepository jobs() {
@@ -152,9 +233,14 @@ class DigestServiceTest {
     }
 
     private NotificationPreferencesRepository preferencesRepository(boolean matchedJobs, boolean dailySummary) {
+        return preferencesRepository(matchedJobs, dailySummary, false);
+    }
+
+    private NotificationPreferencesRepository preferencesRepository(boolean matchedJobs, boolean dailySummary,
+            boolean resumeReady) {
         return new NotificationPreferencesRepository() {
             private NotificationPreferences current = new NotificationPreferences(
-                    matchedJobs, false, dailySummary, 8, "America/Sao_Paulo", null);
+                    matchedJobs, resumeReady, dailySummary, 8, "America/Sao_Paulo", null);
 
             @Override
             public Optional<NotificationPreferences> findByUser(UUID userId) {
@@ -164,6 +250,11 @@ class DigestServiceTest {
             @Override
             public void save(UUID userId, NotificationPreferences preferences) {
                 current = preferences;
+            }
+
+            @Override
+            public List<UUID> findUserIds() {
+                return List.of(user.id());
             }
         };
     }

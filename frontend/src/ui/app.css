@@ -17,6 +17,7 @@
   --sobre: light-dark(#fff, #160a2e);
   --tinta: light-dark(#ede9fe, #21143d);
   --lima: light-dark(#4ade80, #4ade80);
+  --lima-texto: light-dark(#15803d, #4ade80);
   --on: #03150a;
   --link: light-dark(#5b21b6, #c4b5fd);
   --bad: light-dark(#b4142f, #ff9ba8);
@@ -55,6 +56,7 @@
   --sobre: #000;
   --tinta: #160a2e;
   --lima: #4ade80;
+  --lima-texto: #4ade80;
   --on: #000;
   --link: #d8b4fe;
   --bad: #ffb3bd;
@@ -1161,7 +1163,7 @@ body:has(.porta) {
 }
 .tags .ok {
   background: var(--lima);
-  border-color: var(--lima);
+  border-color: var(--lima-texto);
   color: var(--on);
   font-weight: 700;
 }
@@ -1455,7 +1457,7 @@ code {
 }
 .guia .feito .marcador {
   background: var(--lima);
-  border-color: var(--lima);
+  border-color: var(--lima-texto);
   color: var(--on);
 }
 .guia .marcador svg {
@@ -1494,7 +1496,7 @@ code {
 }
 .destaque button.p {
   background: var(--lima);
-  border-color: var(--lima);
+  border-color: var(--lima-texto);
   color: var(--on);
 }
 .destaque button.p:hover:not(:disabled) {
@@ -2159,7 +2161,7 @@ main.porta {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--lima);
+  color: var(--lima-texto);
   text-align: center;
 }
 .porta-frase {
@@ -2806,7 +2808,7 @@ main.guia-publico {
 }
 .etapa-chip[aria-pressed='true'] {
   color: var(--on);
-  border-color: var(--lima);
+  border-color: var(--lima-texto);
 }
 .etapas-progresso {
   background: var(--lima);
@@ -2934,7 +2936,7 @@ main.guia-publico {
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: var(--lima);
+  color: var(--lima-texto);
 }
 .cv-fluxo svg {
   width: 100%;
@@ -3299,7 +3301,10 @@ p strong {
     transform 0.25s ease;
 }
 .aviso-cookies.recuado {
-  opacity: 0.12;
+  /* Recua de verdade: fantasma translúcido fica ilegível e continua na árvore
+     de acessibilidade. Escondido, ele volta quando o foco sai de trás dele. */
+  opacity: 0;
+  visibility: hidden;
   transform: translateY(12px);
   pointer-events: none;
 }
@@ -3862,7 +3867,7 @@ header.barra-topo {
 }
 .guia-vaga-nota {
   font-family: var(--mono);
-  color: var(--lima);
+  color: var(--lima-texto);
 }
 .guia-anel {
   width: 3.2rem;
@@ -3870,7 +3875,7 @@ header.barra-topo {
   flex: none;
   border-radius: 50%;
   border: 0.4rem solid var(--line);
-  border-top-color: var(--lima);
+  border-top-color: var(--lima-texto);
   border-right-color: var(--cor);
   animation: cv-fluxo-girar 4.8s linear infinite;
 }
@@ -4133,4 +4138,182 @@ button:hover:not(:disabled),
 }
 .tutorial-acoes button {
   min-height: 2.75rem;
+}
+
+/* ===== avaliação dos agentes (spec 024): acessibilidade e mobile ===== */
+/* Toast nunca cobre a ação primária fixa nem o aviso de cookies no celular:
+   sobe acima da barra inferior e, com cookies na tela, fica acima deles. */
+body:has(.aviso-cookies) #recado {
+  bottom: calc(13.5rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 899px) {
+  #recado {
+    bottom: calc(var(--barra) + 12px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+  }
+  body:has(.aviso-cookies) #recado {
+    bottom: calc(var(--barra) + 13.5rem + env(safe-area-inset-bottom));
+  }
+}
+#recado .icone {
+  flex: none;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+/* Topo no celular: rótulo visível ao lado do ícone, nada de ícone mudo. */
+.tema-nome {
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+@media (max-width: 899px) {
+  .barra-topo .atalhos {
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .barra-topo .atalhos button {
+    width: auto;
+    min-width: 2.75rem;
+    padding-inline: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .barra-topo .atalhos .conta span {
+    display: inline;
+    font-size: 0.82rem;
+    font-weight: 650;
+  }
+}
+/* Dica de ícone quebra linha e não estoura a tela. */
+[data-dica]::after {
+  white-space: normal;
+  max-width: min(16rem, calc(100vw - 24px));
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+/* Navbar: fundo na largura toda, conteúdo alinhado à coluna de 76rem
+   pelo padding-inline já existente em .barra-topo. */
+/* Menu inferior legível em EN e em 320 px: quebra em duas linhas se precisar. */
+@media (max-width: 899px) {
+  .barra nav a > span:not(.marcador-atual) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.15;
+  }
+}
+/* Cartão sem faixa vazia permanente e textos longos quebrando. */
+.cartao .tx strong,
+.cartao .tx span,
+.topo p,
+.itens li,
+.lista-usuarios li {
+  overflow-wrap: anywhere;
+}
+.cartao .selo .unidade {
+  display: block;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+/* Balões: caixa sem linha vazia alta quando não há balão. */
+.baloes {
+  align-content: center;
+}
+.baloes input {
+  min-height: 2.75rem;
+}
+/* Sequência da candidatura e detalhes recolhidos. */
+.passos-candidatura {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.2rem;
+}
+.como-feito summary,
+.detalhes-busca summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 650;
+}
+button.discreto {
+  font-size: 0.88rem;
+  opacity: 0.85;
+}
+/* Guia: menos movimento também para a animação decorativa. */
+@media (prefers-reduced-motion: reduce) {
+  .guia-fluxo *,
+  .guia-fluxo *::before,
+  .guia-fluxo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+:root[data-movimento='menos'] .guia-fluxo :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Topo: botão de cores com nome visível sem sobrepor os vizinhos. */
+.atalhos button {
+  width: auto;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding-inline: 0.5rem;
+}
+.atalhos .instalar-nome,
+.atalhos .conta span {
+  display: none;
+}
+@media (max-width: 899px) {
+  .atalhos .instalar-nome,
+  .atalhos .conta span {
+    display: inline;
+    font-size: 0.82rem;
+    font-weight: 650;
+  }
+}
+.barra-topo .atalhos button,
+.barra-topo .atalhos .cores {
+  width: auto;
+  min-width: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding-inline: 0.5rem;
+}
+@media (max-width: 899px) {
+  .barra-topo .atalhos {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .barra-topo .atalhos .conta span,
+  .barra-topo .atalhos .instalar-nome {
+    display: inline;
+    font-size: 0.82rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+}
+.atalhos .cores svg {
+  position: static;
+  translate: none;
+  flex: none;
+}
+@media (max-width: 899px) {
+  .barra-topo .atalhos .conta span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .barra-topo .atalhos .instalar {
+    font-size: inherit;
+  }
 }

@@ -23,14 +23,16 @@ import org.springframework.stereotype.Service;
 public class JobDiscoveryService {
 
     /** Funil da busca: a tela conta por que não entrou vaga nova, sem culpar a pessoa. */
+    /** capped: encontradas que ficaram de fora só pelo teto de novas por portal. */
     public record Discovery(int newJobs, int searches, int failedSearches, int found, int alreadyKnown,
-            int tooOld, int outsideProfile, int removedExpired) {
+            int tooOld, int outsideProfile, int removedExpired, int capped) {
 
         private Discovery plus(Discovery other) {
             return new Discovery(newJobs + other.newJobs, searches + other.searches,
                     failedSearches + other.failedSearches, found + other.found,
                     alreadyKnown + other.alreadyKnown, tooOld + other.tooOld,
-                    outsideProfile + other.outsideProfile, removedExpired + other.removedExpired);
+                    outsideProfile + other.outsideProfile, removedExpired + other.removedExpired,
+                    capped + other.capped);
         }
     }
 
@@ -40,6 +42,7 @@ public class JobDiscoveryService {
         private int alreadyKnown;
         private int tooOld;
         private int outsideProfile;
+        private int capped;
     }
 
     private static final Logger log = LoggerFactory.getLogger(JobDiscoveryService.class);
@@ -64,7 +67,7 @@ public class JobDiscoveryService {
         // e o conjunto vindo do repositório pode ser imutável.
         Set<String> knownIds = new HashSet<>(jobs.findJobIds(userId));
         Set<String> seenUrls = new HashSet<>();
-        Discovery total = new Discovery(0, 0, 0, 0, 0, 0, 0, removedExpired);
+        Discovery total = new Discovery(0, 0, 0, 0, 0, 0, 0, removedExpired, 0);
         for (JobBoard board : boards.all()) {
             total = total.plus(discoverIn(board, userId, profile, knownIds, seenUrls, now));
         }
@@ -96,7 +99,7 @@ public class JobDiscoveryService {
             }
         }
         return new Discovery(funnel.newJobs, searches, failedSearches, funnel.found,
-                funnel.alreadyKnown, funnel.tooOld, funnel.outsideProfile, 0);
+                funnel.alreadyKnown, funnel.tooOld, funnel.outsideProfile, 0, funnel.capped);
     }
 
     private void addRelevant(UUID userId, JobBoard board, String term, SearchProfile profile, Set<String> knownIds,
@@ -104,10 +107,10 @@ public class JobDiscoveryService {
         LocalDate today = LocalDate.ofInstant(now, ZONE);
         LocalDate oldest = today.minusDays(MAX_AGE_DAYS);
         for (Job job : board.search(term)) {
-            if (funnel.newJobs >= MAX_NEW_JOBS) {
-                break;
-            }
+            // Duplicada entre fontes/cargos conta como já estava, não some do funil.
             if (!seenUrls.add(job.url())) {
+                funnel.found++;
+                funnel.alreadyKnown++;
                 continue;
             }
             funnel.found++;
@@ -115,6 +118,9 @@ public class JobDiscoveryService {
                 funnel.tooOld++;
             } else if (knownIds.contains(job.id())) {
                 funnel.alreadyKnown++;
+            } else if (funnel.newJobs >= MAX_NEW_JOBS) {
+                // Teto atingido: conta o que ficou para depois, sem fingir que a busca acabou.
+                funnel.capped++;
             } else if (addIfRelevant(userId, job, profile, board.searchesDescriptions(), now)) {
                 knownIds.add(job.id());
                 funnel.newJobs++;

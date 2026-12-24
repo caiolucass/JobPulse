@@ -12,6 +12,14 @@ export const EN_APPLICATION = {
     'Usage limit reached. Wait a few minutes and try again.',
   'Você não tem permissão para fazer isso.': 'You do not have permission to do that.',
   'Confira os dados e tente de novo.': 'Check the details and try again.',
+  'Não consegui preparar esse pedido. Confira a vaga e tente de novo.':
+    'I could not prepare that request. Check the job and try again.',
+  'Algumas mudanças não puderam ser salvas. Confira os dados e sincronize de novo.':
+    'Some changes could not be saved. Check the details and sync again.',
+  'Confira antes de baixar': 'Check before downloading',
+  'Não achei no seu currículo base: {claims}. Baixar mesmo assim?':
+    'I did not find this in your base resume: {claims}. Download anyway?',
+  'Baixar mesmo assim': 'Download anyway',
   'Algumas mudanças não foram aceitas pelo servidor e continuam neste aparelho. Confira os dados e sincronize de novo.':
     'Some changes were not accepted by the server and are still on this device. Check the details and sync again.',
   'Confira o e-mail: ele não parece válido.': 'Check the email: it does not look valid.',
@@ -150,9 +158,9 @@ export const EN_APPLICATION = {
 
   // alerts.js, files.js, appCache.js, profile.js
   'Novo currículo': 'New resume',
-  'Possível match': 'Possible match',
-  'possível match': 'possible match',
-  'possíveis matches': 'possible matches',
+  'Nova vaga que combina com você': 'New job that matches you',
+  'nova vaga que combina com você': 'new job that matches you',
+  'novas vagas que combinam com você': 'new jobs that match you',
   'currículo novo': 'new resume',
   'currículos novos': 'new resumes',
   ' e ': ' and ',

@@ -17,8 +17,8 @@ const GUIDE = {
         title: 'Primeiros passos',
         steps: [
           'Entre com a sua conta (veja “Entrar”, abaixo).',
-          'Inclua seu currículo em Currículo. É com ele que cada vaga é comparada.',
-          'Adicione a primeira vaga em Vagas: pela busca, por um link ou colando a descrição.',
+          'Em Currículo, preencha primeiro os cargos que você busca (até 4 valem), suas tecnologias, cidade e preferências — aperte Enter para cada item virar um balão. Depois inclua o currículo: cole o texto puro ou envie o arquivo.',
+          'Em Vagas, toque em Buscar novas, ou adicione uma vaga por um link ou colando a descrição.',
           'Abra a vaga, veja a nota e o que combina ou falta, e prepare a candidatura.',
         ],
         note: 'O assistente é opcional. Sem chave nenhuma, o career-ops já faz o trabalho, de graça.',
@@ -36,10 +36,10 @@ const GUIDE = {
         id: 'vagas',
         title: 'Vagas',
         steps: [
-          'Em Vagas, busque vagas novas, cole um link ou adicione uma vaga à mão.',
-          'Cada vaga ganha uma nota de quanto combina com o seu currículo. Nota baixa é sinal de que talvez não valha o seu tempo.',
+          'Em Vagas, toque em Buscar novas, cole um link ou adicione uma vaga à mão.',
+          'No cartão, o número é a nota de 5 quando a vaga já foi analisada, ou quantas tecnologias suas ela pede (em comum). Abra a vaga para analisar: nota baixa é sinal de que talvez não valha o seu tempo.',
           'Favorite as que interessam, mude a etapa conforme o processo anda e arquive as que não servem.',
-          'Toque em Sincronizar agora para buscar novidades. Sem internet, você ainda vê o que já estava salvo neste aparelho.',
+          'Sem internet, você ainda vê o que já estava salvo neste aparelho; as mudanças vão para a conta quando a conexão voltar.',
         ],
       },
       {
@@ -66,7 +66,7 @@ const GUIDE = {
         id: 'pdf',
         title: 'Currículo em PDF (LaTeX)',
         steps: [
-          'Na vaga, gere o currículo e toque em Baixar PDF (LaTeX): o PDF já vem compilado, pronto para anexar.',
+          'Na vaga, gere o currículo e toque em Baixar PDF pronto: o PDF já vem compilado, pronto para anexar.',
           'Ele é feito para ser lido pelos sistemas de triagem das empresas: texto de verdade, ordem certa e seus dados de contato.',
           'Se quiser o arquivo-fonte, baixe também o .tex. Se a compilação falhar, o app baixa o PDF padrão e avisa.',
           'Revise o PDF antes de enviar. Ele só traz fatos do seu currículo base.',
@@ -85,7 +85,7 @@ const GUIDE = {
         id: 'acesso',
         title: 'Quem pode entrar',
         steps: [
-          'Só e-mails liberados conseguem entrar. Quem administra o app libera e remove e-mails em Ajustes → Administração. Usuário comum não vê a lista de usuários.',
+          'Só e-mails liberados conseguem entrar. Quem administra o app libera e remove e-mails em Ajustes → Administração. Usuário comum não vê a lista de e-mails liberados.',
           'Remover um e-mail vale na hora, inclusive para quem já está dentro.',
           'Se o seu e-mail ainda não foi liberado, peça acesso na tela de entrada. Quem administra avalia o pedido e aprova ou recusa no mesmo painel.',
         ],
@@ -133,8 +133,8 @@ const GUIDE = {
         title: 'First steps',
         steps: [
           'Sign in with your account (see “Sign in” below).',
-          'Add your resume under Resume. Every job is compared against it.',
-          'Add your first job under Jobs: search, paste a link, or paste the description.',
+          'Under Resume, first fill in the job titles you are looking for (up to 4 count), your technologies, city and preferences — press Enter to turn each item into a chip. Then add your resume: paste plain text or upload the file.',
+          'Under Jobs, tap Find new jobs, or add a job by link or by pasting the description.',
           'Open the job, check the score and what matches or is missing, and prepare your application.',
         ],
         note: 'The assistant is optional. With no key at all, career-ops already does the work, for free.',
@@ -152,10 +152,10 @@ const GUIDE = {
         id: 'vagas',
         title: 'Jobs',
         steps: [
-          'Under Jobs, search for new jobs, paste a link, or add a job by hand.',
-          'Each job gets a score for how well it matches your resume. A low score means it may not be worth your time.',
+          'Under Jobs, tap Find new jobs, paste a link, or add a job by hand.',
+          'On the card, the number is the score out of 5 once the job has been analyzed, or how many of your technologies it asks for (in common). Open the job to analyze it: a low score means it may not be worth your time.',
           'Favorite the ones you like, move them along as the process goes, and archive the rest.',
-          'Tap Sync now to look for news. Offline, you still see what was already saved on this device.',
+          'Offline, you still see what was already saved on this device; changes go to your account when the connection is back.',
         ],
       },
       {
@@ -182,7 +182,7 @@ const GUIDE = {
         id: 'pdf',
         title: 'Resume PDF (LaTeX)',
         steps: [
-          'On the job, generate the resume and tap Download PDF (LaTeX): the PDF comes ready to attach.',
+          'On the job, generate the resume and tap Download ready PDF: the PDF comes ready to attach.',
           'It is made to be read by company screening systems: real text, the right order, and your contact details.',
           'If you want the source file, download the .tex too. If building it fails, the app downloads the standard PDF and tells you.',
           'Review the PDF before sending. It only carries facts from your base resume.',
@@ -201,7 +201,7 @@ const GUIDE = {
         id: 'acesso',
         title: 'Who can sign in',
         steps: [
-          'Only allowed emails can sign in. Whoever runs the app allows and removes emails under Settings → Administration. Regular users do not see the user list.',
+          'Only allowed emails can sign in. Whoever runs the app allows and removes emails under Settings → Administration. Regular users do not see the allowed-email list.',
           'Removing an email takes effect right away, even for someone already signed in.',
           'If your email is not allowed yet, ask for access on the sign-in screen. Whoever runs the app reviews the request and approves or declines it in the same panel.',
         ],

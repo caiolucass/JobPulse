@@ -82,6 +82,12 @@ function JobList() {
         <JobCard key={job.id} index={index} job={job} match={match} isCurrent={selectedJobId === job.id} />
       ))}
       {isWaiting && !jobs.length && <LoadingCards />}
+      {!isWaiting && !jobs.length && (
+        <li className="vazio">
+          <h2>{t('Nenhuma vaga ainda')}</h2>
+          <p>{t('Toque em Buscar novas ou adicione uma vaga pelo link. As que combinam com você aparecem aqui.')}</p>
+        </li>
+      )}
       {!visible.length && jobs.length > 0 && <NothingFound hint={hint} />}
     </ul>
   );
@@ -134,7 +140,7 @@ function Actions() {
 }
 
 function Header() {
-  const { account, jobs, busy } = useStore();
+  const { account, jobs, busy, discoveryDetails } = useStore();
   return (
     <header className="destaque">
       <div className="pilha">
@@ -147,6 +153,19 @@ function Header() {
         </div>
         <Actions />
         <Message place="discovery" id="msgBusca" />
+        {discoveryDetails && (
+          <details className="detalhes-busca">
+            <summary>{t('Detalhes da busca')}</summary>
+            <p className="s">{discoveryDetails}</p>
+          </details>
+        )}
+        {!!jobs.length && (
+          <p className="s legenda-cartao">
+            {t(
+              'No cartão, o número é a nota de 5 quando a vaga já foi analisada, ou quantas tecnologias suas ela pede. Abra a vaga para analisar com calma.',
+            )}
+          </p>
+        )}
       </div>
       <Radar blips={countMatches()} isSearching={!!busy.discovery} />
     </header>
@@ -179,7 +198,7 @@ function OrderField() {
   return (
     <div className="linha entre">
       <p className="s" role="status">
-        {loaded.vagas && total ? (total === 1 ? t('1 vaga') : t('{total} vagas', { total })) : ''}
+        {loaded.vagas ? (total === 1 ? t('1 vaga') : t('{total} vagas', { total })) : t('Carregando vagas…')}
       </p>
       <label className="ordem" htmlFor="ordem">
         <span className="s">{t('Ordenar')}</span>

@@ -39,6 +39,7 @@ let state = {
   partialResumes: {}, // currículo sendo escrito, por vaga
   busy: {}, // botões ocupados
   messages: {}, // { [lugar]: { text, isError } }
+  discoveryDetails: '', // funil da última busca, recolhido em Detalhes da busca
   toast: null,
   celebration: null, // { kind, id }: animação curta do que acabou de acontecer
   question: null,

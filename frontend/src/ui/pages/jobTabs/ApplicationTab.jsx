@@ -1,9 +1,11 @@
-import { editApplication, prepareApplication } from '../../../application/assistant.js';
+import { downloadResume, editApplication, prepareApplication } from '../../../application/assistant.js';
 import { t } from '../../../application/i18n.js';
-import { guarded } from '../../../application/feedback.js';
+import { confirm, guarded } from '../../../application/feedback.js';
 import { copyText } from '../../../application/files.js';
 import { changeStage } from '../../../application/jobs.js';
-import { useStore } from '../../../application/store.js';
+import { getResumesOf } from '../../../application/jobList.js';
+import { setState, useStore } from '../../../application/store.js';
+import { JobSiteLink } from '../../components/JobSiteLink.jsx';
 import { Field } from '../../components/basics.jsx';
 import { AiButton, AiRequirements } from './AiRequirements.jsx';
 import { TextList } from './AnalysisTab.jsx';
@@ -57,14 +59,48 @@ function Application({ job, application }) {
       <p className="s">{t('Suas mudanças são salvas quando você sai de cada campo.')}</p>
       <TextList title="Atenção" items={alertas} />
       <TextList title="Só você pode responder" items={confirmar} />
-      <div className="linha">
-        <button onClick={copyAll}>{t('Copiar tudo')}</button>
+      <ol className="passos-candidatura">
+        <li>
+          {getResumesOf(job.id).length ? (
+            <button className="p" onClick={() => downloadResume(job)}>
+              {t('1. Baixar PDF pronto')}
+            </button>
+          ) : (
+            <button className="p" onClick={() => setState({ tab: 'resume' })}>
+              {t('1. Gerar o currículo da vaga')}
+            </button>
+          )}
+        </li>
+        <li>
+          <button onClick={copyAll}>{t('2. Copiar carta e respostas')}</button>
+        </li>
+        <li>
+          <JobSiteLink job={job} className="btn" />
+          <span className="s"> {t('3. Abra o site da vaga, cole os textos, revise e envie você.')}</span>
+        </li>
         {!ALREADY_SENT.includes(job.status) && (
-          <button id="bEnviei" className="p" onClick={guarded(() => changeStage(job, 'enviada'))}>
-            {t('Já enviei')}
-          </button>
+          <li>
+            <button
+              id="bEnviei"
+              onClick={guarded(async () => {
+                if (
+                  confirmar.length &&
+                  !(await confirm(
+                    'Ainda falta responder',
+                    t('Há itens em “Só você pode responder”. Você já enviou mesmo assim?'),
+                    'Já enviei',
+                  ))
+                )
+                  return;
+                await changeStage(job, 'enviada');
+              })}
+            >
+              {t('4. Já enviei')}
+            </button>
+          </li>
         )}
-      </div>
+      </ol>
+      <p className="s">{t('O JobPulse nunca envia por você: o clique final é seu, no site da vaga.')}</p>
     </div>
   );
 }

@@ -106,7 +106,7 @@ test('baixar PDF e copiar têm o próprio pop', async ({ page, context }) => {
   await page.click('#bGerar');
   await expect(scene).toHaveText('Currículo pronto');
   for (const [button, text] of [
-    ['Baixar PDF (LaTeX)', 'PDF baixado'],
+    ['Baixar PDF pronto', 'PDF baixado'],
     ['Copiar', 'Copiado'],
   ]) {
     await page.locator('#painel').getByRole('button', { name: button, exact: true }).click();

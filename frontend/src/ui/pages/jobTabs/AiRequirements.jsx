@@ -44,11 +44,14 @@ export function AiRequirements({ job }) {
         </p>
       )}
       {isOffline && (
-        <p className="s">
-          {t(
-            'Sem chave, quem trabalha é o career-ops: compara o que a vaga pede com o seu currículo, reorganiza o currículo para a vaga e prepara os textos, sem inventar nada e sem copiar e colar em outro lugar. Para textos mais elaborados, conecte um assistente com chave em Ajustes → Meu assistente.',
-          )}
-        </p>
+        <details className="como-feito">
+          <summary>{t('Como isso é feito, sem chave')}</summary>
+          <p className="s">
+            {t(
+              'Sem chave, quem trabalha é o career-ops: compara o que a vaga pede com o seu currículo, reorganiza o currículo para a vaga e prepara os textos, sem inventar nada e sem copiar e colar em outro lugar. Para textos mais elaborados, conecte um assistente com chave em Ajustes → Meu assistente.',
+            )}
+          </p>
+        </details>
       )}
     </>
   );

@@ -83,11 +83,12 @@ const ThemeSelect = () => {
       id="coresAtalho"
       className="cores dica-direita"
       data-tema={value || 'automatico'}
-      aria-label={t('Cores') + ': ' + t(name)}
-      data-dica={t('Cores') + ': ' + t(name)}
+      aria-label={t('Cores: {name}. Toque para trocar.', { name: t(name) })}
+      data-dica={t('Cores: {name}. Toque para trocar.', { name: t(name) })}
       onClick={() => changePreference('theme', next[0])}
     >
       <Icon name={THEME_ICONS[value] || 'themeAuto'} />
+      <span className="tema-nome">{t(name)}</span>
     </button>
   );
 };

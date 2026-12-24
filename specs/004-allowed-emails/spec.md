@@ -1,5 +1,7 @@
 # Lista de e-mails liberados gerenciável no app
 
+> **Substituído** pelas specs 010-pedir-acesso e 022. Histórico mantido; ver `specs/README.md`.
+
 ## Problema
 Liberar alguém hoje exige editar a configuração do servidor e republicar. Quem administra quer incluir e remover e-mails pelo próprio app.
 

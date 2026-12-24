@@ -118,7 +118,14 @@ function AccessRequestForm({ startOpen }) {
   if (!open) {
     return (
       <p>
-        <button className="btn" onClick={() => setOpen(true)}>
+        <button
+          className="btn"
+          aria-expanded="false"
+          onClick={() => {
+            setOpen(true);
+            setTimeout(() => document.getElementById('pedidoNome')?.focus(), 50);
+          }}
+        >
           {t('Ainda não tem acesso? Pedir acesso')}
         </button>
       </p>
@@ -134,15 +141,29 @@ function AccessRequestForm({ startOpen }) {
       </p>
       <div className="campo">
         <label htmlFor="pedidoNome">{t('Seu nome')}</label>
-        <input id="pedidoNome" autoComplete="name" maxLength={80} value={fields.name} onChange={set('name')} />
+        <p className="s" id="d-pedidoNome">
+          {t('Como você quer ser chamado.')}
+        </p>
+        <input
+          id="pedidoNome"
+          autoComplete="name"
+          maxLength={80}
+          aria-describedby="d-pedidoNome"
+          value={fields.name}
+          onChange={set('name')}
+        />
       </div>
       <div className="campo">
         <label htmlFor="pedidoEmail">{t('E-mail que você usa para entrar')}</label>
+        <p className="s" id="d-pedidoEmail">
+          {t('É com este e-mail que você entra se o pedido for aprovado.')}
+        </p>
         <input
           id="pedidoEmail"
           type="email"
           autoComplete="email"
           maxLength={254}
+          aria-describedby="d-pedidoEmail"
           placeholder={t('pessoa@exemplo.com')}
           value={fields.email}
           onChange={set('email')}
@@ -150,7 +171,17 @@ function AccessRequestForm({ startOpen }) {
       </div>
       <div className="campo">
         <label htmlFor="pedidoMotivo">{t('Motivo, em poucas palavras')}</label>
-        <textarea id="pedidoMotivo" rows={3} maxLength={280} value={fields.reason} onChange={set('reason')} />
+        <p className="s" id="d-pedidoMotivo">
+          {t('Uma frase basta: quem você é e o que procura.')}
+        </p>
+        <textarea
+          id="pedidoMotivo"
+          rows={3}
+          maxLength={280}
+          aria-describedby="d-pedidoMotivo"
+          value={fields.reason}
+          onChange={set('reason')}
+        />
       </div>
       <div className="armadilha" aria-hidden="true">
         <label htmlFor="pedidoSite">{t('Não preencha este campo')}</label>

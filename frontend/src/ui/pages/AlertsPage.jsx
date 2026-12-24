@@ -21,7 +21,7 @@ function mergeAlerts(alerts, notifications, jobIds) {
   const jobLink = (jobId) => (jobIds.has(jobId) ? { href: '#vaga-' + jobId, label: t('Ver vaga') } : null);
   const fromApp = alerts.map((alert) => ({
     key: 'app-' + alert.id,
-    title: alert.tipo === 'cv' ? t('Novo currículo') : t('Possível match'),
+    title: alert.tipo === 'cv' ? t('Novo currículo') : t('Nova vaga que combina com você'),
     text: alert.texto,
     at: alert.criado,
     read: alert.lido,
@@ -46,7 +46,7 @@ function mergeAlerts(alerts, notifications, jobIds) {
   return [...fromApp, ...fromServer].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ALERTS);
 }
 
-const Alert = ({ alert, index }) => (
+const Alert = ({ alert, index, onRemove }) => (
   <ListItem index={index} className={'recado-aviso' + (alert.read ? '' : ' novo')}>
     <div>
       <strong>{alert.title}</strong>
@@ -68,7 +68,7 @@ const Alert = ({ alert, index }) => (
           </button>
         )
       )}
-      <button className="perigo" onClick={guarded(alert.remove)}>
+      <button className="perigo" onClick={guarded(() => onRemove(alert))}>
         {t('Apagar')}
         <ScreenReaderText>: {alert.title}</ScreenReaderText>
       </button>
@@ -90,6 +90,11 @@ export function AlertsPage() {
   }, []);
   const items = mergeAlerts(alerts, notifications, new Set(jobs.map((job) => job.id)));
   const hasUnread = items.some((alert) => !alert.read);
+  const removeOne = async (alert) => {
+    await alert.remove();
+    // O botão some com o aviso: foco volta ao título, não se perde.
+    document.getElementById('h-avisos')?.focus();
+  };
   const readAll = guarded(async () => {
     // Servidor primeiro: se ele recusar, nada muda na tela e o erro aparece.
     await markAllNotificationsRead();
@@ -117,16 +122,22 @@ export function AlertsPage() {
         </h1>
         <div className="acoes">
           {hasUnread && <button onClick={readAll}>{t('Marcar todos como lidos')}</button>}
-          {/* Sempre disponível: pode haver aviso no servidor que esta tela ainda não viu. */}
-          <button className="perigo" onClick={clearAll}>
-            {t('Limpar avisos')}
-          </button>
+          {(items.length > 0 || !loaded.avisos) && (
+            <button className="perigo" onClick={clearAll}>
+              {t('Limpar avisos')}
+            </button>
+          )}
         </div>
       </div>
       <ul id="avisos" className="cartoes">
         {items.map((alert, index) => (
-          <Alert key={alert.key} index={index} alert={alert} />
+          <Alert key={alert.key} index={index} alert={alert} onRemove={removeOne} />
         ))}
+        {!items.length && !loaded.avisos && (
+          <li className="vazio" role="status">
+            <p>{t('Carregando avisos…')}</p>
+          </li>
+        )}
         {!items.length && loaded.avisos && <NoAlerts />}
       </ul>
     </section>

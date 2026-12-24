@@ -58,7 +58,7 @@ export const EN_ALERTS_RESUME_SETTINGS = {
 
   // Alerts
   'Novo currículo': 'New resume',
-  'Possível match': 'Possible match',
+  'Nova vaga que combina com você': 'New job that matches you',
   ', não lido': ', unread',
   'Ver vaga': 'See job',
   'Ver em Ajustes': 'See in Settings',
@@ -133,9 +133,9 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   Usuário: 'User',
   'Você administra quem pode entrar, em Administração.': 'You manage who can sign in, under Administration.',
   'Sua conta vê só as suas vagas, currículos e avisos.': 'Your account only sees your own jobs, resumes and notices.',
-  'Só você, como administrador, vê esta parte. Usuário comum não vê a lista de usuários.':
-    'Only you, as administrator, see this part. Regular users do not see the user list.',
-  'Usuários cadastrados ({count})': 'Registered users ({count})',
+  'Só você, como administrador, vê esta parte. Usuário comum não vê a lista de e-mails liberados.':
+    'Only you, as administrator, see this part. Regular users do not see the allowed-email list.',
+  'E-mails liberados ({count})': 'Allowed emails ({count})',
   'Quem pode entrar': 'Who can sign in',
   'Libere um e-mail e a pessoa já consegue entrar com ele, sem esperar nada. Remover vale na hora.':
     'Allow an email and the person can sign in with it right away, with no waiting. Removing takes effect at once.',

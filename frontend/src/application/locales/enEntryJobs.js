@@ -189,7 +189,8 @@ export const EN_ENTRY_JOBS = {
     'Check before using. I did not find this in your base resume: {claims}.',
   'Os números e as tecnologias existem no seu currículo base. Releia o texto mesmo assim.':
     'The numbers and technologies exist in your base resume. Read the text again anyway.',
-  'Baixar PDF (LaTeX)': 'Download PDF (LaTeX)',
+  'Baixar PDF pronto': 'Download ready PDF',
+  'Baixar o arquivo .tex (avançado)': 'Download the .tex file (advanced)',
   'Baixar .tex': 'Download .tex',
   Copiar: 'Copy',
   'Salvar no career-ops': 'Save to career-ops',

@@ -42,7 +42,7 @@ export function InstallButton() {
         onClick={canInstall ? install : () => setGuideOpen(true)}
       >
         <Icon name="install" />
-        {t('Instalar no aparelho')}
+        <span className="instalar-nome">{t('Instalar')}</span>
       </button>
       {isGuideOpen && steps && (
         <Dialog id="dlgInstalar" aria-labelledby="dlgInstalarT" onClose={closeGuide}>

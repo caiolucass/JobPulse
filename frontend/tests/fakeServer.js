@@ -192,6 +192,7 @@ export async function fakeServer(page, initial = {}) {
         tooOld: 12,
         outsideProfile: 9,
         removedExpired: 1,
+        capped: 2,
       };
     },
   };

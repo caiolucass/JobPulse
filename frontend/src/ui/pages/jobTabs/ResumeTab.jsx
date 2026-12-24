@@ -43,9 +43,11 @@ const Resume = ({ job, resume, version }) => (
     {resume.alertas?.length > 0 && <Notice>{resume.alertas.join(' ')}</Notice>}
     <div className="linha">
       <button id="bPdf" className="p" onClick={() => downloadResume(job)}>
-        {t('Baixar PDF (LaTeX)')}
+        {t('Baixar PDF pronto')}
       </button>
-      <button onClick={() => downloadResumeLatex(job)}>{t('Baixar .tex')}</button>
+      <button className="discreto" onClick={() => downloadResumeLatex(job)}>
+        {t('Baixar o arquivo .tex (avançado)')}
+      </button>
       <button onClick={() => copyText(resume.markdown)}>{t('Copiar')}</button>
       {IS_CLAUDE && <button onClick={() => saveResumeToCareerOps(job)}>{t('Salvar no career-ops')}</button>}
     </div>

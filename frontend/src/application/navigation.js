@@ -26,7 +26,9 @@ function finishLogin(result) {
   // O código fica guardado: quem decide a tela não compara texto traduzido.
   setState({ signInNotice: LOGIN_NOTICES[result] ? t(LOGIN_NOTICES[result]) : '', signInCode: result });
   if (justSignedIn) toast(t('Você entrou. Seus dados agora acompanham você em qualquer aparelho.'));
-  history.replaceState(null, '', '#ajustes');
+  // Provisório: quem decide é o perfil carregado (primeiro acesso vai ao
+  // Currículo, retorno vai às Vagas) em startup.js.
+  history.replaceState(null, '', '#vagas');
 }
 
 /** A tela de saída aparece uma vez: recarregar leva à entrada. */
@@ -50,7 +52,7 @@ export function syncRoute() {
   if (route === 'conteudo') return;
   if (route.startsWith(LOGIN_ROUTE)) {
     finishLogin(route.slice(LOGIN_ROUTE.length));
-    route = 'ajustes';
+    route = 'vagas';
   }
   if (route.startsWith(SIGN_OUT_ROUTE)) {
     finishSignOut(route.slice(SIGN_OUT_ROUTE.length));

@@ -1,5 +1,7 @@
 # 001: Radar de vagas
 
+> **Substituído** pelas specs 002, 003, 007 e 021. Histórico mantido; ver `specs/README.md`.
+
 **Problema.** Achar vaga, julgar se combina e adaptar o currículo toma horas, e boas vagas passam despercebidas.
 **Usuário.** Quem usa o career-ops na própria máquina.
 

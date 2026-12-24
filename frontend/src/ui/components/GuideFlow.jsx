@@ -1,4 +1,4 @@
-import { t } from '../../application/i18n.js';
+import { isEnglish, t } from '../../application/i18n.js';
 
 /**
  * Animação do Guia rápido (versão anterior, a que o Caio preferiu): janela
@@ -18,6 +18,7 @@ function Linhas({ quantas = 2 }) {
 }
 
 export function GuideFlow() {
+  const score = isEnglish() ? '4.5' : '4,5';
   return (
     <div className="guia-fluxo" aria-hidden="true">
       <span className="cv-fluxo-rotulo">{'// ' + t('como funciona')}</span>
@@ -34,7 +35,7 @@ export function GuideFlow() {
             <div className="guia-vaga destaque">
               <span className="guia-mini-logo" />
               <Linhas />
-              <b className="guia-vaga-nota">4,5</b>
+              <b className="guia-vaga-nota">{score}</b>
             </div>
             <div className="guia-vaga">
               <span className="guia-mini-logo" />
@@ -49,7 +50,7 @@ export function GuideFlow() {
             <p className="guia-capitulo">02 · {t('Comparação com a vaga').toUpperCase()}</p>
             <div className="guia-comparacao">
               <span className="guia-anel" />
-              <b>4,5</b>
+              <b>{score}</b>
               <Linhas quantas={3} />
             </div>
             <p className="guia-capitulo">03 · {t('PDF pronto').toUpperCase()}</p>

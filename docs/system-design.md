@@ -6,7 +6,10 @@ sem ler o código inteiro. As regras que valem acima de qualquer mudança estão
 este documento descreve, não manda. Quando algo aqui divergir do código, o código
 vence e este arquivo deve ser corrigido no mesmo PR.
 
-> Estado em 2026-12-23, na branch `feat/sem-chave-career-ops`. A versão visual está no FigJam:
+> Estado em 2026-12-24, na branch local `feat/agentes-avaliacao` (passada dos
+> agentes, spec 024, ainda sem PR; capturas para aprovação do dono). O estado
+> do ambiente `development` na Vercel não foi verificado nesta passada e
+> segue pendente de conferência — não afirmar sem verificar. A versão visual está no FigJam:
 > [JobPulse — System design](https://www.figma.com/board/xFh3De2Lafkuz7EZTD5GHQ)
 > (arquitetura, contextos e camadas, fluxos de entrar, buscar vagas, da vaga
 > ao currículo e avisos, telas e navegação, decisões e gaps). Os diagramas
@@ -196,7 +199,7 @@ sequenceDiagram
   IdP-->>Back: volta com a identidade
   Back->>Back: o e-mail está liberado?
   alt liberado
-    Back-->>App: sessão criada, cai em Ajustes
+    Back-->>App: sessão criada; primeiro acesso cai em Currículo, retorno em Vagas
   else não liberado
     Back-->>App: aviso genérico, sem dizer como liberar
   end
@@ -232,13 +235,16 @@ candidatura é preparada e para antes do Enviar: quem clica é a pessoa.
 ### Avisos
 
 A rodada agendada (`/api/cron` em dias úteis, pelo `vercel.json`; ou o
-`daily-scan` local) procura vagas que combinam e avisa por Web Push e/ou e-mail
-(Resend). A notificação externa leva só cargo, empresa, nota e link — nunca o
-currículo.
+`daily-scan` local) parte das preferências de tipos/horário de cada pessoa:
+quem escolheu entra mesmo sem canal ligado, e o resumo cai na central de
+Avisos. E-mail (Resend) e Web Push são só entrega. Tipo desligado não avança
+o cursor do canal e falha parcial de canal não duplica a central na nova
+tentativa. A notificação externa leva só cargo, empresa, nota e link — nunca
+o currículo.
 
 ## Navegação
 
-Quatro telas, em endereços com `#` (sem recarregar a página):
+Cinco telas, em endereços com `#` (sem recarregar a página):
 
 ```mermaid
 flowchart LR
@@ -246,11 +252,13 @@ flowchart LR
   vagas --> curriculo["#curriculo<br/>currículo base"]
   vagas --> avisos["#avisos"]
   vagas --> ajustes["#ajustes<br/>conta, avisos, IA, dados"]
+  vagas --> guia["#guia<br/>guia rápido, público sem login"]
   entrada["#login-* / #saida-*"] --> vagas
 ```
 
-- No celular, as quatro telas viram a barra de abas embaixo; no computador, o
-  menu lateral, com lista e detalhe lado a lado.
+- No celular, as cinco telas viram a barra de abas embaixo; no computador, o
+  menu lateral, com lista e detalhe lado a lado. Sem login, `#guia` abre o
+  guia público, sem menu do app nem caminho para telas internas.
 - Quem usa teclado ou leitor de tela cai no título da tela ao trocar de página,
   e volta ao cartão da vaga ao fechar o detalhe no celular
   (`useFocusOnNavigation` em `App.jsx`).
@@ -283,20 +291,20 @@ neste mesmo PR; o resto é proposta para o backlog, para o dono decidir.
 1. **Endereço guarda onde a pessoa está.** Incluir a aba da vaga e a seção dos
    Ajustes no `#`, para recarregar, voltar e compartilhar link caírem no mesmo
    lugar. Mexe em `navigation.js` e nos testes de foco; vale uma spec curta.
-2. **"Possível match" é jargão em inglês.** Nos avisos, "Nova vaga que combina
-   com você" diz o mesmo em português simples. Ficou de fora deste PR porque a
-   frente de notificações está mexendo nesses arquivos em paralelo.
-3. **`app.css` com mais de 1.800 linhas.** Funciona e os testes de
-   acessibilidade protegem, mas achar uma regra já custa. Separar por área
-   (barra, cartões, formulários, temas) sem mudar nenhum valor é refactor
-   seguro, porém grande para revisão; melhor em PR próprio.
+2. ~~"Possível match" é jargão em inglês.~~ Corrigido na spec 024: virou
+   "Nova vaga que combina com você" (+ EN).
+3. **`app.css` em camadas, com 4.316 linhas** após a spec 024. Funciona e os
+   testes de acessibilidade protegem, mas achar uma regra já custa e as
+   camadas se sobrescrevem. Separar por área (barra, cartões, formulários,
+   temas) sem mudar nenhum valor é refactor seguro, porém grande para
+   revisão; melhor em PR próprio, com capturas lado a lado. Débito
+   priorizado em `docs/avaliacao-agentes.md`.
 4. **`technologies.json` duplicado no front e no back.** Hoje um teste garante
    que os dois são iguais, o que resolve. Se um dia incomodar, gerar um a partir
    do outro no build elimina a duplicação — mas adiciona passo de build.
-5. **Descoberta para quem chega.** A tela de entrada explica o app, mas quem
-   entra pela primeira vez cai em Ajustes (depois do login) e não nas vagas com
-   os Primeiros passos. Vale testar cair em `#vagas` com o guia visível, que é
-   onde a pessoa entende o valor do app.
+5. ~~Descoberta para quem chega.~~ Corrigido na spec 024: pós-login de
+   primeiro acesso cai em `#curriculo` (com tutorial), retorno cai em
+   `#vagas`; Primeiros passos só fecha com currículo e cargos.
 
 ### Duplicações com o career-ops e caminho para parar de duplicar
 
