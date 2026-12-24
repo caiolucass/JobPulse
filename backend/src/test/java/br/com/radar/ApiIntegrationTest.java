@@ -200,9 +200,9 @@ class ApiIntegrationTest {
 
         // Ana é a primeira da reserva: é a dona. Bia entra, mas não gerencia a lista.
         var ana = signedIn("ana@exemplo.com");
-        assertThat(ana.get("/api/me").body()).contains("\"owner\":true");
+        assertThat(ana.get("/api/me").body()).contains("\"owner\":true", "\"role\":\"admin\"");
         var bia = signedIn("bia@exemplo.com");
-        assertThat(bia.get("/api/me").body()).contains("\"owner\":false");
+        assertThat(bia.get("/api/me").body()).contains("\"owner\":false", "\"role\":\"user\"");
         assertThat(bia.get("/api/account/allowed-emails").statusCode()).isEqualTo(403);
         assertThat(bia.post("/api/account/allowed-emails", "{\"email\":\"caio@exemplo.com\"}").statusCode()).isEqualTo(403);
 

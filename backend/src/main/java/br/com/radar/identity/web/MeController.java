@@ -20,7 +20,7 @@ class MeController {
 
     record Providers(boolean google, boolean linkedin) {}
 
-    record Profile(String email, String name, boolean owner) {}
+    record Profile(String email, String name, boolean owner, String role) {}
 
     record Features(boolean email, String assistantModel) {}
 
@@ -72,7 +72,8 @@ class MeController {
 
     private Response signedIn(Providers providers, AuthenticatedUser session, User user) {
         var features = new Features(emailSender.isConfigured(), assistant.model().orElse(null));
-        return new Response(providers, new Profile(user.email(), session.displayName(), accessPolicy.isOwner(user.email())),
+        return new Response(providers, new Profile(user.email(), session.displayName(), accessPolicy.isOwner(user.email()),
+                        accessPolicy.role(user.email())),
                 user.digest().active(), features, PreferencesView.of(notificationPreferences.get(user.id())));
     }
 }

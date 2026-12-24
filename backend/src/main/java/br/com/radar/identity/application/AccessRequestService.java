@@ -79,13 +79,13 @@ public class AccessRequestService {
     }
 
     public List<AccessRequest> pending(User requester) {
-        requireOwner(requester);
+        requireAdmin(requester);
         return requests.findPending(MAX_PENDING);
     }
 
     @Transactional
     public Entry approve(User requester, UUID id) {
-        requireOwner(requester);
+        requireAdmin(requester);
         AccessRequest request = pendingOrThrow(id);
         if (!requests.decide(id, true)) {
             throw notFound();
@@ -99,7 +99,7 @@ public class AccessRequestService {
 
     @Transactional
     public void reject(User requester, UUID id) {
-        requireOwner(requester);
+        requireAdmin(requester);
         pendingOrThrow(id);
         if (!requests.decide(id, false)) {
             throw notFound();
@@ -114,8 +114,8 @@ public class AccessRequestService {
         return new ApiException(HttpStatus.NOT_FOUND, "access_request_not_found");
     }
 
-    private void requireOwner(User requester) {
-        if (!accessPolicy.isOwner(requester.email())) {
+    private void requireAdmin(User requester) {
+        if (!accessPolicy.isAdmin(requester.email())) {
             throw new ApiException(HttpStatus.FORBIDDEN, "access_forbidden");
         }
     }

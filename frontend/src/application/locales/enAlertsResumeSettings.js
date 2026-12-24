@@ -99,7 +99,15 @@ export const EN_ALERTS_RESUME_SETTINGS = {
     'A copy downloaded from here or a career-ops jobs file. Nothing you already have is deleted.',
   Importar: 'Import',
 
-  // Settings: who can sign in
+  // Settings: administration (admin only)
+  Administração: 'Administration',
+  Administrador: 'Administrator',
+  Usuário: 'User',
+  'Você administra quem pode entrar, em Administração.': 'You manage who can sign in, under Administration.',
+  'Sua conta vê só as suas vagas, currículos e avisos.': 'Your account only sees your own jobs, resumes and notices.',
+  'Só você, como administrador, vê esta parte. Usuário comum não vê a lista de usuários.':
+    'Only you, as administrator, see this part. Regular users do not see the user list.',
+  'Usuários cadastrados ({count})': 'Registered users ({count})',
   'Quem pode entrar': 'Who can sign in',
   'Libere um e-mail e a pessoa já consegue entrar com ele, sem esperar nada. Remover vale na hora.':
     'Allow an email and the person can sign in with it right away, with no waiting. Removing takes effect at once.',
