@@ -26,7 +26,7 @@ import {
 import { requestApi, requestApiBinary } from '../infrastructure/apiClient.js';
 import { describeError } from './errors.js';
 import { saveFile } from './files.js';
-import { celebrate, showError, showMessage, toast } from './feedback.js';
+import { celebrate, confirm, showError, showMessage, toast } from './feedback.js';
 import { t } from './i18n.js';
 import { getResumesOf } from './jobList.js';
 import { createAlert, updateJob } from './jobs.js';
@@ -291,7 +291,19 @@ async function compileResumePdf(job, markdown, title, author) {
   return requestApiBinary('resume/pdf', { body: { latex } });
 }
 
+/** Trecho sem prova no currículo base exige confirmação explícita antes de baixar. */
+async function confirmUnsupported(job) {
+  const { conferir = [] } = getResumesOf(job.id)[0] ?? {};
+  if (!conferir.length) return true;
+  return confirm(
+    'Confira antes de baixar',
+    t('Não achei no seu currículo base: {claims}. Baixar mesmo assim?', { claims: conferir.join(', ') }),
+    'Baixar mesmo assim',
+  );
+}
+
 export async function downloadResume(job) {
+  if (!(await confirmUnsupported(job))) return;
   const { markdown } = getResumesOf(job.id)[0];
   const author = resumeAuthor(markdown);
   const title = author ? 'Currículo de ' + author : 'Currículo';
@@ -326,6 +338,7 @@ export async function downloadResume(job) {
 
 /** O .tex, para quem quiser compilar por conta própria. */
 export async function downloadResumeLatex(job) {
+  if (!(await confirmUnsupported(job))) return;
   const { markdown } = getResumesOf(job.id)[0];
   const author = resumeAuthor(markdown);
   const title = author ? 'Currículo de ' + author : 'Currículo';

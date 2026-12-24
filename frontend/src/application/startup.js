@@ -15,7 +15,7 @@ import { markInstalled, refreshInstallation, rememberInstallPrompt } from './ins
 import { getScore, selectFirstJob } from './jobList.js';
 import { loadNotifications } from './notifications.js';
 import { receiveSharedJob } from './jobs.js';
-import { syncRoute } from './navigation.js';
+import { hasJustSignedIn, navigate, syncRoute } from './navigation.js';
 import { runtime } from './runtime.js';
 import { IS_CLAUDE, getState, setEntry, setState, wideScreen } from './store.js';
 
@@ -116,10 +116,22 @@ function watchCollection(name, normalize, receive, onError) {
     selectOnce();
   }, onError);
 }
+let postLoginDecided = false;
+/** Pós-login: primeiro acesso (sem currículo) cai em Currículo; retorno, em Vagas. */
+function decidePostLogin() {
+  const { profile, loaded } = getState();
+  if (postLoginDecided || !hasJustSignedIn() || !loaded.perfil || !profile) return;
+  postLoginDecided = true;
+  // Se a pessoa já foi para outra tela, não puxa de volta.
+  if (!['', '#vagas'].includes(location.hash)) return;
+  navigate(profile.cv?.trim() ? 'vagas' : 'curriculo');
+}
+
 function watchProfile(onError) {
   runtime.database.doc('config/perfil').onSnapshot((snapshot) => {
     setState({ profile: normalizeProfile(snapshot.exists ? snapshot.data() : {}) });
     if (isReliable(snapshot, snapshot.exists)) setEntry('loaded', 'perfil', true);
+    decidePostLogin();
     selectOnce();
   }, onError);
 }

@@ -27,12 +27,12 @@ export async function clearAlerts() {
 function describeAlerts(alerts) {
   if (alerts.length === 1) {
     const [{ tipo, texto }] = alerts;
-    return `${t(tipo === 'cv' ? 'Novo currículo' : 'Possível match')}: ${texto}`.slice(0, 300);
+    return `${t(tipo === 'cv' ? 'Novo currículo' : 'Nova vaga que combina com você')}: ${texto}`.slice(0, 300);
   }
   const resumes = alerts.filter((alert) => alert.tipo === 'cv').length;
   const matches = alerts.length - resumes;
   return [
-    matches && plural(matches, 'possível match', 'possíveis matches'),
+    matches && plural(matches, 'nova vaga que combina com você', 'novas vagas que combinam com você'),
     resumes && plural(resumes, 'currículo novo', 'currículos novos'),
   ]
     .filter(Boolean)

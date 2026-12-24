@@ -1,10 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   importResumeFromCareerOps,
   pushProfileToCareerOps,
   sendProfileToCareerOps,
 } from '../../application/careerOps.js';
-import { editProfile, getProfileField, importResumeFile, saveProfile } from '../../application/profile.js';
+import {
+  editProfile,
+  getProfileField,
+  importResumeFile,
+  markProfileUnsaved,
+  saveProfile,
+} from '../../application/profile.js';
 import { t } from '../../application/i18n.js';
 import { IS_CLAUDE, useStore } from '../../application/store.js';
 import { normalizeResumeFormatting } from '../../domain/offline/resumeFormat.js';
@@ -19,33 +25,120 @@ const bind = (field) => ({
   onChange: (event) => editProfile({ [field]: event.target.value }),
 });
 
-const TextField = ({ name, label, hint, ...props }) => (
-  <Field id={name} label={label} hint={hint}>
-    <input aria-describedby={hintId(name)} {...props} {...bind(name)} />
-  </Field>
-);
+/** Balões de um campo: o gravado continua texto separado por vírgula; cidade é um balão só, com a vírgula dela. */
+const dedupeItems = (items) => {
+  const seen = new Set();
+  return items
+    .map((item) => item.trim())
+    .filter((item) => item && !seen.has(item.toLowerCase()) && seen.add(item.toLowerCase()));
+};
+const parseItems = (value, single) => (single ? (value.trim() ? [value.trim()] : []) : dedupeItems(value.split(',')));
+
+function ChipField({ name, label, hint, placeholder, single = false, autoComplete }) {
+  const [pending, setPending] = useState('');
+  const [announced, setAnnounced] = useState('');
+  const inputRef = useRef(null);
+  const items = parseItems(getProfileField(name), single);
+  const currentItems = () => parseItems(getProfileField(name), single);
+  const write = (next) => editProfile({ [name]: next.join(', ') });
+
+  /** Confirma o texto pendente como balão(ões), sem salvar o formulário. */
+  const commit = (raw = pending) => {
+    const additions = single ? (raw.trim() ? [raw.trim()] : []) : dedupeItems(raw.split(/[,\n]+/));
+    setPending('');
+    if (!additions.length) return;
+    const next = single ? additions : dedupeItems([...currentItems(), ...additions]);
+    if (next.join(', ') !== currentItems().join(', ')) {
+      write(next);
+      setAnnounced(t('{item} incluído.', { item: additions.join(', ') }));
+    }
+  };
+  const remove = (item) => {
+    write(currentItems().filter((current) => current !== item));
+    setAnnounced(t('{item} removido.', { item }));
+    inputRef.current?.focus();
+  };
+  const handleKeyDown = (event) => {
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === 'Enter' || (event.key === ',' && !single)) {
+      event.preventDefault();
+      commit();
+    }
+    // Backspace com o campo vazio não apaga balão: remover é só pelo × dele.
+  };
+  const handlePaste = (event) => {
+    if (single) return; // "Recife, PE" colado fica inteiro no campo
+    const text = event.clipboardData.getData('text/plain');
+    if (!/[,\n]/.test(text)) return;
+    event.preventDefault();
+    commit(pending + text);
+  };
+  return (
+    <Field id={name} label={label} hint={hint}>
+      <div className="baloes" onClick={(event) => event.target === event.currentTarget && inputRef.current?.focus()}>
+        {!!items.length && (
+          <ul>
+            {items.map((item) => (
+              <li className="balao" key={item.toLowerCase()}>
+                <span>{item}</span>
+                <button type="button" aria-label={t('Remover {item}', { item })} onClick={() => remove(item)}>
+                  <span aria-hidden="true">×</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <input
+          id={name}
+          ref={inputRef}
+          aria-describedby={hintId(name)}
+          autoComplete={autoComplete}
+          placeholder={items.length ? undefined : placeholder}
+          value={pending}
+          onChange={(event) => {
+            setPending(event.target.value);
+            markProfileUnsaved();
+          }}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          onBlur={() => commit()}
+        />
+        <span className="so-leitor" role="status">
+          {announced}
+        </span>
+      </div>
+    </Field>
+  );
+}
+
+const CHIP_HINT = 'Digite e aperte Enter para virar balão. Vírgula também separa.';
 
 const Preferences = () => (
   <div className="dois">
-    <TextField
+    <ChipField
       name="alvo"
       label={t('Cargos que você busca')}
-      hint={t('Separe por vírgula')}
-      placeholder={t('Desenvolvedor Java Sênior, Backend Sênior')}
+      hint={t('Digite e aperte Enter para virar balão. A busca usa até 4 cargos: os primeiros da lista valem.')}
+      placeholder={t('Desenvolvedor Java Sênior')}
     />
-    <TextField
-      name="tecs"
-      label={t('Suas tecnologias principais')}
-      hint={t('Separe por vírgula')}
-      placeholder={t('Java, Spring, AWS')}
-    />
-    <TextField
+    <ChipField name="tecs" label={t('Suas tecnologias principais')} hint={t(CHIP_HINT)} placeholder={t('Java')} />
+    <ChipField
       name="cidade"
       label={t('Cidade')}
-      hint={t('Vagas remotas entram sempre')}
+      hint={t(
+        'Digite e aperte Enter para confirmar. A cidade ajuda a preparar textos e a busca do Indeed no Claude; na busca deste site, vagas remotas e presenciais de qualquer lugar entram — confira o local em cada vaga.',
+      )}
       autoComplete="address-level2"
+      single
     />
-    <TextField name="pref" label={t('Preferências')} hint={t('Modelo de trabalho, idioma, setor')} />
+    <ChipField
+      name="pref"
+      label={t('Preferências')}
+      hint={t(
+        'Digite e aperte Enter para virar balão. Preferências ajudam a preparar textos; elas não escondem vagas da busca.',
+      )}
+      placeholder={t('Remoto')}
+    />
     <Field id="minimo" label={t('Avisar a partir de quantas tecnologias em comum')}>
       <input type="number" inputMode="numeric" min="1" max="15" {...bind('minimo')} />
     </Field>
@@ -61,7 +154,7 @@ const ResumeEditor = () => {
         id="cv"
         label={t('Currículo completo')}
         hint={t(
-          'Markdown: # título, ## seção, ### emprego e - item. Pode colar texto puro; o app gera o Markdown sem mudar suas palavras.',
+          'Cole seu currículo como texto puro; o app organiza sem mudar suas palavras. Se quiser, # é título, ## é seção, ### é emprego e - é item.',
         )}
       >
         <textarea className="markdown" rows="22" spellCheck="false" aria-describedby={hintId('cv')} {...bind('cv')} />
@@ -109,20 +202,23 @@ const ResumeText = ({ isViewing, formatted }) => (
 );
 
 /** O que a busca e a análise estão usando agora, e de onde veio. */
-const Tags = ({ label, value, empty }) => (
-  <div className="perfil-grupo">
-    <p className="rotulo">{t(label)}</p>
-    {value ? (
-      <ul className="etiquetas">
-        {value.split(',').map((item) => (
-          <li key={item.trim()}>{item.trim()}</li>
-        ))}
-      </ul>
-    ) : (
-      <p className="s">{t(empty)}</p>
-    )}
-  </div>
-);
+const Tags = ({ label, value, empty, single = false }) => {
+  const items = parseItems(value || '', single);
+  return (
+    <div className="perfil-grupo">
+      <p className="rotulo">{t(label)}</p>
+      {items.length ? (
+        <ul className="etiquetas">
+          {items.map((item) => (
+            <li key={item.toLowerCase()}>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p className="s">{t(empty)}</p>
+      )}
+    </div>
+  );
+};
 
 function ProfileInEffect() {
   const { profile, profileDraft } = useStore();
@@ -132,6 +228,8 @@ function ProfileInEffect() {
       <div className="perfil-grupos">
         <Tags label="Cargos" value={profile?.alvo?.trim()} empty="nenhum cargo salvo ainda" />
         <Tags label="Tecnologias" value={profile?.tecs?.trim()} empty="nenhuma tecnologia salva ainda" />
+        <Tags label="Cidade" value={profile?.cidade?.trim()} empty="nenhuma cidade salva ainda" single />
+        <Tags label="Preferências" value={profile?.pref?.trim()} empty="nenhuma preferência salva ainda" />
         <div className="perfil-grupo">
           <p className="rotulo">{t('Currículo')}</p>
           <p className="perfil-estado">
@@ -184,8 +282,8 @@ export function ResumePage() {
           accept=".pdf,.md,.txt"
           onChoose={importResumeFile}
         />
-        <ResumeText isViewing={resume.isViewing} formatted={resume.formatted} />
         <Preferences />
+        <ResumeText isViewing={resume.isViewing} formatted={resume.formatted} />
         <div className="fixa acoes-curriculo">
           <button className="p">{t('Salvar currículo')}</button>
           {resume.canToggle && (
@@ -203,7 +301,7 @@ export function ResumePage() {
               </button>
             </>
           )}
-          <Message place="profile" id="msgPerfil" className="s" />
+          <Message place="profile" id="msgPerfil" />
         </div>
       </form>
     </section>

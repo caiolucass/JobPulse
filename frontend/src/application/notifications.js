@@ -56,7 +56,7 @@ export async function changeNotificationPreference(field, value) {
   setState({ account: { ...account, notificationPreferences: next } });
   try {
     await requestApi('notifications/preferences', { method: 'PUT', body: next });
-    showMessage(PLACE, 'Escolha guardada.');
+    showMessage(PLACE, t('Escolha guardada.'));
   } catch (error) {
     setState(({ account: current }) => ({
       account: { ...current, notificationPreferences: previous },
@@ -104,13 +104,31 @@ async function turnPushOn() {
   }
 }
 
-/** Também usado ao sair: o aparelho para de receber avisos da conta. */
-export async function turnPushOff() {
+/**
+ * Tira a inscrição do servidor, ainda com a sessão viva. Ao sair, isto roda
+ * antes do logout; devolve a inscrição para o passo seguinte desfazer o
+ * resto (ou para ela voltar ao servidor, se a saída falhar).
+ */
+export async function removePushFromServer() {
   const subscription = isPushSupported() && (await findPushSubscription());
+  if (!subscription) return null;
+  await post('push/unsubscribe', subscription);
+  return subscription;
+}
+
+/** A saída falhou e a pessoa continua dentro: a inscrição volta ao servidor. */
+export const restorePushOnServer = (subscription) => post('push/subscribe', subscription);
+
+/**
+ * Desliga neste aparelho. Com uma inscrição já tirada do servidor (saída da
+ * conta), só desfaz a parte do navegador; sem ela, avisa o servidor antes.
+ */
+export async function turnPushOff(removedFromServer) {
+  const subscription = removedFromServer ?? (isPushSupported() && (await findPushSubscription()));
   if (!subscription) return;
-  await subscription.unsubscribe();
   // Se o servidor não souber agora, descobre no próximo envio.
-  await post('push/unsubscribe', subscription).catch(() => {});
+  if (!removedFromServer) await post('push/unsubscribe', subscription).catch(() => {});
+  await subscription.unsubscribe();
 }
 
 export const changePush = (active) =>
@@ -217,28 +235,36 @@ export async function loadNotifications() {
 
 const markLocally = (change) => setState((state) => ({ notifications: state.notifications.map(change) }));
 
+/*
+ * Marcar, apagar e limpar só mudam a tela depois que o servidor confirma.
+ * Se ele recusar, o erro sobe para quem chamou mostrar, e a lista fica como
+ * estava: nada de sucesso de mentira que volta no próximo carregamento.
+ */
 export async function markNotificationRead(item) {
   if (item.read) return;
+  await post('notifications/' + item.id + '/read');
   markLocally((current) => (current.id === item.id ? { ...current, read: true } : current));
-  await post('notifications/' + item.id + '/read').catch(() => loadNotifications());
 }
 
 export async function markAllNotificationsRead() {
-  if (!getState().notifications.some((item) => !item.read)) return;
+  if (!getState().account?.user) return; // sem conta não há histórico no servidor
+  await post('notifications/read-all');
   markLocally((current) => ({ ...current, read: true }));
-  await post('notifications/read-all').catch(() => loadNotifications());
 }
 
 /** Apaga um aviso do histórico do servidor, só da própria conta. */
 export async function deleteNotification(item) {
+  await requestApi('notifications/' + item.id, { method: 'DELETE' });
   setState((state) => ({ notifications: state.notifications.filter((current) => current.id !== item.id) }));
-  await requestApi('notifications/' + item.id, { method: 'DELETE' }).catch(() => loadNotifications());
 }
 
-/** Limpa o histórico do servidor desta conta; preferências e aparelhos ficam. */
+/**
+ * Limpa o histórico do servidor desta conta; preferências e aparelhos ficam.
+ * Chama o servidor sempre, mesmo com a lista local vazia: pode haver aviso
+ * guardado lá que esta tela ainda não viu, e ele voltaria depois.
+ */
 export async function clearNotifications() {
-  if (!getState().notifications.length) return;
+  if (getState().account?.user) await requestApi('notifications', { method: 'DELETE' });
   setState({ notifications: [] });
   seenIds = new Set();
-  await requestApi('notifications', { method: 'DELETE' }).catch(() => loadNotifications());
 }

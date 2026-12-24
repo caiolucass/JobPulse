@@ -41,7 +41,7 @@ class EmailComposer {
     }
 
     Email summary(User user) {
-        String message = "Nenhuma vaga nova que combina com você hoje. Amanhã a gente procura de novo.";
+        String message = "Seu resumo de hoje está pronto. Abra o JobPulse para ver as novidades.";
         return compose(user, "Resumo de hoje do JobPulse",
                 "<h1 style=\"font-size:22px\">Resumo de hoje</h1><p>" + message + "</p>"
                         + "<p><a href=\"" + appUrl + "/\" style=\"" + BUTTON + "\">Abrir o JobPulse</a></p>",

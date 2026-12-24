@@ -8,6 +8,7 @@ import br.com.radar.identity.domain.AllowedEmailRepository;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.domain.UserRepository;
 import br.com.radar.notification.application.NotificationCenterService;
+import br.com.radar.shared.security.RateLimitExceededException;
 import br.com.radar.shared.security.RateLimiter;
 import br.com.radar.shared.web.ApiException;
 import java.time.Duration;
@@ -67,12 +68,20 @@ public class AccessRequestService {
                 || email.length() > MAX_EMAIL || !EMAIL.matcher(email).matches()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_access_request");
         }
+        // O teto diário é consumido antes de qualquer ramificação e estourar o teto
+        // responde igualzinho (202, nada guardado). Se só pedido novo consumisse, quem
+        // enche o teto distinguia e-mail já liberado/pendente (202) de e-mail novo
+        // (429) e enumerava quem já tem acesso.
+        try {
+            rateLimiter.consume("access-requests:" + LocalDate.now(ZoneOffset.UTC), NEW_PER_DAY, Duration.ofDays(1));
+        } catch (RateLimitExceededException e) {
+            return;
+        }
         if (accessPolicy.allows(email) || requests.hasPending(email)
                 || requests.wasRejectedSince(email, Instant.now().minus(REJECTED_WAIT))
                 || requests.countPending() >= MAX_PENDING) {
             return;
         }
-        rateLimiter.consume("access-requests:" + LocalDate.now(ZoneOffset.UTC), NEW_PER_DAY, Duration.ofDays(1));
         if (requests.add(name, email, reason)) {
             tellOwner(name, email);
         }

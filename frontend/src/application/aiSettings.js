@@ -50,6 +50,19 @@ function whatIsMissing(config, key) {
 
 export const isKeyRemembered = () => !!deviceStorage.get('ai-key');
 
+/** Ao sair ou apagar a conta: a escolha e a chave são da pessoa, não do aparelho. */
+export function clearAiSettings() {
+  deviceStorage.set('ai', '');
+  deviceStorage.set('ai-key', '');
+  tabStorage.set('ai-key', '');
+  setState({
+    aiConfig: { source: IS_CLAUDE ? 'claude' : 'offline' },
+    aiKey: '',
+    aiFallback: null,
+    aiModels: { url: '', models: [] },
+  });
+}
+
 const SAVED = {
   careerops: 'Salvo. Sem chave, quem trabalha é o career-ops: os mesmos botões em cada vaga, dentro do app.',
 };

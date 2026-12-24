@@ -8,6 +8,7 @@ import static br.com.radar.jobs.infrastructure.JobFields.text;
 import br.com.radar.jobs.domain.Job;
 import br.com.radar.jobs.domain.JobBoard;
 import br.com.radar.jobs.domain.JobBoardUnavailableException;
+import br.com.radar.jobs.domain.TechnologyCatalog;
 import br.com.radar.shared.http.JsonHttpClient;
 import java.net.URI;
 import java.time.Clock;
@@ -70,29 +71,32 @@ public class AtsJobBoard implements JobBoard {
     private final String greenhouseUrl;
     private final String leverUrl;
     private final String ashbyUrl;
+    private final TechnologyCatalog catalog;
 
     @Autowired
-    AtsJobBoard(JsonHttpClient http,
+    AtsJobBoard(JsonHttpClient http, TechnologyCatalog catalog,
             @Value("${radar.jobs.greenhouse-url}") String greenhouseUrl,
             @Value("${radar.jobs.lever-url}") String leverUrl,
             @Value("${radar.jobs.ashby-url}") String ashbyUrl) {
-        this(http, Clock.systemUTC(), COMPANIES, greenhouseUrl, leverUrl, ashbyUrl);
+        this(http, Clock.systemUTC(), COMPANIES, greenhouseUrl, leverUrl, ashbyUrl, catalog);
     }
 
-    AtsJobBoard(JsonHttpClient http, Clock clock, List<Company> companies, String greenhouseUrl, String leverUrl, String ashbyUrl) {
+    AtsJobBoard(JsonHttpClient http, Clock clock, List<Company> companies, String greenhouseUrl, String leverUrl,
+            String ashbyUrl, TechnologyCatalog catalog) {
         this.http = http;
         this.clock = clock;
         this.companies = companies;
         this.greenhouseUrl = greenhouseUrl;
         this.leverUrl = leverUrl;
         this.ashbyUrl = ashbyUrl;
+        this.catalog = catalog;
     }
 
     /** Aceita mais de um termo, separados por vírgula: basta a vaga citar um. */
     @Override
     public List<Job> search(String terms) {
         List<String> wanted = List.of(terms.split(",")).stream()
-                .map(term -> term.strip().toLowerCase(Locale.ROOT)).filter(term -> !term.isBlank()).toList();
+                .map(String::strip).filter(term -> !term.isBlank()).toList();
         if (wanted.isEmpty()) {
             return List.of();
         }
@@ -130,7 +134,7 @@ public class AtsJobBoard implements JobBoard {
             if (!isRecent(candidate.publishedOn()) || !isEligible(candidate.location())) {
                 continue;
             }
-            boolean titleMatches = containsAny(candidate.title(), wanted);
+            boolean titleMatches = matchesAny(candidate.title(), wanted, catalog);
             if (!titleMatches && !containsAny(candidate.title(), ENGINEERING)) {
                 continue;
             }
@@ -141,7 +145,7 @@ public class AtsJobBoard implements JobBoard {
                 }
                 node = fetch(greenhouseUrl + company.slug() + "/jobs/" + node.path("id").asString(""));
             }
-            toJob(company, node, wanted).ifPresent(found::add);
+            toJob(company, node, wanted, catalog).ifPresent(found::add);
         }
         return found;
     }
@@ -172,7 +176,7 @@ public class AtsJobBoard implements JobBoard {
         return Optional.of(new Candidate(company, node, title, location(company, node), publishedOn(company, node)));
     }
 
-    static Optional<Job> toJob(Company company, JsonNode node, List<String> wanted) {
+    static Optional<Job> toJob(Company company, JsonNode node, List<String> wanted, TechnologyCatalog catalog) {
         String url = switch (company.ats()) {
             case GREENHOUSE -> text(node, "absolute_url", 2000);
             case LEVER -> text(node, "hostedUrl", 2000);
@@ -180,7 +184,7 @@ public class AtsJobBoard implements JobBoard {
         };
         String title = text(node, company.ats() == Ats.LEVER ? "text" : "title", 300);
         String description = description(company, node);
-        if (!isAtsUrl(company.ats(), url) || !containsAny(title + "\n" + description, wanted)) {
+        if (!isAtsUrl(company.ats(), url) || !matchesAny(title + "\n" + description, wanted, catalog)) {
             return Optional.empty();
         }
         String name = company.ats() == Ats.GREENHOUSE ? text(node, "company_name", 200) : company.name();
@@ -239,6 +243,15 @@ public class AtsJobBoard implements JobBoard {
             return true;
         }
         return containsAny(lower, REMOTE) && lower.replaceAll("remote|remoto|homeoffice|home office|anywhere|worldwide|[·,\\-]", " ").isBlank();
+    }
+
+    /**
+     * Tecnologia procurada casa pelo catálogo, não por pedaço de palavra: "java" não
+     * casa "javascript", "go" não casa "google" nem "good", e os apelidos casam
+     * ("postgres" para PostgreSQL, "k8s" para Kubernetes, "microservices").
+     */
+    static boolean matchesAny(String text, List<String> wanted, TechnologyCatalog catalog) {
+        return wanted.stream().anyMatch(technology -> catalog.mentions(technology, text));
     }
 
     private static boolean containsAny(String text, List<String> terms) {

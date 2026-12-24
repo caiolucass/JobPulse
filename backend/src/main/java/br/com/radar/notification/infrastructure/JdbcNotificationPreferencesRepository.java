@@ -4,6 +4,7 @@ import br.com.radar.notification.domain.NotificationPreferences;
 import br.com.radar.notification.domain.NotificationPreferencesRepository;
 import br.com.radar.shared.security.Encryptor;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -30,6 +31,11 @@ class JdbcNotificationPreferencesRepository implements NotificationPreferencesRe
                 .query(byte[].class)
                 .optional()
                 .map(content -> decrypt(userId, content));
+    }
+
+    @Override
+    public List<UUID> findUserIds() {
+        return jdbc.sql("select user_id from notification_preferences order by updated_at").query(UUID.class).list();
     }
 
     @Override

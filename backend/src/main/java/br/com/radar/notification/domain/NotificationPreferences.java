@@ -35,6 +35,14 @@ public record NotificationPreferences(
         return matchedJobs || dailySummary;
     }
 
+    /** Desde quando procurar vaga para a central de quem não ligou canal nenhum. */
+    public Instant digestSince(Instant now) {
+        if (lastDigestOn == null) {
+            return now.minus(java.time.Duration.ofDays(2));
+        }
+        return lastDigestOn.atStartOfDay(zone()).toInstant();
+    }
+
     public LocalDate localDate(Instant now) {
         return now.atZone(zone()).toLocalDate();
     }

@@ -10,7 +10,18 @@ export const EN_APPLICATION = {
     'The service did not respond just now. Try again in a few minutes.',
   'Limite de uso atingido. Espere alguns minutos e tente de novo.':
     'Usage limit reached. Wait a few minutes and try again.',
-  'Você não pode gerenciar quem entra neste app.': 'You cannot manage who can sign in to this app.',
+  'Você não tem permissão para fazer isso.': 'You do not have permission to do that.',
+  'Confira os dados e tente de novo.': 'Check the details and try again.',
+  'Não consegui preparar esse pedido. Confira a vaga e tente de novo.':
+    'I could not prepare that request. Check the job and try again.',
+  'Algumas mudanças não puderam ser salvas. Confira os dados e sincronize de novo.':
+    'Some changes could not be saved. Check the details and sync again.',
+  'Confira antes de baixar': 'Check before downloading',
+  'Não achei no seu currículo base: {claims}. Baixar mesmo assim?':
+    'I did not find this in your base resume: {claims}. Download anyway?',
+  'Baixar mesmo assim': 'Download anyway',
+  'Algumas mudanças não foram aceitas pelo servidor e continuam neste aparelho. Confira os dados e sincronize de novo.':
+    'Some changes were not accepted by the server and are still on this device. Check the details and sync again.',
   'Confira o e-mail: ele não parece válido.': 'Check the email: it does not look valid.',
   'Esse e-mail já está liberado.': 'That email is already allowed.',
   'Esse e-mail não pode ser removido por aqui.': 'That email cannot be removed here.',
@@ -68,7 +79,9 @@ export const EN_APPLICATION = {
   'Ação cancelada.': 'Action cancelled.',
   'Espere as vagas carregarem e tente de novo.': 'Wait for the jobs to load and try again.',
   'Não consegui salvar. Tente de novo.': 'I could not save. Try again.',
-  'Não consegui abrir o kit. {detail}': 'I could not open the kit. {detail}',
+  'Não consegui falar com o kit neste computador. Confira se ele está ligado e tente de novo.':
+    'I could not reach the kit on this computer. Check that it is on and try again.',
+  'Não consegui concluir isso. Tente de novo.': 'I could not finish that. Try again.',
 
   // account.js
   'O servidor não respondeu agora. Tente de novo em alguns minutos.':
@@ -145,9 +158,9 @@ export const EN_APPLICATION = {
 
   // alerts.js, files.js, appCache.js, profile.js
   'Novo currículo': 'New resume',
-  'Possível match': 'Possible match',
-  'possível match': 'possible match',
-  'possíveis matches': 'possible matches',
+  'Nova vaga que combina com você': 'New job that matches you',
+  'nova vaga que combina com você': 'new job that matches you',
+  'novas vagas que combinam com você': 'new jobs that match you',
   'currículo novo': 'new resume',
   'currículos novos': 'new resumes',
   ' e ': ' and ',
@@ -158,6 +171,7 @@ export const EN_APPLICATION = {
   'Cache limpo. Recarregando…': 'Cache cleared. Reloading…',
   'Este navegador não deixou limpar o cache.': 'This browser would not let me clear the cache.',
   'Alterações não salvas.': 'Unsaved changes.',
+  'Espere seu currículo carregar e tente de novo.': 'Wait for your resume to load and try again.',
   'Não consegui salvar. Seu texto continua aqui; tente de novo.':
     'I could not save. Your text is still here; try again.',
   'Lendo o arquivo…': 'Reading the file…',
@@ -237,6 +251,8 @@ export const EN_APPLICATION = {
   'vaga nova': 'new job',
   'vagas novas': 'new jobs',
   'Nenhuma vaga nova desta vez.': 'No new jobs this time.',
+  'Confira os cargos e as tecnologias em Currículo: é com eles que a busca filtra.':
+    'Check the roles and technologies under Resume: the search filters by them.',
   encontrada: 'found',
   encontradas: 'found',
   'já estava aqui': 'already here',
@@ -252,6 +268,7 @@ export const EN_APPLICATION = {
     'Indeed is not connected to your Claude account. Turn it on in Connectors and try again.',
   'A busca falhou. Tente de novo em alguns minutos.': 'The search failed. Try again in a few minutes.',
   'Preencha os cargos que você busca, em Currículo.': 'Fill in the roles you are looking for, under Resume.',
+  'Espere seu perfil carregar e tente de novo.': 'Wait for your profile to load and try again.',
 
   // installation.js
   'Toque em Compartilhar.': 'Tap Share.',
@@ -350,6 +367,7 @@ export const EN_APPLICATION = {
   'Essa vaga já está na sua lista.': 'That job is already on your list.',
 
   // notifications.js
+  'Escolha guardada.': 'Choice saved.',
   'E-mails ligados.': 'Emails on.',
   'E-mails desligados.': 'Emails off.',
   'Notificações ligadas neste aparelho.': 'Notifications on for this device.',

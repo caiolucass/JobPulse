@@ -25,7 +25,9 @@ class EmailChannel implements NotificationChannel {
 
     @Override
     public List<User> recipients() {
-        return users.findDigestSubscribers();
+        // Sem serviço de e-mail configurado o canal não está ativo: entrar na rodada
+        // só faria o digest falhar todo dia para quem ligou o e-mail.
+        return sender.isConfigured() ? users.findDigestSubscribers() : List.of();
     }
 
     @Override

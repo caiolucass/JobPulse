@@ -15,8 +15,8 @@ O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da te
 ## Como usar
 
 1. **Entre** com sua conta do Google (ou do LinkedIn, se estiver ligado). O app não vê a sua senha.
-2. **Conte quem você é**: em Ajustes, informe os cargos que procura e cole o seu currículo base. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
-3. **Busque vagas** com o botão de buscar novas, ou adicione uma vaga colando o link dela. Busca na Gupy, no Jobicy, no Himalayas e nos sites de carreiras Greenhouse, Lever e Ashby de empresas curadas. A estrela guarda a vaga nas **Favoritas**.
+2. **Conte quem você é**: em **Currículo**, informe os cargos que procura (até 4 valem), suas tecnologias, cidade e preferências — aperte Enter para cada item virar um balão — e cole o seu currículo base como texto puro ou envie o arquivo. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
+3. **Busque vagas** com o botão **Buscar novas**, ou adicione uma vaga colando o link dela. Busca na Gupy, no Jobicy, no Himalayas e nos sites de carreiras Greenhouse, Lever e Ashby de empresas curadas. A estrela guarda a vaga nas **Favoritas**.
 4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem conectar nada.
 5. **Gere o currículo da vaga** e baixe o PDF. Ele usa só o que está no seu currículo base, com as palavras da vaga apenas onde o fato já existe.
 6. **Revise e envie você**: o app deixa a candidatura pronta; o clique final é seu.
@@ -97,7 +97,7 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 |---|---|
 | `PORT` | `8080` |
 | `APP_URL` | endereço do site, sem barra no fim |
-| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o administrador (dono da instalação) e libera os demais em Ajustes → Administração; usuário comum não vê a lista de usuários, onde também aprova ou recusa pedidos de acesso feitos na tela de entrada. Vazio não libera ninguém |
+| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o administrador (dono da instalação) e libera os demais em Ajustes → Administração; usuário comum não vê a lista de e-mails liberados, onde também aprova ou recusa pedidos de acesso feitos na tela de entrada. Vazio não libera ninguém |
 | `DATA_KEY` | saída de `openssl rand -base64 32`. **Guarde uma cópia**: sem ela, os dados cifrados não voltam |
 | `CRON_SECRET` | saída de `openssl rand -hex 32` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |
@@ -138,34 +138,24 @@ O caminho de uma mudança é sempre o mesmo:
 2. **Preview:** cada PR também ganha o seu próprio endereço de preview na Vercel, para revisar aquela mudança isolada.
 3. **Main/produção:** só depois de aprovado o PR para a `main` é que a Vercel publica em produção. Não há merge automático de `development` para `main`: quem decide é sempre uma pessoa, revisando o PR.
 
-### O que o development tem, espelhando produção
+### Estado do development: pendente de verificação
 
-No plano gratuito (Hobby) da Vercel não existe ambiente customizado com nome próprio, então o development usa o ambiente Preview ligado à branch `development`, com endereço fixo de branch e protegido pelo login da Vercel. O efeito prático é o mesmo: endereço estável e separado de produção.
+> **Pendente explícito (spec 024):** o estado atual do ambiente
+> `development` na Vercel — banco, cache, variáveis e retorno do OAuth —
+> **não foi verificado** na passada dos agentes e não deve ser afirmado sem
+> conferir no painel e em `/api/health` do endereço de development. O passo
+> manual abaixo continua sendo o roteiro para completar/conferir; depois de
+> conferir, atualize esta seção com o estado real e a data.
 
-As variáveis de development são próprias, separadas das de produção, e nenhum segredo de produção foi copiado:
+No plano gratuito (Hobby) da Vercel não existe ambiente customizado com nome próprio, então o development usa o ambiente Preview ligado à branch `development`, com endereço fixo de branch e protegido pelo login da Vercel. As variáveis de development devem ser próprias, separadas das de produção, sem segredo de produção copiado; e-mail de verdade desligado no development. Enquanto banco e Redis próprios não existirem e forem conferidos, não dá para afirmar que o development testa de ponta a ponta — melhor development incompleto e honesto do que development usando dados de produção.
 
-| Serviço | Development | Estado |
-|---|---|---|
-| Endereço e servidor | `APP_URL` do endereço de development, `PORT`, `TRUST_PROXY_HEADERS`, `FORWARD_HEADERS_STRATEGY` | Configurado |
-| Lista de acesso | `ALLOWED_EMAILS` só com o dono | Configurado |
-| Cifra dos dados | `DATA_KEY` gerada nova, só do development | Configurado |
-| Rodada agendada (cron) | `CRON_SECRET` gerado novo; na Vercel o agendamento roda só em produção, então no development a rodada é disparada na mão chamando `/api/cron` com esse segredo | Configurado |
-| E-mail (Resend) | `EMAIL_FROM` de development e `RESEND_API_KEY` vazia de propósito: development não envia e-mail de verdade | Configurado (envio desligado) |
-| Assistente/modelo da conta | Sem chave de IA da conta (`AI_API_KEY` vazia, igual a produção, que também não tem), tetos menores no development (`AI_DAILY_LIMIT`, `AI_GLOBAL_DAILY_LIMIT`); quem trabalha sem chave é o career-ops | Configurado |
-| Avisos push (VAPID) | Não precisa de variável: o servidor gera a própria identidade de push e guarda no banco; com banco próprio, o development tem identidade própria, separada da de produção | Automático com o banco |
-| Entrada com Google | Mesmo cliente OAuth do Preview; falta cadastrar o retorno do endereço de development (abaixo) | Pendente |
-| Banco PostgreSQL (Neon) | Precisa de banco/branch próprio de development, com as migrações rodando na subida do servidor; as variáveis `PG*` de produção não foram reaproveitadas | Pendente (passo manual abaixo) |
-| Cache/sessões (Redis/Upstash) | Precisa de Redis próprio de development; `REDIS_URL` de produção não foi reaproveitada | Pendente (passo manual abaixo) |
-
-Enquanto banco e Redis de development não existirem, o front do development abre, mas o back-end não fica saudável (`/api/health` falha) e não dá para entrar/testar de ponta a ponta. Isso é proposital: melhor development incompleto do que development usando os dados de produção.
-
-### Passo manual único para completar o development
+### Passo manual único para completar/conferir o development
 
 As ferramentas conectadas não provisionam banco/cache do Marketplace, então este passo é feito uma vez no painel, pelo dono:
 
 1. Na Vercel, projeto `radar-vagas` → Storage/Marketplace: crie um banco Neon novo (ou uma branch `development` do Neon existente) e um Redis Upstash novo, conectando **só** ao ambiente Preview — nunca a Production — no plano gratuito e na região `iad1`. Se a conexão preencher variáveis para todo o Preview, copie os valores gerados para variáveis da branch `development` (`PGHOST`, `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `REDIS_URL`) e apague as de Preview genérico, para PR nenhum usar o banco de development sem querer.
 2. No Google Cloud, no cliente OAuth já usado, adicione o retorno `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/callback/google`.
-3. Faça redeploy da branch `development` e confira `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/health` com banco e Redis em `true`; aí as migrações já rodaram no banco novo e dá para entrar com o e-mail do dono e testar com dados descartáveis.
+3. Faça redeploy da branch `development` e confira `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/health` com banco e Redis em `true`; aí as migrações já rodaram no banco novo e dá para entrar com o e-mail do dono e testar com dados descartáveis. Registre aqui o resultado e a data.
 
 Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR de `main` para `development` e aprove. Assim as duas branches nunca se misturam sem revisão.
 
@@ -173,16 +163,17 @@ Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR 
 
 Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux). O kit é a única porta entre o JobPulse e o career-ops: é ele que lê o seu `cv.md` e chama os scripts de lá, sem alterar a parte de sistema do career-ops.
 
-O botão **Baixar PDF (LaTeX)** entrega o PDF compilado a partir do LaTeX gerado do texto conferido contra o seu currículo base, com fonte embutida e texto que o sistema de triagem (ATS) lê na ordem certa — inclusive no app online: aqui no site, quem compila é o servidor da sua própria conta (o currículo não vai para serviço externo nenhum); no computador, quem compila é o kit, pelo motor do career-ops (com a trava de fatos dele), tectonic ou pdflatex. Se a compilação falhar, o app baixa o PDF padrão e avisa, sem fingir que é LaTeX. O arquivo `.tex` continua disponível em **Baixar .tex**.
+O botão **Baixar PDF pronto** entrega o PDF compilado a partir do LaTeX gerado do texto conferido contra o seu currículo base, com fonte embutida e texto que o sistema de triagem (ATS) lê na ordem certa — inclusive no app online: aqui no site, quem compila é o servidor da sua própria conta (o currículo não vai para serviço externo nenhum); no computador, quem compila é o kit, pelo motor do career-ops (com a trava de fatos dele), tectonic ou pdflatex. Se a compilação falhar, o app baixa o PDF padrão e avisa, sem fingir que é LaTeX. O arquivo `.tex` continua disponível, discreto, em **Baixar o arquivo .tex (avançado)**. Se o currículo gerado tiver trecho sem prova no seu currículo base, o app lista os trechos e pede confirmação antes de baixar.
 
 ## Em andamento (ainda não está na versão publicada)
 
-Estas melhorias estão em revisão ou em preparação e só valem depois de aprovadas e publicadas:
-
-- **Quadro do desenho do sistema no FigJam**, aviso em endereço desconhecido e "entrada" no lugar de "login" em textos da tela: [PR #35](https://github.com/caiolucass/JobPulse/pull/35), em revisão.
-- **Regras de proteção contra ordens escondidas em vagas e e-mails** e um **caminho mais simples para conectar um assistente**: em preparação, ainda sem PR.
-
-Já publicados e valendo: o currículo em PDF legível pelos sistemas das empresas (ATS) com versão em LaTeX pelo kit ([PR #27](https://github.com/caiolucass/JobPulse/pull/27)), o desenho de como o sistema funciona por dentro, documentado em [docs/system-design.md](docs/system-design.md), com a marca do topo como atalho para as vagas ([PR #28](https://github.com/caiolucass/JobPulse/pull/28)), e a central de notificações com sino, histórico, som e animação do botão de sincronizar ([PR #34](https://github.com/caiolucass/JobPulse/pull/34)).
+A passada dos agentes (analista de requisitos, PO e UI/UX — spec 024) está em
+revisão local, ainda sem PR: correções de avisos/resumo, pós-login e
+tutorial, candidatura em sequência, guia alinhado à tela e acessibilidade,
+com avaliação completa e débitos priorizados em
+[docs/avaliacao-agentes.md](docs/avaliacao-agentes.md). Só vale depois de
+aprovada pelo dono (capturas desktop+mobile) e publicada pelo caminho
+development → PR → `main`.
 
 As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md), com o estado honesto de cada uma: proposta enquanto não é aprovada e publicada, aceita depois que entra na `main`.
 

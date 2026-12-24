@@ -33,7 +33,7 @@ export function AccessPanel() {
 
   return (
     <Panel id="acesso" title={t('Administração')}>
-      <p>{t('Só você, como administrador, vê esta parte. Usuário comum não vê a lista de usuários.')}</p>
+      <p>{t('Só você, como administrador, vê esta parte. Usuário comum não vê a lista de e-mails liberados.')}</p>
       <p>{t('Libere um e-mail e a pessoa já consegue entrar com ele, sem esperar nada. Remover vale na hora.')}</p>
       <h3>{t('Pedidos esperando')}</h3>
       {accessRequests && accessRequests.length === 0 && <p>{t('Nenhum pedido esperando agora.')}</p>}
@@ -62,7 +62,7 @@ export function AccessPanel() {
       )}
       {allowedEmails && (
         <details className="lista-usuarios">
-          <summary>{t('Usuários cadastrados ({count})', { count: allowedEmails.length })}</summary>
+          <summary>{t('E-mails liberados ({count})', { count: allowedEmails.length })}</summary>
           <ul className="itens">
             {allowedEmails.map((entry) => (
               <li key={entry.email}>

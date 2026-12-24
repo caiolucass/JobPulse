@@ -20,7 +20,7 @@ public class NotificationCenterService {
 
     private final NotificationHistoryRepository history;
 
-    NotificationCenterService(NotificationHistoryRepository history) {
+    public NotificationCenterService(NotificationHistoryRepository history) {
         this.history = history;
     }
 

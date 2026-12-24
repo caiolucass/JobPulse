@@ -46,7 +46,7 @@ export const EN_COMPONENTS = {
   'Cole primeiro: o app preenche os outros campos sozinho.':
     'Paste this first: the app fills in the other fields for you.',
   'Cargo (obrigatório)': 'Job title (required)',
-  Empresa: 'Company',
+  'Empresa (obrigatório)': 'Company (required)',
   'Local e modelo de trabalho': 'Location and work type',
   'Descrição completa': 'Full description',
   'Copie do anúncio. Sem ela, a análise fica superficial.':
@@ -78,4 +78,58 @@ export const EN_COMPONENTS = {
   'Não consegui desfazer.': 'I could not undo it.',
   Desfazer: 'Undo',
   'Fechar aviso': 'Dismiss',
+
+  // Avaliação dos agentes (spec 024)
+  'Cores: {name}. Toque para trocar.': 'Colors: {name}. Tap to change.',
+  'Ir para Currículo': 'Go to Resume',
+  'Ir para Vagas': 'Go to Jobs',
+  'Incluir meu currículo': 'Add my resume',
+  'Em Currículo, inclua seus cargos, tecnologias, cidade, preferências e o currículo. Aperte Enter para cada item virar um balão.':
+    'In Resume, add your job titles, technologies, city, preferences and your resume. Press Enter to turn each item into a chip.',
+  'Em Vagas, toque em Buscar novas ou cole o link de uma vaga. Cada vaga mostra as tecnologias em comum com você.':
+    'In Jobs, tap Find new ones or paste a job link. Each job shows the technologies you have in common.',
+  'Digite e aperte Enter para virar balão. A busca usa até 4 cargos: os primeiros da lista valem.':
+    'Type and press Enter to make a chip. Search uses up to 4 job titles: the first ones count.',
+  'Digite e aperte Enter para confirmar. A cidade ajuda a preparar textos e a busca do Indeed no Claude; na busca deste site, vagas remotas e presenciais de qualquer lugar entram — confira o local em cada vaga.':
+    'Type and press Enter to confirm. Your city helps prepare texts and the Indeed search in Claude; in this site search, remote and on-site jobs from anywhere are included — check the location on each job.',
+  'Digite e aperte Enter para virar balão. Preferências ajudam a preparar textos; elas não escondem vagas da busca.':
+    'Type and press Enter to make a chip. Preferences help prepare texts; they do not hide jobs from search.',
+  'Cole seu currículo como texto puro; o app organiza sem mudar suas palavras. Se quiser, # é título, ## é seção, ### é emprego e - é item.':
+    'Paste your resume as plain text; the app organizes it without changing your words. If you like, # is a title, ## is a section, ### is a job and - is an item.',
+  'Desenvolvedor Java Sênior': 'Senior Java Developer',
+  Remoto: 'Remote',
+  '{item} incluído.': '{item} added.',
+  '{item} removido.': '{item} removed.',
+  'Diga os cargos que você busca': 'Tell us the job titles you want',
+  'É com eles que a busca procura. Até 4 cargos valem.': 'Search looks for these. Up to 4 job titles count.',
+  Preencher: 'Fill in',
+  'Como isso é feito, sem chave': 'How this is done, with no key',
+  '1. Baixar PDF pronto': '1. Download ready PDF',
+  '1. Gerar o currículo da vaga': '1. Generate the resume for this job',
+  '2. Copiar carta e respostas': '2. Copy letter and answers',
+  '3. Abra o site da vaga, cole os textos, revise e envie você.':
+    '3. Open the job site, paste the texts, review and send it yourself.',
+  '4. Já enviei': '4. I already sent it',
+  'Ainda falta responder': 'Something still needs your answer',
+  'Há itens em “Só você pode responder”. Você já enviou mesmo assim?':
+    'There are items under “Only you can answer”. Did you send it anyway?',
+  'O JobPulse nunca envia por você: o clique final é seu, no site da vaga.':
+    'JobPulse never sends for you: the final click is yours, on the job site.',
+  'Detalhes da busca': 'Search details',
+  'No cartão, o número é a nota de 5 quando a vaga já foi analisada, ou quantas tecnologias suas ela pede. Abra a vaga para analisar com calma.':
+    'On the card, the number is the score out of 5 once the job has been analyzed, or how many of your technologies it asks for. Open the job to analyze it calmly.',
+  'Carregando vagas…': 'Loading jobs…',
+  'Nenhuma vaga ainda': 'No jobs yet',
+  'Toque em Buscar novas ou adicione uma vaga pelo link. As que combinam com você aparecem aqui.':
+    'Tap Find new ones or add a job by link. The ones that match you show up here.',
+  'Carregando avisos…': 'Loading alerts…',
+  'Nenhuma vaga nova desta vez — tudo bem. As vagas que você já tem continuam aqui; tente de novo mais tarde.':
+    'No new jobs this time — that is fine. The jobs you already have are still here; try again later.',
+  '1 ficou para a próxima busca, pelo limite de cada fonte': '1 was left for the next search, due to each source limit',
+  '{count} ficaram para a próxima busca, pelo limite de cada fonte':
+    '{count} were left for the next search, due to each source limit',
+  'Como você quer ser chamado.': 'What you would like to be called.',
+  'É com este e-mail que você entra se o pedido for aprovado.':
+    'This is the email you will sign in with if your request is approved.',
+  'Uma frase basta: quem você é e o que procura.': 'One sentence is enough: who you are and what you are looking for.',
 };
