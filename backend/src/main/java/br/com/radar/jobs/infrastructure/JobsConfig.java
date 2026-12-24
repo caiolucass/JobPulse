@@ -32,9 +32,15 @@ public class JobsConfig {
 
     /** O Jobicy pede no máximo uma busca automática por hora. */
     @Bean
-    JobBoards jobBoards(JobBoard gupy, JobicyJobBoard jobicy, TechnologyCatalog catalog, CacheStore cache, LockManager locks) {
+    JobBoards jobBoards(JobBoard gupy, JobicyJobBoard jobicy, HimalayasJobBoard himalayas, AtsJobBoard ats,
+            TechnologyCatalog catalog, CacheStore cache, LockManager locks) {
         var cachedJobicy = new CachedJobBoard("jobicy", jobicy, Duration.ofHours(2), cache, locks, Clock.systemUTC());
-        return new JobBoards(List.of(gupy, new TechnologyJobBoard(cachedJobicy, catalog)));
+        var cachedHimalayas = new CachedJobBoard("himalayas", himalayas, Duration.ofHours(2), cache, locks, Clock.systemUTC());
+        var cachedAts = new CachedJobBoard("ats", ats, Duration.ofHours(6), cache, locks, Clock.systemUTC());
+        return new JobBoards(List.of(gupy,
+                new TechnologyJobBoard(cachedJobicy, catalog),
+                new TechnologyJobBoard(cachedHimalayas, catalog),
+                new TechnologyJobBoard(cachedAts, catalog)));
     }
 
     @Bean

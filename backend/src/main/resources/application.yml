@@ -54,6 +54,10 @@ radar:
   jobs:
     gupy-url: https://portal.gupy.io/api/job-search/jobs
     jobicy-mcp-url: https://jobicy.com/mcp
+    himalayas-url: https://himalayas.app/jobs/api/search
+    greenhouse-url: https://boards-api.greenhouse.io/v1/boards/
+    lever-url: https://api.lever.co/v0/postings/
+    ashby-url: https://api.ashbyhq.com/posting-api/job-board/
   email:
     url: https://api.resend.com/emails
     api-key: ${RESEND_API_KEY:}

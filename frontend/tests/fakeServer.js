@@ -176,8 +176,22 @@ export async function fakeServer(page, initial = {}) {
         ? { title: 'Dev Java Sênior', company, location: 'Remoto', description: 'Java, Spring e AWS.' }
         : undefined,
     'POST jobs/discover': () => {
-      server.documents['vagas/g1'] = createJob(9, 'Dev Java da Gupy');
-      return { newJobs: 1, searches: 1, failedSearches: 0 };
+      server.documents['vagas/h1'] = createJob(9, 'Senior Java Developer', {
+        url: 'https://himalayas.app/companies/acme/jobs/senior-java?utm_source=api',
+        local: 'Remoto · Brasil',
+        expira: '2027-01-22',
+        descricao: 'Fonte: Himalayas\n\nJava, Spring, AWS e Kafka.',
+      });
+      return {
+        newJobs: 1,
+        searches: 4,
+        failedSearches: 0,
+        found: 42,
+        alreadyKnown: 20,
+        tooOld: 12,
+        outsideProfile: 9,
+        removedExpired: 1,
+      };
     },
   };
 

@@ -231,8 +231,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
 
   // Settings: job alerts
   'Avisos de vagas compatíveis': 'Matching job alerts',
-  'Nos dias úteis de manhã, o servidor busca na Gupy e no Jobicy pelos cargos do seu perfil e avisa do que combina, mesmo com o app fechado. Se nada combinar, não avisa.':
-    'On weekday mornings, the server searches Gupy and Jobicy for the job titles in your profile and alerts you about matches, even with the app closed. If nothing matches, it does not alert you.',
+  'Nos dias úteis de manhã, o servidor busca nas fontes de vagas pelos cargos do seu perfil e avisa do que combina, mesmo com o app fechado. Se nada combinar, não avisa.':
+    'On weekday mornings, the server searches job sources for the job titles in your profile and alerts you about matches, even with the app closed. If nothing matches, it does not alert you.',
   'Notificação neste aparelho': 'Notification on this device',
   'As notificações estão bloqueadas. Libere nas permissões deste site, no navegador, e volte aqui.':
     'Notifications are blocked. Allow them in this site’s permissions, in the browser, and come back here.',
@@ -268,8 +268,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Enviar para o career-ops': 'Send to career-ops',
   'O que só roda no seu computador, com o kit ligado, é a parte que mexe nos arquivos do seu career-ops: sincronizar vagas e perfil com ele, varrer os portais configurados lá e salvar o currículo gerado lá, com a conferência de fatos dele. O site não alcança esses arquivos, então o perfil salvo na sua conta e o perfil do seu career-ops só se encontram por lá.':
     'What only runs on your computer, with the kit on, is the part that touches your career-ops files: syncing jobs and profile with it, scanning the boards set up there and saving the generated resume there, with its fact check. The website cannot reach those files, so the profile saved in your account and your career-ops profile only meet there.',
-  'O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã na Gupy e no Jobicy, mesmo com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado na central de Avisos, no sino.':
-    'What arrives: jobs that match your profile, searched on weekday mornings on Gupy and Jobicy, even with the app closed. If nothing matches, no alert arrives. Everything is kept in the Alerts center, under the bell.',
+  'O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã nas fontes de vagas, mesmo com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado na central de Avisos, no sino.':
+    'What arrives: jobs that match your profile, searched on weekday mornings across job sources, even with the app closed. If nothing matches, no alert arrives. Everything is kept in the Alerts center, under the bell.',
   'Chega mesmo com o app fechado, neste aparelho.': 'Arrives even with the app closed, on this device.',
   'E-mail nos dias úteis': 'Email on weekdays',
   'O mesmo resumo, por e-mail. Se não achar, veja o spam.':
@@ -300,8 +300,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
     'Your on-screen changes do not apply yet: save to apply them.',
   'Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.':
     'This profile is the copy saved in your account and follows you across devices. Your career-ops files stay on your computer and do not update this copy on their own: the two talk in JobPulse installed on the computer, with the kit on, when you save here or sync in Settings.',
-  'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis na Gupy e no Jobicy, mesmo com o app fechado. Tudo fica guardado na central de Avisos, no sino.':
-    'What arrives: the types you turn on below, searched on weekdays on Gupy and Jobicy, even with the app closed. Everything is kept in the Alerts center, under the bell.',
+  'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis nas fontes de vagas, mesmo com o app fechado. Tudo fica guardado na central de Avisos, no sino.':
+    'What arrives: the types you turn on below, searched on weekdays across job sources, even with the app closed. Everything is kept in the Alerts center, under the bell.',
   'O que você quer receber': 'What you want to receive',
   'Horário do resumo nos dias úteis': 'Summary time on weekdays',
   'Perto das': 'Around',

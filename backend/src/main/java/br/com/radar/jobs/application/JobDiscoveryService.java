@@ -11,6 +11,7 @@ import br.com.radar.jobs.domain.SearchProfile;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -21,11 +22,24 @@ import org.springframework.stereotype.Service;
 @Service
 public class JobDiscoveryService {
 
-    public record Discovery(int newJobs, int searches, int failedSearches) {
+    /** Funil da busca: a tela conta por que não entrou vaga nova, sem culpar a pessoa. */
+    public record Discovery(int newJobs, int searches, int failedSearches, int found, int alreadyKnown,
+            int tooOld, int outsideProfile, int removedExpired) {
 
         private Discovery plus(Discovery other) {
-            return new Discovery(newJobs + other.newJobs, searches + other.searches, failedSearches + other.failedSearches);
+            return new Discovery(newJobs + other.newJobs, searches + other.searches,
+                    failedSearches + other.failedSearches, found + other.found,
+                    alreadyKnown + other.alreadyKnown, tooOld + other.tooOld,
+                    outsideProfile + other.outsideProfile, removedExpired + other.removedExpired);
         }
+    }
+
+    private static final class Funnel {
+        private int newJobs;
+        private int found;
+        private int alreadyKnown;
+        private int tooOld;
+        private int outsideProfile;
     }
 
     private static final Logger log = LoggerFactory.getLogger(JobDiscoveryService.class);
@@ -45,42 +59,56 @@ public class JobDiscoveryService {
 
     public Discovery discover(UUID userId, Instant now) {
         SearchProfile profile = jobs.findProfile(userId);
+        int removedExpired = jobs.removeExpired(userId, LocalDate.ofInstant(now, ZONE));
         Set<String> knownIds = jobs.findJobIds(userId);
-        Discovery total = new Discovery(0, 0, 0);
+        Set<String> seenUrls = new HashSet<>();
+        Discovery total = new Discovery(0, 0, 0, 0, 0, 0, 0, removedExpired);
         for (JobBoard board : boards.all()) {
-            total = total.plus(discoverIn(board, userId, profile, knownIds, now));
+            total = total.plus(discoverIn(board, userId, profile, knownIds, seenUrls, now));
         }
         return total;
     }
 
     /** O limite é por portal, para um não tomar o lugar do outro. */
-    private Discovery discoverIn(JobBoard board, UUID userId, SearchProfile profile, Set<String> knownIds, Instant now) {
-        int newJobs = 0;
+    private Discovery discoverIn(JobBoard board, UUID userId, SearchProfile profile, Set<String> knownIds,
+            Set<String> seenUrls, Instant now) {
+        Funnel funnel = new Funnel();
         int failedSearches = 0;
         for (String title : profile.targetTitles()) {
             try {
-                newJobs += addRelevant(userId, board, title, profile, knownIds, MAX_NEW_JOBS - newJobs, now);
+                addRelevant(userId, board, title, profile, knownIds, seenUrls, funnel, now);
             } catch (JobBoardUnavailableException e) {
                 log.warn("Busca falhou: {}", e.getMessage());
                 failedSearches++;
             }
         }
-        return new Discovery(newJobs, profile.targetTitles().size(), failedSearches);
+        return new Discovery(funnel.newJobs, profile.targetTitles().size(), failedSearches, funnel.found,
+                funnel.alreadyKnown, funnel.tooOld, funnel.outsideProfile, 0);
     }
 
-    private int addRelevant(UUID userId, JobBoard board, String title, SearchProfile profile, Set<String> knownIds, int limit, Instant now) {
-        LocalDate oldest = LocalDate.ofInstant(now, ZONE).minusDays(MAX_AGE_DAYS);
-        int added = 0;
+    private void addRelevant(UUID userId, JobBoard board, String title, SearchProfile profile, Set<String> knownIds,
+            Set<String> seenUrls, Funnel funnel, Instant now) {
+        LocalDate today = LocalDate.ofInstant(now, ZONE);
+        LocalDate oldest = today.minusDays(MAX_AGE_DAYS);
         for (Job job : board.search(title)) {
-            if (added == limit) {
+            if (funnel.newJobs >= MAX_NEW_JOBS) {
                 break;
             }
-            if (job.isPublishedSince(oldest) && !knownIds.contains(job.id()) && addIfRelevant(userId, job, profile, board.searchesDescriptions(), now)) {
+            if (!seenUrls.add(job.url())) {
+                continue;
+            }
+            funnel.found++;
+            if (job.isExpiredOn(today) || !job.isPublishedSince(oldest)) {
+                funnel.tooOld++;
+            } else if (knownIds.contains(job.id())) {
+                funnel.alreadyKnown++;
+            } else if (addIfRelevant(userId, job, profile, board.searchesDescriptions(), now)) {
                 knownIds.add(job.id());
-                added++;
+                funnel.newJobs++;
+            } else {
+                funnel.outsideProfile++;
             }
         }
-        return added;
     }
 
     private boolean addIfRelevant(UUID userId, Job job, SearchProfile profile, boolean needsMatch, Instant now) {
