@@ -39,7 +39,7 @@ public class AtsJobBoard implements JobBoard {
 
     private enum Ats { GREENHOUSE, LEVER, ASHBY }
 
-    private record Company(Ats ats, String slug, String name) {}
+    record Company(Ats ats, String slug, String name) {}
 
     private record Candidate(Company company, JsonNode node, String title, String location, LocalDate publishedOn) {}
 
