@@ -225,7 +225,20 @@ export function updateProfileYml(texto, { alvo = '', cidade = '' } = {}) {
     const ini = dentro.findIndex((l) => new RegExp(`^\\s+${chave}:`).test(l));
     if (ini < 0) { linhas.splice(secao.inicio + 1, 0, ...novas); return; }
     let fim = ini + 1;
-    while (fim < dentro.length && (/^\s+-\s/.test(dentro[fim]) || /^\s{4,}\S/.test(dentro[fim]))) fim++;
+    // Linha em branco no meio da lista não encerra a lista: item antigo depois
+    // dela ficava no arquivo e ressuscitava na leitura seguinte.
+    while (fim < dentro.length) {
+      if (/^\s+-\s/.test(dentro[fim]) || /^\s{4,}\S/.test(dentro[fim])) { fim++; continue; }
+      if (!dentro[fim].trim()) {
+        let proxima = fim + 1;
+        while (proxima < dentro.length && !dentro[proxima].trim()) proxima++;
+        if (proxima < dentro.length && (/^\s+-\s/.test(dentro[proxima]) || /^\s{4,}\S/.test(dentro[proxima]))) {
+          fim = proxima;
+          continue;
+        }
+      }
+      break;
+    }
     linhas.splice(secao.inicio + 1 + ini, fim - ini, ...novas);
   };
   if (cidade) trocar('candidate', 'location', [`  location: ${JSON.stringify(String(cidade).trim())}`]);

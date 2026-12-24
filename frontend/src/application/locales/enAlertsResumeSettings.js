@@ -2,12 +2,39 @@
 export const EN_ALERTS_RESUME_SETTINGS = {
   // Resume
   'Cargos que você busca': 'Job titles you are looking for',
-  'Separe por vírgula': 'Separate with commas',
+  'Digite e aperte Enter para virar balão. Vírgula também separa.':
+    'Type and press Enter to make a chip. Commas also separate.',
+  'Remover {item}': 'Remove {item}',
   'Desenvolvedor Java Sênior, Backend Sênior': 'Senior Java Developer, Senior Backend',
   'Suas tecnologias principais': 'Your main technologies',
   Cidade: 'City',
-  'Vagas remotas entram sempre': 'Remote jobs are always included',
+  'Digite e aperte Enter para confirmar. Vagas remotas entram sempre.':
+    'Type and press Enter to confirm. Remote jobs are always included.',
   Preferências: 'Preferences',
+  'Remoto, Inglês, Fintech': 'Remote, English, Fintech',
+  'nenhuma preferência salva ainda': 'no preference saved yet',
+  'Rever tutorial': 'See the tutorial again',
+  'Tutorial rápido': 'Quick tutorial',
+  'Bem-vindo ao JobPulse': 'Welcome to JobPulse',
+  'Aqui você separa vagas que combinam com você e prepara cada candidatura com calma.':
+    'Here you sort jobs that fit you and prepare each application calmly.',
+  '1. Conte quem você é': '1. Tell us who you are',
+  'Em Currículo, inclua seu currículo, cargos, tecnologias, cidade e preferências. Aperte Enter para cada item virar um balão.':
+    'In Resume, add your resume, job titles, technologies, city and preferences. Press Enter to turn each item into a chip.',
+  '2. Encontre vagas': '2. Find jobs',
+  'Em Vagas, toque em Buscar novas ou cole o link de uma vaga. Cada vaga mostra quanto combina com você.':
+    'In Jobs, tap Find new jobs or paste a job link. Each job shows how well it fits you.',
+  '3. Prepare e revise': '3. Prepare and review',
+  'Abra uma vaga para ver o que combina, o que falta e gerar um currículo para ela. Nada é inventado.':
+    'Open a job to see what fits, what is missing and make a resume for it. Nothing is made up.',
+  'Você envia': 'You send it',
+  'O JobPulse prepara e para antes do envio. Você confere tudo e clica em enviar no site da vaga.':
+    'JobPulse prepares everything and stops before sending. You review it and click send on the job site.',
+  'Passo {atual} de {total}': 'Step {atual} of {total}',
+  'Pular tutorial': 'Skip tutorial',
+  Voltar: 'Back',
+  Próximo: 'Next',
+  Começar: 'Get started',
   'Modelo de trabalho, idioma, setor': 'Work model, language, industry',
   'Avisar a partir de quantas tecnologias em comum': 'Alert me from how many shared technologies',
   'Currículo completo': 'Full resume',
@@ -34,6 +61,7 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Possível match': 'Possible match',
   ', não lido': ', unread',
   'Ver vaga': 'See job',
+  'Ver em Ajustes': 'See in Settings',
   'Marcar como lido': 'Mark as read',
   'Nenhum aviso ainda': 'No alerts yet',
   'Eles aparecem quando chega uma vaga que combina ou quando um currículo fica pronto.':
@@ -301,6 +329,7 @@ export const EN_ALERTS_RESUME_SETTINGS = {
     'Markdown: # title, ## section, ### job and - item. You can paste plain text; the app generates the Markdown without changing your words.',
   'cargos “{roles}”': 'roles “{roles}”',
   'nenhum cargo salvo ainda': 'no saved role yet',
+  'nenhuma cidade salva ainda': 'no saved city yet',
   'tecnologias “{techs}”': 'technologies “{techs}”',
   'com o currículo salvo abaixo.': 'with the resume saved below.',
   'sem currículo salvo ainda.': 'with no resume saved yet.',

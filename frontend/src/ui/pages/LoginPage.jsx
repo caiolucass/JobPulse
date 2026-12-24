@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { requestAccess } from '../../application/account.js';
 import { describeError } from '../../application/errors.js';
 import { t } from '../../application/i18n.js';
@@ -79,6 +79,10 @@ const privacyNote = (providers) => {
 /** Quem ainda não foi liberado pede acesso aqui. Pedir não libera: a pessoa responsável avalia. */
 function AccessRequestForm({ startOpen }) {
   const [open, setOpen] = useState(startOpen);
+  // A recusa pode chegar com a tela já aberta: abre na hora, em qualquer idioma.
+  useEffect(() => {
+    if (startOpen) setOpen(true);
+  }, [startOpen]);
   const [fields, setFields] = useState({ name: '', email: '', reason: '', website: '' });
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -162,7 +166,7 @@ function AccessRequestForm({ startOpen }) {
 
 /** Porta do app: explica o que ele faz e o próximo passo, sem jargão e sem revelar como liberar acesso. */
 export function LoginPage() {
-  const { account, signInNotice } = useStore();
+  const { account, signInNotice, signInCode } = useStore();
   const notice = signInNotice || (account?.expired && EXPIRED);
   const providers = account?.providers;
   const note = privacyNote(providers);
@@ -182,7 +186,7 @@ export function LoginPage() {
       {notice && <Problem>{t(notice)}</Problem>}
       {providers ? <Providers providers={providers} /> : <ServerUnreachable />}
       {note && <p className="s">{t(note)}</p>}
-      {providers && <AccessRequestForm startOpen={!!notice && notice.includes('não foi liberado')} />}
+      {providers && <AccessRequestForm startOpen={signInCode === 'not-allowed'} />}
       <p className="s">
         <a className="btn" href="#guia">
           {t('Ver como funciona: guia rápido')}

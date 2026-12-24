@@ -14,6 +14,7 @@ import { Icon } from './components/Icon.jsx';
 import { JobFormDialog } from './components/JobFormDialog.jsx';
 import { CurrentMarker, Entrance, MotionRoot } from './components/motion.jsx';
 import { Toast } from './components/Toast.jsx';
+import { Tutorial } from './components/Tutorial.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
 import { THEME_ICONS, THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
@@ -182,6 +183,7 @@ function MainScreen({ Page }) {
         </Entrance>
       </main>
       <Footer />
+      <Tutorial />
       <JobFormDialog />
     </>
   );

@@ -3349,7 +3349,7 @@ textarea {
 }
 .perfil-grupos {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: 18px;
 }
 .perfil-grupo {
@@ -3372,6 +3372,75 @@ textarea {
   font-size: 0.9rem;
   font-weight: 650;
   line-height: 1.35;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* Balões de cargos, tecnologias e cidade: campo com etiquetas removíveis.
+   O × tem alvo de 44 px e cargo longo quebra dentro do balão, sem estourar 320 px. */
+.baloes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--sup);
+}
+.baloes:focus-within {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+.baloes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 100%;
+}
+.balao {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding-left: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1.35;
+}
+.balao > span {
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+.balao button {
+  flex: none;
+  width: 2.75rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.balao button:hover:not(:disabled) {
+  background: var(--sup);
+  border-color: transparent;
+}
+.baloes input {
+  flex: 1 1 8rem;
+  width: auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+}
+.baloes input:focus-visible {
+  outline: none;
 }
 .perfil-estado {
   font-weight: 700;
@@ -4024,4 +4093,44 @@ button:hover:not(:disabled),
 .lista-usuarios .itens {
   margin: 4px 0 8px;
   overflow-wrap: anywhere;
+}
+
+/* Tutorial de primeiro acesso */
+.tutorial {
+  width: min(34rem, calc(100vw - 24px));
+}
+.tutorial h2 {
+  margin-block: 0.35rem 0.75rem;
+}
+.tutorial > p:not(.rotulo) {
+  line-height: 1.65;
+}
+.tutorial-progresso {
+  display: flex;
+  gap: 0.45rem;
+  margin-block: 1.25rem;
+}
+.tutorial-progresso span {
+  flex: 1;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+.tutorial-progresso span.ativo {
+  background: var(--lima, var(--link));
+}
+.tutorial-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.tutorial-acoes > span {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+.tutorial-acoes button {
+  min-height: 2.75rem;
 }

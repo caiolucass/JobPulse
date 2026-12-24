@@ -46,7 +46,7 @@ export const EN_COMPONENTS = {
   'Cole primeiro: o app preenche os outros campos sozinho.':
     'Paste this first: the app fills in the other fields for you.',
   'Cargo (obrigatório)': 'Job title (required)',
-  Empresa: 'Company',
+  'Empresa (obrigatório)': 'Company (required)',
   'Local e modelo de trabalho': 'Location and work type',
   'Descrição completa': 'Full description',
   'Copie do anúncio. Sem ela, a análise fica superficial.':

@@ -17,19 +17,29 @@ import { celebrate, confirm, plural, toast } from './feedback.js';
 import { t } from './i18n.js';
 import { getMatch, getResumesOf } from './jobList.js';
 import { navigate, openJob } from './navigation.js';
+import { loadNotifications, notificationPreferencesOf } from './notifications.js';
 import { documentAt } from './runtime.js';
 import { getState, setState } from './store.js';
 
 export const updateJob = (job, change) => documentAt('vagas/' + job.id).update(change);
 
 export async function createAlert(tipo, texto, vagaId) {
+  if (tipo === 'cv' && getState().account?.user) {
+    // Com conta, currículo pronto tem uma fonte só: o servidor, que guarda na
+    // central e avisa fora do app. Tipo desligado, nenhum aviso nasce: nem no
+    // sino, nem na central. (Antes nasciam dois, um de cada fonte.)
+    if (!notificationPreferencesOf(getState().account).resumeReady) return;
+    try {
+      await requestApi('notifications/resume-ready', { method: 'POST', body: { jobId: vagaId } });
+      await loadNotifications();
+      return;
+    } catch {
+      // Sem servidor agora, o aviso do app abaixo é o único que fica.
+    }
+  }
   // Um aviso de match por vaga; um de currículo a cada versão.
   const id = hash(tipo + vagaId + (tipo === 'cv' ? nowIso() : ''));
   await documentAt('avisos/' + id).set({ tipo, texto, vagaId, criado: nowIso(), lido: false });
-  // Currículo pronto também avisa fora do app, se a pessoa ligou esse tipo.
-  if (tipo === 'cv' && getState().account?.notificationPreferences?.resumeReady) {
-    requestApi('notifications/resume-ready', { method: 'POST', body: { jobId: vagaId } }).catch(() => {});
-  }
 }
 
 /** Grava as que ainda não estão no radar. Devolve { count, last, text }. */
