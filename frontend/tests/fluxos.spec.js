@@ -16,7 +16,6 @@ const goTo = (page, name) => page.click(`nav a[href="#${name}"]`);
 async function signIn(page, documents = createDocuments()) {
   const server = await fakeServer(page, { user: ANA, documents });
   await page.goto('/#login-ok');
-  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   return server;
 }
@@ -37,7 +36,7 @@ test('currículo: cargos, tecnologias e cidade viram balões e salvam como texto
   documents['config/perfil'] = {
     cv: 'Dev com 5 anos de Java, Spring e AWS',
     alvo: 'Dev Java, dev java, , Backend',
-    tecs: 'Java, Spring, Kafka',
+    tecs: 'Java, Spring',
     cidade: 'Recife, PE',
     pref: 'Remoto',
     minimo: 3,
@@ -53,7 +52,6 @@ test('currículo: cargos, tecnologias e cidade viram balões e salvam como texto
     'Backend',
     'Java',
     'Spring',
-    'Kafka',
     'Recife, PE',
     'Remoto',
   ]);
@@ -78,7 +76,7 @@ test('currículo: cargos, tecnologias e cidade viram balões e salvam como texto
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Remover Tech Lead' })).toHaveCount(1);
 
-  // Colar lista separa, filtra vazio e duplicado; × remove e Backspace vazio não apaga balão.
+  // Colar lista separa, filtra vazio e duplicado; × remove e Backspace vazio remove o último.
   await paste(page, '#tecs', 'Kafka, Docker,, kafka');
   await expect(page.getByRole('button', { name: 'Remover Kafka' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remover Docker' })).toBeVisible();
@@ -89,7 +87,7 @@ test('currículo: cargos, tecnologias e cidade viram balões e salvam como texto
   await expect(page.getByRole('button', { name: 'Remover Docker' })).toHaveCount(0);
   await page.locator('#tecs').focus();
   await page.keyboard.press('Backspace');
-  await expect(page.getByRole('button', { name: 'Remover Kafka' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remover Kafka' })).toHaveCount(0);
 
   // Cidade é um balão só: a vírgula dela não separa, e o novo substitui o antigo.
   await page.locator('#cidade').pressSequentially('Olinda, PE');
@@ -112,7 +110,7 @@ test('currículo: cargos, tecnologias e cidade viram balões e salvam como texto
     .poll(() => server.documents['config/perfil'])
     .toMatchObject({
       alvo: 'Dev Java, Tech Lead, Arquiteto, Staff',
-      tecs: 'Java, Spring, Kafka',
+      tecs: 'Java, Spring',
       cidade: 'Olinda, PE',
       pref: 'Remoto, Inglês',
     });
@@ -237,14 +235,14 @@ test('primeiro acesso: tutorial interativo, pular grava por usuário e dá para 
   await expect(tutorial).toBeHidden();
   await expect.poll(() => server.documents['config/perfil'].tutorialVisto).toBe(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Vagas', level: 1 })).toBeVisible();
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await expect(page.getByRole('dialog', { name: 'Bem-vindo ao JobPulse' })).toHaveCount(0);
   await goTo(page, 'guia');
   await page.getByRole('button', { name: 'Rever tutorial' }).click();
   await expect(page.getByRole('dialog', { name: 'Bem-vindo ao JobPulse' })).toBeVisible();
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Próximo' }).click();
   await expect(page.getByRole('dialog', { name: 'Você envia' })).toContainText('para antes do envio');
-  await page.getByRole('button', { name: 'Incluir meu currículo' }).click();
+  await page.getByRole('button', { name: 'Começar' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 

@@ -36,7 +36,6 @@ const parseItems = (value, single) => (single ? (value.trim() ? [value.trim()] :
 
 function ChipField({ name, label, hint, placeholder, single = false, autoComplete }) {
   const [pending, setPending] = useState('');
-  const [announced, setAnnounced] = useState('');
   const inputRef = useRef(null);
   const items = parseItems(getProfileField(name), single);
   const currentItems = () => parseItems(getProfileField(name), single);
@@ -48,14 +47,10 @@ function ChipField({ name, label, hint, placeholder, single = false, autoComplet
     setPending('');
     if (!additions.length) return;
     const next = single ? additions : dedupeItems([...currentItems(), ...additions]);
-    if (next.join(', ') !== currentItems().join(', ')) {
-      write(next);
-      setAnnounced(t('{item} incluído.', { item: additions.join(', ') }));
-    }
+    if (next.join(', ') !== currentItems().join(', ')) write(next);
   };
   const remove = (item) => {
     write(currentItems().filter((current) => current !== item));
-    setAnnounced(t('{item} removido.', { item }));
     inputRef.current?.focus();
   };
   const handleKeyDown = (event) => {
@@ -63,8 +58,10 @@ function ChipField({ name, label, hint, placeholder, single = false, autoComplet
     if (event.key === 'Enter' || (event.key === ',' && !single)) {
       event.preventDefault();
       commit();
+    } else if (event.key === 'Backspace' && !pending && items.length) {
+      event.preventDefault();
+      write(currentItems().slice(0, -1));
     }
-    // Backspace com o campo vazio não apaga balão: remover é só pelo × dele.
   };
   const handlePaste = (event) => {
     if (single) return; // "Recife, PE" colado fica inteiro no campo
@@ -103,9 +100,6 @@ function ChipField({ name, label, hint, placeholder, single = false, autoComplet
           onPaste={handlePaste}
           onBlur={() => commit()}
         />
-        <span className="so-leitor" role="status">
-          {announced}
-        </span>
       </div>
     </Field>
   );
@@ -118,27 +112,23 @@ const Preferences = () => (
     <ChipField
       name="alvo"
       label={t('Cargos que você busca')}
-      hint={t('Digite e aperte Enter para virar balão. A busca usa até 4 cargos: os primeiros da lista valem.')}
-      placeholder={t('Desenvolvedor Java Sênior')}
+      hint={t(CHIP_HINT)}
+      placeholder={t('Desenvolvedor Java Sênior, Backend Sênior')}
     />
-    <ChipField name="tecs" label={t('Suas tecnologias principais')} hint={t(CHIP_HINT)} placeholder={t('Java')} />
+    <ChipField
+      name="tecs"
+      label={t('Suas tecnologias principais')}
+      hint={t(CHIP_HINT)}
+      placeholder={t('Java, Spring, AWS')}
+    />
     <ChipField
       name="cidade"
       label={t('Cidade')}
-      hint={t(
-        'Digite e aperte Enter para confirmar. A cidade ajuda a preparar textos e a busca do Indeed no Claude; na busca deste site, vagas remotas e presenciais de qualquer lugar entram — confira o local em cada vaga.',
-      )}
+      hint={t('Digite e aperte Enter para confirmar. Vagas remotas entram sempre.')}
       autoComplete="address-level2"
       single
     />
-    <ChipField
-      name="pref"
-      label={t('Preferências')}
-      hint={t(
-        'Digite e aperte Enter para virar balão. Preferências ajudam a preparar textos; elas não escondem vagas da busca.',
-      )}
-      placeholder={t('Remoto')}
-    />
+    <ChipField name="pref" label={t('Preferências')} hint={t(CHIP_HINT)} placeholder={t('Remoto, Inglês, Fintech')} />
     <Field id="minimo" label={t('Avisar a partir de quantas tecnologias em comum')}>
       <input type="number" inputMode="numeric" min="1" max="15" {...bind('minimo')} />
     </Field>

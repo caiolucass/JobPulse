@@ -143,7 +143,6 @@ const serverNotification = (extra = {}) => ({
 async function signInWith(page, initial = {}) {
   const server = await fakeServer(page, { user: ANA, documents: createDocuments(), ...initial });
   await page.goto('/#login-ok');
-  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   return server;
 }
@@ -166,7 +165,7 @@ test('avisos: limpar com o servidor recusando mostra o erro e não apaga nada', 
   expect(server.documents['avisos/a1']).toBeTruthy();
 });
 
-test('avisos: limpar fica escondido quando a lista está vazia', async ({ page }) => {
+test('avisos: limpar chama o servidor mesmo com a lista local vazia', async ({ page }) => {
   const documents = createDocuments();
   delete documents['avisos/a1'];
   await signInWith(page, { documents, notifications: [] });
@@ -177,8 +176,10 @@ test('avisos: limpar fica escondido quando a lista está vazia', async ({ page }
   });
   await page.goto('/#avisos');
   await expect(page.getByRole('heading', { name: 'Nenhum aviso ainda' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Limpar avisos', exact: true })).toHaveCount(0);
-  expect(deletes).toBe(0);
+  await page.getByRole('button', { name: 'Limpar avisos', exact: true }).click();
+  await page.locator('#okSim').click();
+  await expect.poll(() => deletes).toBe(1);
+  await expect(page.locator('#recado')).toContainText('Avisos apagados.');
 });
 
 test('avisos: marcar como lido e apagar só valem depois que o servidor confirma', async ({ page }) => {

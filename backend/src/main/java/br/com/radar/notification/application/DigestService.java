@@ -175,7 +175,7 @@ public class DigestService {
             // todos os canais: gravar agora duplicaria o aviso no retry.
             if (failures == 0 && !delivered.isEmpty()) {
                 record(userId, delivered);
-            } else if (failures == 0 && summaryDelivered) {
+            } else if (summaryDelivered) {
                 center.record(userId, "Resumo de hoje", "Seu resumo de hoje está pronto. Abra o JobPulse para ver.", "avisos");
             }
             // Só marca o dia quando deu certo: se falhar, a próxima chamada tenta de novo.
@@ -197,10 +197,9 @@ public class DigestService {
         // Vaga compatível desligada manda no resumo: com o resumo ligado sai só o
         // aviso genérico, sem título de vaga, mesmo havendo vaga nova esperando.
         if (!choice.matchedJobs()) {
-            // Tipo desligado não avança o cursor: ao religar, as vagas do
-            // período desligado ainda podem ser avisadas.
             if (choice.dailySummary()) {
                 channel.sendSummary(user);
+                channel.markSent(user, now);
             }
             return List.of();
         }
