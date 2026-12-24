@@ -116,31 +116,67 @@ export function parseResumeBlocks(markdown) {
 }
 
 const MIN_DEDUPE_LENGTH = 30;
+const HEADING_KINDS = new Set(['name', 'section', 'entry']);
+const keyOf = ({ kind, text }) => kind + ':' + fold(text.replace(/\*\*/g, ''));
+
+/**
+ * Bloco de emprego (título + período + itens) colado de novo, idêntico, sai
+ * uma vez só. O mesmo título com período ou itens diferentes é outro emprego
+ * na mesma empresa — promoção, retorno — e fica inteiro.
+ */
+function withoutDuplicatedEntries(blocks) {
+  const seen = new Set();
+  const kept = [];
+  for (let index = 0; index < blocks.length; index++) {
+    if (blocks[index].kind !== 'entry') {
+      kept.push(blocks[index]);
+      continue;
+    }
+    let end = index + 1;
+    while (end < blocks.length && !HEADING_KINDS.has(blocks[end].kind)) end++;
+    const segment = blocks.slice(index, end);
+    const key = segment.map(keyOf).join('\n');
+    if (!seen.has(key)) {
+      seen.add(key);
+      kept.push(...segment);
+    }
+    index = end - 1;
+  }
+  return kept;
+}
 
 /**
  * Currículo colado duas vezes no Markdown (importação repetida, resposta da IA
- * duplicada) sai uma vez só no documento. Título repetido some; parágrafo ou
- * item longo idêntico ao que já saiu também. Item curto pode repetir de
- * verdade (a mesma tecnologia em competências e certificações), então fica.
+ * duplicada) sai uma vez só no documento. Nome e seção repetidos somem;
+ * parágrafo ou item longo idêntico ao que já saiu também. Título de emprego
+ * repetido só some na duplicata contígua verdadeira (o mesmo título duas
+ * vezes seguidas) ou no bloco idêntico acima — repetido com outro período é
+ * legítimo. Item curto pode repetir de verdade (a mesma tecnologia em
+ * competências e certificações), então fica.
  */
 function withoutDuplicatedBlocks(blocks) {
   const seenHeadings = new Set();
   const seenLong = new Set();
-  return blocks.filter(({ kind, text }) => {
-    const key = fold(text.replace(/\*\*/g, ''));
-    if (!key) return false;
-    if (kind === 'name' || kind === 'section' || kind === 'entry') {
-      if (seenHeadings.has(key)) return false;
+  const kept = [];
+  for (const block of withoutDuplicatedEntries(blocks)) {
+    const key = fold(block.text.replace(/\*\*/g, ''));
+    if (!key) continue;
+    const previous = kept.at(-1);
+    if (previous && HEADING_KINDS.has(block.kind) && keyOf(previous) === keyOf(block)) continue;
+    if (block.kind === 'name' || block.kind === 'section') {
+      if (seenHeadings.has(key)) continue;
       seenHeadings.add(key);
       seenLong.add(key);
-      return true;
+    } else if (block.kind !== 'entry') {
+      if (seenHeadings.has(key)) continue;
+      if (key.length >= MIN_DEDUPE_LENGTH) {
+        if (seenLong.has(key)) continue;
+        seenLong.add(key);
+      }
     }
-    if (seenHeadings.has(key)) return false;
-    if (key.length < MIN_DEDUPE_LENGTH) return true;
-    if (seenLong.has(key)) return false;
-    seenLong.add(key);
-    return true;
-  });
+    kept.push(block);
+  }
+  return kept;
 }
 
 const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[a-z]{2,})+$/i;

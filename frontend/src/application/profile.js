@@ -12,13 +12,41 @@ const MIN_TEXT = 80;
 
 export const getProfileField = (field) => getState().profileDraft?.[field] ?? getState().profile?.[field] ?? '';
 
+export async function finishTutorial() {
+  const { profile } = getState();
+  setState({ tutorialReaberto: false });
+  if (!profile || profile.tutorialVisto) return;
+  setState({ profile: normalizeProfile({ ...profile, tutorialVisto: true }) });
+  try {
+    // Só o tutorialVisto: gravar o perfil inteiro aqui poderia passar por
+    // cima de uma edição feita em outro aparelho.
+    await documentAt('config/perfil').update({ tutorialVisto: true });
+  } catch {
+    // Conta antiga sem documento de perfil: update não tem o que atualizar.
+    // Cria só com o tutorialVisto, sem inventar o resto do perfil.
+    const empty = !profile.cv?.trim() && !profile.alvo?.trim() && !profile.tecs?.trim();
+    if (empty)
+      await documentAt('config/perfil')
+        .set({ tutorialVisto: true })
+        .catch(() => {});
+    /* fecha agora; tenta de novo no próximo acesso */
+  }
+}
+
+export const markProfileUnsaved = () => showMessage(PLACE, t('Alterações não salvas.'));
+
 export function editProfile(change) {
   setState((state) => ({ profileDraft: { ...state.profileDraft, ...change } }));
-  showMessage(PLACE, t('Alterações não salvas.'));
+  markProfileUnsaved();
 }
 
 export async function saveProfile() {
-  const { profile, profileDraft } = getState();
+  const { profile, profileDraft, loaded } = getState();
+  // Sem o perfil carregado, salvar gravaria o vazio por cima do que está na conta.
+  if (!profile || !loaded.perfil) {
+    showMessage(PLACE, t('Espere seu currículo carregar e tente de novo.'));
+    return null;
+  }
   // Salvar formata: é a versão organizada que fica gravada, volta no campo,
   // vai para o career-ops e alimenta o PDF. Salvar de novo não muda nada.
   const merged = { ...profile, ...profileDraft };

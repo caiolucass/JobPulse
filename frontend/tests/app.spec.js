@@ -19,6 +19,7 @@ const goTo = (page, name) => page.click(`nav a[href="#${name}"]`);
 async function signIn(page, documents = createDocuments()) {
   const server = await fakeServer(page, { user: ANA, documents });
   await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   return server;
 }
@@ -77,7 +78,7 @@ test('administrador libera e remove e-mail em Ajustes, com a lista de usuários 
   await expect(lista).not.toHaveAttribute('open', '');
   await expect(panel.getByText('ana@exemplo.com (você)')).toBeHidden();
   await lista.locator('summary').click();
-  await expect(panel.getByText('Usuários cadastrados (2)')).toBeVisible();
+  await expect(panel.getByText('E-mails liberados (2)')).toBeVisible();
   await expect(panel.getByText('ana@exemplo.com (você)')).toBeVisible();
   await panel.getByLabel('E-mail para liberar').fill('caio@exemplo.com');
   await panel.getByRole('button', { name: 'Liberar' }).click();
@@ -99,7 +100,7 @@ test('usuário comum não vê administração nem a lista de usuários', async (
   await expect(page.locator('#acesso')).toHaveCount(0);
   await expect(page.getByText('Administração')).toHaveCount(0);
   await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
-  await expect(page.getByText('Usuários cadastrados')).toHaveCount(0);
+  await expect(page.getByText('E-mails liberados')).toHaveCount(0);
 });
 
 test('quem não foi liberado pede acesso na entrada, sem entrar', async ({ page }) => {
@@ -314,7 +315,10 @@ test('análise, currículo em PDF e candidatura', async ({ page }) => {
   await page.click('#t-resume');
   await page.click('#bGerar');
   await expect(page.locator('#painel .aviso', { hasText: 'Confira antes de usar' })).toContainText('número 77%, Kafka');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bPdf')]);
+  const downloadPromise = page.waitForEvent('download');
+  await page.click('#bPdf');
+  await page.getByRole('button', { name: 'Baixar mesmo assim' }).click();
+  const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/^curriculo-ana-souza-acme-.*\.pdf$/);
   expect((await readFile(await download.path())).subarray(0, 5).toString()).toBe('%PDF-');
 
@@ -327,6 +331,7 @@ test('análise, currículo em PDF e candidatura', async ({ page }) => {
   await expect.poll(() => server.documents['candidaturas/v1']?.carta).toBe('minha carta');
 
   await page.click('#bEnviei');
+  await page.getByRole('button', { name: 'Já enviei', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Enviada', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Desfazer' }).click();
   await expect(page.getByRole('button', { name: 'Currículo pronto', exact: true })).toHaveAttribute(
@@ -343,8 +348,10 @@ test('busca vagas novas no servidor', async ({ page }) => {
   await goTo(page, 'vagas');
   await page.click('#bBuscar');
   await expect(page.locator('#msgBusca')).toContainText('1 vaga nova.');
-  await expect(page.locator('#msgBusca')).toContainText('42 encontradas');
-  await expect(page.locator('#msgBusca')).toContainText('20 já estavam aqui');
+  await page.locator('.detalhes-busca summary').click();
+  await expect(page.locator('.detalhes-busca')).toContainText('42 encontradas');
+  await expect(page.locator('.detalhes-busca')).toContainText('20 já estavam aqui');
+  await expect(page.locator('.detalhes-busca')).toContainText('ficaram para a próxima busca');
   await expect(page.locator('strong', { hasText: 'Senior Java Developer' })).toBeVisible();
   await expect(page.locator('#lista')).toContainText('Himalayas');
 });
@@ -515,6 +522,7 @@ test('currículo tirado de PDF aparece organizado e continua editável', async (
   await signIn(page, {
     'config/perfil': {
       alvo: 'Dev',
+      tutorialVisto: true,
       cv: 'Ana\nDev\nResumo\nTrabalho com pagamentos em\nJava.\nExperiência\nBanco Azul\nDev pleno\njaneiro de 2023 - Present (3 anos)\n• Migrei filas\npara Kafka.',
     },
   });
@@ -590,15 +598,18 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
 test('primeiros passos guiam quem está começando', async ({ page }) => {
   await fakeServer(page, { user: ANA });
   await page.goto('/#vagas');
+  await page.getByRole('button', { name: 'Pular tutorial' }).click();
   const guide = page.getByRole('region', { name: 'Primeiros passos' });
-  await expect(guide).toContainText('0 de 2 prontos');
+  await expect(guide).toContainText('0 de 3 prontos');
   await expect(guide).toContainText('Meu assistente (opcional)');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/comeco.png` });
   await guide.getByRole('link', { name: 'Incluir' }).click();
+  await page.locator('#alvo').pressSequentially('Dev Java');
+  await page.keyboard.press('Enter');
   await page.fill('#cv', 'Dev Java');
   await page.getByRole('button', { name: 'Salvar currículo' }).click();
   await goTo(page, 'vagas');
-  await expect(guide).toContainText('1 de 2 prontos');
+  await expect(guide).toContainText('2 de 3 prontos');
   await guide.getByRole('button', { name: 'Adicionar' }).click();
   await page.fill('#fUrl', 'https://a.gupy.io/7');
   await page.fill('#fCargo', 'Dev');

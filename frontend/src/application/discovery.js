@@ -8,7 +8,7 @@ import { t } from './i18n.js';
 import { getMatch } from './jobList.js';
 import { addJobs, findSameJob, updateJob } from './jobs.js';
 import { runtime } from './runtime.js';
-import { IS_CLAUDE, getState } from './store.js';
+import { IS_CLAUDE, getState, setState } from './store.js';
 
 const PLACE = 'discovery';
 const MAX_TITLES = 3;
@@ -118,8 +118,14 @@ async function discoverOnServer() {
   await fillMissingLogos();
   const text = result.newJobs
     ? `${plural(result.newJobs, 'vaga nova', 'vagas novas')}.`
-    : t('Nenhuma vaga nova desta vez.');
-  return text + funnelText(result) + partialFailure(result.failedSearches);
+    : t('Nenhuma vaga nova desta vez — tudo bem. As vagas que você já tem continuam aqui; tente de novo mais tarde.');
+  const hint =
+    !result.newJobs && result.outsideProfile
+      ? ' ' + t('Confira os cargos e as tecnologias em Currículo: é com eles que a busca filtra.')
+      : '';
+  // O funil fica recolhido: quem quer o detalhe abre, quem não quer lê só a frase.
+  setState({ discoveryDetails: funnelText(result).trim() });
+  return text + hint + partialFailure(result.failedSearches);
 }
 
 const funnelText = (result) => {
@@ -129,6 +135,12 @@ const funnelText = (result) => {
   if (result.tooOld) parts.push(plural(result.tooOld, 'antiga ou expirada', 'antigas ou expiradas'));
   if (result.outsideProfile) parts.push(plural(result.outsideProfile, 'fora do seu perfil', 'fora do seu perfil'));
   if (result.removedExpired) parts.push(plural(result.removedExpired, 'expirada removida', 'expiradas removidas'));
+  if (result.capped)
+    parts.push(
+      result.capped === 1
+        ? t('1 ficou para a próxima busca, pelo limite de cada fonte')
+        : t('{count} ficaram para a próxima busca, pelo limite de cada fonte', { count: result.capped }),
+    );
   return parts.length ? ' ' + t('Busca: {parts}.', { parts: parts.join(', ') }) : '';
 };
 
@@ -143,8 +155,8 @@ export const canDiscover = () => IS_CLAUDE || !!getState().account?.user;
 
 export const discoverJobs = () =>
   whileBusy(PLACE, async () => {
-    const { profile } = getState();
-    if (!profile) return;
+    const { profile, loaded } = getState();
+    if (!profile || !loaded.perfil) return showError(PLACE, t('Espere seu perfil carregar e tente de novo.'));
     if (!profile.alvo.trim()) return showError(PLACE, t('Preencha os cargos que você busca, em Currículo.'));
     try {
       showMessage(PLACE, await (IS_CLAUDE ? discoverOnIndeed() : discoverOnServer()));

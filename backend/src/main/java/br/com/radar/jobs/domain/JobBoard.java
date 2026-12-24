@@ -12,4 +12,12 @@ public interface JobBoard {
     default boolean searchesDescriptions() {
         return false;
     }
+
+    /**
+     * Este termo vira busca de verdade neste portal. Fonte pulada (ex.: portal de
+     * descrição sem tecnologia nenhuma para procurar) não é busca e não entra no funil.
+     */
+    default boolean willSearch(String title) {
+        return true;
+    }
 }

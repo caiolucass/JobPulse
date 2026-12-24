@@ -23,9 +23,12 @@ export const hasJustSignedIn = () => justSignedIn;
 
 function finishLogin(result) {
   justSignedIn = result === 'ok';
-  setState({ signInNotice: LOGIN_NOTICES[result] ? t(LOGIN_NOTICES[result]) : '' });
+  // O código fica guardado: quem decide a tela não compara texto traduzido.
+  setState({ signInNotice: LOGIN_NOTICES[result] ? t(LOGIN_NOTICES[result]) : '', signInCode: result });
   if (justSignedIn) toast(t('Você entrou. Seus dados agora acompanham você em qualquer aparelho.'));
-  history.replaceState(null, '', '#ajustes');
+  // Provisório: quem decide é o perfil carregado (primeiro acesso vai ao
+  // Currículo, retorno vai às Vagas) em startup.js.
+  history.replaceState(null, '', '#vagas');
 }
 
 /** A tela de saída aparece uma vez: recarregar leva à entrada. */
@@ -34,12 +37,22 @@ function finishSignOut(reason) {
   history.replaceState(null, '', '#vagas');
 }
 
+/** Link de vaga que não existe mais: limpa a seleção e avisa, só depois de as vagas carregarem. */
+export function clearMissingJobSelection() {
+  const { jobs, loaded, selectedJobId } = getState();
+  if (!selectedJobId || !loaded.vagas || jobs.some((job) => job.id === selectedJobId)) return;
+  if (location.hash.slice(1) !== JOB_ROUTE + selectedJobId) return;
+  setState({ selectedJobId: null });
+  history.replaceState(null, '', '#vagas');
+  toast(t('Essa vaga não está mais aqui. Mostramos suas vagas.'));
+}
+
 export function syncRoute() {
   let route = location.hash.slice(1);
   if (route === 'conteudo') return;
   if (route.startsWith(LOGIN_ROUTE)) {
     finishLogin(route.slice(LOGIN_ROUTE.length));
-    route = 'ajustes';
+    route = 'vagas';
   }
   if (route.startsWith(SIGN_OUT_ROUTE)) {
     finishSignOut(route.slice(SIGN_OUT_ROUTE.length));
@@ -49,12 +62,18 @@ export function syncRoute() {
   const known = PAGES.includes(route) || !!jobId || route.startsWith(LOGIN_ROUTE) || route.startsWith(SIGN_OUT_ROUTE);
   if (route && !known) toast(t('Esse endereço não existe. Mostramos suas vagas.'));
   const page = PAGES.includes(route) ? route : 'vagas';
+  // Já carregado, dá para saber na hora se a vaga do link existe.
+  const missingJob = jobId && getState().loaded.vagas && !getState().jobs.some((job) => job.id === jobId);
+  if (missingJob) {
+    history.replaceState(null, '', '#vagas');
+    toast(t('Essa vaga não está mais aqui. Mostramos suas vagas.'));
+  }
   setState((state) => {
     const leavesJob = page === 'vagas' && !state.isWide;
     return {
       page,
-      tab: jobId && jobId !== state.selectedJobId ? 'analysis' : state.tab,
-      selectedJobId: jobId || (leavesJob ? null : state.selectedJobId),
+      tab: jobId && !missingJob && jobId !== state.selectedJobId ? 'analysis' : state.tab,
+      selectedJobId: missingJob ? null : jobId || (leavesJob ? null : state.selectedJobId),
     };
   });
 }

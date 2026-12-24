@@ -52,7 +52,12 @@ test('LinkedIn: cola a página, confere, salva e já gera o currículo em PDF', 
 
   await expect(page.locator('#tituloVaga')).toHaveText('Dev Java Sênior');
   await expect(page.locator('#t-resume')).toHaveAttribute('aria-selected', 'true');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#bPdf')]);
+  const downloadPromise = page.waitForEvent('download');
+  await page.click('#bPdf');
+  // Trecho sem prova no currículo base pede confirmação explícita (spec 024).
+  const confirmDownload = page.getByRole('button', { name: 'Baixar mesmo assim' });
+  if (await confirmDownload.count()) await confirmDownload.click();
+  const download = await downloadPromise;
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
 });
 

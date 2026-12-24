@@ -2,6 +2,7 @@ package br.com.radar.notification.application;
 
 import br.com.radar.identity.domain.AccessPolicy;
 import br.com.radar.identity.domain.User;
+import br.com.radar.identity.domain.UserRepository;
 import br.com.radar.jobs.application.JobDiscoveryService;
 import br.com.radar.jobs.domain.JobMatcher;
 import br.com.radar.jobs.domain.JobRepository;
@@ -32,9 +33,11 @@ import org.springframework.stereotype.Service;
 
 /**
  * Rodada diária: a chamada chega de hora em hora e cada pessoa só entra na
- * hora que escolheu, no fuso dela. Busca vagas e envia, em cada canal ligado,
- * as compatíveis que ela ainda não recebeu ali; quem ligou o resumo recebe
- * também o aviso de que hoje não apareceu nada novo.
+ * hora que escolheu, no fuso dela. A rodada parte das preferências de aviso:
+ * quem escolheu tipos/horário entra mesmo sem canal ligado, e o resumo cai na
+ * central. Canal (e-mail, push) é só entrega: envia, em cada canal ligado, as
+ * compatíveis que ela ainda não recebeu ali; quem ligou o resumo recebe também
+ * o aviso de que hoje não apareceu nada novo.
  */
 @Service
 public class DigestService {
@@ -48,6 +51,8 @@ public class DigestService {
     }
 
     private record Subscriber(User user, NotificationChannel channel) {}
+
+    private record Round(User user, List<Subscriber> subscriptions) {}
 
     private static final Logger log = LoggerFactory.getLogger(DigestService.class);
     /** Menos que o tamanho do pool do banco, para sobrar conexão a quem está usando o app. */
@@ -63,9 +68,11 @@ public class DigestService {
     private final LockManager locks;
     private final NotificationCenterService center;
     private final NotificationPreferencesService preferences;
+    private final UserRepository users;
 
     DigestService(List<NotificationChannel> channels, AccessPolicy accessPolicy, JobDiscoveryService discovery, JobRepository jobs,
-            JobMatcher matcher, LockManager locks, NotificationCenterService center, NotificationPreferencesService preferences) {
+            JobMatcher matcher, LockManager locks, NotificationCenterService center, NotificationPreferencesService preferences,
+            UserRepository users) {
         this.channels = channels;
         this.accessPolicy = accessPolicy;
         this.discovery = discovery;
@@ -74,44 +81,53 @@ public class DigestService {
         this.locks = locks;
         this.center = center;
         this.preferences = preferences;
+        this.users = users;
     }
 
     public Summary sendAll() {
         Instant now = Instant.now();
         var slots = new Semaphore(PARALLEL_USERS);
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-            List<CompletableFuture<Summary>> running = subscriptionsByUser().values().stream()
-                    .filter(subscriptions -> preferences.get(subscriptions.getFirst().user().id()).isDue(now))
-                    .map(subscriptions -> CompletableFuture.supplyAsync(() -> sendWithin(slots, subscriptions), executor))
+            List<CompletableFuture<Summary>> running = rounds().stream()
+                    .filter(round -> preferences.get(round.user().id()).isDue(now))
+                    .map(round -> CompletableFuture.supplyAsync(() -> sendWithin(slots, round), executor))
                     .toList();
             return running.stream().map(CompletableFuture::join).reduce(new Summary(0, 0, 0), Summary::plus);
         }
     }
 
-    private Summary sendWithin(Semaphore slots, List<Subscriber> subscriptions) {
+    private Summary sendWithin(Semaphore slots, Round round) {
         slots.acquireUninterruptibly();
         try {
-            return sendOnce(subscriptions);
+            return sendOnce(round);
         } finally {
             slots.release();
         }
     }
 
-    private Map<UUID, List<Subscriber>> subscriptionsByUser() {
+    /** Preferências mandam na rodada; canais só acrescentam entrega a quem os ligou. */
+    private List<Round> rounds() {
+        Map<UUID, User> people = new LinkedHashMap<>();
         Map<UUID, List<Subscriber>> byUser = new LinkedHashMap<>();
+        for (UUID userId : preferences.userIds()) {
+            users.findById(userId).ifPresent(user -> people.put(user.id(), user));
+        }
         for (NotificationChannel channel : channels) {
             for (User user : channel.recipients()) {
-                if (accessPolicy.allows(user.email())) {
-                    byUser.computeIfAbsent(user.id(), id -> new ArrayList<>()).add(new Subscriber(user, channel));
-                }
+                people.putIfAbsent(user.id(), user);
+                byUser.computeIfAbsent(user.id(), id -> new ArrayList<>()).add(new Subscriber(user, channel));
             }
         }
-        return byUser;
+        return people.values().stream()
+                .filter(user -> accessPolicy.allows(user.email()))
+                .map(user -> new Round(user, byUser.getOrDefault(user.id(), List.of())))
+                .toList();
     }
 
     /** A chamada pode repetir na mesma hora: a trava e o dia marcado deixam passar só uma rodada. */
-    private Summary sendOnce(List<Subscriber> subscriptions) {
-        UUID userId = subscriptions.getFirst().user().id();
+    private Summary sendOnce(Round round) {
+        UUID userId = round.user().id();
+        List<Subscriber> subscriptions = round.subscriptions();
         NotificationPreferences choice = preferences.get(userId);
         if (!choice.wantsDigest()) {
             return new Summary(1, 0, 0);
@@ -146,11 +162,21 @@ public class DigestService {
                     logWithoutContent(e);
                 }
             }
+            // Sem canal ligado, a central é a entrega: resumo/vagas caem nela.
+            if (subscriptions.isEmpty()) {
+                if (choice.matchedJobs()) {
+                    delivered = unsentMatches(round.user(), choice.digestSince(now));
+                }
+                summaryDelivered = delivered.isEmpty() && choice.dailySummary();
+                deliveries = delivered.isEmpty() && !summaryDelivered ? 0 : 1;
+            }
             // No histórico entra uma vez só, mesmo saindo por e-mail e notificação.
-            if (!delivered.isEmpty()) {
+            // Com falha parcial, a central espera a nova tentativa dar certo em
+            // todos os canais: gravar agora duplicaria o aviso no retry.
+            if (failures == 0 && !delivered.isEmpty()) {
                 record(userId, delivered);
-            } else if (summaryDelivered) {
-                center.record(userId, "Resumo de hoje", "Nenhuma vaga nova que combina com você hoje.", "avisos");
+            } else if (failures == 0 && summaryDelivered) {
+                center.record(userId, "Resumo de hoje", "Seu resumo de hoje está pronto. Abra o JobPulse para ver.", "avisos");
             }
             // Só marca o dia quando deu certo: se falhar, a próxima chamada tenta de novo.
             if (failures == 0) {
@@ -166,8 +192,18 @@ public class DigestService {
         }
     }
 
-    /** As vagas que saíram neste canal, ou vazio quando saiu só o resumo de nada novo. */
+    /** As vagas que saíram neste canal, ou vazio quando saiu só o resumo genérico. */
     private List<MatchedJob> send(User user, NotificationChannel channel, Instant now, NotificationPreferences choice) {
+        // Vaga compatível desligada manda no resumo: com o resumo ligado sai só o
+        // aviso genérico, sem título de vaga, mesmo havendo vaga nova esperando.
+        if (!choice.matchedJobs()) {
+            // Tipo desligado não avança o cursor: ao religar, as vagas do
+            // período desligado ainda podem ser avisadas.
+            if (choice.dailySummary()) {
+                channel.sendSummary(user);
+            }
+            return List.of();
+        }
         List<MatchedJob> matches = unsentMatches(user, channel.lastSentAt(user).orElse(now.minus(FIRST_DIGEST_RANGE)));
         if (matches.isEmpty()) {
             if (choice.dailySummary()) {

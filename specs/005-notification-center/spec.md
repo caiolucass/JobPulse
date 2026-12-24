@@ -1,5 +1,7 @@
 # Central de notificações, som e animação de sincronizar
 
+> **Substituído** pelas specs 010-avisos-claros e 024. Histórico mantido; ver `specs/README.md`.
+
 ## Problema
 O aviso que sai por notificação neste aparelho ou por e-mail some: não fica
 histórico no app, não dá para saber o que chegou nem o que já foi lido em outro

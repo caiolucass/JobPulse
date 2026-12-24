@@ -10,5 +10,6 @@ export const EN_GUIDE = {
   'Você entrou. Seus dados agora acompanham você em qualquer aparelho.':
     'You are in. Your data now follows you on any device.',
   'Esse endereço não existe. Mostramos suas vagas.': 'That address does not exist. Here are your jobs.',
+  'Essa vaga não está mais aqui. Mostramos suas vagas.': 'That job is no longer here. Here are your jobs.',
   'Ver como funciona: guia rápido': 'See how it works: quick guide',
 };

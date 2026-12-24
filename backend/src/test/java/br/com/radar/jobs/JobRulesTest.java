@@ -37,6 +37,35 @@ class JobRulesTest {
     }
 
     @Test
+    void genericProfileWithoutTechnologyMatchesByRoleButNotOtherLanguageOrArea() throws Exception {
+        var matcher = new JobMatcher(JobsConfig.readCatalog(json));
+        // Alvo genérico, tecnologias e currículo vazios: não pode voltar sempre zero.
+        var profile = SearchProfile.of("Desenvolvedor Backend", "", "", 3);
+        for (String title : List.of("Desenvolvedor Backend Pleno", "Backend Developer",
+                "Desenvolvedora Back-End Sênior", "Desenvolvedor de Software", "Engenheiro de Software")) {
+            var result = matcher.match(job("https://a.com", title, ""), profile);
+            assertThat(result.isRelevant()).as(title).isTrue();
+            assertThat(result.isMatch()).as(title + " não vira aviso sem tecnologia em comum").isFalse();
+            assertThat(result.isStrongEnough()).as(title + " não basta para fonte de descrição").isFalse();
+        }
+        for (String title : List.of("Desenvolvedor Frontend Pleno", "Desenvolvedor Backend Python",
+                "Desenvolvedor Java Pleno", "Analista de Dados", "Product Manager")) {
+            assertThat(matcher.match(job("https://a.com", title, ""), profile).isRelevant())
+                    .as(title).isFalse();
+        }
+    }
+
+    @Test
+    void roleFallbackDoesNotApplyWhenProfileKnowsATechnology() throws Exception {
+        var matcher = new JobMatcher(JobsConfig.readCatalog(json));
+        var profile = SearchProfile.of("Desenvolvedor Backend", "Java", "", 3);
+        assertThat(matcher.match(job("https://a.com", "Desenvolvedor Backend Pleno", "APIs REST"), profile)
+                .isRelevant()).isFalse();
+        assertThat(matcher.match(job("https://a.com", "Desenvolvedor Backend Pleno", "Java e Spring"), profile)
+                .isRelevant()).isTrue();
+    }
+
+    @Test
     void acceptsOnlyHttpsLinksWithoutCredentials() {
         for (String url : List.of("http://a.com", "javascript:alert(1)", "https://gupy.io@evil.com/", "", "https:///x")) {
             assertThat(Job.isSafeUrl(url)).as(url).isFalse();

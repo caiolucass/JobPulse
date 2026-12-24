@@ -17,14 +17,15 @@ import { formatDateTime } from '../formatting.js';
 const MAX_ALERTS = 100;
 
 /** Junta os avisos do app com o histórico do servidor, do mais novo para o mais velho. */
-function mergeAlerts(alerts, notifications) {
+function mergeAlerts(alerts, notifications, jobIds) {
+  const jobLink = (jobId) => (jobIds.has(jobId) ? { href: '#vaga-' + jobId, label: t('Ver vaga') } : null);
   const fromApp = alerts.map((alert) => ({
     key: 'app-' + alert.id,
-    title: alert.tipo === 'cv' ? t('Novo currículo') : t('Possível match'),
+    title: alert.tipo === 'cv' ? t('Novo currículo') : t('Nova vaga que combina com você'),
     text: alert.texto,
     at: alert.criado,
     read: alert.lido,
-    jobId: alert.vagaId,
+    link: jobLink(alert.vagaId),
     markRead: () => markAsRead(alert),
     remove: () => deleteAlert(alert),
   }));
@@ -34,14 +35,18 @@ function mergeAlerts(alerts, notifications) {
     text: item.body,
     at: item.createdAt,
     read: item.read,
-    jobId: item.route?.startsWith('vaga-') ? item.route.slice('vaga-'.length) : '',
+    // Pedido de acesso se decide em Ajustes: o aviso leva para lá.
+    link:
+      item.route === 'ajustes'
+        ? { href: '#ajustes', label: t('Ver em Ajustes') }
+        : jobLink(item.route?.startsWith('vaga-') ? item.route.slice('vaga-'.length) : ''),
     markRead: () => markNotificationRead(item),
     remove: () => deleteNotification(item),
   }));
   return [...fromApp, ...fromServer].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MAX_ALERTS);
 }
 
-const Alert = ({ alert, hasJob, index }) => (
+const Alert = ({ alert, index, onRemove }) => (
   <ListItem index={index} className={'recado-aviso' + (alert.read ? '' : ' novo')}>
     <div>
       <strong>{alert.title}</strong>
@@ -50,9 +55,9 @@ const Alert = ({ alert, hasJob, index }) => (
       <p className="s">{formatDateTime(alert.at)}</p>
     </div>
     <div className="acoes">
-      {hasJob ? (
-        <a className="btn" href={'#vaga-' + alert.jobId} onClick={() => alert.markRead().catch(() => {})}>
-          {t('Ver vaga')}
+      {alert.link ? (
+        <a className="btn" href={alert.link.href} onClick={guarded(alert.markRead)}>
+          {alert.link.label}
           <ScreenReaderText>: {alert.text || alert.title}</ScreenReaderText>
         </a>
       ) : (
@@ -63,7 +68,7 @@ const Alert = ({ alert, hasJob, index }) => (
           </button>
         )
       )}
-      <button className="perigo" onClick={guarded(alert.remove)}>
+      <button className="perigo" onClick={guarded(() => onRemove(alert))}>
         {t('Apagar')}
         <ScreenReaderText>: {alert.title}</ScreenReaderText>
       </button>
@@ -83,11 +88,17 @@ export function AlertsPage() {
   useEffect(() => {
     loadNotifications();
   }, []);
-  const items = mergeAlerts(alerts, notifications);
-  const jobIds = new Set(jobs.map((job) => job.id));
+  const items = mergeAlerts(alerts, notifications, new Set(jobs.map((job) => job.id)));
   const hasUnread = items.some((alert) => !alert.read);
+  const removeOne = async (alert) => {
+    await alert.remove();
+    // O botão some com o aviso: foco volta ao título, não se perde.
+    document.getElementById('h-avisos')?.focus();
+  };
   const readAll = guarded(async () => {
-    await Promise.all([markAllAsRead(), markAllNotificationsRead()]);
+    // Servidor primeiro: se ele recusar, nada muda na tela e o erro aparece.
+    await markAllNotificationsRead();
+    await markAllAsRead();
     document.getElementById('h-avisos')?.focus(); // o botão some: o foco não pode se perder
   });
   const clearAll = guarded(async () => {
@@ -97,7 +108,9 @@ export function AlertsPage() {
       'Limpar avisos',
     );
     if (!ok) return;
-    await Promise.all([clearAlerts(), clearNotifications()]);
+    // Servidor primeiro, e o aviso de sucesso só depois que ele confirma.
+    await clearNotifications();
+    await clearAlerts();
     toast(t('Avisos apagados.'));
     document.getElementById('h-avisos')?.focus();
   });
@@ -109,7 +122,7 @@ export function AlertsPage() {
         </h1>
         <div className="acoes">
           {hasUnread && <button onClick={readAll}>{t('Marcar todos como lidos')}</button>}
-          {!!items.length && (
+          {(items.length > 0 || !loaded.avisos) && (
             <button className="perigo" onClick={clearAll}>
               {t('Limpar avisos')}
             </button>
@@ -118,8 +131,13 @@ export function AlertsPage() {
       </div>
       <ul id="avisos" className="cartoes">
         {items.map((alert, index) => (
-          <Alert key={alert.key} index={index} alert={alert} hasJob={jobIds.has(alert.jobId)} />
+          <Alert key={alert.key} index={index} alert={alert} onRemove={removeOne} />
         ))}
+        {!items.length && !loaded.avisos && (
+          <li className="vazio" role="status">
+            <p>{t('Carregando avisos…')}</p>
+          </li>
+        )}
         {!items.length && loaded.avisos && <NoAlerts />}
       </ul>
     </section>

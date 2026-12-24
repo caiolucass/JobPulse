@@ -34,18 +34,11 @@ export function Toast() {
   return (
     <div id="recado" ref={ref} role="status" className={toast ? '' : 'some'}>
       <span>{t(toast?.text)}</span>
-      {toast?.undo && (
-        <>
-          <button onClick={undo}>{t('Desfazer')}</button>
-          <button
-            className="icone dica-direita"
-            data-dica={t('Fechar aviso')}
-            aria-label={t('Fechar aviso')}
-            onClick={close}
-          >
-            <Icon name="close" />
-          </button>
-        </>
+      {toast?.undo && <button onClick={undo}>{t('Desfazer')}</button>}
+      {toast && (
+        <button className="icone" aria-label={t('Fechar aviso')} onClick={close}>
+          <Icon name="close" />
+        </button>
       )}
     </div>
   );

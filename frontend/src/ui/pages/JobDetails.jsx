@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { guarded } from '../../application/feedback.js';
 import { t } from '../../application/i18n.js';
 import { changeStage } from '../../application/jobs.js';
@@ -51,13 +51,16 @@ const FLOW = STAGES.filter(([stage]) => stage !== 'arquivada');
 function StagePicker({ job }) {
   const index = FLOW.findIndex(([stage]) => stage === job.status);
   const current = STAGES.find(([stage]) => stage === job.status);
+  const [confirmed, setConfirmed] = useState(null);
   return (
     <div className="etapas-bloco">
       <div className="etapas-topo">
         <span className="etapas-rotulo">{t('Etapa')}</span>
-        <span key={job.status} className="etapa-confirmacao" role="status">
-          ✓ {t('Etapa: {name}', { name: t(current?.[1] ?? '') })}
-        </span>
+        {confirmed === job.status && (
+          <span key={job.status} className="etapa-confirmacao" role="status">
+            ✓ {t('Etapa: {name}', { name: t(current?.[1] ?? '') })}
+          </span>
+        )}
       </div>
       <div className="etapas" role="group" aria-label={t('Etapa')}>
         <span className="etapas-trilha" aria-hidden="true">
@@ -72,7 +75,10 @@ function StagePicker({ job }) {
             type="button"
             className={stage === 'arquivada' ? 'etapa-chip arquivar' : 'etapa-chip'}
             aria-pressed={job.status === stage}
-            onClick={guarded(() => changeStage(job, stage))}
+            onClick={guarded(async () => {
+              await changeStage(job, stage);
+              setConfirmed(stage);
+            })}
           >
             {job.status === stage && <CurrentMarker group="etapa" />}
             <span>{t(name)}</span>

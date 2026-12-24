@@ -51,7 +51,15 @@ const formatEntry = ({ heading, details, paragraphs, bullets }) => [
 ];
 
 function formatBody({ kind, lines, entries, items }) {
-  if (entries.length) return entries.flatMap(formatEntry);
+  if (entries.length)
+    return [
+      ...items.filter(({ isBullet }) => !isBullet).map(({ text }) => text),
+      items
+        .filter(({ isBullet }) => isBullet)
+        .map(({ text }) => bullet(text))
+        .join('\n'),
+      ...entries.flatMap(formatEntry),
+    ];
   const isPlainList = LISTS[kind] && !items.some(({ isBullet }) => isBullet);
   if (isPlainList) return [LISTS[kind](lines).map(bullet).join('\n')];
   return [
@@ -94,17 +102,27 @@ const wordCounts = (text) => {
 /**
  * O texto importado é o mesmo currículo que já está salvo (só mudou a forma:
  * Markdown de um lado, texto puro do PDF do outro)? Comparar palavra a
- * palavra evita colar a segunda cópia no fim da primeira.
+ * palavra evita colar a segunda cópia no fim da primeira. A comparação é na
+ * forma organizada dos dois lados — texto puro contra Markdown organizado
+ * difere em títulos e marcadores e caía para ~94% sendo o mesmo currículo —
+ * e o limiar é alto: currículo atualizado, com emprego ou curso novo, passa
+ * fácil de 90% de palavras em comum e não pode ser recusado como repetido.
+ * Só o duplicado exato, ou quase (98%+), é reconhecido como o mesmo.
  */
 export function isSameResumeText(current, imported) {
-  const a = wordCounts(current);
-  const b = wordCounts(imported);
+  const exact = (text) =>
+    String(text ?? '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  if (exact(current) && exact(current) === exact(imported)) return true;
+  const a = wordCounts(formatResume(String(current ?? '')));
+  const b = wordCounts(formatResume(String(imported ?? '')));
   const total = (counts) => [...counts.values()].reduce((sum, count) => sum + count, 0);
   const [totalA, totalB] = [total(a), total(b)];
   if (Math.min(totalA, totalB) < 40) return false;
   let shared = 0;
   for (const [word, count] of a) shared += Math.min(count, b.get(word) ?? 0);
-  return shared / Math.max(totalA, totalB) >= 0.9;
+  return shared / Math.max(totalA, totalB) >= 0.98;
 }
 
 /** Devolve Markdown. O que já está organizado, ou não dá para reconhecer, volta como veio. */

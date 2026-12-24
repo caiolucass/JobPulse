@@ -8,6 +8,7 @@ import br.com.radar.notification.domain.PushMessage;
 import br.com.radar.shared.web.ApiException;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,10 @@ public class NotificationPreferencesService {
         this.composer = composer;
         this.emailSender = emailSender;
         this.center = center;
+    }
+
+    public List<UUID> userIds() {
+        return preferences.findUserIds();
     }
 
     public NotificationPreferences get(UUID userId) {
@@ -69,7 +74,11 @@ public class NotificationPreferencesService {
             // Sem aparelho ligado, o aviso continua na central; o e-mail ainda pode sair.
         }
         if (user.digest().active() && emailSender.isConfigured()) {
-            emailSender.send(composer.resumeReady(user));
+            try {
+                emailSender.send(composer.resumeReady(user));
+            } catch (RuntimeException e) {
+                // E-mail fora do ar não derruba o aviso: central e push já valeram.
+            }
         }
     }
 

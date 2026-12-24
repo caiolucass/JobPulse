@@ -28,6 +28,7 @@ test('design: currículo alinhado e rodapé inteiro na tela', async ({ page }) =
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   // navegação na barra superior, sem menu lateral
   const nav = await page.getByRole('navigation', { name: 'Principal' }).boundingBox();
@@ -50,6 +51,7 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
   await page.emulateMedia({ colorScheme: 'dark' });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
 
   const cores = await page.evaluate(() => {
@@ -100,6 +102,7 @@ test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone',
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
 
   await expect(page.locator('.idioma [data-icon="flagBr"]')).toBeVisible();
@@ -115,7 +118,7 @@ test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone',
   await page.locator('#coresAtalho').click();
   await expect(tema.locator('[data-icon="themeDark"]')).toBeVisible();
   await page.locator('#coresAtalho').click();
-  await expect(page.locator('#coresAtalho')).toHaveText('');
+  await expect(page.locator('#coresAtalho')).toHaveText('Alto contraste');
   await expect(tema.locator('[data-icon="themeContrast"]')).toBeVisible();
 
   await page.click('nav a[href="#ajustes"]');
@@ -129,6 +132,7 @@ test('design: rodapé no fim em Avisos e menu sem quebrar com os modos de tela',
   await page.setViewportSize({ width: 1024, height: 900 });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await page.click('nav a[href="#avisos"]');
   await expect(page.getByRole('heading', { name: 'Avisos', level: 1 })).toBeVisible();
@@ -211,6 +215,7 @@ test('design: menu inferior e filtros inteiros no celular', async ({ page }) => 
   await page.setViewportSize({ width: 360, height: 740 });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   // menu inferior inteiro: nenhum item cortado na borda
   const itens = await page
@@ -252,10 +257,12 @@ test('design: navbar fixa, dicas de ícone, LinkedIn e guia animado alinhado', a
         cidade: 'Recife',
         pref: '',
         minimo: 3,
+        tutorialVisto: true,
       },
     },
   });
   await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await page.getByRole('button', { name: 'Entendi' }).click();
 

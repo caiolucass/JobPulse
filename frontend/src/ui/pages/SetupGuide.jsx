@@ -13,6 +13,12 @@ const STEPS = {
     href: '#curriculo',
     action: 'Incluir',
   },
+  roles: {
+    title: 'Diga os cargos que você busca',
+    why: 'É com eles que a busca procura. Até 4 cargos valem.',
+    href: '#curriculo',
+    action: 'Preencher',
+  },
   jobs: {
     title: 'Adicione a primeira vaga',
     why: 'Pela busca, por um link ou por um alerta do LinkedIn.',

@@ -3,11 +3,12 @@ import { openAccountDatabase } from '../infrastructure/accountDatabase.js';
 import { fetchMe, requestApi } from '../infrastructure/apiClient.js';
 import { deviceStorage } from '../infrastructure/browserStorage.js';
 import { openLocalDatabase } from '../infrastructure/localDatabase.js';
+import { clearAiSettings } from './aiSettings.js';
 import { describeError } from './errors.js';
 import { confirm, showError, showMessage, toast, whileBusy } from './feedback.js';
 import { t } from './i18n.js';
 import { hasJustSignedIn, signOutRoute } from './navigation.js';
-import { turnPushOff } from './notifications.js';
+import { removePushFromServer, restorePushOnServer, turnPushOff } from './notifications.js';
 import { isAdmin } from '../domain/roles.js';
 import { documentAt, runtime } from './runtime.js';
 import { getState, setState } from './store.js';
@@ -215,21 +216,29 @@ export async function importDeviceData() {
   );
 }
 
-async function forgetDevice(reason) {
-  await turnPushOff().catch(() => {});
+async function forgetDevice(reason, subscription) {
+  await turnPushOff(subscription).catch(() => {});
+  clearAiSettings();
   await runtime.database.forget();
   deviceStorage.set(STORAGE_KEY, '');
   reload(reason ? signOutRoute(reason) : '#vagas');
 }
 
-/** Só esquece o aparelho se o servidor confirmar. */
+/**
+ * A inscrição push sai do servidor antes de a sessão acabar: depois do logout
+ * o servidor recusaria o pedido e o aparelho continuaria recebendo avisos.
+ * Só esquece o aparelho se o servidor confirmar a saída; se ela falhar, a
+ * inscrição volta para o servidor e a pessoa continua como estava.
+ */
 async function leave(reason, request) {
+  const subscription = await removePushFromServer().catch(() => null);
   try {
     await request();
   } catch (error) {
+    if (subscription) await restorePushOnServer(subscription).catch(() => {});
     return showError(PLACE, describeError(error, t(SERVER_DOWN)));
   }
-  await forgetDevice(reason);
+  await forgetDevice(reason, subscription ?? undefined);
 }
 
 async function acceptsLosingPending() {

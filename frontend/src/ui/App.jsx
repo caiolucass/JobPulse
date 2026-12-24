@@ -14,6 +14,7 @@ import { Icon } from './components/Icon.jsx';
 import { JobFormDialog } from './components/JobFormDialog.jsx';
 import { CurrentMarker, Entrance, MotionRoot } from './components/motion.jsx';
 import { Toast } from './components/Toast.jsx';
+import { Tutorial } from './components/Tutorial.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
 import { THEME_ICONS, THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
@@ -82,11 +83,12 @@ const ThemeSelect = () => {
       id="coresAtalho"
       className="cores dica-direita"
       data-tema={value || 'automatico'}
-      aria-label={t('Cores') + ': ' + t(name)}
-      data-dica={t('Cores') + ': ' + t(name)}
+      aria-label={t('Cores: {name}. Toque para trocar.', { name: t(name) })}
+      data-dica={t('Cores: {name}. Toque para trocar.', { name: t(name) })}
       onClick={() => changePreference('theme', next[0])}
     >
       <Icon name={THEME_ICONS[value] || 'themeAuto'} />
+      <span className="tema-nome">{t(name)}</span>
     </button>
   );
 };
@@ -182,6 +184,7 @@ function MainScreen({ Page }) {
         </Entrance>
       </main>
       <Footer />
+      <Tutorial />
       <JobFormDialog />
     </>
   );

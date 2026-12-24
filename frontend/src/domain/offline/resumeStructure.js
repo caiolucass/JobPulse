@@ -11,8 +11,12 @@ const SECTIONS = [
 ];
 const MONTH = '(?:jan|fev|feb|mar|abr|apr|mai|may|jun|jul|ago|aug|set|sep|out|oct|nov|dez|dec)[a-zç]*\\.?';
 const DATE = `(?:${MONTH}|\\d{1,2})(?: de |/| )\\s*\\d{4}`;
+// Período só com anos ("2020 - 2023", "2020 – atual") também marca emprego.
+const YEAR = '(?:19|20)\\d{2}';
+const SEPARATOR = '(?:\\s*(?:-|–|—|até|to)\\s*|\\s+a\\s+)';
+const PRESENT = '(?:atual|presente?|o momento|hoje|now)';
 const PERIOD = new RegExp(
-  `^${DATE}\\s*(?:-|–|—|a|até|to)\\s*(?:${DATE}|atual|presente?|o momento|hoje|now)\\b.*$`,
+  `^(?:${DATE}${SEPARATOR}(?:${DATE}|${PRESENT})|${YEAR}${SEPARATOR}(?:${YEAR}|${PRESENT}))\\b.*$`,
   'i',
 );
 const DURATION = /^\d+ (anos?|m[eê]s(es)?|years?|yrs?|months?|mos?)\b/i;
@@ -44,29 +48,50 @@ const toEntry = (heading, details, items) => ({
   bullets: items.filter(({ isBullet }) => isBullet).map(({ text }) => text),
 });
 
-/** No texto do PDF, o período marca o emprego: empresa e cargo vêm antes dele, e o local, depois. */
+/**
+ * No texto do PDF, o período marca o emprego: empresa e cargo vêm antes dele,
+ * e o local, depois. Empresa e cargo podem vir em linhas separadas
+ * (LinkedIn) ou na mesma linha, "Empresa | Cargo" — nesse formato o primeiro
+ * emprego tem só uma linha antes do período, e exigi-la em duas cortava o
+ * emprego inteiro do currículo gerado.
+ */
 function plainEntries(section) {
   const lines = section.filter(Boolean);
+  const isHeading = (line) =>
+    !!line && !BULLET.test(line) && line.length < 100 && !/[.:;]$/.test(line) && / \| | — | – /.test(line);
 
   const starts = lines.flatMap((line, index) => {
-    if (!PERIOD.test(line) || index < 2) return [];
+    if (!PERIOD.test(line) || index < 1) return [];
+    if (isHeading(lines[index - 1])) return [{ company: index - 1, period: index, heading: lines[index - 1] }];
+    if (index >= 2 && DURATION.test(lines[index - 1]) && isHeading(lines[index - 2]))
+      return [{ company: index - 2, period: index, heading: lines[index - 2] }];
+    if (index < 2 || BULLET.test(lines[index - 1]) || BULLET.test(lines[index - 2])) return [];
     const company = DURATION.test(lines[index - 2]) && index > 2 ? index - 3 : index - 2;
-    return [{ company, period: index }];
+    return [{ company, period: index, heading: `${lines[company]} | ${lines[periodRole(lines, company, index)]}` }];
   });
-  return starts.map(({ company, period }, index) => {
+  const entries = starts.map(({ company, period, heading }, index) => {
     const hasPlace = isPlace(lines[period + 1]);
     const end = starts[index + 1]?.company ?? lines.length;
     return toEntry(
-      `${lines[company]} | ${lines[period - 1]}`,
-      [...(period - company > 2 ? [lines[company + 1]] : []), lines[period], ...(hasPlace ? [lines[period + 1]] : [])],
+      heading,
+      [
+        ...lines.slice(company + 1, period).filter((line) => !heading.includes(line)),
+        lines[period],
+        ...(hasPlace ? [lines[period + 1]] : []),
+      ],
       joinWrapped(lines.slice(period + (hasPlace ? 2 : 1), end)),
     );
   });
+  return { entries, preamble: lines.slice(0, starts[0]?.company ?? lines.length) };
 }
+
+/** Cargo é a última linha antes do período, pulando a duração quando ela vem depois dele. */
+const periodRole = (lines, company, period) =>
+  DURATION.test(lines[period - 1]) && period - company > 2 ? period - 2 : period - 1;
 
 function markdownEntries(lines) {
   const starts = lines.flatMap((line, index) => (line.startsWith('### ') ? [index] : []));
-  return starts.map((start, index) => {
+  const entries = starts.map((start, index) => {
     const body = lines.slice(start + 1, starts[index + 1]).filter(Boolean);
     const firstBullet = body.findIndex((line) => BULLET.test(line));
     const intro = firstBullet < 0 ? body : body.slice(0, firstBullet);
@@ -75,11 +100,15 @@ function markdownEntries(lines) {
     const bullets = firstBullet < 0 ? [] : joinWrapped(body.slice(firstBullet));
     return toEntry(lines[start].slice(4), intro.filter(isDetail), [...paragraphs, ...bullets]);
   });
+  return { entries, preamble: lines.slice(0, starts[0] ?? lines.length).filter(Boolean) };
 }
 
 function toSection({ kind, title, lines }, isMarkdown) {
-  const entries = kind === 'experience' ? (isMarkdown ? markdownEntries : plainEntries)(lines) : [];
-  return { kind, title, lines: lines.filter(Boolean), entries, items: entries.length ? [] : joinWrapped(lines) };
+  const { entries, preamble } =
+    kind === 'experience' ? (isMarkdown ? markdownEntries : plainEntries)(lines) : { entries: [], preamble: lines };
+  // Texto antes do primeiro emprego reconhecido continua na seção: reconhecer
+  // os empregos não pode apagar o que ficou fora do padrão.
+  return { kind, title, lines: lines.filter(Boolean), entries, items: joinWrapped(preamble) };
 }
 
 const EMAIL = /^[\w.+-]+@[\w-]+(?:\.[\w-]+)+$/;
@@ -105,21 +134,30 @@ const fold = (text) =>
 
 /**
  * O PDF do LinkedIn repete as competências na lateral e o currículo base pode
- * vir colado duas vezes: fica a parte mais completa de cada tipo, e no empate
- * a primeira. Seção fora do padrão só some quando é cópia da outra.
+ * vir colado duas vezes: a cópia some e fica a parte mais completa, no empate
+ * a primeira. Cópia é título igual ou conteúdo quase idêntico (o menor quase
+ * todo dentro do maior). Seção menor do mesmo tipo com título e conteúdo
+ * próprios — Habilidades ao lado de Competências, Cursos ao lado de
+ * Certificações — é parte do currículo e fica.
  */
 function withoutRepeated(sections) {
   const sizeOf = ({ lines }) => lines.join(' ').length;
-  const sameGroup = (section, other) =>
-    section.kind === 'other'
-      ? other.kind === 'other' && fold(other.title) === fold(section.title)
-      : other.kind === section.kind;
+  const wordsOf = ({ lines }) => new Set(fold(lines.join(' ')).split(' ').filter(Boolean));
+  const isCopyOf = (section, other) => {
+    if (section.kind !== other.kind) return false;
+    if (fold(section.title) === fold(other.title)) return true;
+    if (section.kind === 'other') return false;
+    const words = wordsOf(section);
+    if (!words.size) return true;
+    const otherWords = wordsOf(other);
+    return [...words].filter((word) => otherWords.has(word)).length / words.size >= 0.9;
+  };
   return sections.filter(
     (section, index) =>
       !sections.some(
         (other, otherIndex) =>
           otherIndex !== index &&
-          sameGroup(section, other) &&
+          isCopyOf(section, other) &&
           (sizeOf(other) > sizeOf(section) || (sizeOf(other) === sizeOf(section) && otherIndex < index)),
       ),
   );

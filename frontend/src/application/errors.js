@@ -10,7 +10,15 @@ const MESSAGES = {
   internal_error: 'O servidor falhou. ' + RETRY,
   server_unavailable: 'O serviço não respondeu agora. ' + RETRY,
   limit_exceeded: 'Limite de uso atingido. Espere alguns minutos e tente de novo.',
-  access_forbidden: 'Você não pode gerenciar quem entra neste app.',
+  // Genérico de propósito: não diz qual função existe nem quem pode usá-la.
+  forbidden: 'Você não tem permissão para fazer isso.',
+  access_forbidden: 'Você não tem permissão para fazer isso.',
+  invalid_request: 'Confira os dados e tente de novo.',
+  invalid_prompt: 'Não consegui preparar esse pedido. Confira a vaga e tente de novo.',
+  invalid_changes: 'Algumas mudanças não puderam ser salvas. Confira os dados e sincronize de novo.',
+  invalid_body: 'Confira os dados e tente de novo.',
+  sync_rejected:
+    'Algumas mudanças não foram aceitas pelo servidor e continuam neste aparelho. Confira os dados e sincronize de novo.',
   invalid_email: 'Confira o e-mail: ele não parece válido.',
   email_already_allowed: 'Esse e-mail já está liberado.',
   email_protected: 'Esse e-mail não pode ser removido por aqui.',
@@ -63,15 +71,17 @@ const MESSAGES = {
   no_access:
     'Falta a permissão de acesso ao computador. Toque em Permissões do app, ligue o acesso total e tente de novo.',
   kit_not_found: 'Não achei o kit em Projects\\radar-vagas, na sua pasta de usuário.',
+  // A mensagem bruta do kit/ferramenta é interna: nunca aparece para a pessoa.
+  kit_failed: 'Não consegui falar com o kit neste computador. Confira se ele está ligado e tente de novo.',
+  tool_error: 'Não consegui concluir isso. Tente de novo.',
   // app
   cancelled: 'Ação cancelada.',
   not_loaded: 'Espere as vagas carregarem e tente de novo.',
 };
 
 export function describeError(error, fallback = 'Não consegui salvar. Tente de novo.') {
-  // O detalhe que o serviço mandou é interno: nunca aparece para a pessoa.
+  // O detalhe que o serviço, o kit ou a ferramenta mandou é interno: nunca
+  // aparece para a pessoa, nem como parte da mensagem.
   if (MESSAGES[error?.code]) return t(MESSAGES[error.code]);
-  if (error?.code === 'kit_failed') return t('Não consegui abrir o kit. {detail}', { detail: error.message || '' });
-  if (error?.code === 'tool_error' && error.message) return error.message;
   return t(fallback);
 }

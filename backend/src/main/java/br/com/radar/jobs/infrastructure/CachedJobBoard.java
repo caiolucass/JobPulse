@@ -48,6 +48,16 @@ class CachedJobBoard implements JobBoard {
     }
 
     @Override
+    public boolean searchesDescriptions() {
+        return source.searchesDescriptions();
+    }
+
+    @Override
+    public boolean willSearch(String title) {
+        return source.willSearch(title);
+    }
+
+    @Override
     public List<Job> search(String title) {
         String key = keyOf(title);
         Optional<CachedSearch> cached = cache.find(key, CachedSearch.class);

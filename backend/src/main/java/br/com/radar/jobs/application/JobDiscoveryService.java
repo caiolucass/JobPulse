@@ -23,14 +23,16 @@ import org.springframework.stereotype.Service;
 public class JobDiscoveryService {
 
     /** Funil da busca: a tela conta por que não entrou vaga nova, sem culpar a pessoa. */
+    /** capped: encontradas que ficaram de fora só pelo teto de novas por portal. */
     public record Discovery(int newJobs, int searches, int failedSearches, int found, int alreadyKnown,
-            int tooOld, int outsideProfile, int removedExpired) {
+            int tooOld, int outsideProfile, int removedExpired, int capped) {
 
         private Discovery plus(Discovery other) {
             return new Discovery(newJobs + other.newJobs, searches + other.searches,
                     failedSearches + other.failedSearches, found + other.found,
                     alreadyKnown + other.alreadyKnown, tooOld + other.tooOld,
-                    outsideProfile + other.outsideProfile, removedExpired + other.removedExpired);
+                    outsideProfile + other.outsideProfile, removedExpired + other.removedExpired,
+                    capped + other.capped);
         }
     }
 
@@ -40,6 +42,7 @@ public class JobDiscoveryService {
         private int alreadyKnown;
         private int tooOld;
         private int outsideProfile;
+        private int capped;
     }
 
     private static final Logger log = LoggerFactory.getLogger(JobDiscoveryService.class);
@@ -51,7 +54,7 @@ public class JobDiscoveryService {
     private final JobBoards boards;
     private final JobMatcher matcher;
 
-    JobDiscoveryService(JobRepository jobs, JobBoards boards, JobMatcher matcher) {
+    public JobDiscoveryService(JobRepository jobs, JobBoards boards, JobMatcher matcher) {
         this.jobs = jobs;
         this.boards = boards;
         this.matcher = matcher;
@@ -60,9 +63,11 @@ public class JobDiscoveryService {
     public Discovery discover(UUID userId, Instant now) {
         SearchProfile profile = jobs.findProfile(userId);
         int removedExpired = jobs.removeExpired(userId, LocalDate.ofInstant(now, ZONE));
-        Set<String> knownIds = jobs.findJobIds(userId);
+        // Cópia mutável: a busca marca o que acabou de entrar para não repetir entre fontes,
+        // e o conjunto vindo do repositório pode ser imutável.
+        Set<String> knownIds = new HashSet<>(jobs.findJobIds(userId));
         Set<String> seenUrls = new HashSet<>();
-        Discovery total = new Discovery(0, 0, 0, 0, 0, 0, 0, removedExpired);
+        Discovery total = new Discovery(0, 0, 0, 0, 0, 0, 0, removedExpired, 0);
         for (JobBoard board : boards.all()) {
             total = total.plus(discoverIn(board, userId, profile, knownIds, seenUrls, now));
         }
@@ -73,28 +78,39 @@ public class JobDiscoveryService {
     private Discovery discoverIn(JobBoard board, UUID userId, SearchProfile profile, Set<String> knownIds,
             Set<String> seenUrls, Instant now) {
         Funnel funnel = new Funnel();
+        int searches = 0;
         int failedSearches = 0;
         for (String title : profile.targetTitles()) {
+            // Portal que busca na descrição recebe também as tecnologias do perfil, depois
+            // da quebra de linha: cargo genérico ("Desenvolvedor Backend") não cita
+            // tecnologia nenhuma e, sem isso, essas fontes nem eram consultadas. A quebra
+            // separa o que é do cargo do que é do perfil, para a prioridade ser a da pessoa.
+            String term = board.searchesDescriptions() ? title + "\n" + profile.technologies() : title;
+            // Fonte pulada não é busca: não chama e não conta no funil.
+            if (!board.willSearch(term)) {
+                continue;
+            }
+            searches++;
             try {
-                addRelevant(userId, board, title, profile, knownIds, seenUrls, funnel, now);
+                addRelevant(userId, board, term, profile, knownIds, seenUrls, funnel, now);
             } catch (JobBoardUnavailableException e) {
                 log.warn("Busca falhou: {}", e.getMessage());
                 failedSearches++;
             }
         }
-        return new Discovery(funnel.newJobs, profile.targetTitles().size(), failedSearches, funnel.found,
-                funnel.alreadyKnown, funnel.tooOld, funnel.outsideProfile, 0);
+        return new Discovery(funnel.newJobs, searches, failedSearches, funnel.found,
+                funnel.alreadyKnown, funnel.tooOld, funnel.outsideProfile, 0, funnel.capped);
     }
 
-    private void addRelevant(UUID userId, JobBoard board, String title, SearchProfile profile, Set<String> knownIds,
+    private void addRelevant(UUID userId, JobBoard board, String term, SearchProfile profile, Set<String> knownIds,
             Set<String> seenUrls, Funnel funnel, Instant now) {
         LocalDate today = LocalDate.ofInstant(now, ZONE);
         LocalDate oldest = today.minusDays(MAX_AGE_DAYS);
-        for (Job job : board.search(title)) {
-            if (funnel.newJobs >= MAX_NEW_JOBS) {
-                break;
-            }
+        for (Job job : board.search(term)) {
+            // Duplicada entre fontes/cargos conta como já estava, não some do funil.
             if (!seenUrls.add(job.url())) {
+                funnel.found++;
+                funnel.alreadyKnown++;
                 continue;
             }
             funnel.found++;
@@ -102,6 +118,9 @@ public class JobDiscoveryService {
                 funnel.tooOld++;
             } else if (knownIds.contains(job.id())) {
                 funnel.alreadyKnown++;
+            } else if (funnel.newJobs >= MAX_NEW_JOBS) {
+                // Teto atingido: conta o que ficou para depois, sem fingir que a busca acabou.
+                funnel.capped++;
             } else if (addIfRelevant(userId, job, profile, board.searchesDescriptions(), now)) {
                 knownIds.add(job.id());
                 funnel.newJobs++;
@@ -113,7 +132,7 @@ public class JobDiscoveryService {
 
     private boolean addIfRelevant(UUID userId, Job job, SearchProfile profile, boolean needsMatch, Instant now) {
         MatchResult result = matcher.match(job, profile);
-        if (!(needsMatch ? result.isMatch() : result.isRelevant())) {
+        if (!(needsMatch ? result.isStrongEnough() : result.isRelevant())) {
             return false;
         }
         jobs.add(userId, job, now);

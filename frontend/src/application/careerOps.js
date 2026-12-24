@@ -61,8 +61,12 @@ export async function managePermissions() {
 }
 
 const temPerfil = (p) => !!(p?.cv?.trim() || p?.alvo?.trim());
+// Cidade entra na comparação: só ela diferente também é perfil diferente,
+// senão o sync dava os lados como iguais e a cidade nunca conversava.
 const mesmoPerfil = (a, b) =>
-  (a?.cv ?? '').trim() === (b?.cv ?? '').trim() && (a?.alvo ?? '').trim() === (b?.alvo ?? '').trim();
+  (a?.cv ?? '').trim() === (b?.cv ?? '').trim() &&
+  (a?.alvo ?? '').trim() === (b?.alvo ?? '').trim() &&
+  (a?.cidade ?? '').trim() === (b?.cidade ?? '').trim();
 
 /**
  * O perfil também conversa: lado vazio recebe do outro. Os dois lados com
