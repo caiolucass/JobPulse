@@ -105,14 +105,15 @@ test('MCP padrão: somente leitura, sem currículo, escrita nem IA', async () =>
   const c = cliente(base);
   try {
     await c.iniciar();
-    assert.deepEqual(await c.ferramentas(), [
-      'status', 'buscar_gupy', 'listar_pipeline', 'pontuar_vaga', 'analisar_vaga', 'montar_curriculo', 'preparar_candidatura',
-    ]);
+    assert.deepEqual(await c.ferramentas(), ['status', 'buscar_gupy', 'listar_pipeline', 'pontuar_vaga']);
     const status = (await c.usar('status')).structuredContent;
     assert.deepEqual(status.escopos, ['leitura']);
     assert.ok(!JSON.stringify(status).includes(base.home), 'status não vaza caminho interno');
     for (const [ferramenta, args] of [
       ['ler_curriculo', {}],
+      ['analisar_vaga', VAGA],
+      ['montar_curriculo', VAGA],
+      ['preparar_candidatura', VAGA],
       ['adicionar_vagas', { vagas: [{ url: 'https://acme.example/vaga/1' }] }],
       ['perguntar_ia', { texto: 'oi' }],
       ['salvar_curriculo', { empresa: 'Acme', cargo: 'Dev', markdown: CV }],
@@ -128,9 +129,9 @@ test('MCP padrão: somente leitura, sem currículo, escrita nem IA', async () =>
   }
 });
 
-test('MCP leitura: analisar, montar e preparar sem gravar, com ordem escondida alertada', async () => {
+test('MCP com escopo curriculo: analisar, montar e preparar sem gravar, com ordem escondida alertada', async () => {
   const base = preparar();
-  const c = cliente(base);
+  const c = cliente(base, { escopo: 'leitura,curriculo' });
   try {
     await c.iniciar();
     const analise = (await c.usar('analisar_vaga', VAGA)).structuredContent;

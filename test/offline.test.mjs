@@ -220,3 +220,15 @@ test('currículo: Markdown da pessoa mantém títulos, listas e ordem ao salvar'
   assert.equal(normalizeResumeFormatting('Dev com 5 anos de Java'), 'Dev com 5 anos de Java');
   assert.equal(normalizeResumeFormatting(''), '');
 });
+
+test('currículo: texto misto de Markdown e PDF vira Markdown de verdade', () => {
+  const mixed =
+    'Ana Souza\nEngenheira\nResumo profissional\nTexto longo em\nduas linhas e\ncontinua aqui.\n' +
+    'Competências técnicas\n• Backend: Java, Spring, Clean\nArchitecture e testes\n' +
+    '## Experiência profissional\n\n### Banco Azul | Dev\n\n**janeiro de 2023 - atual**\n\n- Migrei filas\npara Kafka.';
+  const saved = normalizeResumeFormatting(mixed);
+  assert.match(saved, /^# Ana Souza\n\nEngenheira\n\n## Resumo profissional\n\nTexto longo em duas linhas e continua aqui\./);
+  assert.match(saved, /## Competências técnicas\n\n- Backend: Java, Spring, Clean Architecture e testes/);
+  assert.match(saved, /- Migrei filas para Kafka\.$/);
+  assert.equal(normalizeResumeFormatting(saved), saved);
+});

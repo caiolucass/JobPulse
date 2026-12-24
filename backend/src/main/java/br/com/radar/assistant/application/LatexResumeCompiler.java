@@ -11,6 +11,7 @@ import java.time.ZoneOffset;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,9 @@ public class LatexResumeCompiler {
     private static final Pattern FORBIDDEN = Pattern.compile(
             "\\\\(input|include|openin|openout|write|read|catcode|def|let|csname|expandafter|immediate|special|pdfobj|pdfliteral)(?![a-zA-Z])");
 
+    // No máximo duas compilações ao mesmo tempo: cada uma é um processo
+    // externo pesado, e pedidos paralelos não podem saturar o container.
+    private final Semaphore compilando = new Semaphore(2);
     private final RateLimiter rateLimiter;
     private final String pdflatex;
 
@@ -59,6 +63,17 @@ public class LatexResumeCompiler {
                 || !latex.contains("\\end{document}") || FORBIDDEN.matcher(latex).find()) {
             throw new LatexCompileException("invalid_latex");
         }
+        if (!compilando.tryAcquire()) {
+            throw new LatexCompileException("latex_failed");
+        }
+        try {
+            return compileNow(userId, latex);
+        } finally {
+            compilando.release();
+        }
+    }
+
+    private byte[] compileNow(UUID userId, String latex) {
         String day = LocalDate.now(ZoneOffset.UTC).toString();
         rateLimiter.consume("latex:" + userId + ":" + day, DAILY_LIMIT, Duration.ofDays(1));
         Path dir = null;

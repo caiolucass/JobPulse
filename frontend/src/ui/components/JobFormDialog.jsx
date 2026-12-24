@@ -161,7 +161,13 @@ export function JobFormDialog() {
       <form id="fVaga" className="pilha" noValidate onSubmit={handleSubmit} onPaste={handlePaste}>
         <div className="cab">
           <h2 id="dlgT">{t(form.id ? 'Editar vaga' : 'Adicionar vaga')}</h2>
-          <button type="button" className="icone" aria-label={t('Fechar')} onClick={closeJobForm}>
+          <button
+            type="button"
+            className="icone dica-direita"
+            data-dica={t('Fechar')}
+            aria-label={t('Fechar')}
+            onClick={closeJobForm}
+          >
             <Icon name="close" />
           </button>
         </div>

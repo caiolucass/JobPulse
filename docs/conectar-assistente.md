@@ -45,15 +45,18 @@ a pasta onde você instalou o kit (o exemplo usa `Projects/radar-vagas`):
 ```
 
 Ajuste o caminho para a sua pasta. Com isso, o agente pode: ver o estado
-(`status`), buscar e listar vagas, pontuar (`pontuar_vaga`), analisar
-requisito a requisito (`analisar_vaga`), montar o currículo sem gravar
+(`status`), buscar e listar vagas e pontuar (`pontuar_vaga`). Ele **não**
+pode ler o seu currículo — nem inteiro, nem em trechos: analisar requisito
+a requisito (`analisar_vaga`), montar o currículo sem gravar
 (`montar_curriculo`) e preparar a candidatura sem enviar
-(`preparar_candidatura`). Ele **não** pode ler o seu currículo inteiro,
-gravar nada, nem chamar outra IA.
+(`preparar_candidatura`) devolvem conteúdo do currículo, então pedem a sua
+aprovação na hora ou o escopo `curriculo`. Gravar e chamar outra IA também
+pedem aprovação.
 
 ### Aprovação para o resto
 
-Ler o currículo inteiro, gravar (adicionar vagas, salvar currículo,
+Ler o currículo (inteiro ou em trechos, nas ferramentas acima), gravar
+(adicionar vagas, salvar currículo,
 varrer portais, importar alerta) e chamar a IA do kit (o texto sai do
 computador e pode custar) pedem a sua aprovação na hora, na tela do
 agente, dizendo o que vai acontecer. Se você recusar — ou se o agente não
@@ -104,8 +107,9 @@ Reverse integration: agents have no key for JobPulse to call with your
 subscription, so the agent connects to JobPulse over MCP instead. Run
 `mcp/server.mjs` locally and register it in your agent's MCP settings with
 `JOBPULSE_MCP_ESCOPO=leitura` (read-only, the default): status, search,
-list, score, analyze, draft a resume and prepare an application — nothing
-is written and nothing is ever submitted. Reading the full resume,
+list and score. Analyzing, drafting a resume and preparing an application
+return resume content, so they need approval or the `curriculo` scope —
+nothing is written and nothing is ever submitted. Reading the resume,
 writing, and calling the kit's AI require your approval at call time
 (MCP elicitation) or a scope you explicitly grant in your own config
 (`curriculo`, `escrita`, `ia`). Never expose this server on a network.

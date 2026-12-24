@@ -65,7 +65,20 @@ function Block({ block }) {
 }
 
 export function Markdown({ text }) {
-  const lines = String(text ?? '').split('\n');
-  const blocks = lines.filter((line) => line.trim() && !/^-{3,}$/.test(line.trim())).map(parseLine);
+  const blocks = [];
+  let blankBefore = true;
+  for (const line of String(text ?? '').split('\n')) {
+    if (!line.trim() || /^-{3,}$/.test(line.trim())) {
+      blankBefore = true;
+      continue;
+    }
+    const block = parseLine(line);
+    const previous = blocks.at(-1);
+    // Quebra simples é espaço no mesmo parágrafo, como no Markdown padrão:
+    // a frase que o PDF quebrou em linhas volta a ser uma frase só.
+    if (block.type === 'paragraph' && previous?.type === 'paragraph' && !blankBefore) previous.text += ' ' + block.text;
+    else blocks.push(block);
+    blankBefore = false;
+  }
   return groupItems(blocks).map((block, index) => <Block key={index} block={block} />);
 }

@@ -37,7 +37,12 @@ export function Toast() {
       {toast?.undo && (
         <>
           <button onClick={undo}>{t('Desfazer')}</button>
-          <button className="icone" aria-label={t('Fechar aviso')} onClick={close}>
+          <button
+            className="icone dica-direita"
+            data-dica={t('Fechar aviso')}
+            aria-label={t('Fechar aviso')}
+            onClick={close}
+          >
             <Icon name="close" />
           </button>
         </>

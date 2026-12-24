@@ -61,7 +61,7 @@ const ResumeEditor = () => {
         id="cv"
         label={t('Currículo completo')}
         hint={t(
-          'Markdown: # título, ## seção, ### emprego e - item. Pode colar texto puro; ao salvar, o app organiza sem mudar suas palavras.',
+          'Markdown: # título, ## seção, ### emprego e - item. Pode colar texto puro; o app gera o Markdown sem mudar suas palavras.',
         )}
       >
         <textarea className="markdown" rows="22" spellCheck="false" aria-describedby={hintId('cv')} {...bind('cv')} />
@@ -88,28 +88,25 @@ const ResumeView = ({ text }) => (
 );
 
 /** Abre formatado quando já existe um currículo salvo ou importado; vazio, abre para escrever. */
-function ResumeText() {
+function useResumeText() {
   const { profile, profileDraft } = useStore();
   const [chosen, setChosen] = useState(null);
   const text = getProfileField('cv');
   const isViewing = !!text.trim() && (chosen ?? (profile?.cv ? 'view' : 'edit')) === 'view';
   // A prévia é exatamente o que salvar vai gravar.
-  const formatted = useMemo(() => (isViewing ? normalizeResumeFormatting(text) : ''), [isViewing, text]);
-  // Editar mostra o texto gravado como está: quem formata é o salvar.
-  const toggle = () => setChosen(isViewing ? 'edit' : 'view');
-  return (
-    <div className="pilha">
-      {isViewing ? <ResumeView text={formatted} /> : <ResumeEditor />}
-      {(text.trim() || profileDraft) && (
-        <div className="linha">
-          <button type="button" id="bVerCv" onClick={toggle}>
-            {isViewing ? t('Editar texto') : t('Ver formatado')}
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  const formatted = useMemo(() => normalizeResumeFormatting(text), [text]);
+  const toggle = () => {
+    // Abrir para editar já mostra o Markdown gerado no campo, não o texto
+    // cru que veio do PDF: é esse texto que a pessoa confere e salva.
+    if (isViewing && formatted !== text) editProfile({ cv: formatted });
+    setChosen(isViewing ? 'edit' : 'view');
+  };
+  return { text, formatted, isViewing, toggle, canToggle: !!(text.trim() || profileDraft) };
 }
+
+const ResumeText = ({ isViewing, formatted }) => (
+  <div className="pilha">{isViewing ? <ResumeView text={formatted} /> : <ResumeEditor />}</div>
+);
 
 /** O que a busca e a análise estão usando agora, e de onde veio. */
 const Tags = ({ label, value, empty }) => (
@@ -158,21 +155,24 @@ function ProfileInEffect() {
 
 export function ResumePage() {
   useStore(); // redesenha a cada mudança do rascunho
+  const resume = useResumeText();
   const handleSubmit = async (event) => {
     event.preventDefault();
     const saved = await saveProfile();
     if (saved && IS_CLAUDE) pushProfileToCareerOps(saved);
   };
   return (
-    <section className="pagina" aria-labelledby="h-curriculo">
-      <h1 id="h-curriculo" tabIndex={-1}>
-        {t('Seu currículo base')}
-      </h1>
-      <p className="abre">
-        {t(
-          'Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como experiência.',
-        )}
-      </p>
+    <section className="pagina pagina-curriculo" aria-labelledby="h-curriculo">
+      <div className="pagina-cabecalho">
+        <h1 id="h-curriculo" tabIndex={-1}>
+          {t('Seu currículo base')}
+        </h1>
+        <p className="abre">
+          {t(
+            'Todo currículo gerado aqui sai só deste texto. O que não estiver nele aparece como lacuna, nunca como experiência.',
+          )}
+        </p>
+      </div>
       <ResumeFlow />
       <ProfileInEffect />
       <form id="fPerfil" className="perfil" onSubmit={handleSubmit}>
@@ -184,10 +184,15 @@ export function ResumePage() {
           accept=".pdf,.md,.txt"
           onChoose={importResumeFile}
         />
-        <ResumeText />
+        <ResumeText isViewing={resume.isViewing} formatted={resume.formatted} />
         <Preferences />
-        <div className="fixa">
+        <div className="fixa acoes-curriculo">
           <button className="p">{t('Salvar currículo')}</button>
+          {resume.canToggle && (
+            <button type="button" id="bVerCv" onClick={resume.toggle}>
+              {resume.isViewing ? t('Editar texto') : t('Ver formatado')}
+            </button>
+          )}
           {IS_CLAUDE && (
             <>
               <button type="button" onClick={importResumeFromCareerOps}>
