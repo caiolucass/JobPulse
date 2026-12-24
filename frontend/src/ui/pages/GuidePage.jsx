@@ -1,4 +1,5 @@
 import { isEnglish } from '../../application/i18n.js';
+import { GuideFlow } from '../components/GuideFlow.jsx';
 
 // Guia rápido: índice, passos e dúvidas, no padrão de uma página de ajuda.
 // O texto é do JobPulse, nos dois idiomas; nada aqui envia candidatura.
@@ -246,10 +247,13 @@ export function GuidePage() {
   const guide = GUIDE[isEnglish() ? 'en' : 'pt-BR'];
   return (
     <section className="guia-rapido" aria-labelledby="h-guia">
-      <h1 id="h-guia" tabIndex={-1}>
-        {guide.title}
-      </h1>
-      <p className="abre">{guide.intro}</p>
+      <div className="guia-cabecalho">
+        <h1 id="h-guia" tabIndex={-1}>
+          {guide.title}
+        </h1>
+        <p className="abre">{guide.intro}</p>
+        <GuideFlow />
+      </div>
       <nav className="guia-indice" aria-label={guide.index}>
         <h2>{guide.index}</h2>
         <ol>

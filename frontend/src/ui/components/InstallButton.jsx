@@ -36,7 +36,8 @@ export function InstallButton() {
   return (
     <>
       <button
-        className="instalar"
+        className="instalar dica-direita"
+        data-dica={t('Instalar no aparelho')}
         aria-label={t('Instalar no aparelho: abre o JobPulse direto da tela inicial')}
         onClick={canInstall ? install : () => setGuideOpen(true)}
       >

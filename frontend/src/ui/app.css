@@ -3563,3 +3563,439 @@ textarea.markdown {
     gap: 0.3rem;
   }
 }
+
+/* ===== ajustes do guia e currículo, navbar fixa e site mais vivo =====
+   Motion (já no projeto) anima entrada, listas, marcadores e a cena do
+   Guia; aqui ficam a barra fixa, as dicas de ícone e microinterações. */
+
+/* navbar fixa: a faixa do topo gruda em todas as telas e continua no
+   fluxo, então nada fica escondido atrás dela. O invólucro some do
+   layout para o menu inferior fixo do celular não ficar preso dentro
+   de um bloco grudado (a rolagem brigava com o clique no menu). */
+.barra {
+  display: contents;
+}
+.barra .barra-topo {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+header.barra-topo {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--line);
+}
+.barra .barra-topo {
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+/* dica do botão só com ícone: aparece no hover e no foco do teclado */
+[data-dica] {
+  position: relative;
+}
+[data-dica]::after {
+  content: attr(data-dica);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  z-index: 60;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% 4px;
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    translate 0.16s ease;
+}
+[data-dica].dica-direita::after {
+  left: auto;
+  right: 0;
+  translate: 0 4px;
+}
+[data-dica]:hover::after,
+[data-dica]:focus-visible::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+[data-dica].dica-direita:hover::after,
+[data-dica].dica-direita:focus-visible::after {
+  translate: 0 0;
+}
+
+/* cabeçalhos alinhados à coluna do conteúdo */
+.pagina-cabecalho,
+.guia-cabecalho {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  text-align: left;
+}
+.pagina-cabecalho .abre,
+.guia-cabecalho .abre {
+  margin: 0;
+  max-width: 72ch;
+}
+@media (min-width: 900px) {
+  .guia-cabecalho {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .guia-indice {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .guia-rapido .pagina {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* Salvar e Editar na mesma linha, mesma altura e mesma base */
+.acoes-curriculo {
+  align-items: center;
+}
+.acoes-curriculo button {
+  min-height: 2.875rem;
+}
+.acoes-curriculo .s {
+  align-self: center;
+}
+
+/* animação do Guia: o app sendo usado, miniatura fiel às telas reais */
+.guia-fluxo {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 34px 14px 18px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--traco-arte) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--traco-arte) 12%, transparent) 1px, transparent 1px),
+    var(--fundo-arte);
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+.guia-janela {
+  max-width: 42rem;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  text-align: left;
+}
+.guia-janela-topo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--cor2);
+}
+.guia-janela-topo span {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--line);
+}
+.guia-janela-topo span:first-child {
+  background: var(--lima);
+}
+.guia-janela-topo span:nth-child(2) {
+  background: var(--cor);
+}
+.guia-janela-topo b {
+  margin-left: 8px;
+}
+.guia-cena {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 22px;
+  padding: 6px 22px 20px;
+}
+.guia-coluna {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.guia-capitulo {
+  margin: 4px 0 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--cor2);
+}
+.guia-vaga,
+.guia-comparacao,
+.guia-pdf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--sup);
+}
+.guia-vaga {
+  animation: guia-chegar 6s ease-in-out infinite;
+}
+.guia-vaga:nth-child(3) {
+  animation-delay: 0.5s;
+}
+.guia-vaga:nth-child(4) {
+  animation-delay: 1s;
+}
+.guia-vaga.destaque,
+.guia-pdf {
+  border-color: color-mix(in srgb, var(--lima) 55%, var(--line));
+}
+.guia-mini-logo {
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+  border-radius: 8px;
+  background: var(--tinta);
+}
+.guia-linhas {
+  display: grid;
+  gap: 7px;
+  flex: 1;
+}
+.guia-linhas span {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--soft);
+  opacity: 0.4;
+}
+.guia-linhas .linha-0 {
+  width: 92%;
+}
+.guia-linhas .linha-1 {
+  width: 74%;
+}
+.guia-linhas .linha-2 {
+  width: 56%;
+}
+.guia-vaga-nota {
+  font-family: var(--mono);
+  color: var(--lima);
+}
+.guia-anel {
+  width: 3.2rem;
+  height: 3.2rem;
+  flex: none;
+  border-radius: 50%;
+  border: 0.4rem solid var(--line);
+  border-top-color: var(--lima);
+  border-right-color: var(--cor);
+  animation: cv-fluxo-girar 4.8s linear infinite;
+}
+.guia-comparacao > b {
+  font-size: 1.35rem;
+  color: var(--cor2);
+}
+.guia-check {
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lima);
+  color: var(--on);
+  font-weight: 900;
+  animation: guia-pop 6s ease-in-out infinite;
+}
+.guia-envia {
+  justify-self: start;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: var(--cor);
+  color: var(--sobre);
+  font-weight: 800;
+  animation: guia-pop 6s ease-in-out infinite;
+  animation-delay: 0.4s;
+}
+.guia-cursor {
+  position: absolute;
+  left: 16%;
+  top: 44%;
+  z-index: 3;
+  width: 1.05rem;
+  height: 1.4rem;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 62%, 58% 66%, 76% 100%, 58% 100%, 42% 70%, 0 100%);
+  filter: drop-shadow(0 2px 3px #0006);
+  animation: guia-cursor-andar 6s ease-in-out infinite;
+}
+@keyframes guia-chegar {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(4px);
+  }
+  15%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes guia-pop {
+  0%,
+  55%,
+  100% {
+    transform: scale(1);
+  }
+  68% {
+    transform: scale(1.12);
+  }
+  80% {
+    transform: scale(1);
+  }
+}
+@keyframes guia-cursor-andar {
+  0%,
+  100% {
+    left: 16%;
+    top: 44%;
+    transform: scale(1);
+  }
+  35% {
+    left: 58%;
+    top: 62%;
+    transform: scale(1);
+  }
+  55% {
+    left: 60%;
+    top: 84%;
+    transform: scale(1);
+  }
+  65% {
+    left: 60%;
+    top: 84%;
+    transform: scale(0.78);
+  }
+  75% {
+    left: 60%;
+    top: 84%;
+    transform: scale(1);
+  }
+}
+@media (max-width: 640px) {
+  .guia-fluxo {
+    padding-inline: 8px;
+  }
+  .guia-cena {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 14px;
+  }
+}
+
+/* site mais vivo: microinterações curtas, sem atrapalhar a leitura */
+button,
+.btn,
+.cartao,
+.rodape nav a,
+.barra nav a {
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    translate 0.16s ease,
+    box-shadow 0.16s ease;
+}
+button:hover:not(:disabled),
+.btn:hover,
+.cartao:hover {
+  translate: 0 -1px;
+}
+.cartao:hover {
+  box-shadow: var(--sombra);
+}
+.rodape nav a svg {
+  transition: translate 0.16s ease;
+}
+.rodape nav a:hover svg {
+  translate: 0 -2px;
+}
+@media (max-width: 899px) {
+  /* menu inferior acima do conteúdo que rola por baixo dele */
+  .barra nav {
+    z-index: 50;
+  }
+}
+@media (max-width: 899px) {
+  /* barra fixa compacta no celular, mesmo com texto muito grande:
+     marca e idioma na primeira linha, atalhos na segunda, alvos de 44px */
+  .barra-topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    padding-block: calc(0.25rem + env(safe-area-inset-top)) 0.25rem;
+  }
+  .barra-topo .marca {
+    font-size: 1.06rem;
+    gap: 0.44rem;
+    min-width: 0;
+  }
+  .barra-topo .marca svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .barra-topo .idioma button {
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    gap: 0.31rem;
+  }
+  .barra-topo .idioma .bandeira {
+    width: 1.06rem;
+    height: 1.06rem;
+  }
+  .barra-topo .atalhos {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+  .barra-topo .atalhos button,
+  .barra-topo .atalhos .cores {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .barra nav a {
+    font-size: min(0.72rem, 3.6vw);
+    padding-inline: 0;
+  }
+  .barra nav a > span:not(.marcador-atual) {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 899px) {
+  /* rótulo em duas linhas (texto muito grande) cresce o menu, sem transbordar */
+  .barra nav {
+    height: auto;
+    min-height: var(--barra);
+  }
+  .barra nav ul,
+  .barra nav li,
+  .barra nav a {
+    height: 100%;
+  }
+}

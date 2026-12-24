@@ -33,7 +33,7 @@ test('sem login só aparece a porta, explicando o app e o próximo passo', async
   await expect(page.getByText(/peça acesso abaixo/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pedir acesso' })).toBeVisible();
   await expect(page.getByText('Do Google, recebemos só seu nome e seu e-mail.')).toBeVisible();
-  await expect(page.getByText(/LinkedIn/)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Entrar com LinkedIn/ })).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText('acesso ainda não foi liberado');
   await expect(page.getByRole('alert')).not.toContainText('ALLOWED_EMAILS');
   await expect(page.getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute('href', '/api/login/google');

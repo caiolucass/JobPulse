@@ -10,7 +10,8 @@ const POP = { type: 'spring', stiffness: 500, damping: 12 };
 /** O nome não muda; quem diz se está marcada é o aria-pressed. */
 export const FavoriteButton = ({ job, className = '' }) => (
   <button
-    className={('favorita ' + className).trim()}
+    className={('favorita dica-direita ' + className).trim()}
+    data-dica={t('Favorita')}
     aria-pressed={!!job.favorita}
     onClick={guarded(() => toggleFavorite(job))}
   >

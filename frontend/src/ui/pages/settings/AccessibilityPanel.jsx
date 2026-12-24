@@ -27,7 +27,7 @@ const Choice = ({ id, label, field, options }) => {
               data-tema={value || 'automatico'}
               aria-label={t(name)}
               aria-pressed={preferences.theme === value}
-              title={t(name)}
+              data-dica={t(name)}
               onClick={() => changePreference('theme', value)}
             >
               <Icon name={THEME_ICONS[value] || 'themeAuto'} />
@@ -66,10 +66,7 @@ export const AccessibilityPanel = () => (
         'O app funciona só com o teclado: Tab avança, Shift + Tab volta, Enter ativa e Esc fecha janelas. Nas abas de uma vaga, use as setas. Se o seu aparelho pede menos movimento ou mais contraste, o app segue.',
       )}
     </p>
-    <p className="referencia-git">
-      <Icon name="github" />
-      {t('Encontrou uma barreira? Conte no GitHub. A página é pública: não inclua dados pessoais.')}
-    </p>
+    <p>{t('Encontrou uma barreira? Conte no GitHub. A página é pública: não inclua dados pessoais.')}</p>
     <div className="linha">
       <a className="btn" href={ISSUES} target="_blank" rel="noopener noreferrer">
         <Icon name="github" />

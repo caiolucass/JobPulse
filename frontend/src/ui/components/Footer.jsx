@@ -21,6 +21,10 @@ export function Footer() {
           <Icon name="github" />
           GitHub
         </a>
+        <a href="https://www.linkedin.com/in/caio-lucas-3886a4140" target="_blank" rel="noreferrer">
+          <Icon name="linkedin" />
+          LinkedIn
+        </a>
       </nav>
       <p className="rodape-ano">© {new Date().getFullYear()} JobPulse</p>
     </footer>

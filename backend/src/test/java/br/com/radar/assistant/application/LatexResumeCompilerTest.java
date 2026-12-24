@@ -8,6 +8,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -40,6 +42,30 @@ class LatexResumeCompilerTest {
         String raw = new String(pdf, StandardCharsets.ISO_8859_1);
         assertTrue(raw.contains("/FontFile"), "fonte embutida no PDF");
         assertTrue(raw.contains("Ana"), "autor nos metadados");
+    }
+
+    @Test
+    void terceiraCompilacaoSimultaneaEsperaVez() throws Exception {
+        Path lento = Files.createTempFile("pdflatex-lento", ".sh");
+        Files.writeString(lento, "#!/bin/sh\nsleep 2\n");
+        assertTrue(lento.toFile().setExecutable(true));
+        var ocupado = new LatexResumeCompiler((name, limit, window) -> {}, lento.toString());
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var um = pool.submit(() -> ocupado.compile(UUID.randomUUID(), LATEX));
+            var dois = pool.submit(() -> ocupado.compile(UUID.randomUUID(), LATEX));
+            Thread.sleep(400); // as duas vagas de compilação ocupadas
+            assertEquals("latex_failed",
+                    assertThrows(LatexResumeCompiler.LatexCompileException.class,
+                            () -> ocupado.compile(UUID.randomUUID(), LATEX)).code());
+            // As duas primeiras terminam (sem PDF do motor falso: latex_failed).
+            for (var futuro : java.util.List.of(um, dois)) {
+                var erro = assertThrows(java.util.concurrent.ExecutionException.class,
+                        () -> futuro.get(30, TimeUnit.SECONDS));
+                assertTrue(erro.getCause() instanceof LatexResumeCompiler.LatexCompileException);
+            }
+        } finally {
+            Files.deleteIfExists(lento);
+        }
     }
 
     @Test
