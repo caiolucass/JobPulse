@@ -117,6 +117,7 @@ public class JobDiscoveryService {
             if (job.isExpiredOn(today) || !job.isPublishedSince(oldest)) {
                 funnel.tooOld++;
             } else if (knownIds.contains(job.id())) {
+                jobs.fillLogo(userId, job);
                 funnel.alreadyKnown++;
             } else if (funnel.newJobs >= MAX_NEW_JOBS) {
                 // Teto atingido: conta o que ficou para depois, sem fingir que a busca acabou.

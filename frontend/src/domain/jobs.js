@@ -29,7 +29,13 @@ export function jobSource(url) {
 const READABLE_HOSTS = ['gupy.io', 'greenhouse.io', 'lever.co', 'ashbyhq.com', 'jobicy.com'];
 export const isReadableLink = (url) => READABLE_HOSTS.some((domain) => belongsTo(hostOf(url), domain));
 
-const LOGO_HOSTS = ['attachments.gupy.io', 'jobicy.com', 'media.licdn.com'];
+const LOGO_HOSTS = [
+  'attachments.gupy.io',
+  'jobicy.com',
+  'media.licdn.com',
+  'cdn-images.himalayas.app',
+  'lever-client-logos.s3.amazonaws.com',
+];
 /** Logotipo só dos endereços que a política de segurança do app libera; '' para o resto. */
 export const safeLogo = (url) => (LOGO_HOSTS.includes(hostOf(url)) ? safeUrl(url) : '');
 

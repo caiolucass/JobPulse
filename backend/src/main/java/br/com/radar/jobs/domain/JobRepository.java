@@ -15,6 +15,9 @@ public interface JobRepository {
 
     void add(UUID userId, Job job, Instant foundAt);
 
+    /** Vaga já guardada sem logotipo ganha o que a fonte passou a mandar. */
+    default void fillLogo(UUID userId, Job job) {}
+
     void addMatchAlert(UUID userId, Job job, Instant foundAt);
 
     /** Remove vaga expirada ainda não enviada, como pede a fonte. Devolve quantas saíram. */

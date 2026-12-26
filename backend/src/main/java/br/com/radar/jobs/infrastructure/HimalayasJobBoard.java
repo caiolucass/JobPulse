@@ -1,6 +1,7 @@
 package br.com.radar.jobs.infrastructure;
 
 import static br.com.radar.jobs.infrastructure.JobFields.join;
+import static br.com.radar.jobs.infrastructure.JobFields.logo;
 import static br.com.radar.jobs.infrastructure.JobFields.limit;
 import static br.com.radar.jobs.infrastructure.JobFields.plainText;
 import static br.com.radar.jobs.infrastructure.JobFields.text;
@@ -105,7 +106,7 @@ public class HimalayasJobBoard implements JobBoard {
                 join(" · ", "Remoto", worldwide ? "qualquer país" : "Brasil"),
                 epochDate(node.path("pubDate").asLong(0)),
                 limit(description, 12_000),
-                "",
+                logo(node, "companyLogo"),
                 expiresOn));
     }
 

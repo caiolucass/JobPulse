@@ -16,6 +16,18 @@ const LETTER = 'carta';
 const answerId = (index) => 'resp' + index;
 const currentText = (id) => document.getElementById(id).value;
 
+const Step = ({ number, children, hint }) => (
+  <li>
+    <span className="passo-numero" aria-hidden="true">
+      {number}
+    </span>
+    <div className="passo-acao">
+      {children}
+      {hint && <p className="s">{hint}</p>}
+    </div>
+  </li>
+);
+
 /** O texto é da pessoa enquanto ela escreve; grava ao sair do campo. */
 const EditableText = ({ id, label, value, rows, onSave }) => (
   <Field id={id} label={label}>
@@ -60,26 +72,25 @@ function Application({ job, application }) {
       <TextList title="Atenção" items={alertas} />
       <TextList title="Só você pode responder" items={confirmar} />
       <ol className="passos-candidatura">
-        <li>
+        <Step number={1}>
           {getResumesOf(job.id).length ? (
             <button className="p" onClick={() => downloadResume(job)}>
-              {t('1. Baixar PDF pronto')}
+              {t('Baixar PDF pronto')}
             </button>
           ) : (
             <button className="p" onClick={() => setState({ tab: 'resume' })}>
-              {t('1. Gerar o currículo da vaga')}
+              {t('Gerar o currículo da vaga')}
             </button>
           )}
-        </li>
-        <li>
-          <button onClick={copyAll}>{t('2. Copiar carta e respostas')}</button>
-        </li>
-        <li>
+        </Step>
+        <Step number={2}>
+          <button onClick={copyAll}>{t('Copiar carta e respostas')}</button>
+        </Step>
+        <Step number={3} hint={t('Abra o site da vaga, cole os textos, revise e envie você.')}>
           <JobSiteLink job={job} className="btn" />
-          <span className="s"> {t('3. Abra o site da vaga, cole os textos, revise e envie você.')}</span>
-        </li>
+        </Step>
         {!ALREADY_SENT.includes(job.status) && (
-          <li>
+          <Step number={4}>
             <button
               id="bEnviei"
               onClick={guarded(async () => {
@@ -88,16 +99,16 @@ function Application({ job, application }) {
                   !(await confirm(
                     'Ainda falta responder',
                     t('Há itens em “Só você pode responder”. Você já enviou mesmo assim?'),
-                    'Já enviei',
+                    'Já enviei mesmo assim',
                   ))
                 )
                   return;
                 await changeStage(job, 'enviada');
               })}
             >
-              {t('4. Já enviei')}
+              {t('Já enviei')}
             </button>
-          </li>
+          </Step>
         )}
       </ol>
       <p className="s">{t('O JobPulse nunca envia por você: o clique final é seu, no site da vaga.')}</p>

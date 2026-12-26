@@ -19,8 +19,8 @@ import { formatDateTime } from '../../formatting.js';
 const PROVIDERS = { google: 'Google', linkedin: 'LinkedIn' };
 
 const RecentSignIns = ({ signIns }) => (
-  <div className="pilha">
-    <h3>{t('Últimos acessos')}</h3>
+  <details className="acessos-recentes">
+    <summary>{t('Últimos acessos')}</summary>
     <ul className="itens">
       {signIns.map(({ at, device, provider }) => (
         <li key={at}>
@@ -32,7 +32,7 @@ const RecentSignIns = ({ signIns }) => (
         </li>
       ))}
     </ul>
-  </div>
+  </details>
 );
 
 export function AccountPanel() {
