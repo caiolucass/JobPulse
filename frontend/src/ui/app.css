@@ -4102,6 +4102,35 @@ button:hover:not(:disabled),
 .lista-usuarios .itens {
   margin: 4px 0 8px;
   overflow-wrap: anywhere;
+  list-style: none;
+  padding-left: 0;
+  gap: 8px;
+}
+/* Botões Remover alinhados numa coluna à direita, sem acompanhar o tamanho do e-mail. */
+.lista-usuarios .itens li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 44px;
+}
+.lista-usuarios .email-liberado {
+  flex: 1 1 9rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lista-usuarios .itens button {
+  flex: 0 0 auto;
+  margin-left: auto;
+  min-width: 7.5rem;
+}
+@media (max-width: 480px) {
+  .lista-usuarios .email-liberado {
+    flex-basis: 7rem;
+  }
+  .lista-usuarios .itens button {
+    min-width: 6.25rem;
+  }
 }
 
 /* Tutorial de primeiro acesso */
