@@ -12,7 +12,8 @@ import tools.jackson.databind.JsonNode;
 /** Leitura dos campos que os portais mandam: sempre com limite, e sem HTML. */
 final class JobFields {
 
-    private static final List<String> LOGOS = List.of("https://attachments.gupy.io/", "https://jobicy.com/data/");
+    private static final List<String> LOGOS = List.of("https://attachments.gupy.io/", "https://jobicy.com/data/",
+            "https://cdn-images.himalayas.app/", "https://lever-client-logos.s3.amazonaws.com/");
     private static final Map<String, String> WORKPLACE = Map.of("remote", "Remoto", "hybrid", "Híbrido", "on-site", "Presencial");
 
     private JobFields() {}
@@ -34,8 +35,12 @@ final class JobFields {
 
     /** Só imagens dos endereços que a política de segurança do app libera. */
     static String logo(JsonNode node, String field) {
-        String logo = text(node, field, 500);
-        return LOGOS.stream().anyMatch(logo::startsWith) ? logo : "";
+        return logoUrl(text(node, field, 500));
+    }
+
+    static String logoUrl(String logo) {
+        String value = limit(logo == null ? "" : logo.strip(), 500);
+        return LOGOS.stream().anyMatch(value::startsWith) ? value : "";
     }
 
     static String workplace(String type) {

@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,6 +57,9 @@ public class AtsJobBoard implements JobBoard {
             new Company(Ats.ASHBY, "nubank", "Nubank"));
 
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
+    /** A API da Lever não manda logotipo; ele fica na página pública da empresa. */
+    private static final Pattern LEVER_LOGO =
+            Pattern.compile("https://lever-client-logos\\.s3\\.amazonaws\\.com/[^\"'\\s<>]+");
     private static final ZoneId ZONE = ZoneId.of("America/Sao_Paulo");
     private static final int MAX_AGE_DAYS = 14;
     private static final int MAX_DETAILS = 20;
@@ -147,7 +151,28 @@ public class AtsJobBoard implements JobBoard {
             }
             toJob(company, node, wanted, catalog).ifPresent(found::add);
         }
+        if (company.ats() == Ats.LEVER && !found.isEmpty()) {
+            String logo = leverLogo(company);
+            if (!logo.isBlank()) {
+                return found.stream().map(job -> withLogo(job, logo)).toList();
+            }
+        }
         return found;
+    }
+
+    private String leverLogo(Company company) {
+        return http.getPage(URI.create("https://jobs.lever.co/" + company.slug()), TIMEOUT)
+                .map(AtsJobBoard::leverLogoIn).orElse("");
+    }
+
+    static String leverLogoIn(String html) {
+        return LEVER_LOGO.matcher(html == null ? "" : html).results().findFirst()
+                .map(match -> JobFields.logoUrl(match.group())).orElse("");
+    }
+
+    private static Job withLogo(Job job, String logo) {
+        return new Job(job.url(), job.title(), job.company(), job.location(), job.publishedOn(),
+                job.description(), logo, job.expiresOn());
     }
 
     private JsonNode fetch(String url) {

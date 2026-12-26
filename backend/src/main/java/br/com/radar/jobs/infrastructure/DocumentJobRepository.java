@@ -47,6 +47,19 @@ class DocumentJobRepository implements JobRepository {
     }
 
     @Override
+    public void fillLogo(UUID userId, Job job) {
+        if (job.logo().isBlank()) {
+            return;
+        }
+        jdbc.sql("""
+                update document
+                   set content = jsonb_set(content, '{logo}', to_jsonb(:logo))
+                 where user_id = :user and path = :path
+                   and coalesce(content ->> 'logo', '') = ''""")
+                .param("user", userId).param("path", DocumentPath.JOBS + job.id()).param("logo", job.logo()).update();
+    }
+
+    @Override
     public void addMatchAlert(UUID userId, Job job, Instant foundAt) {
         documents.save(userId, new DocumentPath(AUTOMATIC_ALERT + job.id()), mapper.toAlertDocument(job, foundAt));
     }

@@ -17,12 +17,13 @@ class NewJobBoardsTest {
     void himalayasKeepsCreditOriginalLinkAndExpiry() {
         Job job = HimalayasJobBoard.toJob(json.readTree("""
                 {"title":"Senior Java Developer","companyName":"Acme","locationRestrictions":["Brazil"],
-                 "description":"<p>Java e Spring</p>","pubDate":1798070400,"expiryDate":1800652800,
+                 "companyLogo":"https://cdn-images.himalayas.app/acme-logo","description":"<p>Java e Spring</p>","pubDate":1798070400,"expiryDate":1800652800,
                  "applicationLink":"https://himalayas.app/companies/acme/jobs/senior-java?utm_source=api"}"""), today).orElseThrow();
         assertThat(job.url()).startsWith("https://himalayas.app/companies/acme/jobs/");
         assertThat(job.location()).isEqualTo("Remoto · Brasil");
         assertThat(job.description()).startsWith("Fonte: Himalayas");
         assertThat(job.expiresOn()).isAfter(today);
+        assertThat(job.logo()).isEqualTo("https://cdn-images.himalayas.app/acme-logo");
     }
 
     @Test
@@ -82,6 +83,16 @@ class NewJobBoardsTest {
                  "descriptionPlain":"React and Google Cloud, good English","categories":{"location":"Brazil"},
                  "createdAt":1798070400000}""");
         assertThat(AtsJobBoard.toJob(lever, javascript, List.of("Java", "Go"), catalog)).isEmpty();
+    }
+
+    @Test
+    void leverLogoComesFromTheCompanyPage() {
+        String html = "<img src=\"https://lever-client-logos.s3.amazonaws.com/ciandt-logo.png\" alt=\"CI&T\">"
+                + "<img src=\"https://mau.com/x.png\">";
+        assertThat(AtsJobBoard.leverLogoIn(html))
+                .isEqualTo("https://lever-client-logos.s3.amazonaws.com/ciandt-logo.png");
+        assertThat(AtsJobBoard.leverLogoIn("<img src=\"https://lever-client-logos.s3.amazonaws.com.mau.com/x.png\">"))
+                .isEmpty();
     }
 
     @Test
