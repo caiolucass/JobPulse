@@ -79,8 +79,8 @@ function Diagnosis({ push, emailOn, emailAvailable, preferences }) {
     installed: isAppInstalled(),
   });
   return (
-    <div id="diagnosticoAvisos">
-      <h3>{t('Por que um aviso pode não chegar?')}</h3>
+    <section id="diagnosticoAvisos" className="grupo-ajuste" aria-labelledby="avisos-diagnostico">
+      <h3 id="avisos-diagnostico">{t('Por que um aviso pode não chegar?')}</h3>
       <ul>
         {findings.map(({ id, pt, en }) => {
           const text = isEnglish() ? en : pt;
@@ -91,7 +91,7 @@ function Diagnosis({ push, emailOn, emailAvailable, preferences }) {
           );
         })}
       </ul>
-    </div>
+    </section>
   );
 }
 
@@ -102,8 +102,8 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 function TypesAndTime({ account }) {
   const choice = notificationPreferencesOf(account);
   return (
-    <div>
-      <h3>{t('O que você quer receber')}</h3>
+    <section className="grupo-ajuste" aria-labelledby="avisos-o-que">
+      <h3 id="avisos-o-que">{t('O que você quer receber')}</h3>
       {NOTIFICATION_TYPES.map(({ id, pt, en }) => (
         <Checkbox
           key={id}
@@ -133,7 +133,7 @@ function TypesAndTime({ account }) {
           {t('Vale para a vaga que combina e para o resumo do dia.')}
         </p>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -157,64 +157,66 @@ export function NotificationsPanel() {
         )}
       </p>
       <TypesAndTime account={account} />
-      <h3>{t('Como chega')}</h3>
-      <Checkbox
-        id="pushAvisos"
-        label={t('Notificação neste aparelho')}
-        checked={push === 'on'}
-        disabled={!!busy.push || !['on', 'off'].includes(push)}
-        hint={t(PUSH_HINTS[push] || 'Chega mesmo com o app fechado, neste aparelho.')}
-        onChange={changePush}
-      />
-      <InstallForAlerts push={push} />
-      <Checkbox
-        id="emailAvisos"
-        label={t('E-mail nos dias úteis')}
-        checked={emailOn}
-        disabled={!hasEmail}
-        hint={t(
-          hasEmail
-            ? 'O mesmo resumo, por e-mail. Se não achar, veja o spam.'
-            : 'O envio de e-mail não está disponível agora.',
+      <section className="grupo-ajuste" aria-labelledby="avisos-como">
+        <h3 id="avisos-como">{t('Como chega')}</h3>
+        <Checkbox
+          id="pushAvisos"
+          label={t('Notificação neste aparelho')}
+          checked={push === 'on'}
+          disabled={!!busy.push || !['on', 'off'].includes(push)}
+          hint={t(PUSH_HINTS[push] || 'Chega mesmo com o app fechado, neste aparelho.')}
+          onChange={changePush}
+        />
+        <InstallForAlerts push={push} />
+        <Checkbox
+          id="emailAvisos"
+          label={t('E-mail nos dias úteis')}
+          checked={emailOn}
+          disabled={!hasEmail}
+          hint={t(
+            hasEmail
+              ? 'O mesmo resumo, por e-mail. Se não achar, veja o spam.'
+              : 'O envio de e-mail não está disponível agora.',
+          )}
+          onChange={changeDigest}
+        />
+        <Checkbox
+          id="somAvisos"
+          label={t('Som ao chegar aviso')}
+          checked={preferences.sound !== 'off'}
+          hint={t(
+            'Com o app aberto, o som é nosso. Com ele fechado, o toque é do aparelho: o site só pede som ou silêncio, não escolhe o toque. Desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam.',
+          )}
+          onChange={(active) => {
+            changePreference('sound', active ? '' : 'off');
+            syncNotificationPreferences();
+            if (active) playNotificationSound();
+          }}
+        />
+        <Checkbox
+          id="vibracaoAvisos"
+          label={t('Vibrar ao chegar aviso')}
+          checked={preferences.vibration !== 'off'}
+          hint={t(
+            isAppleMobile()
+              ? 'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica na central. Confira a vibração nos ajustes do aparelho.'
+              : 'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos ignoram o pedido do site: confira a vibração nos ajustes dele.',
+          )}
+          onChange={(active) => {
+            changePreference('vibration', active ? '' : 'off');
+            syncNotificationPreferences();
+            if (active) vibrateNow();
+          }}
+        />
+        {(push === 'on' || emailOn) && (
+          <div className="linha">
+            <button id="bTestarAviso" disabled={!!busy['test-notification']} onClick={sendTest}>
+              {t('Enviar um teste')}
+            </button>
+          </div>
         )}
-        onChange={changeDigest}
-      />
-      <Checkbox
-        id="somAvisos"
-        label={t('Som ao chegar aviso')}
-        checked={preferences.sound !== 'off'}
-        hint={t(
-          'Com o app aberto, o som é nosso. Com ele fechado, o toque é do aparelho: o site só pede som ou silêncio, não escolhe o toque. Desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam.',
-        )}
-        onChange={(active) => {
-          changePreference('sound', active ? '' : 'off');
-          syncNotificationPreferences();
-          if (active) playNotificationSound();
-        }}
-      />
-      <Checkbox
-        id="vibracaoAvisos"
-        label={t('Vibrar ao chegar aviso')}
-        checked={preferences.vibration !== 'off'}
-        hint={t(
-          isAppleMobile()
-            ? 'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica na central. Confira a vibração nos ajustes do aparelho.'
-            : 'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos ignoram o pedido do site: confira a vibração nos ajustes dele.',
-        )}
-        onChange={(active) => {
-          changePreference('vibration', active ? '' : 'off');
-          syncNotificationPreferences();
-          if (active) vibrateNow();
-        }}
-      />
-      {(push === 'on' || emailOn) && (
-        <div className="linha">
-          <button id="bTestarAviso" disabled={!!busy['test-notification']} onClick={sendTest}>
-            {t('Enviar um teste')}
-          </button>
-        </div>
-      )}
-      <Message place="notifications" id="msgNotificacoes" />
+        <Message place="notifications" id="msgNotificacoes" />
+      </section>
       <Diagnosis push={push} emailOn={emailOn} emailAvailable={hasEmail} preferences={preferences} />
     </Panel>
   );

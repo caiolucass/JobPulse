@@ -1660,17 +1660,21 @@ code {
     align-content: start;
   }
 }
-/* telas largas: ajustes em duas colunas */
-@media (min-width: 1500px) {
-  .ajustes .pagina {
-    display: block;
-    columns: 2;
-    column-gap: 20px;
-  }
-  .ajustes .bloco {
-    break-inside: avoid;
-    margin-bottom: 20px;
-  }
+/* Ajustes: uma coluna, na mesma ordem do índice, sem misturar assuntos. */
+.ajustes .pagina {
+  width: min(100%, 54rem);
+}
+.grupo-ajuste {
+  display: grid;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.grupo-ajuste > h3 {
+  margin: 0;
+}
+.acessos-recentes ul {
+  margin: 0.5rem 0 0;
 }
 
 /* carregando */
@@ -4223,11 +4227,44 @@ body:has(.aviso-cookies) #recado {
 .baloes input {
   min-height: 2.75rem;
 }
-/* Sequência da candidatura e detalhes recolhidos. */
+/* Sequência da candidatura: número próprio e botões alinhados na mesma largura. */
 .passos-candidatura {
   display: grid;
-  gap: 0.6rem;
-  padding-left: 1.2rem;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.passos-candidatura > li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+.passo-numero {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 750;
+}
+.passo-acao {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  min-width: 0;
+}
+.passo-acao > button,
+.passo-acao > a.btn {
+  width: min(100%, 24rem);
+  min-height: 2.75rem;
+  justify-content: center;
+  text-align: center;
+}
+.passo-acao > p {
+  margin: 0;
 }
 .como-feito summary,
 .detalhes-busca summary {

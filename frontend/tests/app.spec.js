@@ -157,6 +157,7 @@ test('sem ser dono, o painel de acesso não aparece', async ({ page }) => {
 
 test('conta: IA do servidor, acessos e e-mail diário', async ({ page }) => {
   const server = await signIn(page);
+  await page.getByText('Últimos acessos', { exact: true }).click();
   await expect(page.getByText('Chrome, Windows, com Google')).toBeVisible();
   await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'account');
@@ -331,7 +332,7 @@ test('análise, currículo em PDF e candidatura', async ({ page }) => {
   await expect.poll(() => server.documents['candidaturas/v1']?.carta).toBe('minha carta');
 
   await page.click('#bEnviei');
-  await page.getByRole('button', { name: 'Já enviei', exact: true }).click();
+  await page.getByRole('button', { name: 'Já enviei mesmo assim', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Enviada', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Desfazer' }).click();
   await expect(page.getByRole('button', { name: 'Currículo pronto', exact: true })).toHaveAttribute(

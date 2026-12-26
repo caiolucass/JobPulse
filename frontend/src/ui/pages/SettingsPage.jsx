@@ -85,9 +85,9 @@ const getSections = (isSignedIn, admin) =>
     isSignedIn && ['conta', 'Conta'],
     admin && ['acesso', 'Administração'],
     isSignedIn && ['notificacoes', 'Avisos'],
-    ['inst', 'Instalar'],
     ['ia', 'Meu assistente (opcional)'],
     ['kit', 'career-ops'],
+    ['inst', 'Instalar'],
     ['acessibilidade', 'Acessibilidade'],
     ['dados', 'Seus dados'],
     !IS_CLAUDE && ['cookies', 'Cookies e cache'],
@@ -105,9 +105,9 @@ export function SettingsPage() {
         <AccountPanel />
         <AccessPanel />
         <NotificationsPanel />
-        <InstallationPanel />
         <AiPanel />
         <CareerOpsPanel />
+        <InstallationPanel />
         <AccessibilityPanel />
         <DataPanel />
         {!IS_CLAUDE && <PrivacyPanel />}

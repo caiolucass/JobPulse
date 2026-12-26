@@ -68,10 +68,10 @@ test('candidatura em sequência numerada, Já enviei secundário com confirmaç�
   await fakeServer(page, { user: ANA, documents });
   await page.goto('/#vaga-v1');
   await page.getByRole('tab', { name: 'Candidatura' }).click();
-  await expect(page.getByRole('button', { name: '1. Gerar o currículo da vaga' })).toBeVisible();
-  await expect(page.getByRole('button', { name: '2. Copiar carta e respostas' })).toBeVisible();
-  await expect(page.getByText('3. Abra o site da vaga')).toBeVisible();
-  const sent = page.getByRole('button', { name: '4. Já enviei' });
+  await expect(page.getByRole('button', { name: 'Gerar o currículo da vaga', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copiar carta e respostas', exact: true })).toBeVisible();
+  await expect(page.getByText('Abra o site da vaga, cole os textos, revise e envie você.')).toBeVisible();
+  const sent = page.getByRole('button', { name: 'Já enviei', exact: true });
   await expect(sent).not.toHaveClass(/p/);
   await sent.click();
   await expect(page.getByRole('dialog', { name: 'Ainda falta responder' })).toBeVisible();

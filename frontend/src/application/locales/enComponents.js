@@ -104,12 +104,11 @@ export const EN_COMPONENTS = {
   'É com eles que a busca procura. Até 4 cargos valem.': 'Search looks for these. Up to 4 job titles count.',
   Preencher: 'Fill in',
   'Como isso é feito, sem chave': 'How this is done, with no key',
-  '1. Baixar PDF pronto': '1. Download ready PDF',
-  '1. Gerar o currículo da vaga': '1. Generate the resume for this job',
-  '2. Copiar carta e respostas': '2. Copy letter and answers',
-  '3. Abra o site da vaga, cole os textos, revise e envie você.':
-    '3. Open the job site, paste the texts, review and send it yourself.',
-  '4. Já enviei': '4. I already sent it',
+  'Gerar o currículo da vaga': 'Generate the resume for this job',
+  'Copiar carta e respostas': 'Copy letter and answers',
+  'Abra o site da vaga, cole os textos, revise e envie você.':
+    'Open the job site, paste the texts, review them and send it yourself.',
+  'Já enviei mesmo assim': 'I sent it anyway',
   'Ainda falta responder': 'Something still needs your answer',
   'Há itens em “Só você pode responder”. Você já enviou mesmo assim?':
     'There are items under “Only you can answer”. Did you send it anyway?',
