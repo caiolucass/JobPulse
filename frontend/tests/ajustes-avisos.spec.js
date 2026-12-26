@@ -60,3 +60,40 @@ test('candidatura: passos alinhados, mesma largura e número uma vez só', async
     expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(2);
   }
 });
+
+test('administração: botões Remover alinhados numa coluna, desktop e mobile', async ({ page }) => {
+  await fakeServer(page, {
+    user: { ...ANA, owner: true, role: 'admin' },
+    documents: createDocuments(),
+    allowedEmails: [
+      { email: 'ana@exemplo.com', removable: false, owner: true },
+      { email: 'bia@exemplo.com', removable: true, owner: false },
+      { email: 'nome.bem.mais.longo@exemplo.com', removable: true, owner: false },
+      { email: 'curto@exemplo.com', removable: true, owner: false },
+    ],
+  });
+  for (const viewport of [
+    { width: 1280, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/#ajustes');
+    const panel = page.locator('#acesso');
+    const lista = panel.locator('details.lista-usuarios');
+    if (!(await lista.evaluate((item) => item.open))) await lista.locator('summary').click();
+    const buttons = panel.locator('.lista-usuarios .itens button');
+    await expect(buttons).toHaveCount(3);
+    await expect(buttons.first()).toBeVisible();
+    const boxes = await buttons.evaluateAll((items) =>
+      items.map((item) => {
+        const box = item.getBoundingClientRect();
+        return { x: box.x, right: box.right, width: box.width };
+      }),
+    );
+    for (const box of boxes.slice(1)) {
+      expect(Math.abs(box.x - boxes[0].x)).toBeLessThan(2);
+      expect(Math.abs(box.right - boxes[0].right)).toBeLessThan(2);
+      expect(Math.abs(box.width - boxes[0].width)).toBeLessThan(2);
+    }
+  }
+});
