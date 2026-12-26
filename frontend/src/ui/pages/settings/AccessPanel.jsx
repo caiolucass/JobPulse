@@ -66,17 +66,18 @@ export function AccessPanel() {
           <ul className="itens">
             {allowedEmails.map((entry) => (
               <li key={entry.email}>
-                {entry.email}
-                {entry.owner && t(' (você)')}
-                {entry.removable ? (
+                <span className="email-liberado">
+                  {entry.email}
+                  {entry.owner && t(' (você)')}
+                  {!entry.removable && !entry.owner && t(' — não sai por aqui')}
+                </span>
+                {entry.removable && (
                   <button
                     onClick={guarded(() => removeAllowedEmail(entry.email))}
                     aria-label={t('Remover {email}', { email: entry.email })}
                   >
                     {t('Remover')}
                   </button>
-                ) : (
-                  !entry.owner && <span>{t(' — não sai por aqui')}</span>
                 )}
               </li>
             ))}
