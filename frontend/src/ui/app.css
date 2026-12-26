@@ -4188,6 +4188,7 @@ body:has(.aviso-cookies) #recado {
 /* Dica de ícone quebra linha e não estoura a tela. */
 [data-dica]::after {
   white-space: normal;
+  width: max-content;
   max-width: min(16rem, calc(100vw - 24px));
   overflow-wrap: anywhere;
   text-align: center;
@@ -4316,4 +4317,15 @@ button.discreto {
   .barra-topo .atalhos .instalar {
     font-size: inherit;
   }
+}
+
+/* Favorita no cartão: a dica abre para cima, dentro do cartão, e o cartão
+   em uso fica acima do seguinte — nada tampa o hover. */
+.cartoes > li:hover,
+.cartoes > li:focus-within {
+  z-index: 5;
+}
+.favorita.no-cartao[data-dica]::after {
+  top: auto;
+  bottom: calc(100% + 8px);
 }

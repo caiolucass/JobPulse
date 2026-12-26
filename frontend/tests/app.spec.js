@@ -554,16 +554,22 @@ test('vagas: logotipo da empresa e link para o site de origem', async ({ page })
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
     'base64',
   );
-  await page.context().route(logo, (route) => route.fulfill({ contentType: 'image/png', body: pixel }));
+  const himalayasLogo = 'https://cdn-images.himalayas.app/acme-logo';
+  const leverLogo = 'https://lever-client-logos.s3.amazonaws.com/ciandt-logo.png';
+  for (const url of [logo, himalayasLogo, leverLogo]) {
+    await page.context().route(url, (route) => route.fulfill({ contentType: 'image/png', body: pixel }));
+  }
   const job = { cargo: 'Dev Java', empresa: 'Banco Azul', status: 'nova', descricao: 'Java' };
   await signIn(page, {
     'config/perfil': createDocuments()['config/perfil'],
     'vagas/v1': { ...job, url: 'https://acme.gupy.io/1', logo },
     'vagas/v2': { ...job, url: 'https://www.linkedin.com/jobs/view/4012345678', logo: 'https://mau.com/x.png' },
+    'vagas/v3': { ...job, url: 'https://himalayas.app/companies/acme/jobs/dev-java', logo: himalayasLogo },
+    'vagas/v4': { ...job, url: 'https://jobs.lever.co/ciandt/1', logo: leverLogo },
   });
   await goTo(page, 'vagas');
   const list = page.locator('#lista');
-  await expect(list.locator('.logo img')).toHaveCount(1);
+  await expect(list.locator('.logo img')).toHaveCount(3);
   await expect(list.locator('.logo', { hasText: 'BA' })).toHaveCount(1);
   await expect(list.getByRole('link', { name: 'Abrir na Gupy' })).toHaveAttribute('href', 'https://acme.gupy.io/1');
   await expect(list.getByRole('link', { name: 'Abrir no LinkedIn' })).toHaveAttribute('target', '_blank');
@@ -580,6 +586,16 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
   await list.getByRole('button', { name: 'Ver todas' }).click();
   const total = await list.locator('.cartao').count();
   const star = list.locator('li', { has: page.locator('#l-v2') }).getByRole('button', { name: 'Favorita' });
+  await star.hover();
+  // A dica abre para cima, dentro do cartão, e o cartão fica acima do seguinte.
+  await expect
+    .poll(() =>
+      star.evaluate((button) => {
+        const tip = getComputedStyle(button, '::after');
+        return [tip.opacity, tip.bottom, getComputedStyle(button.closest('li')).zIndex].join('|');
+      }),
+    )
+    .toMatch(/^1\|[^|]+\|5$/);
   await star.click();
   await expect(star).toHaveAttribute('aria-pressed', 'true');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/favoritas.png` });
