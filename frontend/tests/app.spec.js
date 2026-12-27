@@ -165,6 +165,7 @@ test('conta: IA do servidor, acessos e e-mail diário', async ({ page }) => {
   await expect(page.locator('#msgIA')).toHaveText(
     'Pronto: Assistente da conta respondeu “funcionando”. Pode salvar a escolha.',
   );
+  await page.goto('/#notificacoes');
   await page.check('#emailAvisos');
   await expect.poll(() => server.digestActive).toBe(true);
 });
@@ -193,6 +194,7 @@ test('notificação neste aparelho: ligar, testar e desligar', async ({ page, co
   await context.grantPermissions(['notifications']);
   await page.addInitScript(fakePushService);
   const server = await signIn(page);
+  await page.goto('/#notificacoes');
   await page.click('#pushAvisos');
   await expect(page.locator('#msgNotificacoes')).toHaveText('Notificações ligadas neste aparelho.');
   await expect(page.locator('#pushAvisos')).toBeChecked();
@@ -254,16 +256,16 @@ test('central de notificações: sino com número, histórico e marcar lidas', a
   });
   await page.goto('/#login-ok');
   // 1 aviso do app + 2 do servidor, no sino do menu.
-  await expect(page.locator('nav a[href="#avisos"] b')).toHaveText(/3/);
-  await goTo(page, 'avisos');
+  await expect(page.locator('nav a[href="#notificacoes"] b')).toHaveText(/3/);
+  await goTo(page, 'notificacoes');
   await expect(page.getByText('Vaga compatível: Dev Java Sênior', { exact: true })).toBeVisible();
   await expect(page.getByText('Funcionou', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /Marcar como lido.*Funcionou/ }).click();
   await expect.poll(() => server.notifications[1].read).toBe(true);
-  await expect(page.locator('nav a[href="#avisos"] b')).toHaveText(/2/);
+  await expect(page.locator('nav a[href="#notificacoes"] b')).toHaveText(/2/);
   await page.getByRole('button', { name: 'Marcar todos como lidos' }).click();
   await expect.poll(() => server.notifications.every((item) => item.read)).toBe(true);
-  await expect(page.locator('nav a[href="#avisos"] b')).toHaveCount(0);
+  await expect(page.locator('nav a[href="#notificacoes"] b')).toHaveCount(0);
   // limpar pede confirmação e apaga das duas fontes, sem tocar nas vagas
   await page.getByRole('button', { name: 'Limpar avisos', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Limpar os avisos?' })).toBeVisible();
@@ -275,9 +277,9 @@ test('central de notificações: sino com número, histórico e marcar lidas', a
   await expect(page.locator('.rodape')).toBeVisible();
 });
 
-test('som de aviso liga e desliga em Ajustes', async ({ page }) => {
+test('som de aviso liga e desliga em Notificações', async ({ page }) => {
   await signIn(page);
-  await page.goto('/#ajustes');
+  await page.goto('/#notificacoes');
   const sound = page.locator('#somAvisos');
   await expect(sound).toBeChecked();
   await sound.uncheck();

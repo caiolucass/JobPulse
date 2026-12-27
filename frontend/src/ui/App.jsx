@@ -29,7 +29,7 @@ import { SignedOutPage } from './pages/SignedOutPage.jsx';
 const PAGES = [
   { id: 'vagas', name: 'Vagas', Page: JobsPage },
   { id: 'curriculo', name: 'Currículo', Page: ResumePage },
-  { id: 'avisos', name: 'Avisos', Page: AlertsPage },
+  { id: 'notificacoes', name: 'Notificações', Page: AlertsPage },
   { id: 'ajustes', name: 'Ajustes', Page: SettingsPage },
   { id: 'guia', name: 'Guia rápido', Page: GuidePage },
 ];
@@ -143,7 +143,7 @@ function Navigation() {
                   {page === id && <CurrentMarker group="menu" />}
                   <Icon name={id} />
                   <span>{t(name)}</span>
-                  {id === 'avisos' && unread > 0 && (
+                  {id === 'notificacoes' && unread > 0 && (
                     <b>
                       {unread}
                       <ScreenReaderText>{' ' + t('não lidos')}</ScreenReaderText>

@@ -13,22 +13,44 @@ test('ajustes em uma coluna, na ordem do índice e sem misturar assuntos', async
       return { id: item.id, x: box.x, y: box.y, width: box.width };
     }),
   );
-  expect(boxes.map(({ id }) => id)).toEqual([
-    'conta',
-    'notificacoes',
-    'ia',
-    'kit',
-    'inst',
-    'acessibilidade',
-    'dados',
-    'cookies',
-  ]);
+  expect(boxes.map(({ id }) => id)).toEqual(['conta', 'ia', 'kit', 'inst', 'acessibilidade', 'dados', 'cookies']);
   for (let index = 1; index < boxes.length; index += 1) {
     expect(Math.abs(boxes[index].x - boxes[0].x)).toBeLessThan(2);
     expect(boxes[index].y).toBeGreaterThan(boxes[index - 1].y);
   }
+  // Preferências de aviso não moram mais em Ajustes: têm aba própria.
+  await expect(page.getByRole('heading', { name: 'O que você quer receber' })).toHaveCount(0);
+  await expect(page.locator('#preferencias-avisos')).toHaveCount(0);
+});
+
+test('abas separadas: Notificações junta histórico e preferências; endereço antigo cai nela', async ({ page }) => {
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#login-ok');
+  await page.goto('/#ajustes');
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  await expect(page.getByRole('link', { name: /Notificações/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ajustes/ })).toBeVisible();
+  await page.click('nav a[href="#notificacoes"]');
+  await expect(page.getByRole('heading', { name: 'Notificações', level: 1 })).toBeVisible();
+  await expect(page.getByText('Nova vaga que combina com você').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'O que você quer receber' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Como chega' })).toBeVisible();
+  await expect(page.locator('#emailAvisos')).toBeVisible();
+  await page.getByRole('button', { name: 'Ligar ou mudar os avisos' }).click();
+  await expect(page.locator('#h-preferencias-avisos')).toBeFocused();
+  await page.locator('#emailAvisos').focus();
+  await expect(page.locator('#emailAvisos')).toBeFocused();
+  // Ajustes continua sem a seção de avisos.
+  await page.click('nav a[href="#ajustes"]');
+  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible();
+  await expect(page.locator('#emailAvisos')).toHaveCount(0);
+  // Endereço antigo continua valendo.
+  await page.goto('/#avisos');
+  await expect(page.getByRole('heading', { name: 'Notificações', level: 1 })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => location.hash)).toBe('#notificacoes');
+  // Endereço artesanal não trava a abertura: cai em Vagas com aviso genérico.
+  await page.goto('/#constructor');
+  await expect(page.getByRole('heading', { name: 'Vagas', level: 1 })).toBeVisible();
 });
 
 test('candidatura: passos alinhados, mesma largura e número uma vez só', async ({ page }) => {

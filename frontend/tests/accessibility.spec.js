@@ -67,7 +67,7 @@ for (const [screen, options] of SCREENS) {
     await page.reload();
     await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
     await check(page, screen, 'ajustes');
-    for (const name of ['curriculo', 'avisos', 'vagas']) {
+    for (const name of ['curriculo', 'notificacoes', 'vagas']) {
       await page.click(`nav a[href="#${name}"]`);
       await check(page, screen, name);
     }
@@ -90,7 +90,7 @@ test('alto contraste cumpre 7:1 em todas as telas', async ({ context }) => {
   const page = await openSignedIn(context);
   await page.emulateMedia({ reducedMotion: 'reduce' }); // cor no meio de uma transição não conta
   await page.locator('#tema button[data-tema="contraste"]').click();
-  for (const name of ['ajustes', 'curriculo', 'avisos', 'vagas']) {
+  for (const name of ['ajustes', 'curriculo', 'notificacoes', 'vagas']) {
     await page.click(`nav a[href="#${name}"]`);
     await page.waitForTimeout(200);
     const { violations } = await new AxeBuilder({ page })
@@ -115,7 +115,7 @@ test('texto muito grande e espaçado continua inteiro, no celular estreito', asy
     sheet.replaceSync(css);
     document.adoptedStyleSheets = [sheet];
   }, WIDE_SPACING);
-  for (const name of ['ajustes', 'curriculo', 'avisos', 'vagas']) {
+  for (const name of ['ajustes', 'curriculo', 'notificacoes', 'vagas']) {
     await page.click(`nav a[href="#${name}"]`);
     expect(await page.evaluate(findOverflow), name).toBeLessThanOrEqual(0);
     expect(await page.evaluate(findClippedText), name).toEqual([]);
@@ -150,6 +150,5 @@ test('só com o teclado: o foco passa por tudo, sempre visível e descoberto', a
     expect(focused, focused.key).toMatchObject({ hasOutline: true, isVisible: true });
     visited.add(focused.key);
   }
-  for (const id of ['pushAvisos', 'emailAvisos', 'caminhoCareerOps', 'bExportar', 'bLimparCache'])
-    expect([...visited]).toContain(id);
+  for (const id of ['caminhoCareerOps', 'bExportar', 'bLimparCache']) expect([...visited]).toContain(id);
 });

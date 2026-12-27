@@ -3634,7 +3634,10 @@ textarea.markdown {
 }
 @media (max-width: 380px) {
   .barra nav a {
-    font-size: 0.68rem;
+    /* "Notificações" é o rótulo mais longo: cabe inteiro em 320px, sem quebrar */
+    font-size: 0.62rem;
+    letter-spacing: -0.01em;
+    padding-inline: 0;
   }
   .idioma button {
     padding-inline: 0.45rem;
@@ -4058,7 +4061,8 @@ button:hover:not(:disabled),
     min-height: 2.75rem;
   }
   .barra nav a {
-    font-size: min(0.72rem, 3.6vw);
+    /* "Notificações" inteiro em 320px, sem quebrar o rótulo */
+    font-size: min(0.72rem, 3.3vw);
     padding-inline: 0;
   }
   .barra nav a > span:not(.marcador-atual) {
@@ -4228,11 +4232,15 @@ body:has(.aviso-cookies) #recado {
 }
 /* Navbar: fundo na largura toda, conteúdo alinhado à coluna de 76rem
    pelo padding-inline já existente em .barra-topo. */
-/* Menu inferior legível em EN e em 320 px: quebra em duas linhas se precisar. */
+/* Menu inferior legível em EN e em 320 px: rótulo inteiro numa linha só,
+   inclusive "Notificações"/"Notifications", sem quebrar no meio da palavra. */
 @media (max-width: 899px) {
+  .barra nav a {
+    font-size: min(0.72rem, 3.1vw);
+  }
   .barra nav a > span:not(.marcador-atual) {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+    overflow-wrap: normal;
     text-align: center;
     line-height: 1.15;
   }
@@ -4394,4 +4402,9 @@ button.discreto {
 .favorita.no-cartao[data-dica]::after {
   top: auto;
   bottom: calc(100% + 8px);
+}
+
+/* Preferências de aviso na aba Notificações: largura de leitura, como em Ajustes. */
+#preferencias-avisos {
+  max-width: 54rem;
 }

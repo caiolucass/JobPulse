@@ -38,7 +38,7 @@ test('menos movimento: a escolha vale na hora e continua depois de recarregar', 
 test('a tela larga usa a coluna central da referência', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await openJobs(page);
-  for (const name of ['vagas', 'curriculo', 'avisos', 'ajustes']) {
+  for (const name of ['vagas', 'curriculo', 'notificacoes', 'ajustes']) {
     await page.click(`nav a[href="#${name}"]`);
     await page.waitForTimeout(600);
     const { width } = await page.locator('main section').first().boundingBox();

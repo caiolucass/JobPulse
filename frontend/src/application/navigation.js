@@ -1,9 +1,11 @@
-// Endereço da página ↔ estado. As rotas são #vagas, #vaga-<id>, #curriculo, #avisos, #guia, #ajustes e #saida-<motivo>.
+// Endereço da página ↔ estado. As rotas são #vagas, #vaga-<id>, #curriculo, #notificacoes, #guia, #ajustes e #saida-<motivo>.
+// #avisos é o endereço antigo da aba de notificações e continua valendo.
 import { toast } from './feedback.js';
 import { t } from './i18n.js';
 import { getState, setState } from './store.js';
 
-const PAGES = ['vagas', 'curriculo', 'avisos', 'guia', 'ajustes'];
+const PAGES = ['vagas', 'curriculo', 'notificacoes', 'guia', 'ajustes'];
+const PAGE_ALIASES = { avisos: 'notificacoes' };
 const JOB_ROUTE = 'vaga-';
 const LOGIN_ROUTE = 'login-';
 const SIGN_OUT_ROUTE = 'saida-';
@@ -50,6 +52,10 @@ export function clearMissingJobSelection() {
 export function syncRoute() {
   let route = location.hash.slice(1);
   if (route === 'conteudo') return;
+  if (Object.hasOwn(PAGE_ALIASES, route)) {
+    route = PAGE_ALIASES[route];
+    history.replaceState(null, '', '#' + route);
+  }
   if (route.startsWith(LOGIN_ROUTE)) {
     finishLogin(route.slice(LOGIN_ROUTE.length));
     route = 'vagas';

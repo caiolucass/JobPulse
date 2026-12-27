@@ -67,9 +67,12 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Eles aparecem quando chega uma vaga que combina ou quando um currículo fica pronto.':
     'They show up when a matching job arrives or when a resume is ready.',
   Avisos: 'Alerts',
+  Notificações: 'Notifications',
   'Marcar todos como lidos': 'Mark all as read',
   Apagar: 'Delete',
   'Limpar avisos': 'Clear alerts',
+  'Ligar ou mudar os avisos': 'Turn alerts on or change them',
+  'Para começar a receber, ligue os avisos aqui embaixo.': 'To start receiving them, turn alerts on below.',
   'Limpar os avisos?': 'Clear the alerts?',
   'Todos os avisos desta tela serão apagados, lidos e não lidos. Suas vagas, currículos e preferências ficam.':
     'Every alert on this screen will be deleted, read and unread. Your jobs, resumes and preferences stay.',
@@ -266,7 +269,7 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   Buscar: 'Search',
 
   // Settings: job alerts
-  'Avisos de vagas compatíveis': 'Matching job alerts',
+  'Como você quer ser avisado': 'How you want to be notified',
   'Nos dias úteis de manhã, o servidor busca nas fontes de vagas pelos cargos do seu perfil e avisa do que combina, mesmo com o app fechado. Se nada combinar, não avisa.':
     'On weekday mornings, the server searches job sources for the job titles in your profile and alerts you about matches, even with the app closed. If nothing matches, it does not alert you.',
   'Notificação neste aparelho': 'Notification on this device',
@@ -304,8 +307,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Enviar para o career-ops': 'Send to career-ops',
   'O que só roda no seu computador, com o kit ligado, é a parte que mexe nos arquivos do seu career-ops: sincronizar vagas e perfil com ele, varrer os portais configurados lá e salvar o currículo gerado lá, com a conferência de fatos dele. O site não alcança esses arquivos, então o perfil salvo na sua conta e o perfil do seu career-ops só se encontram por lá.':
     'What only runs on your computer, with the kit on, is the part that touches your career-ops files: syncing jobs and profile with it, scanning the boards set up there and saving the generated resume there, with its fact check. The website cannot reach those files, so the profile saved in your account and your career-ops profile only meet there.',
-  'O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã nas fontes de vagas, mesmo com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado na central de Avisos, no sino.':
-    'What arrives: jobs that match your profile, searched on weekday mornings across job sources, even with the app closed. If nothing matches, no alert arrives. Everything is kept in the Alerts center, under the bell.',
+  'O que chega: vagas que combinam com o seu perfil, buscadas nos dias úteis de manhã nas fontes de vagas, mesmo com o app fechado. Se nada combinar, não chega aviso. Tudo fica guardado aqui em Notificações.':
+    'What arrives: jobs that match your profile, searched on weekday mornings across job sources, even with the app closed. If nothing matches, no alert arrives. Everything is kept here under Notifications.',
   'Chega mesmo com o app fechado, neste aparelho.': 'Arrives even with the app closed, on this device.',
   'E-mail nos dias úteis': 'Email on weekdays',
   'O mesmo resumo, por e-mail. Se não achar, veja o spam.':
@@ -337,8 +340,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
     'Your on-screen changes do not apply yet: save to apply them.',
   'Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.':
     'This profile is the copy saved in your account and follows you across devices. Your career-ops files stay on your computer and do not update this copy on their own: the two talk in JobPulse installed on the computer, with the kit on, when you save here or sync in Settings.',
-  'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis nas fontes de vagas, mesmo com o app fechado. Tudo fica guardado na central de Avisos, no sino.':
-    'What arrives: the types you turn on below, searched on weekdays across job sources, even with the app closed. Everything is kept in the Alerts center, under the bell.',
+  'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis nas fontes de vagas, mesmo com o app fechado. Tudo fica guardado aqui em Notificações.':
+    'What arrives: the types you turn on below, searched on weekdays across job sources, even with the app closed. Everything is kept here under Notifications.',
   'O que você quer receber': 'What you want to receive',
   'Horário do resumo nos dias úteis': 'Summary time on weekdays',
   'Perto das': 'Around',
@@ -347,7 +350,7 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Como chega': 'How it arrives',
   'Com o app aberto, o som é nosso. Com ele fechado, o toque é do aparelho: o site só pede som ou silêncio, não escolhe o toque. Desligado, pedimos silêncio — e aí o aviso fechado também não vibra. Volume e modo silencioso do aparelho mandam.':
     "With the app open, the sound is ours. With it closed, the ringtone is the device's: the site only asks for sound or silence, it does not pick the ringtone. Off, we ask for silence — and then the closed alert does not vibrate either. The device volume and silent mode win.",
-  'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica na central. Confira a vibração nos ajustes do aparelho.':
+  'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica aqui em Notificações. Confira a vibração nos ajustes do aparelho.':
     "On this iPhone or iPad, the device may ignore the site's vibration request. We ask, but we do not depend on it to alert you: the alert shows on screen and stays in the center. Check vibration in the device settings.",
   'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos ignoram o pedido do site: confira a vibração nos ajustes dele.':
     "We ask the device to vibrate, with the app open or closed. Some devices ignore the site's request: check vibration in its settings.",

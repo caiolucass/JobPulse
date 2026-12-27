@@ -128,14 +128,14 @@ test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone',
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/icones.png` });
 });
 
-test('design: rodapé no fim em Avisos e menu sem quebrar com os modos de tela', async ({ page }) => {
+test('design: rodapé no fim em Notificações e menu sem quebrar com os modos de tela', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
   await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
-  await page.click('nav a[href="#avisos"]');
-  await expect(page.getByRole('heading', { name: 'Avisos', level: 1 })).toBeVisible();
+  await page.click('nav a[href="#notificacoes"]');
+  await expect(page.getByRole('heading', { name: 'Notificações', level: 1 })).toBeVisible();
 
   const rodape = await page.locator('.rodape').boundingBox();
   expect(rodape.y + rodape.height).toBeGreaterThanOrEqual(899);

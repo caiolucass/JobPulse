@@ -42,7 +42,7 @@ test('avisos: nova vaga que combina, limpar escondido quando vazio e foco após 
     .getByRole('button', { name: /^Apagar/ })
     .first()
     .click();
-  await expect(page.locator('#h-avisos')).toBeFocused();
+  await expect(page.locator('#h-notificacoes')).toBeFocused();
   await expect(page.getByText('Nenhum aviso ainda')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Limpar avisos' })).toHaveCount(0);
 });

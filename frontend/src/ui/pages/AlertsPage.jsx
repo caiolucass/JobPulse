@@ -11,6 +11,7 @@ import {
 } from '../../application/notifications.js';
 import { useStore } from '../../application/store.js';
 import { ListItem } from '../components/motion.jsx';
+import { NotificationsPanel } from './settings/NotificationsPanel.jsx';
 import { ScreenReaderText } from '../components/basics.jsx';
 import { formatDateTime } from '../formatting.js';
 
@@ -80,6 +81,7 @@ const NoAlerts = () => (
   <li className="vazio">
     <h2>{t('Nenhum aviso ainda')}</h2>
     <p>{t('Eles aparecem quando chega uma vaga que combina ou quando um currículo fica pronto.')}</p>
+    <p>{t('Para começar a receber, ligue os avisos aqui embaixo.')}</p>
   </li>
 );
 
@@ -93,13 +95,13 @@ export function AlertsPage() {
   const removeOne = async (alert) => {
     await alert.remove();
     // O botão some com o aviso: foco volta ao título, não se perde.
-    document.getElementById('h-avisos')?.focus();
+    document.getElementById('h-notificacoes')?.focus();
   };
   const readAll = guarded(async () => {
     // Servidor primeiro: se ele recusar, nada muda na tela e o erro aparece.
     await markAllNotificationsRead();
     await markAllAsRead();
-    document.getElementById('h-avisos')?.focus(); // o botão some: o foco não pode se perder
+    document.getElementById('h-notificacoes')?.focus(); // o botão some: o foco não pode se perder
   });
   const clearAll = guarded(async () => {
     const ok = await confirm(
@@ -112,15 +114,23 @@ export function AlertsPage() {
     await clearNotifications();
     await clearAlerts();
     toast(t('Avisos apagados.'));
-    document.getElementById('h-avisos')?.focus();
+    document.getElementById('h-notificacoes')?.focus();
   });
   return (
-    <section className="pagina" aria-labelledby="h-avisos">
+    <section className="pagina" aria-labelledby="h-notificacoes">
       <div className="cab">
-        <h1 id="h-avisos" tabIndex={-1}>
-          {t('Avisos')}
+        <h1 id="h-notificacoes" tabIndex={-1}>
+          {t('Notificações')}
         </h1>
         <div className="acoes">
+          <button
+            onClick={() => {
+              document.getElementById('preferencias-avisos')?.scrollIntoView({ behavior: 'smooth' });
+              document.getElementById('h-preferencias-avisos')?.focus({ preventScroll: true });
+            }}
+          >
+            {t('Ligar ou mudar os avisos')}
+          </button>
           {hasUnread && <button onClick={readAll}>{t('Marcar todos como lidos')}</button>}
           {(items.length > 0 || !loaded.avisos) && (
             <button className="perigo" onClick={clearAll}>
@@ -140,6 +150,7 @@ export function AlertsPage() {
         )}
         {!items.length && loaded.avisos && <NoAlerts />}
       </ul>
+      <NotificationsPanel />
     </section>
   );
 }

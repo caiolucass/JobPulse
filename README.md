@@ -40,7 +40,7 @@ O botão Instalar, no menu e na tela de entrada, instala com um clique quando o 
 - **iPhone e iPad:** Compartilhar → Adicionar à Tela de Início. A notificação só funciona assim.
 - **Opera, e Firefox no Mac e no Linux:** não instalam sites; abra em um dos outros.
 
-Depois, ligue os avisos em Ajustes → Avisos de vagas compatíveis, em cada aparelho. Também há um resumo por e-mail. E tudo que o app avisou fica guardado na tela **Avisos**, a central de notificações: histórico do mais novo para o mais velho, com lidas e não lidas e o sino mostrando quantas faltam ler, no computador e no celular.
+Depois, ligue os avisos na aba **Notificações**, em cada aparelho. Também há um resumo por e-mail. E tudo que o app avisou fica guardado na mesma aba, com as preferências embaixo do histórico: histórico do mais novo para o mais velho, com lidas e não lidas e o sino mostrando quantas faltam ler, no computador e no celular.
 
 ## Meu assistente (opcional)
 
