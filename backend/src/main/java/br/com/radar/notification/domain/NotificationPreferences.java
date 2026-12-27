@@ -49,18 +49,16 @@ public record NotificationPreferences(
 
     /**
      * A rodada desta pessoa está na hora: dia útil no fuso dela, já passou da
-     * hora escolhida e ainda não rodou hoje. Quem nunca rodou roda na próxima
-     * chamada, para o primeiro resumo não esperar o dia seguinte.
+     * hora escolhida e ainda não rodou hoje. Vale também para a primeira
+     * rodada: o consentimento do WhatsApp promete dias úteis no horário
+     * escolhido, e mensagem paga não sai à noite nem no fim de semana.
      */
     public boolean isDue(Instant now) {
-        if (lastDigestOn == null) {
-            return true;
-        }
         ZonedDateTime local = now.atZone(zone());
         if (local.getDayOfWeek() == DayOfWeek.SATURDAY || local.getDayOfWeek() == DayOfWeek.SUNDAY) {
             return false;
         }
-        return !lastDigestOn.equals(local.toLocalDate()) && local.getHour() >= digestHour;
+        return (lastDigestOn == null || !lastDigestOn.equals(local.toLocalDate())) && local.getHour() >= digestHour;
     }
 
     private ZoneId zone() {

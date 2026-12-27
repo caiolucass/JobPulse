@@ -1673,6 +1673,15 @@ code {
 .grupo-ajuste > h3 {
   margin: 0;
 }
+.whatsapp-avisos {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.whatsapp-avisos > h4,
+.whatsapp-avisos > p {
+  margin: 0;
+}
 .acessos-recentes ul {
   margin: 0.5rem 0 0;
 }

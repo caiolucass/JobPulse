@@ -15,7 +15,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @Configuration
 class SecurityConfig {
 
-    private static final String[] PUBLIC_ROUTES = {"/api/me", "/api/health", "/api/unsubscribe", "/api/cron", OAuthClientConfig.LOGIN_PATH + "/**", OAuthClientConfig.CALLBACK_PATH + "/**", "/error"};
+    private static final String[] PUBLIC_ROUTES = {"/api/me", "/api/health", "/api/unsubscribe", "/api/cron", "/api/notifications/whatsapp/webhook", OAuthClientConfig.LOGIN_PATH + "/**", OAuthClientConfig.CALLBACK_PATH + "/**", "/error"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver authorizationRequests, AllowedOidcUserService userService,
@@ -25,7 +25,7 @@ class SecurityConfig {
                 .authorizeHttpRequests(routes -> routes.requestMatchers(PUBLIC_ROUTES).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/access-requests").permitAll().anyRequest().authenticated())
                 // O token vai num cookie que só este site lê e volta num cabeçalho. O link do e-mail tem o próprio segredo.
-                .csrf(csrf -> csrf.spa().ignoringRequestMatchers("/api/unsubscribe"))
+                .csrf(csrf -> csrf.spa().ignoringRequestMatchers("/api/unsubscribe", "/api/notifications/whatsapp/webhook"))
                 .requestCache(cache -> cache.disable())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, e) -> ErrorBody.write(response, 401, "sign_in_required"))

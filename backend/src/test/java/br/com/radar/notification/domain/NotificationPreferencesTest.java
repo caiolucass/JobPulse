@@ -27,8 +27,13 @@ class NotificationPreferencesTest {
     }
 
     @Test
-    void firstDigestRunsOnNextCall() {
-        assertThat(at(8, "America/Sao_Paulo", null).isDue(MONDAY_10_UTC)).isTrue();
+    void firstDigestWaitsForWeekdayAndChosenHour() {
+        assertThat(at(8, "America/Sao_Paulo", null).isDue(MONDAY_10_UTC))
+                .as("7h em São Paulo, antes das 8h escolhidas").isFalse();
+        assertThat(at(8, "America/Sao_Paulo", null).isDue(MONDAY_12_UTC)).isTrue();
+        // Sábado, 2026-12-26, 12h UTC: primeira rodada não fura o fim de semana.
+        assertThat(at(8, "America/Sao_Paulo", null)
+                .isDue(Instant.parse("2026-12-26T12:00:00Z"))).isFalse();
     }
 
     @Test

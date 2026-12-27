@@ -423,3 +423,27 @@ test('sincronização: falha ao ler do servidor agenda nova tentativa sozinha', 
   // Sem tocar em nada: a nova tentativa agendada traz a tela de volta ao sincronizado.
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.', { timeout: 15_000 });
 });
+
+test('avisos: WhatsApp só liga com permissão marcada e código confirmado, e para em um toque', async ({ page }) => {
+  const server = await signIn(page);
+  await expect(page.getByRole('heading', { name: 'WhatsApp' })).toBeVisible();
+  await page.fill('#numeroWhatsApp', '(11) 98765-4321');
+  // Sem marcar a permissão, o botão nem libera.
+  await expect(page.locator('#bLigarWhatsApp')).toBeDisabled();
+  await page.check('#consentimentoWhatsApp');
+  await page.click('#bLigarWhatsApp');
+  await expect(page.locator('#codigoWhatsApp')).toBeVisible();
+  await expect.poll(() => server.whatsapp.status).toBe('pending');
+  // Código errado não liga.
+  await page.fill('#codigoWhatsApp', '000000');
+  await page.click('#bConfirmarWhatsApp');
+  await expect(page.locator('#msgNotificacoes')).toContainText('O código não confere');
+  await expect.poll(() => server.whatsapp.status).toBe('pending');
+  await page.fill('#codigoWhatsApp', '123456');
+  await page.click('#bConfirmarWhatsApp');
+  await expect(page.getByText(/Ligado para \+55/)).toBeVisible();
+  await expect.poll(() => server.whatsapp.status).toBe('active');
+  await page.click('#bPararWhatsApp');
+  await expect(page.locator('#numeroWhatsApp')).toBeVisible();
+  await expect.poll(() => server.whatsapp.status).toBe('revoked');
+});

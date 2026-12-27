@@ -12,6 +12,7 @@ import br.com.radar.notification.domain.MatchedJob;
 import br.com.radar.notification.domain.NotificationChannel;
 import br.com.radar.notification.domain.NotificationPreferences;
 import br.com.radar.notification.domain.PushDeliveryException;
+import br.com.radar.notification.domain.WhatsAppDeliveryException;
 import br.com.radar.shared.security.LockManager;
 import java.time.Duration;
 import java.time.Instant;
@@ -241,7 +242,7 @@ public class DigestService {
 
     /** Só mensagens nossas vão para o log: a de outro erro pode trazer trecho do currículo. */
     private static void logWithoutContent(RuntimeException e) {
-        boolean isOurs = e instanceof EmailDeliveryException || e instanceof PushDeliveryException;
+        boolean isOurs = e instanceof EmailDeliveryException || e instanceof PushDeliveryException || e instanceof WhatsAppDeliveryException;
         log.error("Rodada falhou: {}", isOurs ? e.getMessage() : e.getClass().getName());
     }
 }

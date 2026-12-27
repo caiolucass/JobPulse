@@ -78,6 +78,7 @@ const GUIDE = {
         steps: [
           'A aba Notificações guarda o histórico: vaga nova que combina com você, currículo pronto e outros avisos, lidos e não lidos.',
           'Na mesma aba, embaixo do histórico, ligue as notificações neste aparelho, escolha o que receber e se quer som com o app aberto. Ajustes é outra aba, para conta, assistente e acessibilidade.',
+          'Se o WhatsApp estiver disponível, ele só liga com a sua permissão: informe o número, marque que quer receber e confirme o código enviado para ele. Para parar, desligue na mesma aba ou responda PARAR no WhatsApp.',
           'Com o app fechado, quem decide o som é o aparelho. Você pode desligar quando quiser, no mesmo lugar.',
         ],
       },
@@ -194,6 +195,7 @@ const GUIDE = {
         steps: [
           'The Notifications tab keeps the history: new jobs that match you, finished resumes and other alerts, read and unread.',
           'On the same tab, below the history, turn on notifications on this device, choose what to receive and whether you want sound while the app is open. Settings is a separate tab, for account, assistant and accessibility.',
+          'If WhatsApp is available, it only turns on with your permission: enter your number, tick that you want the alerts and confirm the code sent to it. To stop, turn it off on the same tab or reply STOP on WhatsApp.',
           'With the app closed, your device decides the sound. You can turn it off anytime, in the same place.',
         ],
       },

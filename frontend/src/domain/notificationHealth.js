@@ -126,11 +126,11 @@ const TEXTS = {
   'no-channel': {
     level: 'action',
     pt: {
-      title: 'Nenhum aviso sai do app: notificação e e-mail estão desligados.',
-      next: 'Ligue pelo menos um dos dois acima para saber das vagas sem abrir o app.',
+      title: 'Nenhum aviso sai do app: notificação, e-mail e WhatsApp estão desligados.',
+      next: 'Ligue pelo menos um deles acima para saber das vagas sem abrir o app.',
     },
     en: {
-      title: 'No alert leaves the app: notifications and email are both off.',
+      title: 'No alert leaves the app: notifications, email and WhatsApp are all off.',
       next: 'Turn on at least one of them above to hear about jobs without opening the app.',
     },
   },
@@ -211,12 +211,13 @@ export function diagnoseNotifications({
   push = '',
   emailOn = false,
   emailAvailable = true,
+  whatsappOn = false,
   soundOn = true,
   vibrationOn = true,
   installed = null,
 } = {}) {
   const ids = [TEXTS[push] ? push : 'checking'];
-  if (push !== 'on' && !emailOn) ids.push('no-channel');
+  if (push !== 'on' && !emailOn && !whatsappOn) ids.push('no-channel');
   if (!emailAvailable) ids.push('email-unavailable');
   else if (!emailOn) ids.push('email-off');
   if (push === 'on' && installed === false) ids.push('not-installed');
