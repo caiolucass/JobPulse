@@ -283,6 +283,51 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Som quando chega aviso com o app aberto': 'Sound when an alert arrives with the app open',
   'Com o app fechado, quem decide o som é o aparelho: confira o volume e o modo silencioso dele.':
     'With the app closed, the device decides the sound: check its volume and silent mode.',
+  WhatsApp: 'WhatsApp',
+  'O envio pelo WhatsApp não está disponível agora.': 'WhatsApp sending is not available right now.',
+  'Ligado para': 'On for',
+  'Os avisos chegam nos dias úteis, no horário que você escolheu. Para parar, toque abaixo ou responda PARAR no WhatsApp.':
+    'Alerts arrive on weekdays, at the time you chose. To stop, tap below or reply STOP on WhatsApp.',
+  'Parar de receber no WhatsApp': 'Stop receiving on WhatsApp',
+  'Enviamos um código para': 'We sent a code to',
+  'Digite ele aqui para confirmar que o número é seu. Sem confirmar, nenhum aviso sai.':
+    'Type it here to confirm the number is yours. Without confirming, no alert goes out.',
+  'Código de confirmação': 'Confirmation code',
+  'Confirmar e ligar': 'Confirm and turn on',
+  Cancelar: 'Cancel',
+  'Só recebe quem pedir: informe seu número, marque a permissão e confirme o código que enviamos para ele.':
+    'Only people who ask receive alerts: enter your number, tick the permission and confirm the code we send to it.',
+  'Seu número de WhatsApp': 'Your WhatsApp number',
+  'Quero receber avisos de vagas do JobPulse neste WhatsApp, nos dias úteis e no horário que escolhi. Posso parar quando quiser, aqui ou respondendo PARAR.':
+    'I want to receive JobPulse job alerts on this WhatsApp, on weekdays at the time I chose. I can stop anytime, here or by replying STOP.',
+  'Enviar código e ligar': 'Send code and turn on',
+  'Código enviado para o seu WhatsApp. Digite ele aqui para confirmar o número.':
+    'Code sent to your WhatsApp. Type it here to confirm the number.',
+  'WhatsApp ligado. Os avisos chegam nos dias úteis, no horário que você escolheu.':
+    'WhatsApp is on. Alerts arrive on weekdays, at the time you chose.',
+  'WhatsApp desligado. Nenhum aviso sai mais por lá.': 'WhatsApp is off. No more alerts go out there.',
+  'Marque a permissão para receber os avisos neste WhatsApp.':
+    'Tick the permission to receive alerts on this WhatsApp.',
+  'Confira o número: use DDD e celular com 9 na frente, por exemplo (11) 98765-4321.':
+    'Check the number: use area code and a mobile starting with 9, for example (11) 98765-4321.',
+  'O código não confere ou já passou do prazo. Confira e tente de novo.':
+    'The code does not match or has expired. Check it and try again.',
+  'A mensagem não saiu agora. Tente de novo em alguns minutos.':
+    'The message did not go out now. Try again in a few minutes.',
+  'Enviar outro código': 'Send another code',
+  'Digite ele aqui para confirmar que o número é seu. Ele vale por 10 minutos. Sem confirmar, nenhum aviso sai.':
+    'Type it here to confirm the number is yours. It is valid for 10 minutes and must never be shared with anyone. Without confirming, no alert goes out.',
+  'Só recebe quem pedir: informe seu número, marque a permissão e confirme o código que enviamos para ele. Chegam os tipos que você ligou acima: vaga que combina e resumo do dia. Sem custo para você, e seu número fica guardado só para esses avisos.':
+    'Only people who ask receive alerts: enter your number, tick the permission and confirm the code we send to it. You get the types you turned on above: matching jobs and the daily summary. It costs you nothing, and your number is kept only for these alerts.',
+  'Código enviado de novo para o seu WhatsApp. Ele vale por 10 minutos.':
+    'Code sent again to your WhatsApp. It is valid for 10 minutes and must never be shared with anyone.',
+  'Quero receber neste WhatsApp os avisos do JobPulse que escolhi acima (vaga que combina e resumo do dia), nos dias úteis e no horário que escolhi. Posso parar quando quiser, aqui ou respondendo PARAR.':
+    'I want to receive on this WhatsApp the JobPulse alerts I chose above (matching jobs and the daily summary), on weekdays at the time I chose. I can stop anytime, here or by replying STOP.',
+  'Enviar código de confirmação': 'Send confirmation code',
+  'Digite o código aqui para confirmar que o número é seu. Ele vale por 10 minutos e nunca deve ser compartilhado com ninguém. Sem confirmar, nenhum aviso sai.':
+    'Type the code here to confirm the number is yours. It is valid for 10 minutes and must never be shared with anyone. Without confirming, no alert goes out.',
+  'Seu número de WhatsApp, com DDD': 'Your WhatsApp number, with area code',
+  'Conferindo…': 'Checking…',
   'Enviar um teste': 'Send a test',
 
   // Settings: cookies and cache

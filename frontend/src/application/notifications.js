@@ -146,6 +146,51 @@ export const changePush = (active) =>
     setState({ push: await detectPush() });
   });
 
+/* ---------- WhatsApp: só com permissão explícita e número confirmado ---------- */
+export async function refreshWhatsApp() {
+  try {
+    return await requestApi('notifications/whatsapp');
+  } catch {
+    return { available: false, status: 'off', maskedPhone: '' };
+  }
+}
+
+async function whatsappStep(path, body, message) {
+  try {
+    const status = await requestApi(path, { method: body ? 'POST' : 'DELETE', body });
+    showMessage(PLACE, t(message));
+    return status;
+  } catch (error) {
+    reportFailure(error);
+    return null;
+  }
+}
+
+/** Primeiro passo: número + consentimento marcado na tela. O código vai para o número. */
+export const optInWhatsApp = (phone, consent) =>
+  whatsappStep(
+    'notifications/whatsapp/opt-in',
+    { phone, consent: !!consent },
+    'Código enviado para o seu WhatsApp. Digite ele aqui para confirmar o número.',
+  );
+
+export const resendWhatsApp = () =>
+  whatsappStep(
+    'notifications/whatsapp/resend',
+    {},
+    'Código enviado de novo para o seu WhatsApp. Ele vale por 10 minutos.',
+  );
+
+export const verifyWhatsApp = (code) =>
+  whatsappStep(
+    'notifications/whatsapp/verify',
+    { code },
+    'WhatsApp ligado. Os avisos chegam nos dias úteis, no horário que você escolheu.',
+  );
+
+export const revokeWhatsApp = () =>
+  whatsappStep('notifications/whatsapp', null, 'WhatsApp desligado. Nenhum aviso sai mais por lá.');
+
 /* ---------- teste ---------- */
 export const sendTest = () =>
   whileBusy('test-notification', async () => {

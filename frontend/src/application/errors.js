@@ -34,6 +34,11 @@ const MESSAGES = {
     'Sem a permissão do navegador, não dá para mandar notificações. Você pode mudar nas permissões do site.',
   push_unsupported: 'Este navegador recusou as notificações. Confira a internet ou tente em outro navegador.',
   not_found: 'Esse aviso não está mais aqui.',
+  whatsapp_unavailable: 'O envio pelo WhatsApp não está disponível agora.',
+  whatsapp_consent_required: 'Marque a permissão para receber os avisos neste WhatsApp.',
+  whatsapp_phone_invalid: 'Confira o número: use DDD e celular com 9 na frente, por exemplo (11) 98765-4321.',
+  whatsapp_code_invalid: 'O código não confere ou já passou do prazo. Confira e tente de novo.',
+  whatsapp_failed: 'A mensagem não saiu agora. ' + RETRY,
   push_failed: 'A notificação não saiu. Desligue e ligue de novo neste aparelho.',
   // assistente: toda falha diz onde arrumar e lembra a saída grátis
   ai_not_configured:

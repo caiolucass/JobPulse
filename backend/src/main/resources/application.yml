@@ -62,6 +62,19 @@ radar:
     url: https://api.resend.com/emails
     api-key: ${RESEND_API_KEY:}
     from: ${EMAIL_FROM:JobPulse <onboarding@resend.dev>}
+  whatsapp:
+    # Avisos pelo WhatsApp, só com permissão da pessoa. Sem estas variáveis o canal
+    # fica desligado. Valores vêm da conta comercial na plataforma oficial:
+    # token de acesso, id do número, modelos aprovados e segredos do retorno (webhook).
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    graph-version: ${WHATSAPP_GRAPH_VERSION:v23.0}
+    language: ${WHATSAPP_LANGUAGE:pt_BR}
+    verification-template: ${WHATSAPP_VERIFICATION_TEMPLATE:}
+    matches-template: ${WHATSAPP_MATCHES_TEMPLATE:}
+    summary-template: ${WHATSAPP_SUMMARY_TEMPLATE:}
+    webhook-verify-token: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:}
+    app-secret: ${WHATSAPP_APP_SECRET:}
   push:
     # Serviços de push de Chrome, Edge, Firefox e Safari. O servidor não chama nenhum outro endereço que o navegador mande.
     allowed-origins: 'https://(fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)'

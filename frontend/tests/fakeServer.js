@@ -70,6 +70,7 @@ export async function fakeServer(page, initial = {}) {
     user: null,
     documents: {},
     digestActive: false,
+    whatsapp: { available: true, status: 'off', maskedPhone: '' },
     notificationPreferences: {
       matchedJobs: true,
       resumeReady: false,
@@ -93,7 +94,7 @@ export async function fakeServer(page, initial = {}) {
     ...initial,
   };
 
-  const features = { email: true, assistantModel: 'muse-spark-1.3' };
+  const features = { email: true, whatsapp: true, assistantModel: 'muse-spark-1.3' };
   const me = () => ({
     providers: server.providers || { google: true, linkedin: true },
     ...(server.user && {
@@ -140,6 +141,26 @@ export async function fakeServer(page, initial = {}) {
     },
     'POST notifications/resume-ready': ({ jobId }) => {
       server.resumeReadyNotices.push(jobId);
+    },
+    'GET notifications/whatsapp': () => server.whatsapp,
+    'POST notifications/whatsapp/opt-in': ({ phone, consent }) => {
+      if (!consent) return { error: 'whatsapp_consent_required', status: 400 };
+      server.whatsapp = {
+        available: true,
+        status: 'pending',
+        maskedPhone: '+55 •• •••••-' + phone.replace(/\D/g, '').slice(-4),
+      };
+      return server.whatsapp;
+    },
+    'POST notifications/whatsapp/resend': () => server.whatsapp,
+    'POST notifications/whatsapp/verify': ({ code }) => {
+      if (code !== '123456') return { error: 'whatsapp_code_invalid', status: 400 };
+      server.whatsapp = { ...server.whatsapp, status: 'active' };
+      return server.whatsapp;
+    },
+    'DELETE notifications/whatsapp': () => {
+      server.whatsapp = { ...server.whatsapp, status: 'revoked' };
+      return server.whatsapp;
     },
     'POST digest/test': () => {
       server.tests.push('email');
@@ -227,7 +248,7 @@ export async function fakeServer(page, initial = {}) {
       server.allowedEmails = server.allowedEmails.filter((entry) => entry.email !== email);
       return reply(204);
     }
-    const deleteOne = method === 'DELETE' && path.match(/^notifications\/(.+)$/);
+    const deleteOne = method === 'DELETE' && path !== 'notifications/whatsapp' && path.match(/^notifications\/(.+)$/);
     if (deleteOne) {
       const before = server.notifications.length;
       server.notifications = server.notifications.filter((entry) => entry.id !== deleteOne[1]);
@@ -250,7 +271,9 @@ export async function fakeServer(page, initial = {}) {
       });
     }
     const handler = routes[`${method} ${path}`];
-    return handler ? reply(200, handler(request.postDataJSON())) : reply(404, { error: 'invalid_request' });
+    if (!handler) return reply(404, { error: 'invalid_request' });
+    const result = handler(request.postDataJSON());
+    return result?.error ? reply(result.status || 400, { error: result.error }) : reply(200, result);
   });
   return server;
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { changePreference } from '../../../application/appearance.js';
 import { isEnglish, t } from '../../../application/i18n.js';
 import { install, isAppInstalled, isAppleMobile, refreshInstallation } from '../../../application/installation.js';
@@ -7,10 +7,15 @@ import {
   changeNotificationPreference,
   changePush,
   notificationPreferencesOf,
+  optInWhatsApp,
   playNotificationSound,
   refreshPush,
+  refreshWhatsApp,
+  resendWhatsApp,
+  revokeWhatsApp,
   sendTest,
   syncNotificationPreferences,
+  verifyWhatsApp,
   vibrateNow,
 } from '../../../application/notifications.js';
 import { useStore } from '../../../application/store.js';
@@ -69,11 +74,12 @@ function InstallForAlerts({ push }) {
   );
 }
 
-function Diagnosis({ push, emailOn, emailAvailable, preferences }) {
+function Diagnosis({ push, emailOn, emailAvailable, whatsappOn, preferences }) {
   const findings = diagnoseNotifications({
     push,
     emailOn,
     emailAvailable,
+    whatsappOn,
     soundOn: preferences.sound !== 'off',
     vibrationOn: preferences.vibration !== 'off',
     installed: isAppInstalled(),
@@ -137,13 +143,171 @@ function TypesAndTime({ account }) {
   );
 }
 
+/**
+ * WhatsApp só com permissão explícita: número, consentimento marcado e código
+ * de confirmação. Sem o envio configurado no servidor, aparece indisponível,
+ * igual ao e-mail. Revogar vale na hora, aqui ou respondendo PARAR.
+ */
+function WhatsAppAlerts({ available, status, setStatus }) {
+  const [phone, setPhone] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const headingRef = useRef(null);
+  const codeRef = useRef(null);
+  const previousStatus = useRef(null);
+  const currentStatus = status?.status;
+  // Trocar de estado desmonta o botão focado: sem isto o foco cai no corpo
+  // da página e quem navega por teclado recomeça do topo a cada passo.
+  useEffect(() => {
+    if (!currentStatus) return;
+    if (previousStatus.current && previousStatus.current !== currentStatus) {
+      if (currentStatus === 'pending') codeRef.current?.focus();
+      else headingRef.current?.focus();
+    }
+    previousStatus.current = currentStatus;
+  }, [currentStatus]);
+
+  if (!available && status?.status !== 'active' && status?.status !== 'pending') {
+    return (
+      <div className="whatsapp-avisos">
+        <h4>{t('WhatsApp')}</h4>
+        <p className="s">{t('O envio pelo WhatsApp não está disponível agora.')}</p>
+      </div>
+    );
+  }
+  if (!status) {
+    return (
+      <div className="whatsapp-avisos">
+        <h4>{t('WhatsApp')}</h4>
+        <p className="s">{t('Conferindo…')}</p>
+      </div>
+    );
+  }
+
+  const step = async (action) => {
+    setBusy(true);
+    const next = await action();
+    if (next) setStatus(next);
+    setBusy(false);
+  };
+
+  return (
+    <div className="whatsapp-avisos">
+      <h4 ref={headingRef} tabIndex={-1}>
+        {t('WhatsApp')}
+      </h4>
+      {status.status === 'active' ? (
+        <>
+          <p>
+            {t('Ligado para')} {status.maskedPhone}.{' '}
+            {t(
+              'Os avisos chegam nos dias úteis, no horário que você escolheu. Para parar, toque abaixo ou responda PARAR no WhatsApp.',
+            )}
+          </p>
+          <div className="linha">
+            <button id="bPararWhatsApp" disabled={busy} onClick={() => step(revokeWhatsApp)}>
+              {t('Parar de receber no WhatsApp')}
+            </button>
+          </div>
+        </>
+      ) : status.status === 'pending' ? (
+        <>
+          <p>
+            {t('Enviamos um código para')} {status.maskedPhone}.{' '}
+            {t(
+              'Digite o código aqui para confirmar que o número é seu. Ele vale por 10 minutos e nunca deve ser compartilhado com ninguém. Sem confirmar, nenhum aviso sai.',
+            )}
+          </p>
+          <div>
+            <label htmlFor="codigoWhatsApp">{t('Código de confirmação')}</label>{' '}
+            <input
+              ref={codeRef}
+              id="codigoWhatsApp"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              autoFocus
+              value={code}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && code.length === 6 && !busy) step(() => verifyWhatsApp(code));
+              }}
+              onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+            />
+          </div>
+          <div className="linha">
+            <button
+              className="p"
+              id="bConfirmarWhatsApp"
+              disabled={busy || code.length !== 6}
+              onClick={() => step(() => verifyWhatsApp(code))}
+            >
+              {t('Confirmar e ligar')}
+            </button>
+            <button id="bReenviarWhatsApp" disabled={busy} onClick={() => step(resendWhatsApp)}>
+              {t('Enviar outro código')}
+            </button>
+            <button id="bCancelarWhatsApp" disabled={busy} onClick={() => step(revokeWhatsApp)}>
+              {t('Cancelar')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="s">
+            {t(
+              'Só recebe quem pedir: informe seu número, marque a permissão e confirme o código que enviamos para ele. Chegam os tipos que você ligou acima: vaga que combina e resumo do dia. Sem custo para você, e seu número fica guardado só para esses avisos.',
+            )}
+          </p>
+          <div>
+            <label htmlFor="numeroWhatsApp">{t('Seu número de WhatsApp, com DDD')}</label>{' '}
+            <input
+              id="numeroWhatsApp"
+              type="tel"
+              autoComplete="tel"
+              placeholder="(11) 98765-4321"
+              value={phone}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && consent && phone.replace(/\D/g, '').length >= 10 && !busy)
+                  step(() => optInWhatsApp(phone, consent));
+              }}
+              onChange={(event) => setPhone(event.target.value)}
+            />
+          </div>
+          <Checkbox
+            id="consentimentoWhatsApp"
+            label={t(
+              'Quero receber neste WhatsApp os avisos do JobPulse que escolhi acima (vaga que combina e resumo do dia), nos dias úteis e no horário que escolhi. Posso parar quando quiser, aqui ou respondendo PARAR.',
+            )}
+            checked={consent}
+            onChange={setConsent}
+          />
+          <div className="linha">
+            <button
+              className="p"
+              id="bLigarWhatsApp"
+              disabled={busy || !consent || phone.replace(/\D/g, '').length < 10}
+              onClick={() => step(() => optInWhatsApp(phone, consent))}
+            >
+              {t('Enviar código de confirmação')}
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 export function NotificationsPanel() {
   const { account, push, busy, preferences } = useStore();
+  const [whatsappStatus, setWhatsappStatus] = useState(null);
   const isSignedIn = !!account?.user;
+  const whatsappAvailable = !!account?.features?.whatsapp;
   useEffect(() => {
     if (isSignedIn) {
       refreshPush();
       refreshInstallation();
+      refreshWhatsApp().then(setWhatsappStatus);
     }
   }, [isSignedIn]);
   if (!isSignedIn) return null;
@@ -180,6 +344,7 @@ export function NotificationsPanel() {
           )}
           onChange={changeDigest}
         />
+        <WhatsAppAlerts available={whatsappAvailable} status={whatsappStatus} setStatus={setWhatsappStatus} />
         <Checkbox
           id="somAvisos"
           label={t('Som ao chegar aviso')}
@@ -217,7 +382,13 @@ export function NotificationsPanel() {
         )}
         <Message place="notifications" id="msgNotificacoes" />
       </section>
-      <Diagnosis push={push} emailOn={emailOn} emailAvailable={hasEmail} preferences={preferences} />
+      <Diagnosis
+        push={push}
+        emailOn={emailOn}
+        emailAvailable={hasEmail}
+        whatsappOn={whatsappStatus?.status === 'active'}
+        preferences={preferences}
+      />
     </Panel>
   );
 }

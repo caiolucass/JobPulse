@@ -7,6 +7,7 @@ import br.com.radar.identity.domain.User;
 import br.com.radar.identity.infrastructure.AuthenticatedUser;
 import br.com.radar.identity.infrastructure.IdentityProperties;
 import br.com.radar.notification.application.NotificationPreferencesService;
+import br.com.radar.notification.application.WhatsAppService;
 import br.com.radar.notification.domain.EmailSender;
 import br.com.radar.notification.domain.NotificationPreferences;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -22,7 +23,7 @@ class MeController {
 
     record Profile(String email, String name, boolean owner, String role) {}
 
-    record Features(boolean email, String assistantModel) {}
+    record Features(boolean email, boolean whatsapp, String assistantModel) {}
 
     /** Tipos de aviso e horário do resumo, sem o controle interno do dia já rodado. */
     record PreferencesView(boolean matchedJobs, boolean resumeReady, boolean dailySummary, int digestHour, String timezone) {
@@ -48,15 +49,17 @@ class MeController {
     private final EmailSender emailSender;
     private final AssistantService assistant;
     private final NotificationPreferencesService notificationPreferences;
+    private final WhatsAppService whatsapp;
 
     MeController(AccountService accounts, AccessPolicy accessPolicy, IdentityProperties identity, EmailSender emailSender,
-            AssistantService assistant, NotificationPreferencesService notificationPreferences) {
+            AssistantService assistant, NotificationPreferencesService notificationPreferences, WhatsAppService whatsapp) {
         this.accounts = accounts;
         this.accessPolicy = accessPolicy;
         this.identity = identity;
         this.emailSender = emailSender;
         this.assistant = assistant;
         this.notificationPreferences = notificationPreferences;
+        this.whatsapp = whatsapp;
     }
 
     @GetMapping("/api/me")
@@ -71,7 +74,7 @@ class MeController {
     }
 
     private Response signedIn(Providers providers, AuthenticatedUser session, User user) {
-        var features = new Features(emailSender.isConfigured(), assistant.model().orElse(null));
+        var features = new Features(emailSender.isConfigured(), whatsapp.isAvailable(), assistant.model().orElse(null));
         return new Response(providers, new Profile(user.email(), session.displayName(), accessPolicy.isOwner(user.email()),
                         accessPolicy.role(user.email())),
                 user.digest().active(), features, PreferencesView.of(notificationPreferences.get(user.id())));

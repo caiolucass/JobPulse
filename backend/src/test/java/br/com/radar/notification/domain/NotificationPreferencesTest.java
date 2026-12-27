@@ -27,8 +27,16 @@ class NotificationPreferencesTest {
     }
 
     @Test
-    void firstDigestRunsOnNextCall() {
+    void firstDigestRunsOnNextCallButStrictWindowWaits() {
         assertThat(at(8, "America/Sao_Paulo", null).isDue(MONDAY_10_UTC)).isTrue();
+        // A janela do WhatsApp (isDueStrict) espera dia útil e hora escolhida
+        // mesmo na primeira rodada.
+        assertThat(at(8, "America/Sao_Paulo", null).isDueStrict(MONDAY_10_UTC))
+                .as("7h em São Paulo, antes das 8h escolhidas").isFalse();
+        assertThat(at(8, "America/Sao_Paulo", null).isDueStrict(MONDAY_12_UTC)).isTrue();
+        // Sábado, 2026-12-26, 12h UTC.
+        assertThat(at(8, "America/Sao_Paulo", null)
+                .isDueStrict(Instant.parse("2026-12-26T12:00:00Z"))).isFalse();
     }
 
     @Test

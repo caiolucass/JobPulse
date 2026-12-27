@@ -146,7 +146,7 @@ Um pacote por contexto, cada um com `domain`, `application`, `infrastructure` e
 |---|---|
 | `identity` | Login (Google e LinkedIn), sessão, quem pode entrar, conta |
 | `jobs` | Busca nos portais, leitura de página de vaga, documentos da pessoa |
-| `notification` | Web Push, e-mail (Resend), resumo agendado |
+| `notification` | Web Push, e-mail (Resend), WhatsApp com permissão (API oficial), resumo agendado |
 | `assistant` | IA da conta, quando configurada |
 | `shared` | Cache, HTTP para fora, segurança, saúde (`/api/health`) |
 
@@ -237,7 +237,7 @@ candidatura é preparada e para antes do Enviar: quem clica é a pessoa.
 A rodada agendada (`/api/cron` em dias úteis, pelo `vercel.json`; ou o
 `daily-scan` local) parte das preferências de tipos/horário de cada pessoa:
 quem escolheu entra mesmo sem canal ligado, e o resumo cai na aba
-Notificações. E-mail (Resend) e Web Push são só entrega. Tipo desligado não avança
+Notificações. E-mail (Resend), Web Push e WhatsApp são só entrega. O WhatsApp usa a API oficial da plataforma WhatsApp Business, só para quem deu permissão explícita e confirmou o número com código, com modelos aprovados e revogação na aba Notificações ou respondendo PARAR (webhook com assinatura conferida); sem a configuração do provedor no ambiente, o canal fica desligado. Tipo desligado não avança
 o cursor do canal e falha parcial de canal não duplica a central na nova
 tentativa. A notificação externa leva só cargo, empresa, nota e link — nunca
 o currículo.
