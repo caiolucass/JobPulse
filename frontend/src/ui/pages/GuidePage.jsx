@@ -74,10 +74,10 @@ const GUIDE = {
       },
       {
         id: 'avisos',
-        title: 'Avisos e notificações',
+        title: 'Notificações',
         steps: [
-          'O sino em Avisos guarda o histórico: vaga nova que combina com você, currículo pronto e outros avisos, lidos e não lidos.',
-          'Em Ajustes → Avisos, ligue as notificações neste aparelho e escolha se quer som com o app aberto.',
+          'A aba Notificações guarda o histórico: vaga nova que combina com você, currículo pronto e outros avisos, lidos e não lidos.',
+          'Na mesma aba, embaixo do histórico, ligue as notificações neste aparelho, escolha o que receber e se quer som com o app aberto. Ajustes é outra aba, para conta, assistente e acessibilidade.',
           'Com o app fechado, quem decide o som é o aparelho. Você pode desligar quando quiser, no mesmo lugar.',
         ],
       },
@@ -190,10 +190,10 @@ const GUIDE = {
       },
       {
         id: 'avisos',
-        title: 'Alerts and notifications',
+        title: 'Notifications',
         steps: [
-          'The bell under Alerts keeps the history: new jobs that match you, finished resumes and other alerts, read and unread.',
-          'Under Settings → Alerts, turn on notifications on this device and choose whether you want sound while the app is open.',
+          'The Notifications tab keeps the history: new jobs that match you, finished resumes and other alerts, read and unread.',
+          'On the same tab, below the history, turn on notifications on this device, choose what to receive and whether you want sound while the app is open. Settings is a separate tab, for account, assistant and accessibility.',
           'With the app closed, your device decides the sound. You can turn it off anytime, in the same place.',
         ],
       },

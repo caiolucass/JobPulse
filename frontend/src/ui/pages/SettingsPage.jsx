@@ -11,7 +11,6 @@ import { AccessPanel } from './settings/AccessPanel.jsx';
 import { AccountPanel } from './settings/AccountPanel.jsx';
 import { AiPanel } from './settings/AiPanel.jsx';
 import { CareerOpsPanel } from './settings/CareerOpsPanel.jsx';
-import { NotificationsPanel } from './settings/NotificationsPanel.jsx';
 import { PrivacyPanel } from './settings/PrivacyPanel.jsx';
 import { SectionIndex } from './settings/SectionIndex.jsx';
 
@@ -84,7 +83,6 @@ const getSections = (isSignedIn, admin) =>
   [
     isSignedIn && ['conta', 'Conta'],
     admin && ['acesso', 'Administração'],
-    isSignedIn && ['notificacoes', 'Avisos'],
     ['ia', 'Meu assistente (opcional)'],
     ['kit', 'career-ops'],
     ['inst', 'Instalar'],
@@ -104,7 +102,6 @@ export function SettingsPage() {
       <div className="pagina">
         <AccountPanel />
         <AccessPanel />
-        <NotificationsPanel />
         <AiPanel />
         <CareerOpsPanel />
         <InstallationPanel />

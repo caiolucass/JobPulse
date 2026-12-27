@@ -80,7 +80,7 @@ async function notificationPreferences() {
 
 /** Mensagem já decifrada pelo navegador: { title, body, route }. */
 async function showNotification(event) {
-  const { title = 'JobPulse', body = '', route = 'avisos' } = event.data?.json() ?? {};
+  const { title = 'JobPulse', body = '', route = 'notificacoes' } = event.data?.json() ?? {};
   const { sound, vibration } = await notificationPreferences();
   // Pedimos som e vibração conforme a escolha da pessoa; a palavra final é do aparelho.
   const options = {
@@ -98,7 +98,7 @@ async function showNotification(event) {
 }
 
 async function openFromNotification({ data }) {
-  const url = new URL('./#' + (data?.route ?? 'avisos'), self.registration.scope).href;
+  const url = new URL('./#' + (data?.route ?? 'notificacoes'), self.registration.scope).href;
   const [open] = await self.clients.matchAll({ type: 'window' });
   if (!open) return self.clients.openWindow(url);
   await open.focus();

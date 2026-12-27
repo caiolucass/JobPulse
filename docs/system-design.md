@@ -236,8 +236,8 @@ candidatura é preparada e para antes do Enviar: quem clica é a pessoa.
 
 A rodada agendada (`/api/cron` em dias úteis, pelo `vercel.json`; ou o
 `daily-scan` local) parte das preferências de tipos/horário de cada pessoa:
-quem escolheu entra mesmo sem canal ligado, e o resumo cai na central de
-Avisos. E-mail (Resend) e Web Push são só entrega. Tipo desligado não avança
+quem escolheu entra mesmo sem canal ligado, e o resumo cai na aba
+Notificações. E-mail (Resend) e Web Push são só entrega. Tipo desligado não avança
 o cursor do canal e falha parcial de canal não duplica a central na nova
 tentativa. A notificação externa leva só cargo, empresa, nota e link — nunca
 o currículo.
@@ -250,8 +250,8 @@ Cinco telas, em endereços com `#` (sem recarregar a página):
 flowchart LR
   vagas["#vagas<br/>lista + detalhe"] --> vaga["#vaga-&lt;id&gt;<br/>uma vaga, em abas"]
   vagas --> curriculo["#curriculo<br/>currículo base"]
-  vagas --> avisos["#avisos"]
-  vagas --> ajustes["#ajustes<br/>conta, avisos, IA, dados"]
+  vagas --> notificacoes["#notificacoes<br/>histórico + preferências de aviso"]
+  vagas --> ajustes["#ajustes<br/>conta, IA, dados"]
   vagas --> guia["#guia<br/>guia rápido, público sem login"]
   entrada["#login-* / #saida-*"] --> vagas
 ```

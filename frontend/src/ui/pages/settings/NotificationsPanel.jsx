@@ -150,10 +150,10 @@ export function NotificationsPanel() {
   const hasEmail = !!account.features?.email;
   const emailOn = hasEmail && !!account.digestActive;
   return (
-    <Panel id="notificacoes" title={t('Avisos de vagas compatíveis')}>
+    <Panel id="preferencias-avisos" title={t('Como você quer ser avisado')}>
       <p>
         {t(
-          'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis nas fontes de vagas, mesmo com o app fechado. Tudo fica guardado na central de Avisos, no sino.',
+          'O que chega: os tipos que você ligar abaixo, buscados nos dias úteis nas fontes de vagas, mesmo com o app fechado. Tudo fica guardado aqui em Notificações.',
         )}
       </p>
       <TypesAndTime account={account} />
@@ -199,7 +199,7 @@ export function NotificationsPanel() {
           checked={preferences.vibration !== 'off'}
           hint={t(
             isAppleMobile()
-              ? 'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica na central. Confira a vibração nos ajustes do aparelho.'
+              ? 'Neste iPhone ou iPad, o aparelho pode ignorar o pedido de vibração do site. A gente pede, mas não depende dela para avisar: o aviso aparece na tela e fica aqui em Notificações. Confira a vibração nos ajustes do aparelho.'
               : 'Pedimos a vibração ao aparelho, com o app aberto ou fechado. Alguns aparelhos ignoram o pedido do site: confira a vibração nos ajustes dele.',
           )}
           onChange={(active) => {

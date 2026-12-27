@@ -17,7 +17,7 @@ async function signIn(page) {
   await page.goto('/#login-ok');
   await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
-  await page.goto('/#ajustes');
+  await page.goto('/#notificacoes');
   return server;
 }
 
@@ -32,7 +32,7 @@ test('avisos: diagnóstico diz o que falta e o próximo passo, sem jargão', asy
   await expect(diagnosis.getByText(/O e-mail diário está desligado/)).toHaveCount(0);
 });
 
-test('avisos: vibração liga e desliga em Ajustes e fica guardada', async ({ page }) => {
+test('avisos: vibração liga e desliga em Notificações e fica guardada', async ({ page }) => {
   await signIn(page);
   const vibration = page.locator('#vibracaoAvisos');
   await expect(vibration).toBeChecked();
@@ -155,7 +155,7 @@ test('avisos: limpar com o servidor recusando mostra o erro e não apaga nada', 
       ? route.fulfill({ status: 500, json: { error: 'server_unavailable' } })
       : route.fallback(),
   );
-  await page.goto('/#avisos');
+  await page.goto('/#notificacoes');
   await expect(page.getByText('Funcionou', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Limpar avisos', exact: true }).click();
   await page.locator('#okSim').click();
@@ -175,7 +175,7 @@ test('avisos: limpar fica escondido quando a lista está vazia', async ({ page }
     if (route.request().method() === 'DELETE') deletes++;
     await route.fallback();
   });
-  await page.goto('/#avisos');
+  await page.goto('/#notificacoes');
   await expect(page.getByRole('heading', { name: 'Nenhum aviso ainda' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Limpar avisos', exact: true })).toHaveCount(0);
   expect(deletes).toBe(0);
@@ -189,7 +189,7 @@ test('avisos: marcar como lido e apagar só valem depois que o servidor confirma
   await page.route('**/api/notifications/n1', (route) =>
     route.fulfill({ status: 500, json: { error: 'server_unavailable' } }),
   );
-  await page.goto('/#avisos');
+  await page.goto('/#notificacoes');
   await page.getByRole('button', { name: /Marcar como lido.*Funcionou/ }).click();
   await expect(page.locator('#recado')).toContainText('não respondeu');
   await expect(page.getByRole('button', { name: /Marcar como lido.*Funcionou/ })).toBeVisible();
@@ -210,7 +210,7 @@ test('avisos: pedido de acesso na central leva para Ajustes', async ({ page }) =
       }),
     ],
   });
-  await page.goto('/#avisos');
+  await page.goto('/#notificacoes');
   const link = page.getByRole('link', { name: /Ver em Ajustes/ });
   await expect(link).toHaveAttribute('href', '#ajustes');
   await link.click();
@@ -256,11 +256,11 @@ test('currículo pronto ligado: um aviso só, o do servidor, sem duplicar no sin
   await page.goto('/#ajustes');
   await generateResume(page);
   await expect.poll(() => notices).toEqual(['v1']);
-  await page.goto('/#avisos');
-  await expect(page.getByText('Currículo pronto', { exact: true })).toHaveCount(1);
+  await page.goto('/#notificacoes');
+  await expect(page.locator('#avisos').getByText('Currículo pronto', { exact: true })).toHaveCount(1);
   await expect(page.getByText('Novo currículo', { exact: true })).toHaveCount(0);
   // 1 aviso do app (match) + 1 do servidor (currículo): o sino não conta o currículo duas vezes.
-  await expect(page.locator('nav a[href="#avisos"] b')).toHaveText(/2/);
+  await expect(page.locator('nav a[href="#notificacoes"] b')).toHaveText(/2/);
   await expect
     .poll(() => Object.keys(server.documents).filter((path) => path.startsWith('avisos/')))
     .toEqual(['avisos/a1']);
@@ -271,10 +271,10 @@ test('currículo pronto desligado: nenhum aviso nasce', async ({ page }) => {
   await page.goto('/#ajustes');
   await generateResume(page);
   expect(server.resumeReadyNotices).toEqual([]);
-  await page.goto('/#avisos');
+  await page.goto('/#notificacoes');
   await expect(page.getByText('Novo currículo', { exact: true })).toHaveCount(0);
-  await expect(page.getByText('Currículo pronto', { exact: true })).toHaveCount(0);
-  await expect(page.locator('nav a[href="#avisos"] b')).toHaveText(/1/);
+  await expect(page.locator('#avisos').getByText('Currículo pronto', { exact: true })).toHaveCount(0);
+  await expect(page.locator('nav a[href="#notificacoes"] b')).toHaveText(/1/);
   await expect
     .poll(() => Object.keys(server.documents).filter((path) => path.startsWith('avisos/')))
     .toEqual(['avisos/a1']);
@@ -296,6 +296,7 @@ const aiSettingsLeft = (page) =>
 test('sair e apagar a conta limpam a chave e a escolha de IA do aparelho', async ({ page }) => {
   const server = await signIn(page);
   await plantAiSettings(page);
+  await page.goto('/#ajustes');
   await page.locator('#conta').getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Você saiu' })).toBeVisible();
   expect(await aiSettingsLeft(page)).toEqual([null, null, null]);
@@ -339,6 +340,7 @@ test('sair tira a inscrição push do servidor antes de encerrar a sessão', asy
   await page.click('#pushAvisos');
   await expect(page.locator('#msgNotificacoes')).toHaveText('Notificações ligadas neste aparelho.');
   expect(server.pushEndpoints.size).toBe(1);
+  await page.click('nav a[href="#ajustes"]');
 
   const order = [];
   for (const path of ['push/unsubscribe', 'logout']) {
@@ -392,7 +394,7 @@ test('sincronização: mudança recusada fica na fila e o erro aparece', async (
     }
     return route.fallback();
   });
-  await page.goto('/#avisos');
+  await page.goto('/#notificacoes');
   await page.getByRole('button', { name: 'Marcar todos como lidos' }).click();
   await expect.poll(() => attempts).toBeGreaterThan(0);
   await page.goto('/#ajustes');
@@ -414,6 +416,7 @@ test('sincronização: falha ao ler do servidor agenda nova tentativa sozinha', 
     return route.fallback();
   });
   pullFails = true;
+  await page.click('nav a[href="#ajustes"]');
   await page.getByRole('button', { name: /Sincronizar agora/ }).click();
   await expect(page.locator('#msgConta')).toContainText('não respondeu');
   pullFails = false;
