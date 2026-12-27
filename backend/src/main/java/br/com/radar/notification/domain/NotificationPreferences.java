@@ -56,11 +56,20 @@ public record NotificationPreferences(
         if (lastDigestOn == null) {
             return true;
         }
+        return isDueStrict(now);
+    }
+
+    /**
+     * Janela prometida no consentimento do WhatsApp: dia útil e hora
+     * escolhida valem também para a primeira rodada, porque mensagem paga
+     * não sai à noite nem no fim de semana.
+     */
+    public boolean isDueStrict(Instant now) {
         ZonedDateTime local = now.atZone(zone());
         if (local.getDayOfWeek() == DayOfWeek.SATURDAY || local.getDayOfWeek() == DayOfWeek.SUNDAY) {
             return false;
         }
-        return !lastDigestOn.equals(local.toLocalDate()) && local.getHour() >= digestHour;
+        return (lastDigestOn == null || !lastDigestOn.equals(local.toLocalDate())) && local.getHour() >= digestHour;
     }
 
     private ZoneId zone() {

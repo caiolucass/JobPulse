@@ -104,6 +104,10 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | passo 3, opcional |
 | `RESEND_API_KEY` | passo 4 |
 | `EMAIL_FROM` | opcional: remetente dos e-mails; sem domínio próprio, deixe o padrão do Resend |
+| `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFICATION_TEMPLATE`, `WHATSAPP_MATCHES_TEMPLATE`, `WHATSAPP_SUMMARY_TEMPLATE` | opcional: avisos pelo WhatsApp, só para quem der permissão e confirmar o número. Exige conta comercial na plataforma oficial do WhatsApp Business, número próprio e modelos aprovados (autenticação para o código, utilidade para os avisos); a plataforma cobra por mensagem entregue. Sem preencher, o canal fica desligado |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` | obrigatório junto com o item acima: retorno em `<APP_URL>/api/notifications/whatsapp/webhook` para a pessoa poder parar respondendo PARAR |
+
+> Ligar o WhatsApp é decisão do dono da instalação: a conta comercial passa por verificação da empresa, usa número dedicado (não o pessoal), começa com limite baixo de conversas por dia e tem nota de qualidade — muita gente respondendo PARAR ou denunciando pode restringir ou derrubar o número. Cada código e cada aviso entregue é cobrança da plataforma, sem teto automático no app: defina seu teto de gasto antes de abrir para todos.
 | `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
 | `TRUST_PROXY_HEADERS` | `true` na Vercel (a plataforma sobrescreve o `x-real-ip`); sem isso o limite por endereço usa o endereço do proxy |
 | `FORWARD_HEADERS_STRATEGY` | `framework` na Vercel, junto com o item acima |
