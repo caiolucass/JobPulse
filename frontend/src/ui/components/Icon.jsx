@@ -19,7 +19,7 @@ const SHAPES = {
       <path d="M12 6v14" />
     </>
   ),
-  avisos: (
+  notificacoes: (
     <>
       <path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15z" />
       <path d="M10 21h4" />

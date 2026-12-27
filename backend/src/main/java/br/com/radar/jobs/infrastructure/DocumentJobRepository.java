@@ -3,6 +3,7 @@ package br.com.radar.jobs.infrastructure;
 import br.com.radar.jobs.domain.DocumentPath;
 import br.com.radar.jobs.domain.DocumentRepository;
 import br.com.radar.jobs.domain.Job;
+import br.com.radar.jobs.domain.JobIdentity;
 import br.com.radar.jobs.domain.JobRepository;
 import br.com.radar.jobs.domain.SearchProfile;
 import java.time.Instant;
@@ -39,6 +40,15 @@ class DocumentJobRepository implements JobRepository {
     @Override
     public Set<String> findJobIds(UUID userId) {
         return new HashSet<>(jdbc.sql("select substr(path, 7) from document where user_id = :user and path like 'vagas/%'").param("user", userId).query(String.class).list());
+    }
+
+    @Override
+    public List<JobIdentity> findJobIdentities(UUID userId) {
+        return jdbc.sql("""
+                select content ->> 'cargo' as cargo, content ->> 'empresa' as empresa
+                from document where user_id = :user and path like 'vagas/%'""")
+                .param("user", userId)
+                .query((rs, row) -> new JobIdentity(rs.getString("cargo"), rs.getString("empresa"))).list();
     }
 
     @Override

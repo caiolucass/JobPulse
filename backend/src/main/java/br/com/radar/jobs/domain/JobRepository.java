@@ -13,6 +13,11 @@ public interface JobRepository {
 
     Set<String> findJobIds(UUID userId);
 
+    /** Cargo e empresa das vagas já guardadas: a mesma vaga em outra fonte não entra de novo. */
+    default List<JobIdentity> findJobIdentities(UUID userId) {
+        return List.of();
+    }
+
     void add(UUID userId, Job job, Instant foundAt);
 
     /** Vaga já guardada sem logotipo ganha o que a fonte passou a mandar. */

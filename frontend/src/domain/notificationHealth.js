@@ -83,18 +83,18 @@ const TEXTS = {
     level: 'action',
     pt: {
       title: 'Neste iPhone ou iPad, o aviso só funciona com o app instalado.',
-      next: 'Instale seguindo os passos abaixo, abra o JobPulse pela Tela de Início e ligue a notificação aqui.',
+      next: 'Instale seguindo os passos nesta aba, abra o JobPulse pela Tela de Início e ligue a notificação aqui.',
     },
     en: {
       title: 'On this iPhone or iPad, alerts only work with the app installed.',
-      next: 'Install it using the steps below, open JobPulse from the Home Screen, then turn notifications on here.',
+      next: 'Install it using the steps on this tab, open JobPulse from the Home Screen, then turn notifications on here.',
     },
   },
   unsupported: {
     level: 'action',
     pt: {
       title: 'Este navegador não recebe notificações.',
-      next: 'Use o e-mail abaixo ou abra o JobPulse em outro navegador, como Chrome, Edge ou Safari atualizado.',
+      next: 'Use o e-mail aqui embaixo ou abra o JobPulse em outro navegador, como Chrome, Edge ou Safari atualizado.',
     },
     en: {
       title: 'This browser cannot receive notifications.',
@@ -149,11 +149,11 @@ const TEXTS = {
     level: 'info',
     pt: {
       title: 'O envio de e-mail não está disponível agora.',
-      next: 'A notificação neste aparelho e a central de Avisos continuam funcionando.',
+      next: 'A notificação neste aparelho e a aba Notificações continuam funcionando.',
     },
     en: {
       title: 'Email sending is not available right now.',
-      next: 'Notifications on this device and the Alerts center keep working.',
+      next: 'Notifications on this device and the Notifications tab keep working.',
     },
   },
   'not-installed': {

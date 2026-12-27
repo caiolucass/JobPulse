@@ -4,6 +4,7 @@ export const EN_ENTRY_JOBS = {
   Vagas: 'Jobs',
   Currículo: 'Resume',
   Avisos: 'Alerts',
+  Notificações: 'Notifications',
   Ajustes: 'Settings',
   'Pular para o conteúdo': 'Skip to content',
   Cores: 'Colors',

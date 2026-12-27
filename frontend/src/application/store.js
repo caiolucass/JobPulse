@@ -28,7 +28,7 @@ let state = {
   resumes: [],
   applications: {},
   alerts: [],
-  notifications: [], // histórico do servidor, na central de Avisos
+  notifications: [], // histórico do servidor, na aba Notificações
   profile: null,
   loaded: {},
   loadingText: 'Verificando se você já entrou…',

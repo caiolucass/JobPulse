@@ -38,7 +38,13 @@ public record JobIdentity(String title, String company) {
     }
 
     private static String[] wordsOf(String text) {
-        String plain = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
-        return Arrays.stream(plain.split("[^\\p{L}\\p{N}+#]+")).filter(word -> !word.isEmpty()).toArray(String[]::new);
+        // Código da vaga entre colchetes ("[Job - 33125] Software Architect") é da
+        // fonte, não do cargo: a mesma vaga em outra fonte vem sem ele. Colchete sem
+        // número ("[Remoto]") e número curto ("Java 8") são do cargo e ficam.
+        String plain = Normalizer.normalize((text == null ? "" : text).replaceAll("\\[[^]]*\\d[^]]*]", " "), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+        return Arrays.stream(plain.split("[^\\p{L}\\p{N}+#]+"))
+                .filter(word -> !word.isEmpty() && !(word.length() >= 4 && word.chars().allMatch(Character::isDigit)))
+                .toArray(String[]::new);
     }
 }

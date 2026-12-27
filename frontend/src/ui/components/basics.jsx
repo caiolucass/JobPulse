@@ -44,7 +44,9 @@ export function Heading({ level, children }) {
 
 export const Panel = ({ id, title, children }) => (
   <section className="bloco" id={id} aria-labelledby={'h-' + id}>
-    <h2 id={'h-' + id}>{t(title)}</h2>
+    <h2 id={'h-' + id} tabIndex={-1}>
+      {t(title)}
+    </h2>
     {children}
   </section>
 );

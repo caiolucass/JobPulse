@@ -28,7 +28,7 @@ class UnsubscribeController {
     ResponseEntity<String> confirm(@RequestParam(defaultValue = "") String token) {
         return parse(token).filter(subscriptions::isValidToken)
                 .map(valid -> page("Parar de receber e-mails?", "<form method=\"post\" action=\"/api/unsubscribe?token=" + valid + "\"><button>Parar de receber</button></form>"))
-                .orElseGet(() -> page("Link vencido", "<p>Abra o app e desligue os avisos em Ajustes.</p>"));
+                .orElseGet(() -> page("Link vencido", "<p>Abra o app e desligue os avisos na aba Notificações.</p>"));
     }
 
     @PostMapping
