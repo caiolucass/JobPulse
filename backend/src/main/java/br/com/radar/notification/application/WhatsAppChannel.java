@@ -77,6 +77,11 @@ class WhatsAppChannel implements NotificationChannel {
     }
 
     @Override
+    public boolean requiresScheduleWindow() {
+        return true;
+    }
+
+    @Override
     public void markSent(User user, Instant sentAt) {
         subscriptions.markSent(user.id(), sentAt);
     }

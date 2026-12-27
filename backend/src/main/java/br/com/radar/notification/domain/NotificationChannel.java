@@ -18,4 +18,13 @@ public interface NotificationChannel {
     void sendSummary(User user);
 
     void markSent(User user, Instant sentAt);
+
+    /**
+     * Canal pago com janela prometida no consentimento (WhatsApp): fora de
+     * dia útil/hora escolhida ele espera a próxima rodada, sem avançar o
+     * cursor nem travar os outros canais.
+     */
+    default boolean requiresScheduleWindow() {
+        return false;
+    }
 }

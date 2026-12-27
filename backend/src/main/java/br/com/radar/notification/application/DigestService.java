@@ -150,6 +150,9 @@ public class DigestService {
             List<MatchedJob> delivered = List.of();
             boolean summaryDelivered = false;
             for (Subscriber subscriber : subscriptions) {
+                if (subscriber.channel().requiresScheduleWindow() && !choice.isDueStrict(now)) {
+                    continue;
+                }
                 try {
                     List<MatchedJob> sent = send(subscriber.user(), subscriber.channel(), now, choice);
                     deliveries += sent.isEmpty() && !choice.dailySummary() ? 0 : 1;

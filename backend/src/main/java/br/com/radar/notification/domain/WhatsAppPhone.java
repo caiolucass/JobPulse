@@ -16,11 +16,13 @@ public final class WhatsAppPhone {
         if (raw == null) {
             return Optional.empty();
         }
+        boolean explicitCountry = raw.strip().startsWith("+");
         String digits = raw.replaceAll("\\D", "");
         if (digits.startsWith("00")) {
             digits = digits.substring(2);
+            explicitCountry = true;
         }
-        if (digits.length() == 10 || digits.length() == 11) {
+        if (!explicitCountry && (digits.length() == 10 || digits.length() == 11)) {
             digits = "55" + digits;
         }
         if (digits.length() < 12 || digits.length() > 15 || digits.startsWith("0")) {
