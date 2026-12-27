@@ -25,7 +25,7 @@ public final class WhatsAppPhone {
         if (!explicitCountry && (digits.length() == 10 || digits.length() == 11)) {
             digits = "55" + digits;
         }
-        if (digits.length() < 12 || digits.length() > 15 || digits.startsWith("0")) {
+        if (digits.length() < 11 || digits.length() > 15 || digits.startsWith("0")) {
             return Optional.empty();
         }
         if (digits.startsWith("55")) {
