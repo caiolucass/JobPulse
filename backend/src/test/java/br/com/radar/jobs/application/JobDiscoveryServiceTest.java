@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import br.com.radar.jobs.domain.Job;
 import br.com.radar.jobs.domain.JobBoard;
 import br.com.radar.jobs.domain.JobBoards;
+import br.com.radar.jobs.domain.JobIdentity;
 import br.com.radar.jobs.domain.JobMatcher;
 import br.com.radar.jobs.domain.JobRepository;
 import br.com.radar.jobs.domain.SearchProfile;
@@ -109,6 +110,100 @@ class JobDiscoveryServiceTest {
         assertThat(result.newJobs()).isEqualTo(1);
         assertThat(result.found()).isEqualTo(2);
         assertThat(result.alreadyKnown()).as("duplicada entre fontes conta como já estava").isEqualTo(1);
+    }
+
+    @Test
+    void sameJobFromHimalayasAndLeverAppearsOnce() throws Exception {
+        // Caso real de 25/12: a CI&T veio via Himalayas e via Lever, links diferentes.
+        JobBoard himalayas = boardWith(List.of(new Job("https://himalayas.app/jobs/ci-t-1",
+                "[Job - 33125] Software Architect, Brazil", "CI&T", "Brazil", RECENT, "Java", "")));
+        JobBoard lever = boardWith(List.of(new Job("https://jobs.lever.co/ciandt/1",
+                "Software Architect, Brazil", "CI&T", "Remote - Brazil", RECENT, "Java", "")));
+        var profile = SearchProfile.of("Desenvolvedor Java", "Java", "", 1);
+        var service = new JobDiscoveryService(repository(profile), new JobBoards(List.of(himalayas, lever)),
+                new JobMatcher(JobsConfig.readCatalog(JsonMapper.builder().build())));
+        var result = service.discover(UUID.randomUUID(), NOW);
+        assertThat(result.newJobs()).isEqualTo(1);
+        assertThat(result.found()).isEqualTo(2);
+        assertThat(result.alreadyKnown()).as("duplicada entre fontes conta como já estava").isEqualTo(1);
+        assertThat(added).hasSize(1);
+    }
+
+    @Test
+    void differentJobsFromSameCompanyStaySeparate() throws Exception {
+        JobBoard first = boardWith(List.of(
+                new Job("https://himalayas.app/jobs/1", "Software Architect, Brazil", "CI&T", "Brazil", RECENT, "Java", ""),
+                new Job("https://himalayas.app/jobs/2", "Desenvolvedor Java Pleno", "CI&T", "Remoto", RECENT, "Java", "")));
+        JobBoard second = boardWith(List.of(
+                new Job("https://jobs.lever.co/ciandt/2", "Software Architect, USA", "CI&T", "USA", RECENT, "Java", ""),
+                new Job("https://jobs.lever.co/ciandt/3", "Desenvolvedor Java Sênior", "CI&T", "Remoto", RECENT, "Java", "")));
+        var profile = SearchProfile.of("Desenvolvedor Java", "Java", "", 1);
+        var service = new JobDiscoveryService(repository(profile), new JobBoards(List.of(first, second)),
+                new JobMatcher(JobsConfig.readCatalog(JsonMapper.builder().build())));
+        var result = service.discover(UUID.randomUUID(), NOW);
+        assertThat(result.newJobs()).isEqualTo(4);
+        assertThat(added).extracting(Job::title).containsExactly(
+                "Software Architect, Brazil", "Desenvolvedor Java Pleno",
+                "Software Architect, USA", "Desenvolvedor Java Sênior");
+    }
+
+    @Test
+    void jobAlreadyStoredFromAnotherSourceDoesNotComeBack() throws Exception {
+        JobBoard lever = boardWith(List.of(new Job("https://jobs.lever.co/ciandt/1",
+                "Software Architect, Brazil", "CI&T", "Remote - Brazil", RECENT, "Java", "")));
+        var profile = SearchProfile.of("Desenvolvedor Java", "Java", "", 1);
+        var repository = new JobRepository() {
+            @Override
+            public SearchProfile findProfile(UUID userId) {
+                return profile;
+            }
+
+            @Override
+            public Set<String> findJobIds(UUID userId) {
+                return Set.of();
+            }
+
+            @Override
+            public List<JobIdentity> findJobIdentities(UUID userId) {
+                return List.of(new JobIdentity("[Job - 33125] Software Architect, Brazil", "CI&T"));
+            }
+
+            @Override
+            public void add(UUID userId, Job job, Instant foundAt) {
+                added.add(job);
+            }
+
+            @Override
+            public void addMatchAlert(UUID userId, Job job, Instant foundAt) {}
+
+            @Override
+            public int removeExpired(UUID userId, LocalDate today) {
+                return 0;
+            }
+
+            @Override
+            public List<Job> findUnreadMatches(UUID userId, Instant since) {
+                return List.of();
+            }
+        };
+        var service = new JobDiscoveryService(repository, new JobBoards(List.of(lever)),
+                new JobMatcher(JobsConfig.readCatalog(JsonMapper.builder().build())));
+        var result = service.discover(UUID.randomUUID(), NOW);
+        assertThat(result.newJobs()).isZero();
+        assertThat(result.alreadyKnown()).isEqualTo(1);
+        assertThat(added).isEmpty();
+    }
+
+    @Test
+    void identicalOpeningsFromSameSourceStaySeparate() throws Exception {
+        JobBoard board = boardWith(List.of(
+                new Job("https://jobs.lever.co/ciandt/1", "Desenvolvedor Java Pleno", "CI&T", "Remoto", RECENT, "Java", ""),
+                new Job("https://jobs.lever.co/ciandt/2", "Desenvolvedor Java Pleno", "CI&T", "Remoto", RECENT, "Java", "")));
+        var profile = SearchProfile.of("Desenvolvedor Java", "Java", "", 1);
+        var service = new JobDiscoveryService(repository(profile), new JobBoards(List.of(board)),
+                new JobMatcher(JobsConfig.readCatalog(JsonMapper.builder().build())));
+        var result = service.discover(UUID.randomUUID(), NOW);
+        assertThat(result.newJobs()).isEqualTo(2);
     }
 
     @Test

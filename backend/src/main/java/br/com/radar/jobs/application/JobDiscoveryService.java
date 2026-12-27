@@ -4,6 +4,7 @@ import br.com.radar.jobs.domain.Job;
 import br.com.radar.jobs.domain.JobBoard;
 import br.com.radar.jobs.domain.JobBoardUnavailableException;
 import br.com.radar.jobs.domain.JobBoards;
+import br.com.radar.jobs.domain.JobIdentity;
 import br.com.radar.jobs.domain.JobMatcher;
 import br.com.radar.jobs.domain.JobRepository;
 import br.com.radar.jobs.domain.MatchResult;
@@ -11,7 +12,9 @@ import br.com.radar.jobs.domain.SearchProfile;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -67,16 +70,24 @@ public class JobDiscoveryService {
         // e o conjunto vindo do repositório pode ser imutável.
         Set<String> knownIds = new HashSet<>(jobs.findJobIds(userId));
         Set<String> seenUrls = new HashSet<>();
+        // A mesma vaga em fontes diferentes tem link diferente (CI&T via Himalayas e
+        // via Lever): empresa e cargo normalizados reconhecem a duplicada. Vaga já
+        // guardada entra sem fonte (vale para qualquer uma); nesta rodada, só junta
+        // entre fontes diferentes, para aberturas iguais da mesma fonte não sumirem.
+        List<SeenIdentity> seenIdentities = new ArrayList<>();
+        jobs.findJobIdentities(userId).forEach(identity -> seenIdentities.add(new SeenIdentity(identity, null)));
         Discovery total = new Discovery(0, 0, 0, 0, 0, 0, 0, removedExpired, 0);
         for (JobBoard board : boards.all()) {
-            total = total.plus(discoverIn(board, userId, profile, knownIds, seenUrls, now));
+            total = total.plus(discoverIn(board, userId, profile, knownIds, seenUrls, seenIdentities, now));
         }
         return total;
     }
 
     /** O limite é por portal, para um não tomar o lugar do outro. */
+    private record SeenIdentity(JobIdentity identity, JobBoard board) {}
+
     private Discovery discoverIn(JobBoard board, UUID userId, SearchProfile profile, Set<String> knownIds,
-            Set<String> seenUrls, Instant now) {
+            Set<String> seenUrls, List<SeenIdentity> seenIdentities, Instant now) {
         Funnel funnel = new Funnel();
         int searches = 0;
         int failedSearches = 0;
@@ -92,7 +103,7 @@ public class JobDiscoveryService {
             }
             searches++;
             try {
-                addRelevant(userId, board, term, profile, knownIds, seenUrls, funnel, now);
+                addRelevant(userId, board, term, profile, knownIds, seenUrls, seenIdentities, funnel, now);
             } catch (JobBoardUnavailableException e) {
                 log.warn("Busca falhou: {}", e.getMessage());
                 failedSearches++;
@@ -103,7 +114,7 @@ public class JobDiscoveryService {
     }
 
     private void addRelevant(UUID userId, JobBoard board, String term, SearchProfile profile, Set<String> knownIds,
-            Set<String> seenUrls, Funnel funnel, Instant now) {
+            Set<String> seenUrls, List<SeenIdentity> seenIdentities, Funnel funnel, Instant now) {
         LocalDate today = LocalDate.ofInstant(now, ZONE);
         LocalDate oldest = today.minusDays(MAX_AGE_DAYS);
         for (Job job : board.search(term)) {
@@ -118,17 +129,27 @@ public class JobDiscoveryService {
                 funnel.tooOld++;
             } else if (knownIds.contains(job.id())) {
                 jobs.fillLogo(userId, job);
+                seenIdentities.add(new SeenIdentity(new JobIdentity(job.title(), job.company()), board));
+                funnel.alreadyKnown++;
+            } else if (isDuplicateFromAnotherSource(job, board, seenIdentities)) {
                 funnel.alreadyKnown++;
             } else if (funnel.newJobs >= MAX_NEW_JOBS) {
                 // Teto atingido: conta o que ficou para depois, sem fingir que a busca acabou.
                 funnel.capped++;
             } else if (addIfRelevant(userId, job, profile, board.searchesDescriptions(), now)) {
                 knownIds.add(job.id());
+                seenIdentities.add(new SeenIdentity(new JobIdentity(job.title(), job.company()), board));
                 funnel.newJobs++;
             } else {
                 funnel.outsideProfile++;
             }
         }
+    }
+
+    private boolean isDuplicateFromAnotherSource(Job job, JobBoard board, List<SeenIdentity> seenIdentities) {
+        JobIdentity identity = new JobIdentity(job.title(), job.company());
+        return seenIdentities.stream()
+                .anyMatch(seen -> seen.board() != board && seen.identity().isSameAs(identity));
     }
 
     private boolean addIfRelevant(UUID userId, Job job, SearchProfile profile, boolean needsMatch, Instant now) {
