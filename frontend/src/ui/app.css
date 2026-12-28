@@ -4417,3 +4417,254 @@ button.discreto {
 #preferencias-avisos {
   max-width: 54rem;
 }
+
+/* Relógio do resumo (react-time-picker + react-clock clicável): só a hora,
+   porque a rodada é de hora em hora. Roxo, preto e verde nos três temas. */
+.campo-hora-resumo {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.campo-hora-resumo .rotulo-campo {
+  font-weight: 700;
+}
+.campo-hora-resumo .s {
+  margin: 0;
+}
+.relogio-resumo.react-time-picker {
+  width: min(100%, 13rem);
+  color: var(--ink);
+  font: inherit;
+}
+.relogio-resumo .react-time-picker__wrapper {
+  min-height: 3.25rem;
+  align-items: stretch;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: var(--sup);
+  overflow: hidden;
+}
+.relogio-resumo:focus-within .react-time-picker__wrapper {
+  border-color: var(--cor);
+  box-shadow: 0 0 0 3px var(--cor);
+}
+.relogio-resumo .react-time-picker__inputGroup {
+  display: flex;
+  align-items: center;
+  padding: 0 0.25rem 0 0.75rem;
+  min-width: 0;
+  font-size: 1.375rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.relogio-resumo .react-time-picker__inputGroup__input {
+  width: auto;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.relogio-resumo .react-time-picker__button {
+  min-width: 3.25rem;
+  min-height: 3.25rem;
+  display: grid;
+  place-items: center;
+  border-left: 1px solid var(--line);
+  background: var(--tinta);
+  color: var(--cor2);
+}
+.relogio-resumo .react-time-picker__button svg {
+  width: 1.625rem;
+  height: 1.625rem;
+  stroke: currentColor;
+}
+.relogio-resumo .react-time-picker__button:enabled:hover .react-time-picker__button__icon,
+.relogio-resumo .react-time-picker__button:enabled:focus .react-time-picker__button__icon {
+  stroke: var(--cor);
+}
+/* Relógio clicável: números são botões de 44 px sobre o mostrador. */
+.linha-hora-resumo {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.relogio-clicavel {
+  display: flex;
+}
+.relogio-botao {
+  min-width: 3.25rem;
+  min-height: 3.25rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--borda);
+  border-radius: 0.75rem;
+  background: var(--tinta);
+  color: var(--cor2);
+  cursor: pointer;
+}
+.relogio-botao svg {
+  width: 1.625rem;
+  height: 1.625rem;
+  stroke: currentColor;
+}
+.relogio-botao:hover,
+.relogio-botao:focus-visible {
+  color: var(--cor);
+  border-color: var(--cor);
+}
+.relogio-painel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: -0.5rem;
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  width: min(19rem, calc(100vw - 2.5rem));
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 1rem;
+  background: var(--sup);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.28);
+}
+.relogio-periodos {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--tinta);
+}
+.relogio-periodos button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.relogio-periodos button[aria-pressed='true'] {
+  background: var(--cor);
+  color: var(--sobre);
+}
+.relogio-mostrador {
+  --raio: 6.75rem;
+  position: relative;
+  width: min(17rem, calc(100vw - 4.5rem));
+  aspect-ratio: 1;
+}
+.relogio-face {
+  position: absolute;
+  inset: 0;
+}
+.relogio-mostrador .react-clock {
+  width: 100% !important;
+  height: 100% !important;
+  color: var(--ink);
+}
+.relogio-mostrador .react-clock__face {
+  border-color: var(--cor);
+  background: var(--tinta);
+}
+.relogio-mostrador .react-clock__hand__body {
+  background-color: var(--cor);
+}
+.relogio-mostrador .react-clock__mark__body {
+  background-color: var(--ink);
+}
+.relogio-numero {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -1.375rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: none;
+}
+.relogio-numero:hover {
+  background: var(--tinta);
+  color: var(--cor);
+}
+.relogio-numero:focus-visible {
+  outline: 3px solid var(--cor);
+  outline-offset: 1px;
+}
+.relogio-numero[aria-pressed='true'] {
+  background: var(--cor);
+  color: var(--sobre);
+}
+.relogio-numero:hover {
+  translate: none;
+}
+.relogio-numero[aria-pressed='true']:hover {
+  background: var(--cor);
+  color: var(--sobre);
+}
+.relogio-numero.pos-12 {
+  transform: rotate(0deg) translateY(calc(var(--raio) * -1)) rotate(0deg);
+}
+.relogio-numero.pos-1 {
+  transform: rotate(30deg) translateY(calc(var(--raio) * -1)) rotate(-30deg);
+}
+.relogio-numero.pos-2 {
+  transform: rotate(60deg) translateY(calc(var(--raio) * -1)) rotate(-60deg);
+}
+.relogio-numero.pos-3 {
+  transform: rotate(90deg) translateY(calc(var(--raio) * -1)) rotate(-90deg);
+}
+.relogio-numero.pos-4 {
+  transform: rotate(120deg) translateY(calc(var(--raio) * -1)) rotate(-120deg);
+}
+.relogio-numero.pos-5 {
+  transform: rotate(150deg) translateY(calc(var(--raio) * -1)) rotate(-150deg);
+}
+.relogio-numero.pos-6 {
+  transform: rotate(180deg) translateY(calc(var(--raio) * -1)) rotate(-180deg);
+}
+.relogio-numero.pos-7 {
+  transform: rotate(210deg) translateY(calc(var(--raio) * -1)) rotate(-210deg);
+}
+.relogio-numero.pos-8 {
+  transform: rotate(240deg) translateY(calc(var(--raio) * -1)) rotate(-240deg);
+}
+.relogio-numero.pos-9 {
+  transform: rotate(270deg) translateY(calc(var(--raio) * -1)) rotate(-270deg);
+}
+.relogio-numero.pos-10 {
+  transform: rotate(300deg) translateY(calc(var(--raio) * -1)) rotate(-300deg);
+}
+.relogio-numero.pos-11 {
+  transform: rotate(330deg) translateY(calc(var(--raio) * -1)) rotate(-330deg);
+}
+.relogio-painel .s {
+  margin: 0;
+  text-align: center;
+}
+.relogio-pronto {
+  min-height: 2.75rem;
+  min-width: 7rem;
+}
+@media (max-width: 23rem) {
+  .relogio-mostrador {
+    --raio: 5.9rem;
+  }
+}
+.relogio-resumo .react-time-picker__inputGroup__input--hasLeadingZero {
+  margin-left: -0.54em;
+  padding-left: calc(1px + 0.54em);
+}

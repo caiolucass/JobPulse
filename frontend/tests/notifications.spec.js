@@ -109,10 +109,26 @@ test('avisos: tipos e horário do resumo ficam guardados na conta', async ({ pag
   await expect(page.locator('#tipoVaga')).toBeChecked();
   await expect(page.locator('#tipoCurriculo')).not.toBeChecked();
   await expect(page.locator('#tipoResumo')).not.toBeChecked();
-  await expect(page.locator('#horaResumo')).toHaveValue('8');
+  await expect(page.getByRole('spinbutton', { name: 'Hora do resumo nos dias úteis' })).toHaveValue('8');
   await page.check('#tipoCurriculo');
   await page.check('#tipoResumo');
-  await page.selectOption('#horaResumo', '19');
+  // Campo digitável continua valendo.
+  const typedHour = page.getByRole('spinbutton', { name: 'Hora do resumo nos dias úteis' });
+  await typedHour.click();
+  await typedHour.press('ControlOrMeta+A');
+  await typedHour.pressSequentially('7');
+  await typedHour.press('Tab');
+  await expect.poll(() => server.notificationPreferences.digestHour).toBe(7);
+  // Relógio clicável: tocar no número escolhe e salva a hora.
+  await page.getByRole('button', { name: 'Abrir relógio' }).click();
+  await expect(page.locator('#painelRelogioResumo .react-clock')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Escolher 7h' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: '12h–23h' }).click();
+  await page.getByRole('button', { name: 'Escolher 19h' }).click();
+  await expect(page.getByRole('button', { name: 'Escolher 19h' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Pronto' }).click();
+  await expect(page.locator('#painelRelogioResumo')).toHaveCount(0);
+  await expect(page.getByRole('spinbutton', { name: 'Hora do resumo nos dias úteis' })).toHaveValue('19');
   await expect
     .poll(() => server.notificationPreferences)
     .toMatchObject({
@@ -122,10 +138,16 @@ test('avisos: tipos e horário do resumo ficam guardados na conta', async ({ pag
       digestHour: 19,
     });
   expect(server.notificationPreferences.timezone).toBeTruthy();
-  await expect(page.getByText(/Perto das 19h, dentro daquela hora, no seu fuso/)).toBeVisible();
+  await expect(page.getByText(/Só a hora conta: sai perto das 19h, dentro daquela hora/)).toBeVisible();
+  // Minuto é só exibição: digitar 45 não muda a hora guardada nem salva de novo.
+  const minuteInput = page.getByRole('spinbutton', { name: 'Minutos' });
+  await minuteInput.click();
+  await minuteInput.press('ControlOrMeta+A');
+  await minuteInput.pressSequentially('45');
+  await expect.poll(() => server.notificationPreferences.digestHour).toBe(19);
   await page.reload();
   await expect(page.locator('#tipoCurriculo')).toBeChecked();
-  await expect(page.locator('#horaResumo')).toHaveValue('19');
+  await expect(page.getByRole('spinbutton', { name: 'Hora do resumo nos dias úteis' })).toHaveValue('19');
 });
 
 /* ---------- correções de fluxo: avisos, saída, erros e sincronização ---------- */
