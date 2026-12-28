@@ -177,8 +177,11 @@ export const EN_APPLICATION = {
   'Lendo o arquivo…': 'Reading the file…',
   'Não consegui ler esse arquivo. Se for escaneado, cole o texto.':
     'I could not read that file. If it is a scan, paste the text.',
-  'Texto incluído no fim. Apague o que repetir e salve.': 'Text added at the end. Delete anything repeated and save.',
+  'Currículo novo lido. Revise e salve para substituir o atual.':
+    'New resume read. Review it and save to replace the current one.',
   'Texto lido. Revise e salve.': 'Text read. Review it and save.',
+  'Salvo. Removi a cópia antiga duplicada; ficou a mais recente.':
+    'Saved. I removed the old duplicated copy; the newest one stayed.',
 
   // assistant.js
   'Análise pronta.': 'Analysis ready.',
