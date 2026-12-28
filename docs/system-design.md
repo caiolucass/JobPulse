@@ -108,6 +108,8 @@ flowchart LR
   app -.->|"versão Claude, no computador"| kit
 ```
 
+Produção: https://www.jobpulse.com.br (jobpulse.com.br redireciona para o `www`; domínio próprio registrado no Registro.br e apontado para a Vercel em 2026-12-28; o endereço antigo jobpulse-caio.vercel.app foi removido).
+
 Na Vercel, front e back são dois serviços do mesmo projeto: `/api/*` vai para o
 servidor (contêiner) e o resto para o site estático (`vercel.json`). Em servidor
 próprio, `deploy/` põe o Nginx na frente de várias cópias do servidor. O
