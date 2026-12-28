@@ -8,7 +8,7 @@ Uma regra não muda: **quem envia a candidatura é sempre você**. O app prepara
 
 Ele funciona sozinho e sem custo. Se quiser, você pode usar um assistente seu depois (veja "Meu assistente (opcional)" abaixo).
 
-Versão publicada: [jobpulse-caio.vercel.app](https://jobpulse-caio.vercel.app). A entrada é só para e-mails liberados pelo dono.
+Versão publicada: [www.jobpulse.com.br](https://www.jobpulse.com.br) (o endereço sem `www`, jobpulse.com.br, redireciona para ele). A entrada é só para e-mails liberados pelo dono.
 
 O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da tela (a escolha fica salva no aparelho; seu currículo e suas vagas não mudam). E a tela **Guia rápido**, no menu e na entrada, ensina a usar e configurar o app passo a passo, nos dois idiomas.
 
@@ -134,7 +134,7 @@ Para testar sem mexer no site que está no ar, o projeto tem uma branch chamada 
 |---|---|---|---|
 | Development | `development` | https://radar-vagas-git-development-cafoxs-projects.vercel.app | Testar a versão em andamento, sempre no mesmo endereço |
 | Preview | branch de cada PR | endereço que a Vercel mostra no PR | Revisar uma mudança específica antes de aprovar |
-| Produção | `main` | https://jobpulse-caio.vercel.app | O site de verdade, que as pessoas usam |
+| Produção | `main` | https://www.jobpulse.com.br | O site de verdade, que as pessoas usam |
 
 O caminho de uma mudança é sempre o mesmo:
 
