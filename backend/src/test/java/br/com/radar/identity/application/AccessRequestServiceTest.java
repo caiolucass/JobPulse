@@ -82,7 +82,16 @@ class AccessRequestServiceTest {
         return new AccessRequestService(
                 new AccessPolicy(List.of("ana@exemplo.com"), allowedEmails()),
                 requests(), allowedEmails(), users(),
-                new NotificationCenterService(history()), limiter);
+                new NotificationCenterService(history()), limiter, new br.com.radar.notification.domain.EmailSender() {
+                    @Override
+                    public boolean isConfigured() {
+                        return false;
+                    }
+
+                    @Override
+                    public void send(br.com.radar.notification.domain.Email email) {}
+                }, new br.com.radar.shared.config.AppProperties("http://localhost:5173",
+                        java.util.Base64.getEncoder().encodeToString(new byte[32]), java.util.List.of(), 450, false));
     }
 
     private AccessRequestRepository requests() {

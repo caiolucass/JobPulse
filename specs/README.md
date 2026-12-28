@@ -39,6 +39,7 @@ documentado em `docs/avaliacao-agentes.md`: não renumerar sem atualizar este
 | [027-abas-ajustes-notificacoes](027-abas-ajustes-notificacoes/spec.md) | Abas separadas: Ajustes e Notificações |
 | [028-curriculo-duplicado](028-curriculo-duplicado/spec.md) | Currículo completo duplicando e sem atualizar |
 | [029-relogio-resumo](029-relogio-resumo/spec.md) | Relógio no horário do resumo (react-time-picker) |
+| [030-login-cadastro-pipelines](030-login-cadastro-pipelines/spec.md) | Login/cadastro Google, GitHub e conta pessoal; pipelines PRD/development |
 
 ## Substituídas (histórico, não apagar)
 

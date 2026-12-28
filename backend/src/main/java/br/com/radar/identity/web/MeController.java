@@ -2,6 +2,7 @@ package br.com.radar.identity.web;
 
 import br.com.radar.assistant.application.AssistantService;
 import br.com.radar.identity.application.AccountService;
+import br.com.radar.identity.application.PersonalAccountService;
 import br.com.radar.identity.domain.AccessPolicy;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.infrastructure.AuthenticatedUser;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 class MeController {
 
-    record Providers(boolean google, boolean linkedin) {}
+    record Providers(boolean google, boolean github, boolean linkedin, boolean personal) {}
 
     record Profile(String email, String name, boolean owner, String role) {}
 
@@ -50,9 +51,10 @@ class MeController {
     private final AssistantService assistant;
     private final NotificationPreferencesService notificationPreferences;
     private final WhatsAppService whatsapp;
+    private final PersonalAccountService personal;
 
     MeController(AccountService accounts, AccessPolicy accessPolicy, IdentityProperties identity, EmailSender emailSender,
-            AssistantService assistant, NotificationPreferencesService notificationPreferences, WhatsAppService whatsapp) {
+            AssistantService assistant, NotificationPreferencesService notificationPreferences, WhatsAppService whatsapp, PersonalAccountService personal) {
         this.accounts = accounts;
         this.accessPolicy = accessPolicy;
         this.identity = identity;
@@ -60,11 +62,13 @@ class MeController {
         this.assistant = assistant;
         this.notificationPreferences = notificationPreferences;
         this.whatsapp = whatsapp;
+        this.personal = personal;
     }
 
     @GetMapping("/api/me")
     Response me(@AuthenticationPrincipal AuthenticatedUser session) {
-        var providers = new Providers(identity.isConfigured("google"), identity.isConfigured("linkedin"));
+        var providers = new Providers(identity.isConfigured("google"), identity.isConfigured("github"),
+                identity.isConfigured("linkedin"), personal.isAvailable());
         if (session == null) {
             return Response.visitor(providers);
         }

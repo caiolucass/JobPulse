@@ -81,7 +81,13 @@ public class JsonHttpClient {
 
     /** Falha passageira é tentada de novo: ler duas vezes não muda nada do outro lado. */
     public Response get(URI uri, Duration timeout) {
-        return sendWithRetry(HttpRequest.newBuilder(uri).timeout(timeout).header("accept", "application/json"));
+        return get(uri, timeout, Map.of());
+    }
+
+    public Response get(URI uri, Duration timeout, Map<String, String> headers) {
+        HttpRequest.Builder request = HttpRequest.newBuilder(uri).timeout(timeout).header("accept", "application/json");
+        headers.forEach(request::setHeader);
+        return sendWithRetry(request);
     }
 
     /** Uma página pública, como texto; vazio se não vier uma página. Não é tentada de novo: a pessoa está esperando. */

@@ -15,33 +15,48 @@ export function changePreference(field, value) {
   applyPreferences();
 }
 
-/** O mesmo desenho de public/icons/icon.svg, em PNG. */
+/** O mesmo desenho de public/icons/icon.svg, em PNG: selo roxo, P branco
+ * de Pulse cortado pela linha verde do pulso. */
 export function drawAppIcon() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const context = canvas.getContext('2d');
-  const circle = (x, y, radius) => {
-    context.beginPath();
-    context.arc(x, y, radius, 0, 2 * Math.PI);
-  };
-  context.fillStyle = '#050308';
+  context.fillStyle = '#7c3aed';
   context.beginPath();
   context.roundRect(12, 12, 232, 232, 52);
   context.fill();
-  context.strokeStyle = '#8b5cf6';
-  context.lineWidth = 16;
-  context.lineCap = 'round';
-  for (const radius of [34, 72]) {
-    circle(128, 128, radius);
-    context.stroke();
-  }
-  context.strokeStyle = '#4ade80';
+  context.fillStyle = '#fff';
   context.beginPath();
-  context.moveTo(128, 128);
-  context.lineTo(186, 70);
-  context.stroke();
-  context.fillStyle = '#4ade80';
-  circle(186, 70, 20);
-  context.fill();
+  context.moveTo(88, 196);
+  context.lineTo(88, 60);
+  context.lineTo(136, 60);
+  context.arc(136, 102, 42, -Math.PI / 2, Math.PI / 2);
+  context.lineTo(124, 144);
+  context.lineTo(124, 196);
+  context.closePath();
+  context.moveTo(124, 88);
+  context.lineTo(140, 88);
+  context.arc(140, 102, 14, -Math.PI / 2, Math.PI / 2);
+  context.lineTo(124, 116);
+  context.closePath();
+  context.fill('evenodd');
+  const pulse = () => {
+    context.beginPath();
+    context.moveTo(27, 139);
+    context.lineTo(96, 139);
+    context.lineTo(117, 80);
+    context.lineTo(139, 192);
+    context.lineTo(157, 139);
+    context.lineTo(224, 139);
+    context.stroke();
+  };
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.strokeStyle = '#7c3aed'; // halo: o pulso corta o P
+  context.lineWidth = 34;
+  pulse();
+  context.strokeStyle = '#4ade80';
+  context.lineWidth = 17;
+  pulse();
   return canvas.toDataURL('image/png');
 }

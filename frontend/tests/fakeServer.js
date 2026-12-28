@@ -96,7 +96,7 @@ export async function fakeServer(page, initial = {}) {
 
   const features = { email: true, whatsapp: true, assistantModel: 'muse-spark-1.3' };
   const me = () => ({
-    providers: server.providers || { google: true, linkedin: true },
+    providers: server.providers || { google: true, github: true, linkedin: true, personal: true },
     ...(server.user && {
       user: server.user,
       digestActive: server.digestActive,
@@ -124,6 +124,28 @@ export async function fakeServer(page, initial = {}) {
           createdAt: '2026-12-23T10:00:00.000Z',
         });
       return { status: 'received' };
+    },
+    'POST auth/register': (body) => {
+      server.personalAuth = [...(server.personalAuth || []), { action: 'register', email: body.email }];
+      return { status: 'code_sent' };
+    },
+    'POST auth/verify': (body) => {
+      if (body.code !== '123456' || body.password !== 'senha-bem-longa')
+        return { error: 'invalid_code_or_password', status: 400 };
+      server.user = { email: body.email, name: 'Pessoa', owner: false, role: 'user' };
+      return { status: 'signed_in' };
+    },
+    'POST auth/login': (body) => {
+      if (body.password !== 'senha-bem-longa') return { error: 'invalid_credentials', status: 401 };
+      server.user = { email: body.email, name: 'Pessoa', owner: false, role: 'user' };
+      return { status: 'signed_in' };
+    },
+    'POST auth/resend': () => ({ status: 'code_sent' }),
+    'POST auth/reset': () => ({ status: 'code_sent' }),
+    'POST auth/reset/confirm': (body) => {
+      if (body.code !== '123456') return { error: 'invalid_code', status: 400 };
+      server.user = { email: body.email, name: 'Pessoa', owner: false, role: 'user' };
+      return { status: 'signed_in' };
     },
     'GET account/access-requests': () => server.accessRequests,
     'GET account/allowed-emails': () => server.allowedEmails,
@@ -232,7 +254,7 @@ export async function fakeServer(page, initial = {}) {
     if (method !== 'GET' && token !== TOKEN) return reply(403, { error: 'forbidden' });
     if (method === 'POST' && path === 'access-requests')
       return reply(202, routes['POST access-requests'](request.postDataJSON()));
-    if (!server.user) return reply(401, { error: 'sign_in_required' });
+    if (!server.user && !path.startsWith('auth/')) return reply(401, { error: 'sign_in_required' });
     const decide = method === 'POST' && path.match(/^account\/access-requests\/(.+)\/(approve|reject)$/);
     if (decide) {
       const found = server.accessRequests.find((entry) => entry.id === decide[1]);
