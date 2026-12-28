@@ -312,6 +312,35 @@ test('currículo: atualizado com 90% em comum não é recusado como o mesmo', ()
   assert.equal(isSameResumeText(base, [...palavras.slice(0, 99), 'nova'].join(' ')), true);
 });
 
+test('currículo: cópia nova colada no fim da antiga sai ao salvar, valendo a nova', () => {
+  const antigo = [
+    '# Ana Exemplo', '', '## Resumo profissional',
+    'Desenvolvedora backend com experiência em Java, Spring Boot, PostgreSQL, Docker e testes em produção.', '',
+    '## Experiência profissional', '### Empresa Antiga | Desenvolvedora', '**jan 2020 - dez 2023**',
+    '- APIs em Java com Spring Boot e PostgreSQL para pagamentos e filas de mensagens.', '',
+    '## Certificações', '- Certificação Exemplo de Java',
+  ].join('\n');
+  const novo = antigo
+    .replace('Empresa Antiga', 'Empresa Nova')
+    .replace('jan 2020 - dez 2023', 'jan 2024 - atual')
+    .replace('Certificação Exemplo de Java', 'Certificação Exemplo de Nuvem');
+  for (const colado of [`${antigo}\n\n---\n\n${novo}`]) {
+    const saved = normalizeResumeFormatting(colado);
+    assert.equal(saved.split('# Ana Exemplo').length - 1, 1, saved);
+    assert.match(saved, /Empresa Nova/);
+    assert.doesNotMatch(saved, /Empresa Antiga/);
+    assert.equal(normalizeResumeFormatting(saved), saved);
+  }
+  // Sem o separador da importação antiga, nada é apagado.
+  assert.match(normalizeResumeFormatting(`${antigo}\n\n${novo}`), /Empresa Antiga/);
+  // Anexo com palavras próprias depois de separador não é cópia e fica.
+  const comAnexo = `${antigo}\n\n---\n\n## Projetos\n\n- Blog sobre jardinagem, fotografia analógica e trilhas de bicicleta aos fins de semana.`;
+  assert.match(normalizeResumeFormatting(comAnexo), /jardinagem/);
+  // Nome repetido depois de separador, sem espelhar as seções, não apaga nada.
+  const assinatura = `${antigo}\n\n---\n\n# Ana Exemplo\n\nJava Spring Boot PostgreSQL Docker testes produção APIs pagamentos filas mensagens certificação experiência resumo profissional desenvolvedora backend`;
+  assert.match(normalizeResumeFormatting(assinatura), /Empresa Antiga/);
+});
+
 test('currículo: período só com anos marca o emprego', () => {
   const cv = [
     'Ana Souza', 'Desenvolvedora', 'Experiência',

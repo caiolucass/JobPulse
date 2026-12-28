@@ -471,10 +471,12 @@ test('currículo base: editar, salvar e ler PDF', async ({ page }) => {
   const resume = '# Ana Souza\n\n## Experiência\n\n- Conduziu a migração de sistemas para Kubernetes na empresa Beta';
   const buffer = Buffer.from(renderResumePdf(resume));
   await page.setInputFiles('#pdf', { name: 'x.pdf', mimeType: 'application/pdf', buffer });
-  await expect(page.locator('#msgPerfil')).toContainText('Texto incluído');
+  await expect(page.locator('#msgPerfil')).toContainText('substituir o atual');
   await expect(page.getByRole('region', { name: 'Currículo completo' })).toContainText('migração de sistemas');
   await page.getByRole('button', { name: 'Editar texto' }).click();
   await expect(page.locator('#cv')).toHaveValue(/migração de sistemas para Kubernetes/);
+  // Importar substitui: o texto antigo não fica colado no fim do novo.
+  await expect(page.locator('#cv')).not.toHaveValue(/5 anos de Java, Spring e AWS/);
 });
 
 test('preferências ficam num cookie e sobrevivem à saída', async ({ page, context }) => {
