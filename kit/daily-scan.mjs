@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -16,8 +17,8 @@ export function lerEstado(cfg) {
 }
 function gravarEstado(cfg, { primeira, ...e }) {
   mkdirSync(dirname(cfg.estado), { recursive: true });
-  const tmp = `${cfg.estado}.${process.pid}.tmp`; // troca inteira: uma queda no meio não corrompe
-  writeFileSync(tmp, JSON.stringify(e, null, 2));
+  const tmp = `${cfg.estado}.${process.pid}-${randomUUID()}.tmp`; // troca inteira
+  writeFileSync(tmp, JSON.stringify(e, null, 2), { flag: 'wx', mode: 0o600 });
   renameSync(tmp, cfg.estado);
 }
 

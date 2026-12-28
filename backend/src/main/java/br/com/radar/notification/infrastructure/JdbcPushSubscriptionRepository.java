@@ -101,9 +101,21 @@ class JdbcPushSubscriptionRepository implements PushSubscriptionRepository {
 
     private byte[] encrypt(UUID userId, PushSubscription subscription) {
         byte[] endpoint = subscription.endpoint().getBytes(StandardCharsets.UTF_8);
-        byte[] plain = ByteBuffer.allocate(PushSubscription.PUBLIC_KEY_BYTES + PushSubscription.AUTH_SECRET_BYTES + endpoint.length)
+        byte[] plain = ByteBuffer.allocate(plainLength(endpoint.length))
                 .put(subscription.publicKey()).put(subscription.authSecret()).put(endpoint).array();
         return encryptor.encrypt(plain, contextOf(userId));
+    }
+
+    /** O tamanho vem do endereço que a pessoa mandou: soma que estoura é recusada, nunca vira buffer menor. */
+    static int plainLength(int endpointLength) {
+        try {
+            if (endpointLength < 0) {
+                throw new IllegalArgumentException("Inscrição de push inválida");
+            }
+            return Math.addExact(Math.addExact(PushSubscription.PUBLIC_KEY_BYTES, PushSubscription.AUTH_SECRET_BYTES), endpointLength);
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException("Inscrição de push inválida");
+        }
     }
 
     private PushSubscription decrypt(UUID userId, byte[] content) {
