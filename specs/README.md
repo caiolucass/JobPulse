@@ -37,6 +37,7 @@ documentado em `docs/avaliacao-agentes.md`: não renumerar sem atualizar este
 | [024-avaliacao-agentes](024-avaliacao-agentes/spec.md) | Avaliação dos agentes: correções e documentação |
 | [025-dedup-entre-fontes](025-dedup-entre-fontes/spec.md) | Deduplicação entre fontes |
 | [027-abas-ajustes-notificacoes](027-abas-ajustes-notificacoes/spec.md) | Abas separadas: Ajustes e Notificações |
+| [028-curriculo-duplicado](028-curriculo-duplicado/spec.md) | Currículo completo duplicando e sem atualizar |
 
 ## Substituídas (histórico, não apagar)
 

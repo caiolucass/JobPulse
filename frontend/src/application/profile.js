@@ -1,6 +1,11 @@
 // Currículo base e preferências. O que a pessoa digita fica em profileDraft até ela salvar.
 import { normalizeProfile } from '../domain/documents.js';
-import { formatResume, isSameResumeText, normalizeResumeFormatting } from '../domain/offline/resumeFormat.js';
+import {
+  formatResume,
+  hasAppendedResumeCopy,
+  isSameResumeText,
+  normalizeResumeFormatting,
+} from '../domain/offline/resumeFormat.js';
 import { celebrate, showMessage } from './feedback.js';
 import { t } from './i18n.js';
 import { documentAt } from './runtime.js';
@@ -54,7 +59,12 @@ export async function saveProfile() {
   try {
     await documentAt('config/perfil').set(saved);
     setState({ profile: saved, profileDraft: null });
-    showMessage(PLACE, t('Salvo.'));
+    showMessage(
+      PLACE,
+      hasAppendedResumeCopy(merged.cv ?? '')
+        ? t('Salvo. Removi a cópia antiga duplicada; ficou a mais recente.')
+        : t('Salvo.'),
+    );
     if (saved.cv) celebrate('saved');
     return saved;
   } catch {
@@ -81,9 +91,11 @@ export async function importResumeFile(file) {
   // Importar o mesmo currículo de novo não cola a segunda cópia no fim da primeira.
   if (current && isSameResumeText(current, imported))
     return showMessage(PLACE, t('Esse texto já é o seu currículo salvo. Mantive uma cópia só.'));
-  editProfile({ cv: current ? `${current}\n\n---\n\n${imported}` : imported });
+  // Arquivo de currículo substitui o atual: colar no fim duplicava o campo
+  // e a cópia antiga continuava valendo na geração.
+  editProfile({ cv: imported });
   showMessage(
     PLACE,
-    current ? t('Texto incluído no fim. Apague o que repetir e salve.') : t('Texto lido. Revise e salve.'),
+    current ? t('Currículo novo lido. Revise e salve para substituir o atual.') : t('Texto lido. Revise e salve.'),
   );
 }

@@ -245,14 +245,89 @@ function completeMixedMarkdown(text) {
   return out.join('\n');
 }
 
+const foldWords = (text) =>
+  new Set(
+    String(text ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .match(/[a-z0-9]+/g) ?? [],
+  );
+
+/**
+ * Currículo já salvo com a cópia nova colada no fim da antiga (a importação
+ * incluía o texto em vez de substituir): o campo duplicava e quem valia na
+ * geração era a cópia antiga, porque a leitura corta o recomeço. Aqui o
+ * recomeço é reconhecido — o nome da pessoa de novo, com ou sem separador
+ * antes, 70%+ das palavras em comum e tamanho parecido — e fica só a
+ * cópia mais recente, a do fim. Anexo ou seção nova com palavras próprias
+ * não é cópia e fica.
+ */
+function withoutAppendedCopy(text) {
+  // Teto de trabalho: texto gigante não trava a aba ao salvar.
+  if (text.length > 200_000) return text;
+  let current = text;
+  for (let removals = 0; removals < 4; removals++) {
+    const lines = current.split('\n');
+    const first =
+      lines
+        .find((line) => line.trim())
+        ?.trim()
+        .replace(/^#\s+/, '') ?? '';
+    const restartAt = lines.findIndex((line, index) => {
+      if (!index || !line.trim()) return false;
+      const trimmed = line.trim();
+      if (/^-{3,}$/.test(trimmed)) {
+        const next =
+          lines
+            .slice(index + 1)
+            .find((later) => later.trim())
+            ?.trim() ?? '';
+        return next.replace(/^#\s+/, '') === first;
+      }
+      // Sem o separador que a importação antiga punha, nada é apagado:
+      // nome repetido pode ser texto legítimo da pessoa.
+      return false;
+    });
+    if (restartAt < 0) return current;
+    const cut = /^-{3,}$/.test(lines[restartAt].trim()) ? restartAt + 1 : restartAt;
+    const before = lines.slice(0, restartAt).join('\n');
+    const after = lines.slice(cut).join('\n').trim();
+    const [wordsBefore, wordsAfter] = [foldWords(before), foldWords(after)];
+    const shared = [...wordsAfter].filter((word) => wordsBefore.has(word)).length;
+    const sectionsOf = (part) =>
+      new Set([...part.matchAll(/^##\s+(.+)$/gm)].map((match) => match[1].trim().toLowerCase()));
+    const [sectionsBefore, sectionsAfter] = [sectionsOf(before), sectionsOf(after)];
+    const mirrored =
+      sectionsBefore.size < 2 ||
+      [...sectionsBefore].filter((title) => sectionsAfter.has(title)).length >= sectionsBefore.size / 2;
+    const isCopy =
+      wordsBefore.size >= 20 &&
+      wordsAfter.size >= 20 &&
+      wordsAfter.size >= wordsBefore.size * 0.6 &&
+      wordsAfter.size <= wordsBefore.size * 1.4 &&
+      shared / Math.max(wordsBefore.size, wordsAfter.size) >= 0.6 &&
+      mirrored;
+    if (!isCopy) return current;
+    current = after;
+  }
+  return current;
+}
+
 /**
  * A formatação que vale ao salvar o currículo completo: texto puro é
  * organizado em títulos e listas; Markdown da pessoa só é acertado na forma,
  * e o texto misto (Markdown + quebras de PDF) é completado até virar
- * Markdown de verdade. Idempotente — salvar a versão formatada devolve a
- * mesma versão.
+ * Markdown de verdade. Cópia colada no fim da antiga sai, ficando a mais
+ * recente. Idempotente — salvar a versão formatada devolve a mesma versão.
  */
 export function normalizeResumeFormatting(text) {
-  const tidy = tidyMarkdown(text);
+  const tidy = withoutAppendedCopy(tidyMarkdown(text));
   return tidyMarkdown(completeMixedMarkdown(formatResume(tidy)));
 }
+
+/** O texto traz uma cópia colada no fim da outra, que salvar vai remover? */
+export const hasAppendedResumeCopy = (text) => {
+  const tidy = tidyMarkdown(text);
+  return withoutAppendedCopy(tidy) !== tidy;
+};
