@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import Clock from 'react-clock';
+import TimePicker from 'react-time-picker';
+import 'react-clock/dist/Clock.css';
+import 'react-time-picker/dist/TimePicker.css';
 import { changePreference } from '../../../application/appearance.js';
 import { isEnglish, t } from '../../../application/i18n.js';
 import { install, isAppInstalled, isAppleMobile, refreshInstallation } from '../../../application/installation.js';
@@ -102,11 +106,126 @@ function Diagnosis({ push, emailOn, emailAvailable, whatsappOn, preferences }) {
 }
 
 const TYPE_IDS = { matchedJobs: 'tipoVaga', resumeReady: 'tipoCurriculo', dailySummary: 'tipoResumo' };
-const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
+
+/**
+ * Relógio clicável: tocar num número escolhe a hora. O mostrador é o
+ * react-clock (mesma lib do campo); os números são botões de verdade por
+ * cima dele, em dois períodos (0h–11h e 12h–23h) para caber alvo de toque
+ * de 44 px sem ambiguidade de manhã/tarde. Só a hora vale, como no campo.
+ */
+function SummaryClock({ hour, onPick }) {
+  const [open, setOpen] = useState(false);
+  const [period, setPeriod] = useState(hour >= 12 ? 12 : 0);
+  const rootRef = useRef(null);
+  const toggleRef = useRef(null);
+  useEffect(() => setPeriod(hour >= 12 ? 12 : 0), [hour]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onOutside = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        const focusInside = rootRef.current?.contains(document.activeElement);
+        setOpen(false);
+        if (focusInside) toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('touchstart', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('touchstart', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+  return (
+    <div
+      className="relogio-clicavel"
+      ref={rootRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={toggleRef}
+        type="button"
+        className="relogio-botao"
+        aria-expanded={open}
+        aria-controls="painelRelogioResumo"
+        aria-label={t(open ? 'Fechar relógio' : 'Abrir relógio')}
+        onClick={() => setOpen(!open)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" strokeWidth="2">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3.5 2" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          className="relogio-painel"
+          id="painelRelogioResumo"
+          role="group"
+          aria-label={t('Horário do resumo nos dias úteis')}
+        >
+          <div className="relogio-periodos" role="group" aria-label={t('Período do dia')}>
+            {[0, 12].map((base) => (
+              <button key={base} type="button" aria-pressed={period === base} onClick={() => setPeriod(base)}>
+                {base}h–{base + 11}h
+              </button>
+            ))}
+          </div>
+          <div className="relogio-mostrador">
+            <div className="relogio-face" aria-hidden="true">
+              <Clock
+                value={`${String(hour).padStart(2, '0')}:00`}
+                renderNumbers={false}
+                renderHourHand={period === (hour >= 12 ? 12 : 0)}
+                renderMinuteHand={false}
+                renderSecondHand={false}
+                locale={isEnglish() ? 'en-US' : 'pt-BR'}
+              />
+            </div>
+            {[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((position) => {
+              const value = period + (position % 12);
+              return (
+                <button
+                  key={position}
+                  type="button"
+                  className={`relogio-numero pos-${position}`}
+                  aria-pressed={hour === value}
+                  aria-label={`${t('Escolher')} ${value}h`}
+                  onClick={() => onPick(value)}
+                >
+                  {value}
+                </button>
+              );
+            })}
+          </div>
+          <p className="s">{t('Toque num número para escolher e guardar a hora.')}</p>
+          <button
+            type="button"
+            className="p relogio-pronto"
+            onClick={() => {
+              setOpen(false);
+              toggleRef.current?.focus();
+            }}
+          >
+            {t('Pronto')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** O que a pessoa quer receber e a que horas, no fuso detectado neste aparelho. */
 function TypesAndTime({ account }) {
   const choice = notificationPreferencesOf(account);
+  const pickHour = (hour) => {
+    if (Number.isInteger(hour) && hour >= 0 && hour <= 23) changeNotificationPreference('digestHour', hour);
+  };
   return (
     <section className="grupo-ajuste" aria-labelledby="avisos-o-que">
       <h3 id="avisos-o-que">{t('O que você quer receber')}</h3>
@@ -120,23 +239,36 @@ function TypesAndTime({ account }) {
           onChange={(active) => changeNotificationPreference(id, active)}
         />
       ))}
-      <div>
-        <label htmlFor="horaResumo">{t('Horário do resumo nos dias úteis')}</label>{' '}
-        <select
-          id="horaResumo"
-          value={choice.digestHour}
-          aria-describedby="d-horaResumo"
-          onChange={(event) => changeNotificationPreference('digestHour', Number(event.target.value))}
-        >
-          {HOURS.map((hour) => (
-            <option key={hour} value={hour}>
-              {hour}h
-            </option>
-          ))}
-        </select>
+      <div
+        className="campo-hora-resumo"
+        role="group"
+        aria-labelledby="rotuloHoraResumo"
+        aria-describedby="d-horaResumo"
+      >
+        <span className="rotulo-campo" id="rotuloHoraResumo">
+          {t('Horário do resumo nos dias úteis')}
+        </span>
+        <div className="linha-hora-resumo">
+          <TimePicker
+            id="horaResumo"
+            className="relogio-resumo"
+            value={`${String(choice.digestHour).padStart(2, '0')}:00`}
+            format="HH:mm"
+            maxDetail="minute"
+            locale={isEnglish() ? 'en-US' : 'pt-BR'}
+            clearIcon={null}
+            disableClock
+            required
+            hourAriaLabel={t('Hora do resumo nos dias úteis')}
+            minuteAriaLabel={t('Minutos')}
+            nativeInputAriaLabel={t('Horário do resumo nos dias úteis')}
+            onChange={(value) => pickHour(Number(String(value).slice(0, 2)))}
+          />
+          <SummaryClock hour={choice.digestHour} onPick={pickHour} />
+        </div>
         <p className="s" id="d-horaResumo">
-          {t('Perto das')} {choice.digestHour}h, {t('dentro daquela hora, no seu fuso')} ({choice.timezone}).{' '}
-          {t('Vale para a vaga que combina e para o resumo do dia.')}
+          {t('Só a hora conta: sai perto das')} {choice.digestHour}h, {t('dentro daquela hora, no seu fuso')} (
+          {choice.timezone}). {t('Vale para a vaga que combina e para o resumo do dia.')}
         </p>
       </div>
     </section>
