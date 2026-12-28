@@ -138,6 +138,29 @@ export async function removeAllowedEmail(email) {
   }
 }
 
+/* ---------- conta pessoal (e-mail + senha) ---------- */
+export async function registerPersonal({ name, email, password, website }) {
+  await requestApi('auth/register', { method: 'POST', body: { name, email, password, website } });
+}
+export async function verifyPersonal({ email, code, password }) {
+  await requestApi('auth/verify', { method: 'POST', body: { email, code, password } });
+  reload('#vagas');
+}
+export async function loginPersonal({ email, password }) {
+  await requestApi('auth/login', { method: 'POST', body: { email, password } });
+  reload('#vagas');
+}
+export async function resendPersonalCode({ email, purpose }) {
+  await requestApi('auth/resend', { method: 'POST', body: { email, purpose } });
+}
+export async function requestPasswordReset({ email, website }) {
+  await requestApi('auth/reset', { method: 'POST', body: { email, website } });
+}
+export async function confirmPasswordReset({ email, code, password }) {
+  await requestApi('auth/reset/confirm', { method: 'POST', body: { email, code, password } });
+  reload('#vagas');
+}
+
 /* ---------- pedir acesso (sem login) e decidir pedidos (só o administrador) ---------- */
 /** A resposta é sempre a mesma: não diz se o e-mail já entra ou já pediu. */
 export async function requestAccess({ name, email, reason, website }) {

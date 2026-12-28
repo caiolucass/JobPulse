@@ -1,10 +1,10 @@
-// Endereço da página ↔ estado. As rotas são #vagas, #vaga-<id>, #curriculo, #notificacoes, #guia, #ajustes e #saida-<motivo>.
+// Endereço da página ↔ estado. As rotas são #vagas, #vaga-<id>, #curriculo, #notificacoes, #guia, #instalar, #ajustes e #saida-<motivo>.
 // #avisos é o endereço antigo da aba de notificações e continua valendo.
 import { toast } from './feedback.js';
 import { t } from './i18n.js';
 import { getState, setState } from './store.js';
 
-const PAGES = ['vagas', 'curriculo', 'notificacoes', 'guia', 'ajustes'];
+const PAGES = ['vagas', 'curriculo', 'notificacoes', 'guia', 'instalar', 'ajustes'];
 const PAGE_ALIASES = { avisos: 'notificacoes' };
 const JOB_ROUTE = 'vaga-';
 const LOGIN_ROUTE = 'login-';

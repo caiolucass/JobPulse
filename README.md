@@ -1,6 +1,7 @@
 # JobPulse
 
-[![CI](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml)
+[![Pipeline PRD](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-prd.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-prd.yml)
+[![Pipeline development](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-development.yml/badge.svg?branch=development)](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-development.yml)
 
 O JobPulse ajuda você a procurar emprego sem se perder no meio de tantas vagas. Ele reúne vagas, mostra o quanto cada uma combina com o seu currículo, monta um currículo em PDF feito para aquela vaga, prepara a candidatura e avisa quando aparece vaga boa, por notificação no aparelho e por e-mail.
 
@@ -10,11 +11,11 @@ Ele funciona sozinho e sem custo. Se quiser, você pode usar um assistente seu d
 
 Versão publicada: [www.jobpulse.com.br](https://www.jobpulse.com.br) (o endereço sem `www`, jobpulse.com.br, redireciona para ele). A entrada é só para e-mails liberados pelo dono.
 
-O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da tela (a escolha fica salva no aparelho; seu currículo e suas vagas não mudam). E a tela **Guia rápido**, no menu e na entrada, ensina a usar e configurar o app passo a passo, nos dois idiomas.
+O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da tela (a escolha fica salva no aparelho; seu currículo e suas vagas não mudam). E a tela **Guia rápido**, no menu e pelo rodapé, ensina a usar e configurar o app passo a passo, nos dois idiomas.
 
 ## Como usar
 
-1. **Entre** com sua conta do Google (ou do LinkedIn, se estiver ligado). O app não vê a sua senha.
+1. **Entre** com Google, GitHub ou conta pessoal (e-mail + senha, com código de confirmação no e-mail). A tela de entrada tem uma opção animada para cada caminho. Cadastrar não libera sozinho: quem ainda não foi liberado pelo dono vira pedido de acesso.
 2. **Conte quem você é**: em **Currículo**, informe os cargos que procura (até 4 valem), suas tecnologias, cidade e preferências — aperte Enter para cada item virar um balão — e cole o seu currículo base como texto puro ou envie o arquivo. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
 3. **Busque vagas** com o botão **Buscar novas**, ou adicione uma vaga colando o link dela. Busca na Gupy, no Jobicy, no Himalayas e nos sites de carreiras Greenhouse, Lever e Ashby de empresas curadas. A estrela guarda a vaga nas **Favoritas**.
 4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem conectar nada.
@@ -31,7 +32,7 @@ O LinkedIn não permite robôs lendo o site, então o app não entra nele: você
 
 ### Instalar no aparelho e receber avisos
 
-O botão Instalar, no menu e na tela de entrada, instala com um clique quando o navegador deixa. Nos outros, ele mostra o caminho:
+A tela **Instalar** (`#instalar`, pelo rodapé; também em Ajustes) instala com um clique quando o navegador deixa. Nos outros, ele mostra o caminho:
 
 - **Chrome, Edge e Brave:** um clique.
 - **Firefox no Windows:** ícone Adicionar à barra de tarefas, na barra de endereço.
@@ -158,10 +159,55 @@ No plano gratuito (Hobby) da Vercel não existe ambiente customizado com nome pr
 As ferramentas conectadas não provisionam banco/cache do Marketplace, então este passo é feito uma vez no painel, pelo dono:
 
 1. Na Vercel, projeto `radar-vagas` → Storage/Marketplace: crie um banco Neon novo (ou uma branch `development` do Neon existente) e um Redis Upstash novo, conectando **só** ao ambiente Preview — nunca a Production — no plano gratuito e na região `iad1`. Se a conexão preencher variáveis para todo o Preview, copie os valores gerados para variáveis da branch `development` (`PGHOST`, `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `REDIS_URL`) e apague as de Preview genérico, para PR nenhum usar o banco de development sem querer.
-2. No Google Cloud, no cliente OAuth já usado, adicione o retorno `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/callback/google`.
+2. No Google Cloud, no cliente OAuth já usado, adicione o retorno `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/callback/google`. Para o GitHub, crie um OAuth App por ambiente (development e produção) com o retorno `<endereço do ambiente>/api/callback/github` e preencha `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` nas variáveis daquele ambiente; sem isso, o botão do GitHub não aparece. A conta pessoal usa o e-mail do Resend para o código de confirmação.
 3. Faça redeploy da branch `development` e confira `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/health` com banco e Redis em `true`; aí as migrações já rodaram no banco novo e dá para entrar com o e-mail do dono e testar com dados descartáveis. Registre aqui o resultado e a data.
 
 Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR de `main` para `development` e aprove. Assim as duas branches nunca se misturam sem revisão.
+
+## Pipelines (GitHub Actions)
+
+Cada ambiente tem a sua pipeline, com os mesmos jobs e os valores (variables) do seu GitHub Environment:
+
+| Pipeline | Quando roda | GitHub Environment |
+|---|---|---|
+| `pipeline-development.yml` | push na branch `development` e PR aberto para `development` | `development` |
+| `pipeline-prd.yml` | push na `main` e PR aberto para a `main` | `production` |
+| `reusable-ci.yml` | não roda sozinha: é chamada pelas duas pipelines acima, com os jobs `backend`, `frontend`, `kit` e `image` | o que a pipeline passar |
+| `security.yml` | push na `main` ou na `development`, todo PR e toda segunda-feira | — |
+| `deploy-check.yml` | quando a Vercel termina de publicar em Production ou no Preview da branch `development` | `production` ou `development`, conforme o deploy |
+
+PR aberto para outra branch que não `development`/`main` não roda pipeline de CI (só o `security.yml`); o caminho normal é PR para `development` e, depois de aprovado, PR para a `main`.
+
+### Criar os ambientes e as variables (uma vez, no GitHub)
+
+Em **Settings → Environments**, crie `development` e `production`. Em cada um, em **Environment variables**, crie:
+
+| Environment | Variable | Valor |
+|---|---|---|
+| `production` | `APP_URL` | `https://www.jobpulse.com.br` (sem barra no fim) |
+| `development` | `APP_URL` | `https://radar-vagas-git-development-cafoxs-projects.vercel.app` (sem barra no fim) |
+
+Regras para esses dois ambientes:
+
+- **Só variable, nenhum segredo.** Jobs de push na branch rodam ligados ao environment; PR roda num environment neutro (`ci-pr`), sem os values do ambiente. Mesmo assim, segredo guardado ali ficaria ao alcance de código mergeado na branch. Segredo de verdade continua só na Vercel (tabela em "Publicar"), nunca no repositório nem nesses environments.
+- **Sem required reviewers, sem wait timer e sem restrição de branch de deploy.** Com qualquer um deles, o CI de PR espera aprovação ou é bloqueado (o PR não roda a partir da `main`/`development`, e sim da referência do PR), e a pipeline para de ser automática.
+- Se o environment não existir, o GitHub cria sozinho na primeira execução, mas sem `APP_URL`: o `deploy-check` de production falha (não passa sem conferir), e o de development confere o endereço que a Vercel informou no evento. Crie os dois e preencha o `APP_URL` antes de confiar no check pós-deploy.
+- Se ainda existir uma variable `APP_URL` no nível do repositório (Settings → Secrets and variables → Actions), **apague-a** depois de criar as dos environments: variable de environment vence a do repositório, mas, se faltar a do environment, a do repositório entra no lugar — e o check de development acabaria conferindo o endereço de produção.
+
+O endereço de development fica atrás do login da Vercel (Deployment Protection), então o `deploy-check` dele recebe 401/403 e avisa que pulou a conferência do app, em vez de falhar. Para conferir o development de verdade, ligue o **Protection Bypass for Automation** na Vercel e passe o segredo gerado como header `x-vercel-protection-bypass` no `deploy-check.yml` (segredo guardado num environment separado só do deploy-check, nunca no código nem no environment de CI) — isso ainda não está ligado.
+
+### Checks obrigatórios (rulesets)
+
+Como os jobs de CI agora rodam dentro de um workflow reutilizável chamado pelo job `ci`, os nomes dos checks ganharam o prefixo `ci / `. Atualize os rulesets da `main` e da `development` (Settings → Rules → Rulesets) para exigir estes nomes, senão o PR fica esperando checks antigos (`backend`, `frontend`, ...) que não rodam mais:
+
+- `ci / backend`
+- `ci / frontend`
+- `ci / kit (ubuntu-24.04)` e `ci / kit (windows-latest)`
+- `ci / image`
+- `codeql (java-kotlin)`, `codeql (javascript-typescript)` e `codeql (actions)` (sem mudança)
+- `dependencies` (sem mudança; só roda em PR)
+
+As duas pipelines produzem os mesmos nomes de check, então a mesma lista serve para os dois rulesets. O `deploy-check` roda depois do deploy e não entra como check obrigatório.
 
 ## Kit do career-ops
 

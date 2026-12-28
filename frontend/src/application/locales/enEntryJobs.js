@@ -90,7 +90,7 @@ export const EN_ENTRY_JOBS = {
   'Vagas, currículos, textos e avisos foram apagados da sua conta e deste aparelho.':
     'Jobs, resumes, texts and alerts were deleted from your account and this device.',
   'Ir para a tela de entrada': 'Go to the sign-in screen',
-  'Está num computador que outras pessoas usam? Saia também da sua conta do Google: sair daqui não sai dela.':
+  'Está num computador que outras pessoas usam? Saia também da conta que você usou para entrar: sair daqui não sai dela.':
     'On a computer other people use? Sign out of your Google account too: signing out here does not sign you out of it.',
   // Job list
   'nota de 5': 'out of 5',
@@ -221,4 +221,72 @@ export const EN_ENTRY_JOBS = {
     'No description. Open the job, copy the text and paste it in Edit.',
   'Editar vaga': 'Edit job',
   'Apagar vaga': 'Delete job',
+  'Conta pessoal': 'Personal account',
+  'Criar conta': 'Create account',
+  'Entrar com conta pessoal': 'Sign in with a personal account',
+  'Como você quer entrar': 'How do you want to sign in',
+  'Use sua conta do {provider}: recebemos só seu nome e seu e-mail confirmado. Sem senha nova para guardar.':
+    'Use your {provider} account: we only get your name and your verified email. No new password to keep.',
+  'Seu e-mail': 'Your email',
+  'Sua senha': 'Your password',
+  'Código de 6 dígitos': '6-digit code',
+  'Entrando…': 'Signing in…',
+  'Esqueci minha senha': 'I forgot my password',
+  'Pelo menos 10 caracteres. Enviamos um código para confirmar o e-mail.':
+    'At least 10 characters. We send a code to confirm your email.',
+  'Criando…': 'Creating…',
+  'Já tenho conta': 'I already have an account',
+  'Confirmar e entrar': 'Confirm and sign in',
+  'A mesma senha que você criou no cadastro.': 'The same password you created when signing up.',
+  'Confirmando…': 'Confirming…',
+  Voltar: 'Back',
+  'Enviar código': 'Send code',
+  'Nova senha com pelo menos 10 caracteres.': 'New password with at least 10 characters.',
+  'Trocar senha e entrar': 'Change password and sign in',
+  'Trocando…': 'Changing…',
+  'Enviamos um código para o seu e-mail. Digite ele aqui para confirmar.':
+    'We sent a code to your email. Type it here to confirm.',
+  'Se esse e-mail tiver conta, o código chega em instantes.':
+    'If that email has an account, the code arrives in a moment.',
+  'Não conseguimos agora. Tente de novo em alguns minutos.':
+    'We could not do that just now. Try again in a few minutes.',
+  'Confira nome e e-mail: algo não parece válido.': 'Check your name and email: something does not look valid.',
+  'A senha precisa ter pelo menos 10 caracteres.': 'Your password needs at least 10 characters.',
+  'E-mail ou senha não conferem. Confira e tente de novo.': 'Email or password does not match. Check and try again.',
+  'O código não confere ou já passou do prazo. Confira e tente de novo.':
+    'The code does not match or has expired. Check and try again.',
+  'Código ou senha não conferem. Confira e tente de novo; se cadastrou de novo, use o código e a senha mais recentes.':
+    'Code or password does not match. Check and try again; if you signed up again, use the most recent code and password.',
+  'Confirme o código que enviamos para o seu e-mail para entrar.': 'Confirm the code we sent to your email to sign in.',
+  'Conta confirmada. Se ainda não foi liberado, o pedido de acesso foi enviado e avisamos por e-mail quando liberar.':
+    'Account confirmed. If you have not been let in yet, your access request was sent and we will email you once you are let in.',
+  'Muitas tentativas. Espere alguns minutos e tente de novo.': 'Too many attempts. Wait a few minutes and try again.',
+  'Entrar ou criar conta com {provider}': 'Sign in or create an account with {provider}',
+  'Reenviar código': 'Resend code',
+  'O código vale por 15 minutos. Não chegou? Confira o spam ou reenvie.':
+    'The code is valid for 15 minutes. Did not get it? Check spam or resend it.',
+  'Código reenviado. Ele vale por 15 minutos; confira também o spam.':
+    'Code resent. It is valid for 15 minutes; check spam too.',
+  'Conheça o JobPulse': 'Meet JobPulse',
+  Encontre: 'Find',
+  'Vagas que combinam com seu perfil, sem lista infinita.': 'Jobs that match your profile, without an endless list.',
+  'Currículo e respostas prontos para cada vaga.': 'Resume and answers ready for each job.',
+  Envie: 'Send',
+  'Você revisa e envia. Nada sai sem você.': 'You review and send. Nothing goes out without you.',
+  'Novo por aqui? Crie sua conta. Por enquanto, só entra quem já foi liberado; se ainda não foi, seu pedido de acesso é enviado.':
+    'New here? Create your account. For now, only people already let in can sign in; if you have not been let in yet, your access request is sent.',
+  'Já tem conta? Entre com a mesma conta no celular e no computador.':
+    'Already have an account? Sign in with the same account on your phone and computer.',
+  'Criar conta com {provider}': 'Create an account with {provider}',
+  'Entrar com {provider}': 'Sign in with {provider}',
+  'Entrar ou criar conta': 'Sign in or create an account',
+  Prepare: 'Prepare',
+  'Suas vagas começam aqui': 'Your jobs start here',
+  'Confirmar código do cadastro': 'Confirm your signup code',
+  'Conta confirmada. Se ainda não foi liberado, avisamos por e-mail quando liberar; não precisa tentar de novo.':
+    'Account confirmed. If you have not been let in yet, we will email you once you are; no need to try again.',
+  'Novo por aqui? Crie sua conta. Por enquanto, só entra quem já foi liberado.':
+    'New here? Create your account. For now, only people already let in can sign in.',
+  'Se seu e-mail ainda não foi liberado, a entrada é recusada: peça acesso no formulário abaixo.':
+    'If your email has not been let in yet, sign-in is refused: request access in the form below.',
 };

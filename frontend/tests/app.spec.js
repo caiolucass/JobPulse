@@ -23,23 +23,30 @@ async function signIn(page, documents = createDocuments()) {
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   return server;
 }
-const loginHeading = (page) => page.getByRole('heading', { name: 'Entre para ver suas vagas' });
+const loginHeading = (page) => page.getByRole('heading', { name: 'Suas vagas começam aqui' });
 
 test('sem login só aparece a porta, explicando o app e o próximo passo', async ({ page }) => {
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/#login-not-allowed');
   await expect(loginHeading(page)).toBeVisible();
   await expect(page.getByText('separa vagas que combinam com você')).toBeVisible();
-  await expect(page.getByText('suas vagas e textos acompanham você')).toBeVisible();
-  await expect(page.getByText(/peça acesso abaixo/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Pare de se candidatar no escuro/ })).toBeVisible();
+  await expect(page.getByText('Você revisa e envia. Nada sai sem você.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pedir acesso' })).toBeVisible();
-  await expect(page.getByText('Do Google, recebemos só seu nome e seu e-mail.')).toBeVisible();
+  await expect(page.getByText(/recebemos só seu nome e seu e-mail confirmado/)).toBeVisible();
   await expect(page.getByRole('link', { name: /Entrar com LinkedIn/ })).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText('acesso ainda não foi liberado');
   await expect(page.getByRole('alert')).not.toContainText('ALLOWED_EMAILS');
   await expect(page.getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute('href', '/api/login/google');
-  await expect(page.getByRole('button', { name: /Instalar no aparelho/ })).toBeVisible();
+  // guia e instalação fora do login: só pelo rodapé, em telas separadas
+  await expect(page.getByRole('button', { name: /Instalar/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
   await expect(page.getByText(/arquivos necessários do navegador/)).toBeVisible();
+  await page.getByRole('link', { name: 'Instalar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Instalar o JobPulse', level: 1 })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Voltar para a tela de entrada' }).click();
+  await expect(loginHeading(page)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
 });
 
@@ -695,11 +702,10 @@ for (const [name, [agent, expected, opensEdge]] of Object.entries(AGENTS)) {
     const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (' + agent, baseURL });
     const page = await context.newPage();
     await fakeServer(page);
-    await page.goto('/');
-    await page.getByRole('button', { name: /Instalar no aparelho/ }).click();
-    const guide = page.getByRole('dialog', { name: 'Instalar o JobPulse' });
-    await expect(guide.getByRole('list')).toContainText(expected);
-    const link = guide.getByRole('link', { name: 'Abrir no Edge' });
+    await page.goto('/#instalar');
+    await expect(page.getByRole('heading', { name: 'Instalar o JobPulse', level: 1 })).toBeVisible();
+    await expect(page.getByRole('list')).toContainText(expected);
+    const link = page.getByRole('link', { name: 'Abrir no Edge' });
     await expect(link).toHaveCount(opensEdge ? 1 : 0);
     if (opensEdge) await expect(link).toHaveAttribute('href', `microsoft-edge:${baseURL}/`);
     await context.close();
@@ -712,7 +718,7 @@ test('trocar de conta sai e cai na tela de login', async ({ page }) => {
   const bar = page.locator('.barra');
   await expect(bar.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
   await bar.getByRole('button', { name: 'Trocar conta' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entre para ver suas vagas');
+  await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
 });
 
 test('versões: a lista vem do serviço, com a chave da pessoa', async ({ page, context }) => {
@@ -805,12 +811,12 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   expect(caixa.x + caixa.width).toBeGreaterThan(1280 - 40);
   await expect(page.locator('.barra-topo .marca')).toHaveText(/JobPulse/);
   await page.getByRole('button', { name: 'English' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your jobs start here' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.getByRole('button', { name: 'Do not have access yet? Ask for access' }).click();
   await expect(page.getByRole('heading', { name: 'Ask for access' })).toBeVisible();
   await expect(page.getByLabel('Reason, in a few words')).toBeVisible();
-  await page.getByRole('link', { name: 'See how it works: quick guide' }).click();
+  await page.getByRole('link', { name: 'Quick guide', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Quick guide', level: 1 })).toBeVisible();
   // guia sem login é tela apartada: sem menu do app nem caminho para telas internas
   await expect(page.locator('.guia-publico')).toBeVisible();
@@ -850,4 +856,11 @@ test('idioma no app: menu e guia em inglês, dados da vaga intactos', async ({ p
   await expect(page.locator('.barra-topo .idioma')).toBeVisible();
   await goTo(page, 'vagas');
   await expect(page.getByRole('heading', { name: 'Jobs', level: 1 })).toBeVisible();
+});
+
+test('instalar logado também é tela separada', async ({ page }) => {
+  await signIn(page);
+  await page.goto('/#instalar');
+  await expect(page.getByRole('heading', { name: 'Instalar o JobPulse', level: 1 })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
 });

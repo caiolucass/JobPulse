@@ -3,6 +3,7 @@ import { goToLogin, signOut } from '../application/account.js';
 import { changePreference } from '../application/appearance.js';
 import { guarded } from '../application/feedback.js';
 import { t } from '../application/i18n.js';
+import { BrandLogo } from './components/BrandLogo.jsx';
 import { Celebration } from './components/Celebration.jsx';
 import { InstallButton } from './components/InstallButton.jsx';
 import { LanguageSelect } from './components/LanguageSelect.jsx';
@@ -19,6 +20,7 @@ import { ScreenReaderText } from './components/basics.jsx';
 import { THEME_ICONS, THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
 import { GuidePage } from './pages/GuidePage.jsx';
+import { InstallPage } from './pages/InstallPage.jsx';
 import { JobsPage } from './pages/JobsPage.jsx';
 import { EntryLayout } from './components/EntryLayout.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -33,6 +35,8 @@ const PAGES = [
   { id: 'ajustes', name: 'Ajustes', Page: SettingsPage },
   { id: 'guia', name: 'Guia rápido', Page: GuidePage },
 ];
+// Tela apartada, fora do menu: alcançável pelo rodapé, com ou sem login.
+const ROUTE_PAGES = [...PAGES, { id: 'instalar', name: 'Instalar', Page: InstallPage }];
 
 /** Quem usa teclado ou leitor de tela precisa cair no lugar certo quando a tela muda. */
 function useFocusOnNavigation({ page, selectedJobId, isWide }) {
@@ -131,9 +135,7 @@ function Navigation() {
     <header className="barra">
       <div className="barra-topo">
         <a className="marca" href="#vagas" aria-label={t('JobPulse — voltar para as vagas')}>
-          <Icon name="vagas" />
-          <span className="marca-nome">JobPulse</span>
-          <span className="marca-frase">{t('seu radar de vagas')}</span>
+          <BrandLogo />
         </a>
         <nav aria-label={t('Principal')}>
           <ul>
@@ -191,19 +193,17 @@ function MainScreen({ Page }) {
 }
 
 /**
- * Guia de quem ainda não entrou: tela apartada, pública.
+ * Guia e instalação de quem ainda não entrou: telas apartadas, públicas.
  * Sem menu do app, sem atalhos de conta e sem caminho para telas internas:
- * só marca, idioma, o guia e a volta para a entrada.
+ * só marca, idioma, a tela pedida e a volta para a entrada.
  */
-function PublicGuide() {
+function PublicPage({ Page }) {
   return (
     <>
       <SkipLink />
       <header className="barra-topo">
-        <p className="marca">
-          <Icon name="vagas" />
-          <span className="marca-nome">JobPulse</span>
-          <span className="marca-frase">{t('seu radar de vagas')}</span>
+        <p className="marca" aria-label="JobPulse">
+          <BrandLogo />
         </p>
         <a className="btn p guia-entrar" href="#vagas">
           {t('Entrar')}
@@ -211,7 +211,7 @@ function PublicGuide() {
         <LanguageSelect />
       </header>
       <main id="conteudo" className="guia-publico" tabIndex={-1}>
-        <GuidePage />
+        <Page />
         <p className="guia-volta">
           <a className="btn" href="#vagas">
             {t('Voltar para a tela de entrada')}
@@ -234,14 +234,14 @@ const CheckingEntry = () => (
 
 export function App() {
   const state = useStore();
-  const { name, Page } = PAGES.find(({ id }) => id === state.page);
+  const { name, Page } = ROUTE_PAGES.find(({ id }) => id === state.page);
   useFocusOnNavigation(state);
   usePageTitle(state.page, t(name));
   return (
     <MotionRoot>
-      {state.page === 'guia' && !IS_CLAUDE && !state.account?.user ? (
-        <PublicGuide />
-      ) : state.page === 'guia' ? (
+      {['guia', 'instalar'].includes(state.page) && !IS_CLAUDE && !state.account?.user ? (
+        <PublicPage Page={Page} />
+      ) : ['guia', 'instalar'].includes(state.page) ? (
         <MainScreen Page={Page} />
       ) : state.checkingEntry && !state.mustSignIn ? (
         <CheckingEntry />

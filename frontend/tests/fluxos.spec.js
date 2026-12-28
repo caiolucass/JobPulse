@@ -166,7 +166,7 @@ test('em inglês, a recusa abre o formulário de pedir acesso', async ({ page })
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
   await page.getByRole('button', { name: 'English' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in to see your jobs' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your jobs start here' })).toBeVisible();
   await page.evaluate(() => {
     location.hash = 'login-not-allowed';
   });

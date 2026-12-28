@@ -97,6 +97,15 @@ radar:
         user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
         issuer: https://accounts.google.com
         nonce: true
+      github:
+        client-id: ${GITHUB_CLIENT_ID:}
+        client-secret: ${GITHUB_CLIENT_SECRET:}
+        authorization-uri: https://github.com/login/oauth/authorize
+        token-uri: https://github.com/login/oauth/access_token
+        jwk-set-uri: ""
+        user-info-uri: https://api.github.com/user
+        issuer: ""
+        nonce: false
       linkedin:
         client-id: ${LINKEDIN_CLIENT_ID:}
         client-secret: ${LINKEDIN_CLIENT_SECRET:}

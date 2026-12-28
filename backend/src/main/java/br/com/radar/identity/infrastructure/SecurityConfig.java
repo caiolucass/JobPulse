@@ -15,10 +15,11 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @Configuration
 class SecurityConfig {
 
-    private static final String[] PUBLIC_ROUTES = {"/api/me", "/api/health", "/api/unsubscribe", "/api/cron", "/api/notifications/whatsapp/webhook", OAuthClientConfig.LOGIN_PATH + "/**", OAuthClientConfig.CALLBACK_PATH + "/**", "/error"};
+    private static final String[] PUBLIC_ROUTES = {"/api/me", "/api/health", "/api/unsubscribe", "/api/cron", "/api/notifications/whatsapp/webhook", OAuthClientConfig.LOGIN_PATH + "/**", OAuthClientConfig.CALLBACK_PATH + "/**", "/api/auth/**", "/error"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, OAuth2AuthorizationRequestResolver authorizationRequests, AllowedOidcUserService userService,
+            AllowedOAuth2UserService oauth2UserService,
             DiscardingAuthorizedClientRepository authorizedClients, LoginRedirects redirects) throws Exception {
         return http
                 .cors(Customizer.withDefaults())
@@ -35,7 +36,7 @@ class SecurityConfig {
                         .authorizationEndpoint(endpoint -> endpoint.authorizationRequestResolver(authorizationRequests))
                         .redirectionEndpoint(endpoint -> endpoint.baseUri(OAuthClientConfig.CALLBACK_PATH + "/*"))
                         .authorizedClientRepository(authorizedClients)
-                        .userInfoEndpoint(endpoint -> endpoint.oidcUserService(userService))
+                        .userInfoEndpoint(endpoint -> endpoint.oidcUserService(userService).userService(oauth2UserService))
                         .successHandler(redirects)
                         .failureHandler(redirects))
                 .logout(logout -> logout.logoutUrl("/api/logout").logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))

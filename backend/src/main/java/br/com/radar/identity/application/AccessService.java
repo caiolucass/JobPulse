@@ -2,6 +2,7 @@ package br.com.radar.identity.application;
 
 import br.com.radar.identity.domain.AccessPolicy;
 import br.com.radar.identity.domain.AllowedEmailRepository;
+import br.com.radar.identity.domain.PersonalCredentialRepository;
 import br.com.radar.identity.domain.User;
 import br.com.radar.shared.web.ApiException;
 import java.util.ArrayList;
@@ -22,10 +23,12 @@ public class AccessService {
 
     private final AccessPolicy accessPolicy;
     private final AllowedEmailRepository stored;
+    private final PersonalCredentialRepository credentials;
 
-    AccessService(AccessPolicy accessPolicy, AllowedEmailRepository stored) {
+    AccessService(AccessPolicy accessPolicy, AllowedEmailRepository stored, PersonalCredentialRepository credentials) {
         this.accessPolicy = accessPolicy;
         this.stored = stored;
+        this.credentials = credentials;
     }
 
     public List<Entry> list(User requester) {
@@ -61,6 +64,7 @@ public class AccessService {
         if (!stored.remove(email)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "email_not_allowed");
         }
+        credentials.delete(email);
     }
 
     private void requireAdmin(User requester) {

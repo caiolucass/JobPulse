@@ -16,7 +16,7 @@ class RequestGuardFilterTest {
     private final java.util.List<String> buckets = new java.util.ArrayList<>();
     private final RequestGuardFilter filter = new RequestGuardFilter(
             (name, limit, window) -> buckets.add(name),
-            new AppProperties("https://exemplo.com", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=", List.of(), 450, false));
+            new AppProperties("https://exemplo.com", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=", List.of(), 450, false));
 
     private static MockHttpServletRequest chunked(byte[] body) {
         var request = new MockHttpServletRequest("POST", "/api/documents") {

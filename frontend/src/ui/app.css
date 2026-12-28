@@ -4668,3 +4668,489 @@ button.discreto {
   margin-left: -0.54em;
   padding-left: calc(1px + 0.54em);
 }
+
+/* entrada: uma tela animada para cada opção (Google, GitHub, conta pessoal, LinkedIn) */
+.entrada-opcoes {
+  display: grid;
+  gap: 16px;
+}
+.entrada-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.entrada-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--sup);
+  color: var(--soft);
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    background 180ms ease;
+}
+.entrada-aba:hover {
+  transform: translateY(-1px);
+  color: var(--ink);
+}
+.entrada-aba.ativa {
+  border-color: var(--cor);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--cor) 12%, var(--sup));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--cor) 25%, transparent);
+}
+.entrada-painel {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--sup);
+  animation: entrada-painel 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.entrada-painel-github {
+  animation-name: entrada-painel-lado;
+}
+.entrada-painel-pessoal {
+  animation-name: entrada-painel-sobe;
+}
+@keyframes entrada-painel {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes entrada-painel-lado {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes entrada-painel-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.entrada-externa,
+.entrada-pessoal {
+  display: grid;
+  gap: 12px;
+}
+.entrada-emblema {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-inline: auto;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cor) 14%, var(--sup));
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor) 35%, transparent);
+  animation: entrada-emblema 2.6s ease-in-out infinite;
+}
+.entrada-emblema .icone-provedor,
+.entrada-emblema .icone-google {
+  width: 2.6rem;
+  height: 2.6rem;
+}
+.entrada-emblema svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+@keyframes entrada-emblema {
+  0%,
+  100% {
+    transform: translateY(0);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--cor) 35%, transparent);
+  }
+  50% {
+    transform: translateY(-5px);
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--cor) 0%, transparent);
+  }
+}
+.btn-provedor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.icone-provedor {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.icone-provedor svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+.icone-pessoal {
+  color: var(--cor);
+}
+.entrada-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada-painel,
+  .entrada-emblema {
+    animation: none;
+  }
+  .entrada-aba {
+    transition: none;
+  }
+}
+
+/* marca: nome com Pulse em roxo (o pulso no P vem no fim do arquivo) */
+.marca-simbolo {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 0.45rem;
+}
+.marca-pulse {
+  color: var(--cor);
+}
+
+/* entrada: neutraliza o CSS antigo de abas e reforça marca/borda */
+.entrada-abas[role='tablist'] {
+  border-bottom: 0;
+}
+.entrada-aba[role='tab'] {
+  flex: 0 1 auto;
+  border: 1px solid var(--soft);
+}
+.entrada-aba[role='tab']:focus-visible {
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+.marca .marca-simbolo {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.entrada-emblema {
+  animation-iteration-count: 3;
+}
+
+/* home + divisão entrar/criar conta (proposta UI/UX aprovada) */
+.porta-home .porta-resumo {
+  max-width: 46ch;
+  color: var(--soft);
+  font-size: 1.05rem;
+}
+.porta-passos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: porta-passo;
+}
+.porta-passos li {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sup);
+}
+.porta-passos strong::before {
+  counter-increment: porta-passo;
+  content: counter(porta-passo) '. ';
+  color: var(--cor);
+}
+.porta-passos span {
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+.porta-guia {
+  margin: 0;
+}
+.entrada-divisao {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--soft);
+  border-radius: 999px;
+  background: var(--sup);
+}
+.entrada-intencao {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 220ms ease,
+    color 220ms ease,
+    transform 220ms ease;
+}
+.entrada-intencao.ativa {
+  background: var(--cor);
+  color: var(--sobre);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--cor) 35%, transparent);
+}
+.entrada-intencao:focus-visible {
+  outline: 3px solid var(--cor);
+  outline-offset: 2px;
+}
+.entrada-intencao-texto {
+  margin: 0;
+  color: var(--soft);
+}
+@media (max-width: 899px) {
+  .porta-home .porta-frase {
+    font-size: clamp(2rem, 10vw, 2.6rem);
+  }
+  .porta-passos {
+    grid-template-columns: 1fr;
+  }
+  .porta-passos li {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 10px;
+    padding: 10px 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrada-intencao {
+    transition: none;
+  }
+}
+
+/* home cabe na primeira tela: hero compacto, login sem rolar no desktop */
+.porta-home {
+  align-items: start;
+}
+.porta-home .porta-arte {
+  gap: 14px;
+}
+.porta-home .porta-arte .radar {
+  width: min(7.5rem, 40vw);
+}
+.porta-home .porta-frase {
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+}
+@media (max-width: 899px) {
+  .porta-passos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .porta-passos li {
+    grid-template-columns: 1fr;
+    padding: 10px;
+  }
+  .porta-passos span {
+    font-size: 0.82rem;
+  }
+}
+
+/* correções UI/UX: movimento curto, 320px, logo no escuro */
+.porta-arte .radar {
+  animation-iteration-count: 1;
+}
+.entrada-emblema {
+  animation-iteration-count: 1;
+}
+.porta-lado {
+  scroll-margin-top: calc(var(--topo) + 16px);
+}
+.entrada-aba {
+  flex: 1 1 9rem;
+  justify-content: center;
+}
+@media (max-width: 380px) {
+  .entrada-intencao {
+    padding-inline: 0.5rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    min-height: 2.75rem;
+  }
+  .porta-passos {
+    grid-template-columns: 1fr;
+  }
+  .porta-passos li {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 10px;
+  }
+}
+
+/* login limpo: guia e instalação em telas separadas; botões numa grade só */
+.porta-acao {
+  margin: 0;
+}
+.porta-acao .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 20rem);
+  min-height: 3rem;
+  text-align: center;
+}
+.entrada-abas {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.entrada-aba {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 4.5rem;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.625rem 0.5rem;
+  border-radius: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.entrada-externa .btn-provedor,
+.entrada-pessoal > button,
+.porta-cartao > .btn,
+.porta-cartao > section > button {
+  width: 100%;
+  min-height: 3rem;
+}
+.entrada-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.entrada-links .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.75rem;
+  text-align: center;
+}
+.instalar-pagina {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+.instalar-acao .p {
+  width: min(100%, 20rem);
+  min-height: 3rem;
+}
+@media (max-width: 899px) {
+  .porta-acao .btn {
+    width: 100%;
+  }
+}
+.porta-acao {
+  width: 100%;
+}
+@media (max-width: 560px) {
+  header.barra-topo:has(.guia-entrar) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  header.barra-topo:has(.guia-entrar) .marca-frase {
+    display: none;
+  }
+  header.barra-topo:has(.guia-entrar) .guia-entrar {
+    margin-left: auto;
+    padding-inline: 14px;
+  }
+}
+
+/* correções UI/UX: 320px sem estourar, grade única até nos secundários */
+.porta-acao .btn {
+  width: 100%;
+}
+.entrada-links .btn {
+  padding-inline: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.entrada-links .btn:only-child {
+  grid-column: 1 / -1;
+}
+.entrada-aba[role='tab']:focus-visible {
+  border-radius: 1rem;
+}
+.guia-volta .btn {
+  width: min(100%, 20rem);
+  min-height: 3rem;
+}
+@media (max-width: 380px) {
+  header.barra-topo:has(.guia-entrar) .marca-nome {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .entrada-aba {
+    padding-inline: 0.25rem;
+    font-size: 0.95rem;
+    overflow-wrap: normal;
+  }
+  .entrada-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* logo aprovada (opção 1 + ícone 5): wordmark com pulso no P; selo só
+   quando o nome não cabe, como na barra pública de 320 px */
+.marca .marca-simbolo {
+  display: none;
+}
+.marca-p {
+  position: relative;
+}
+.marca .marca-pulso {
+  position: absolute;
+  left: -0.24em;
+  top: 0.3em;
+  width: 1.3em;
+  height: 0.88em;
+  overflow: visible;
+  pointer-events: none;
+}
+@media (max-width: 380px) {
+  header.barra-topo:has(.guia-entrar) .marca .marca-simbolo {
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+.marca-nome {
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* halo do pulso na cor do fundo local: barra logada e rodapé são --sup */
+.barra .marca,
+.rodape .marca {
+  --marca-fundo: var(--sup);
+}

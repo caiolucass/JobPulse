@@ -5,9 +5,9 @@ import { ANA, createDocuments, fakeServer } from './fakeServer.js';
 // rodapé inteiro visível e guia como documento.
 test('design: login, guia e currículo na mesma coluna, sem menu lateral', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await fakeServer(page, { providers: { google: true, linkedin: false } });
+  await fakeServer(page, { providers: { google: true, github: true, personal: true, linkedin: false } });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Entre para ver suas vagas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
   const porta = await page.locator('main.porta').boundingBox();
   expect(porta.width).toBeLessThanOrEqual(1216 + 1);
   expect(porta.x).toBeGreaterThan(80);
@@ -15,13 +15,41 @@ test('design: login, guia e currículo na mesma coluna, sem menu lateral', async
   expect(radar.width).toBeLessThanOrEqual(180);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/login.png` });
 
-  await page.getByRole('link', { name: 'Ver como funciona: guia rápido' }).click();
+  // sem botões de guia/instalação no login; opções alinhadas em grade
+  await expect(page.getByRole('button', { name: /Instalar/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
+  const abas = await page.locator('.entrada-aba').evaluateAll((itens) =>
+    itens.map((item) => {
+      const caixa = item.getBoundingClientRect();
+      return { largura: caixa.width, altura: caixa.height, y: caixa.y };
+    }),
+  );
+  expect(abas.length).toBeGreaterThan(1);
+  for (const aba of abas) {
+    expect(Math.abs(aba.largura - abas[0].largura)).toBeLessThanOrEqual(1);
+    expect(Math.abs(aba.altura - abas[0].altura)).toBeLessThanOrEqual(1);
+    expect(Math.abs(aba.y - abas[0].y)).toBeLessThanOrEqual(1);
+  }
+  // logo aprovada: nome inteiro com o pulso no P, sem ponto final;
+  // ícone é o selo roxo com o P cortado pelo pulso
+  await expect(page.locator('.barra-topo .marca-nome')).toHaveText('JobPulse');
+  await expect(page.locator('.barra-topo .marca-p .marca-pulso')).toBeVisible();
+  await expect(page.locator('.marca-ponto-final')).toHaveCount(0);
+  const icone = await page.evaluate(async () => (await fetch('icons/icon.svg')).text());
+  expect(icone).toContain('#7c3aed');
+  expect(icone).toContain('#4ade80');
+  expect(icone).not.toContain('<circle');
+  await page.getByRole('link', { name: 'Guia rápido', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Guia rápido', level: 1 })).toBeVisible();
   const indice = await page.locator('.guia-indice').boundingBox();
   const secao = await page.locator('.guia-secao').first().boundingBox();
   expect(indice.x + indice.width).toBeLessThanOrEqual(secao.x);
   expect(secao.width).toBeLessThan(900);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia.png` });
+  // em 320 px o nome sai e quem assina é o selo (ícone 5)
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect(page.locator('.barra-topo .marca-simbolo')).toBeVisible();
+  await expect(page.locator('.barra-topo .marca-nome')).toBeHidden();
 });
 
 test('design: currículo alinhado e rodapé inteiro na tela', async ({ page }) => {
@@ -164,7 +192,7 @@ test('design: barra compacta, cookie em pop-up e frase inicial em destaque', asy
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Entre para ver suas vagas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
 
   // frase de destaque com a parte impactante em roxo
   const frase = page.locator('.porta-frase');
@@ -202,7 +230,7 @@ test('design: ícone do Google no login e mobile sem quebra', async ({ page }) =
   await page.setViewportSize({ width: 360, height: 740 });
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Entre para ver suas vagas' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
   await expect(page.locator('.btn-google .icone-google svg')).toBeVisible();
   const cookie = await page.locator('.aviso-cookies').boundingBox();
   expect(cookie.height).toBeLessThan(210);

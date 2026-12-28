@@ -16,7 +16,7 @@ import { Icon } from '../../components/Icon.jsx';
 import { Message, Panel } from '../../components/basics.jsx';
 import { formatDateTime } from '../../formatting.js';
 
-const PROVIDERS = { google: 'Google', linkedin: 'LinkedIn' };
+const PROVIDERS = { google: 'Google', github: 'GitHub', linkedin: 'LinkedIn', pessoal: 'Conta pessoal' };
 
 const RecentSignIns = ({ signIns }) => (
   <details className="acessos-recentes">
