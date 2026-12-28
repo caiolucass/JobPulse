@@ -56,7 +56,8 @@ class WhatsAppWebhookController {
                 && MessageDigest.isEqual(
                         properties.webhookVerifyToken().strip().getBytes(StandardCharsets.UTF_8),
                         token.getBytes(StandardCharsets.UTF_8));
-        return ok && challenge != null
+        // Só devolve desafio no formato que a plataforma usa; nada de refletir texto livre.
+        return ok && challenge != null && challenge.matches("[A-Za-z0-9_-]{1,200}")
                 ? ResponseEntity.ok(challenge)
                 : ResponseEntity.status(HttpStatus.FORBIDDEN).body("");
     }

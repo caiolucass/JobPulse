@@ -71,7 +71,10 @@ class RequestGuardFilter extends OncePerRequestFilter {
     private void countRequest(HttpServletRequest request) {
         String address = anonymousAddress(request);
         rateLimiter.consume("address:" + address, requestsPerAddress, WINDOW);
-        if (OPEN_ROUTES.stream().anyMatch(request.getRequestURI()::startsWith)) {
+        if (request.getRequestURI().startsWith("/api/notifications/whatsapp/webhook")) {
+            // Balde próprio: a plataforma entrega em rajada de IPs compartilhados e o PARAR não pode atrasar.
+            rateLimiter.consume("webhook:" + address, requestsPerAddress / 3, WINDOW);
+        } else if (OPEN_ROUTES.stream().anyMatch(request.getRequestURI()::startsWith)) {
             rateLimiter.consume("open:" + address, requestsPerAddress / OPEN_ROUTES_SHARE, WINDOW);
         }
     }

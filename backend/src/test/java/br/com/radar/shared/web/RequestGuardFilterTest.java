@@ -74,6 +74,15 @@ class RequestGuardFilterTest {
     }
 
     @Test
+    void webhookDoWhatsappTemBaldeProprioDeLimite() throws Exception {
+        var request = new MockHttpServletRequest("POST", "/api/notifications/whatsapp/webhook");
+        request.setRemoteAddr("203.0.113.9");
+        filter.doFilterInternal(request, new MockHttpServletResponse(), (req, res) -> {});
+        assertThat(buckets).hasSize(2);
+        assertThat(buckets.get(1)).startsWith("webhook:");
+    }
+
+    @Test
     void trustsARealIpFromTheLocalProxy() throws Exception {
         var first = chunked("{}".getBytes());
         first.addHeader("x-real-ip", "198.51.100.1");

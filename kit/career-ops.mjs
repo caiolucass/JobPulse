@@ -1,5 +1,6 @@
 // Única porta entre este projeto e o career-ops. Nada aqui edita arquivo de sistema dele.
 import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative } from 'node:path';
@@ -259,8 +260,8 @@ export function readProfile(cfg) {
 
 const gravar = (arquivo, texto) => {
   mkdirSync(dirname(arquivo), { recursive: true });
-  const tmp = `${arquivo}.tmp-${process.pid}`;
-  writeFileSync(tmp, texto, { mode: 0o600 });
+  const tmp = `${arquivo}.tmp-${process.pid}-${randomUUID()}`;
+  writeFileSync(tmp, texto, { mode: 0o600, flag: 'wx' });
   renameSync(tmp, arquivo);
 };
 
@@ -345,22 +346,23 @@ export async function saveResume(cfg, { empresa, cargo, markdown, formato = 'pdf
   mkdirSync(pasta, { recursive: true });
   const dia = [agora.getFullYear(), agora.getMonth() + 1, agora.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
   const base = `${dia}-${slug(empresa)}-${slug(cargo)}`;
-  let nome = `${base}.md`;
-  for (let i = 2; existsSync(join(pasta, nome)); i++) nome = `${base}-v${i}.md`;
-  const caminho = join(pasta, nome);
-  writeFileSync(caminho, markdown);
+  let nome = `${base}.md`, caminho = join(pasta, nome);
+  for (let i = 2; ; i++) {
+    try { writeFileSync(caminho, markdown, { flag: 'wx', mode: 0o600 }); break; }
+    catch (e) { if (e.code !== 'EEXIST') throw e; nome = `${base}-v${i}.md`; caminho = join(pasta, nome); }
+  }
   const pdf = caminho.replace(/\.md$/, '.pdf'), titulo = /^#\s+(.+)/m.exec(markdown)?.[1].replace(/\*/g, '').trim() || 'Currículo';
   const ats = checkResumeAts(markdown);
   let latex = null, aviso = '';
   if (formato === 'latex') {
     const tex = caminho.replace(/\.md$/, '.tex');
-    writeFileSync(tex, renderResumeLatex(markdown, { title: `Currículo de ${titulo}`, author: titulo }));
+    writeFileSync(tex, renderResumeLatex(markdown, { title: `Currículo de ${titulo}`, author: titulo }), { flag: 'wx', mode: 0o600 });
     latex = relative(cfg.dados, tex);
     aviso = await compilarLatex(cfg, tex, pdf);
     if (aviso) aviso += ' Entreguei o PDF padrão e o arquivo .tex para compilar onde houver motor.';
   }
   if (formato !== 'latex' || aviso)
-    writeFileSync(pdf, renderResumePdf(markdown, { title: `Currículo de ${titulo}`, author: titulo }));
+    writeFileSync(pdf, renderResumePdf(markdown, { title: `Currículo de ${titulo}`, author: titulo }), { flag: 'wx', mode: 0o600 });
   const entrega = {
     // Para o app baixar o mesmo PDF compilado, sem depender do caminho no disco.
     ...(entregar ? { pdfBase64: readFileSync(pdf).toString('base64') } : {}),
