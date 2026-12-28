@@ -146,7 +146,7 @@ Um pacote por contexto, cada um com `domain`, `application`, `infrastructure` e
 
 | Contexto | Responsabilidade |
 |---|---|
-| `identity` | Login (Google e LinkedIn), sessão, quem pode entrar, conta |
+| `identity` | Entrada (Google, GitHub, conta pessoal e LinkedIn), sessão, quem pode entrar, conta |
 | `jobs` | Busca nos portais, leitura de página de vaga, documentos da pessoa |
 | `notification` | Web Push, e-mail (Resend), WhatsApp com permissão (API oficial), resumo agendado |
 | `assistant` | IA da conta, quando configurada |
@@ -194,7 +194,7 @@ sequenceDiagram
   actor P as Pessoa
   participant App
   participant Back as Servidor
-  participant IdP as Google ou LinkedIn
+  participant IdP as Google, GitHub ou LinkedIn
   P->>App: toca em Entrar
   App->>Back: /api/login/*
   Back->>IdP: pede a confirmação de quem é
@@ -205,6 +205,7 @@ sequenceDiagram
   else não liberado
     Back-->>App: aviso genérico, sem dizer como liberar
   end
+  Note over P,Back: Conta pessoal: cadastro com código de 6 dígitos no e-mail;<br/>confirmado sem liberação vira pedido de acesso ao administrador,<br/>que avisa por e-mail ao aprovar. Home com hero e cartão<br/>dividido em Entrar | Criar conta (Google, pessoal, GitHub).
 ```
 
 ### Buscar vagas novas

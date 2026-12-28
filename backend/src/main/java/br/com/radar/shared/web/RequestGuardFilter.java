@@ -36,7 +36,7 @@ class RequestGuardFilter extends OncePerRequestFilter {
     private static final Duration WINDOW = Duration.ofMinutes(5);
     private static final int OPEN_ROUTES_SHARE = 15;
     /** Rotas que não exigem sessão: limite mais apertado. */
-    private static final List<String> OPEN_ROUTES = List.of("/api/login", "/api/callback", "/api/unsubscribe", "/api/cron", "/api/health", "/api/access-requests");
+    private static final List<String> OPEN_ROUTES = List.of("/api/login", "/api/callback", "/api/unsubscribe", "/api/cron", "/api/health", "/api/access-requests", "/api/auth");
 
     private final RateLimiter rateLimiter;
     private final int requestsPerAddress;
@@ -108,8 +108,17 @@ class RequestGuardFilter extends OncePerRequestFilter {
         } catch (IllegalArgumentException e) {
             decoded = new byte[0];
         }
-        byte[] master = decoded.length == 0 ? "sem-chave".getBytes(StandardCharsets.UTF_8) : decoded;
-        return new SecretKeySpec(hmac(new SecretKeySpec(master, "HmacSHA256"), "radar:rate-limit-address:v1"), "HmacSHA256");
+        boolean zeroed = true;
+        for (byte value : decoded) {
+            zeroed &= value == 0;
+        }
+        if (decoded.length != 32 || zeroed) {
+            // Sem reserva conhecida: quem lesse o Redis/banco reverteria o resumo por força bruta.
+            throw new IllegalStateException(
+                    "DATA_KEY precisa ter 32 bytes em base64. Gere com: openssl rand -base64 32");
+        }
+        return new SecretKeySpec(
+                hmac(new SecretKeySpec(decoded, "HmacSHA256"), "radar:rate-limit-address:v1"), "HmacSHA256");
     }
 
     private static byte[] hmac(SecretKeySpec key, String text) {

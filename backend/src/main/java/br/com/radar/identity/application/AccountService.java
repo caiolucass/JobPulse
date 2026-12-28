@@ -1,6 +1,7 @@
 package br.com.radar.identity.application;
 
 import br.com.radar.identity.domain.AccessPolicy;
+import br.com.radar.identity.domain.PersonalCredentialRepository;
 import br.com.radar.identity.domain.SessionsEnded;
 import br.com.radar.identity.domain.SignIn;
 import br.com.radar.identity.domain.User;
@@ -18,11 +19,14 @@ public class AccountService {
     private final UserRepository users;
     private final AccessPolicy accessPolicy;
     private final ApplicationEventPublisher events;
+    private final PersonalCredentialRepository credentials;
 
-    AccountService(UserRepository users, AccessPolicy accessPolicy, ApplicationEventPublisher events) {
+    AccountService(UserRepository users, AccessPolicy accessPolicy, ApplicationEventPublisher events,
+            PersonalCredentialRepository credentials) {
         this.users = users;
         this.accessPolicy = accessPolicy;
         this.events = events;
+        this.credentials = credentials;
     }
 
     /** Vazio quando o e-mail não está liberado. */
@@ -49,6 +53,7 @@ public class AccountService {
     }
 
     public void delete(UUID id) {
+        users.findById(id).ifPresent(user -> credentials.delete(user.email()));
         users.delete(id);
     }
 }

@@ -27,7 +27,7 @@ const GUIDE = {
         id: 'entrar',
         title: 'Entrar',
         steps: [
-          'Toque em Entrar com Google (ou LinkedIn, quando o botão aparecer). Não pedimos nem guardamos senha.',
+          'Escolha como entrar: Google, GitHub ou conta pessoal com e-mail e senha. Com Google ou GitHub, recebemos só seu nome e seu e-mail confirmado. Na conta pessoal, você confirma o e-mail com um código que enviamos.',
           'Use a mesma conta no celular e no computador: suas vagas e textos acompanham você.',
           'Por enquanto, só entra quem já foi liberado. Se ainda não foi, toque em Pedir acesso na tela de entrada e conte quem você é.',
         ],
@@ -144,7 +144,7 @@ const GUIDE = {
         id: 'entrar',
         title: 'Sign in',
         steps: [
-          'Tap Sign in with Google (or LinkedIn, when that button shows). We never ask for or store a password.',
+          'Choose how to sign in: Google, GitHub, or a personal account with email and password. With Google or GitHub, we only get your name and your verified email. With a personal account, you confirm your email with a code we send.',
           'Use the same account on your phone and computer: your jobs and texts follow you.',
           'For now, only people who were already allowed in can sign in. If you have not been allowed in yet, tap Ask for access on the sign-in screen and say who you are.',
         ],

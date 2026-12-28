@@ -8,6 +8,10 @@ import br.com.radar.identity.domain.AllowedEmailRepository;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.domain.UserRepository;
 import br.com.radar.notification.application.NotificationCenterService;
+import br.com.radar.notification.domain.Email;
+import br.com.radar.notification.domain.EmailDeliveryException;
+import br.com.radar.notification.domain.EmailSender;
+import br.com.radar.shared.config.AppProperties;
 import br.com.radar.shared.security.RateLimitExceededException;
 import br.com.radar.shared.security.RateLimiter;
 import br.com.radar.shared.web.ApiException;
@@ -16,6 +20,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.HttpStatus;
@@ -45,15 +50,29 @@ public class AccessRequestService {
     private final UserRepository users;
     private final NotificationCenterService center;
     private final RateLimiter rateLimiter;
+    private final EmailSender emailSender;
+    private final String appUrl;
 
     AccessRequestService(AccessPolicy accessPolicy, AccessRequestRepository requests, AllowedEmailRepository stored,
-            UserRepository users, NotificationCenterService center, RateLimiter rateLimiter) {
+            UserRepository users, NotificationCenterService center, RateLimiter rateLimiter, EmailSender emailSender,
+            AppProperties properties) {
         this.accessPolicy = accessPolicy;
         this.requests = requests;
         this.stored = stored;
         this.users = users;
         this.center = center;
         this.rateLimiter = rateLimiter;
+        this.emailSender = emailSender;
+        this.appUrl = properties.url();
+    }
+
+    /** Cadastro pessoal já confirmou o e-mail: pedido repetido não queima a cota global. */
+    public void requestFromVerifiedAccount(String name, String email) {
+        if (accessPolicy.allows(email) || requests.hasPending(email)
+                || requests.wasRejectedSince(email, Instant.now().minus(REJECTED_WAIT))) {
+            return;
+        }
+        request(name, email, "Cadastro com conta pessoal no JobPulse.", "");
     }
 
     /** O campo armadilha só robô preenche: a resposta é a mesma e nada é guardado. */
@@ -102,6 +121,7 @@ public class AccessRequestService {
         if (!accessPolicy.isBootstrap(request.email())) {
             stored.add(request.email(), requester.email());
         }
+        tellApproved(request.email());
         return new Entry(request.email(), !accessPolicy.isBootstrap(request.email()),
                 accessPolicy.isOwner(request.email()));
     }
@@ -135,6 +155,21 @@ public class AccessRequestService {
                 .flatMap(users::findByEmail)
                 .ifPresent(owner -> center.record(owner.id(), "Pedido de acesso novo",
                         name + " (" + email + ") pediu para entrar. Veja em Ajustes → Quem pode entrar.", "ajustes"));
+    }
+
+    /** Quem foi liberado fica sabendo: sem aviso, a pessoa aprovada nunca volta. */
+    private void tellApproved(String email) {
+        if (!emailSender.isConfigured()) {
+            return;
+        }
+        String text = "Seu acesso ao JobPulse foi liberado. Entre com este e-mail em " + appUrl + " "
+                + "e comece a ver suas vagas.";
+        try {
+            emailSender.send(new Email(email, "Seu acesso ao JobPulse foi liberado",
+                    "<p>" + text + "</p>", text, "", Optional.empty()));
+        } catch (EmailDeliveryException e) {
+            // Aprovação já vale; e-mail que falha não desfaz a liberação.
+        }
     }
 
     private static String clean(String text) {

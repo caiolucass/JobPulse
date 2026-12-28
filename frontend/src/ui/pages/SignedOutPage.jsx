@@ -42,7 +42,9 @@ export function SignedOutPage() {
       )}
       <button onClick={() => setState({ signedOut: '' })}>{t('Ir para a tela de entrada')}</button>
       <p className="s">
-        {t('Está num computador que outras pessoas usam? Saia também da sua conta do Google: sair daqui não sai dela.')}
+        {t(
+          'Está num computador que outras pessoas usam? Saia também da conta que você usou para entrar: sair daqui não sai dela.',
+        )}
       </p>
     </EntryLayout>
   );
