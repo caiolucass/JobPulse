@@ -101,7 +101,8 @@ class JdbcPushSubscriptionRepository implements PushSubscriptionRepository {
 
     private byte[] encrypt(UUID userId, PushSubscription subscription) {
         byte[] endpoint = subscription.endpoint().getBytes(StandardCharsets.UTF_8);
-        byte[] plain = ByteBuffer.allocate(PushSubscription.PUBLIC_KEY_BYTES + PushSubscription.AUTH_SECRET_BYTES + endpoint.length)
+        int plainSize = Math.addExact(Math.addExact(PushSubscription.PUBLIC_KEY_BYTES, PushSubscription.AUTH_SECRET_BYTES), endpoint.length);
+        byte[] plain = ByteBuffer.allocate(plainSize)
                 .put(subscription.publicKey()).put(subscription.authSecret()).put(endpoint).array();
         return encryptor.encrypt(plain, contextOf(userId));
     }
