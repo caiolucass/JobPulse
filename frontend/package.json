@@ -16,7 +16,9 @@
     "motion": "15.0.3",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-clock": "6.0.0",
+    "react-dom": "19.3.1",
+    "react-time-picker": "8.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
