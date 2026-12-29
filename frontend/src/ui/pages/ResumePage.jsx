@@ -153,9 +153,7 @@ const ResumeEditor = () => {
       <Field
         id="cv"
         label={t('Currículo completo')}
-        hint={t(
-          'Cole seu currículo como texto. O app organiza sem mudar suas palavras.',
-        )}
+        hint={t('Cole seu currículo como texto. O app organiza sem mudar suas palavras.')}
       >
         <textarea className="markdown" rows="22" spellCheck="false" aria-describedby={hintId('cv')} {...bind('cv')} />
       </Field>

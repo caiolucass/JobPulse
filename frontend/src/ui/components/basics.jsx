@@ -10,7 +10,11 @@ export const ScreenReaderText = ({ children }) => <span className="so-leitor">{c
 export function Message({ place, id, className = 'msg' }) {
   const message = useStore().messages[place];
   return (
-    <p id={id} className={className + (message?.isError ? ' ruim' : message?.isWarning ? ' atencao' : '')} role="status">
+    <p
+      id={id}
+      className={className + (message?.isError ? ' ruim' : message?.isWarning ? ' atencao' : '')}
+      role="status"
+    >
       {t(message?.text)}
     </p>
   );

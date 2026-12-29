@@ -141,7 +141,7 @@ test('career-ops, sem chave: cada requisito com prova, alternativas contam uma v
 test('career-ops, sem chave: avisos de empregador atual, outra linguagem e descrição curta', () => {
   const { nota, alertas } = analyzeOffline({ cargo: 'Dev Python', empresa: 'Banco Azul', descricao: 'Kafka' }, profile);
   assert.ok(nota <= 2);
-  for (const warning of [/Python/, /empresa em que você trabalha/, /curta/, /career-ops, sem chave/]) assert.ok(alertas.some((text) => warning.test(text)), String(warning));
+  for (const warning of [/Python/, /empresa em que você trabalha/, /curta/, /Análise do JobPulse/]) assert.ok(alertas.some((text) => warning.test(text)), String(warning));
 });
 test('career-ops, sem chave: candidatura só com frases do currículo', () => {
   const { carta, confirmar } = prepareOffline(job, profile);

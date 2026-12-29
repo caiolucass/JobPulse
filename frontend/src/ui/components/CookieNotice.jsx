@@ -16,7 +16,8 @@ export function CookieNotice() {
   return (
     <section className="aviso-cookies" aria-label={t('Aviso sobre o que fica guardado no navegador')}>
       <span>
-        <strong>{t('Cookies necessários.')}</strong> {t('Só para manter sua entrada e lembrar suas escolhas. Nada de publicidade.')}
+        <strong>{t('Cookies necessários.')}</strong>{' '}
+        {t('Só para manter sua entrada e lembrar suas escolhas. Nada de publicidade.')}
       </span>
       <button onClick={dismiss}>{t('Entendi')}</button>
     </section>

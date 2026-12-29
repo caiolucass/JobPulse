@@ -113,7 +113,9 @@ function StageFilter() {
   ];
   // Etapa vazia some da tela: contador zero só ocupa espaço e desanima.
   // Fica a principal (Todas) e a selecionada, para a pessoa poder voltar.
-  const visible = options.filter(([stage, , total]) => total > 0 || stage === '' || stage === FAVORITES || stage === stageFilter);
+  const visible = options.filter(
+    ([stage, , total]) => total > 0 || stage === '' || stage === FAVORITES || stage === stageFilter,
+  );
   const biggest = Math.max(1, jobs.length);
   const kind = (stage) =>
     stage === '' || stage === FAVORITES ? 'vista' : stage === 'arquivada' ? 'arquivada' : 'etapa';
