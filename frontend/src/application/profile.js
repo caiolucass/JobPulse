@@ -20,7 +20,7 @@ export const getProfileField = (field) => getState().profileDraft?.[field] ?? ge
 /** Progresso do tutorial obrigatório (spec 039): grava só o passo, parcial. */
 export async function saveTutorialProgress(step) {
   const { profile } = getState();
-  if (!profile || profile.tutorialVisto) return;
+  if (!profile || profile.tutorialPasso >= 4) return;
   const tutorialPasso = Math.max(profile.tutorialPasso || 0, step);
   setState({ profile: normalizeProfile({ ...profile, tutorialPasso }) });
   try {
@@ -33,7 +33,7 @@ export async function saveTutorialProgress(step) {
 export async function finishTutorial() {
   const { profile } = getState();
   setState({ tutorialReaberto: false });
-  if (!profile || profile.tutorialVisto) return;
+  if (!profile || profile.tutorialPasso >= 4) return;
   setState({ profile: normalizeProfile({ ...profile, tutorialVisto: true, tutorialPasso: 4 }) });
   try {
     // Só os campos do tutorial: gravar o perfil inteiro aqui poderia passar por

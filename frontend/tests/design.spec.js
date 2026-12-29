@@ -334,6 +334,7 @@ test('design: navbar fixa no topo, dicas de ícone, LinkedIn e guia alinhado', a
         pref: '',
         minimo: 3,
         tutorialVisto: true,
+        tutorialPasso: 4,
       },
     },
   });
