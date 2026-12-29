@@ -2,6 +2,7 @@ import { guarded } from '../../../application/feedback.js';
 import { t } from '../../../application/i18n.js';
 import { getMatch } from '../../../application/jobList.js';
 import { deleteJob, openJobForm } from '../../../application/jobs.js';
+import { formatJobDescription } from '../../../domain/jobDescription.js';
 import { Heading, ScreenReaderText } from '../../components/basics.jsx';
 
 const describeMatch = ({ foreignLanguage, common, all }) =>
@@ -27,13 +28,38 @@ const Technologies = ({ match }) => (
   </>
 );
 
+const DescriptionBlock = ({ block }) => {
+  if (block.type === 'heading') return <Heading level={4}>{block.text}</Heading>;
+  if (block.type === 'list')
+    return (
+      <ul className="descricao-lista">
+        {block.items.map((item, index) => (
+          <li key={index}>{item}</li>
+        ))}
+      </ul>
+    );
+  return <p className={block.type === 'meta' ? 'descricao-fonte' : undefined}>{block.text}</p>;
+};
+
+const Description = ({ job }) => {
+  const blocks = formatJobDescription(job.descricao);
+  if (!blocks.length) return <p>{t('Sem descrição. Abra a vaga, copie o texto e cole em Editar.')}</p>;
+  return (
+    <div className="descricao">
+      {blocks.map((block, index) => (
+        <DescriptionBlock key={index} block={block} />
+      ))}
+    </div>
+  );
+};
+
 export function JobTab({ job }) {
   const match = getMatch(job);
   return (
     <>
       {match.all.length > 0 && <Technologies match={match} />}
       <Heading level={3}>{t('Descrição')}</Heading>
-      <p className="descricao">{job.descricao || t('Sem descrição. Abra a vaga, copie o texto e cole em Editar.')}</p>
+      <Description job={job} />
       <div className="linha">
         <button id="bEditar" onClick={() => openJobForm(job)}>
           {t('Editar vaga')}
