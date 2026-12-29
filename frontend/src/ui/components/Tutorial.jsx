@@ -6,28 +6,23 @@ import { useStore } from '../../application/store.js';
 import { Dialog } from './Dialog.jsx';
 
 // Cada passo aponta para a tela de verdade; o último leva ao currículo.
+// A numeração mora num lugar só ("Passo X de 5" + progresso): o título
+// não repete número, para os três nunca desencontrarem.
 const STEPS = [
-  ['Bem-vindo ao JobPulse', 'Aqui você separa vagas que combinam com você e prepara cada candidatura com calma.', null],
+  ['Bem-vindo ao JobPulse', 'Aqui você separa vagas que combinam com você e prepara cada candidatura com calma.'],
   [
-    '1. Conte quem você é',
+    'Conte quem você é',
     'Em Currículo, inclua seus cargos, tecnologias, cidade, preferências e o currículo. Aperte Enter para cada item virar um balão.',
-    ['curriculo', 'Ir para Currículo'],
   ],
   [
-    '2. Encontre vagas',
+    'Encontre vagas',
     'Em Vagas, toque em Buscar novas ou cole o link de uma vaga. Cada vaga mostra as tecnologias em comum com você.',
-    ['vagas', 'Ir para Vagas'],
   ],
   [
-    '3. Prepare e revise',
+    'Prepare e revise',
     'Abra uma vaga para ver o que combina, o que falta e gerar um currículo para ela. Nada é inventado.',
-    ['vagas', 'Ir para Vagas'],
   ],
-  [
-    'Você envia',
-    'O JobPulse prepara e para antes do envio. Você confere tudo e clica em enviar no site da vaga.',
-    ['curriculo', 'Incluir meu currículo'],
-  ],
+  ['Você envia', 'O JobPulse prepara e para antes do envio. Você confere tudo e clica em enviar no site da vaga.'],
 ];
 
 /** Primeiro acesso de cada usuário: aparece uma vez por conta, dá para pular e rever no Guia rápido. */
@@ -36,7 +31,7 @@ export function Tutorial() {
   const [step, setStep] = useState(0);
   const open = tutorialReaberto || (!!profile && !!loaded.perfil && !profile.tutorialVisto);
   if (!open) return null;
-  const [title, text, link] = STEPS[step];
+  const [title, text] = STEPS[step];
   const last = step === STEPS.length - 1;
   const close = (route) => {
     setStep(0);
@@ -49,25 +44,20 @@ export function Tutorial() {
   return (
     <Dialog className="tutorial" aria-labelledby="h-tutorial" focusOn="h-tutorial" onClose={() => close('vagas')}>
       <p className="rotulo">{t('Tutorial rápido')}</p>
-      <h2 id="h-tutorial" tabIndex={-1}>
-        {t(title)}
-      </h2>
-      <p>{t(text)}</p>
-      {link && !last && (
-        <p>
-          <a href={'#' + link[0]} onClick={() => close(link[0])}>
-            {t(link[1])}
-          </a>
-        </p>
-      )}
       <p className="s" role="status">
         {t('Passo {atual} de {total}', { atual: step + 1, total: STEPS.length })}
       </p>
       <div className="tutorial-progresso" aria-hidden="true">
         {STEPS.map((_, index) => (
-          <span key={index} className={index <= step ? 'ativo' : ''} />
+          <span key={index} className={index < step ? 'feito' : index === step ? 'ativo' : ''}>
+            {index < step ? '✓' : index + 1}
+          </span>
         ))}
       </div>
+      <h2 id="h-tutorial" tabIndex={-1}>
+        {t(title)}
+      </h2>
+      <p>{t(text)}</p>
       <div className="tutorial-acoes">
         <button type="button" onClick={() => close('vagas')}>
           {t('Pular tutorial')}

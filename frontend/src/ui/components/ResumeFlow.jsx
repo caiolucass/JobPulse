@@ -9,7 +9,7 @@ import { t } from '../../application/i18n.js';
 export function ResumeFlow() {
   return (
     <div className="cv-fluxo" aria-hidden="true">
-      <span className="cv-fluxo-rotulo">{'// ' + t('como funciona')}</span>
+      <span className="cv-fluxo-rotulo">{t('Como funciona')}</span>
       <svg viewBox="0 0 720 200" focusable="false">
         <g className="cv-fluxo-mapa">
           <circle cx="42" cy="52" r="4" />

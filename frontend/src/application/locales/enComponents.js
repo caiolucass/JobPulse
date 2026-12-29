@@ -16,8 +16,10 @@ export const EN_COMPONENTS = {
   Cancelar: 'Cancel',
 
   // FavoriteButton
-  'Favorita: {cargo}': 'Favorite: {cargo}',
-  Favorita: 'Favorite',
+  'Guardar nos favoritos': 'Save to favorites',
+  'Tirar dos favoritos': 'Remove from favorites',
+  'Guardar nos favoritos: {cargo}': 'Save to favorites: {cargo}',
+  'Tirar dos favoritos: {cargo}': 'Remove from favorites: {cargo}',
 
   // GuideFlow
   'Você envia': 'You send it',
@@ -90,12 +92,12 @@ export const EN_COMPONENTS = {
     'In Jobs, tap Find new ones or paste a job link. Each job shows the technologies you have in common.',
   'Digite e aperte Enter para virar balão. A busca usa até 4 cargos: os primeiros da lista valem.':
     'Type and press Enter to make a chip. Search uses up to 4 job titles: the first ones count.',
-  'Digite e aperte Enter para confirmar. A cidade ajuda a preparar textos e a busca do Indeed no Claude; na busca deste site, vagas remotas e presenciais de qualquer lugar entram — confira o local em cada vaga.':
-    'Type and press Enter to confirm. Your city helps prepare texts and the Indeed search in Claude; in this site search, remote and on-site jobs from anywhere are included — check the location on each job.',
+  'Digite e aperte Enter para confirmar. A cidade ajuda a preparar textos e a conferir se a vaga é perto de você.':
+    'Type and press Enter to confirm. Your city helps prepare texts and check whether a job is near you.',
   'Digite e aperte Enter para virar balão. Preferências ajudam a preparar textos; elas não escondem vagas da busca.':
     'Type and press Enter to make a chip. Preferences help prepare texts; they do not hide jobs from search.',
-  'Cole seu currículo como texto puro; o app organiza sem mudar suas palavras. Se quiser, # é título, ## é seção, ### é emprego e - é item.':
-    'Paste your resume as plain text; the app organizes it without changing your words. If you like, # is a title, ## is a section, ### is a job and - is an item.',
+  'Cole seu currículo como texto. O app organiza sem mudar suas palavras.':
+    'Paste your resume as text. The app organizes it without changing your words.',
   'Desenvolvedor Java Sênior': 'Senior Java Developer',
   Remoto: 'Remote',
   '{item} incluído.': '{item} added.',
@@ -115,8 +117,7 @@ export const EN_COMPONENTS = {
   'O JobPulse nunca envia por você: o clique final é seu, no site da vaga.':
     'JobPulse never sends for you: the final click is yours, on the job site.',
   'Detalhes da busca': 'Search details',
-  'No cartão, o número é a nota de 5 quando a vaga já foi analisada, ou quantas tecnologias suas ela pede. Abra a vaga para analisar com calma.':
-    'On the card, the number is the score out of 5 once the job has been analyzed, or how many of your technologies it asks for. Open the job to analyze it calmly.',
+  'Número no cartão: nota de 5 ou tecnologias em comum.': 'Number on the card: score out of 5 or shared technologies.',
   'Carregando vagas…': 'Loading jobs…',
   'Nenhuma vaga ainda': 'No jobs yet',
   'Toque em Buscar novas ou adicione uma vaga pelo link. As que combinam com você aparecem aqui.':
@@ -131,4 +132,34 @@ export const EN_COMPONENTS = {
   'É com este e-mail que você entra se o pedido for aprovado.':
     'This is the email you will sign in with if your request is approved.',
   'Uma frase basta: quem você é e o que procura.': 'One sentence is enough: who you are and what you are looking for.',
+  'Textos mais elaborados (opcional)': 'More elaborate texts (optional)',
+  'Ajustes \u2192 Textos mais elaborados': 'Settings \u2192 More elaborate texts',
+  'Como isso é feito': 'How this is done',
+  'Deixar como está — grátis, sem conectar nada': 'Leave it as is — free, nothing to connect',
+  'Conectar um serviço de textos — avançado': 'Connect a text service — advanced',
+  'Preciso pagar ou conectar alguma coisa?': 'Do I need to pay or connect anything?',
+  'Preciso conectar alguma coisa?': 'Do I need to connect anything?',
+  'Feito com o career-ops': 'Made with career-ops',
+  'Este perfil fica salvo na sua conta e acompanha você nos aparelhos.':
+    'This profile is saved in your account and follows you across devices.',
+  // spec 035
+  'Cookies necessários.': 'Necessary cookies.',
+  'Só para manter sua entrada e lembrar suas escolhas. Nada de publicidade.':
+    'Only to keep you signed in and remember your choices. No advertising.',
+  'Só para manter sua entrada.': 'Only to keep you signed in.',
+  'Como funciona': 'How it works',
+  'Radar de vagas': 'Job radar',
+  'Desenvolvedora Java Sênior': 'Senior Java Developer',
+  'Analista de Dados Pleno': 'Mid-level Data Analyst',
+  'Designer de Produto': 'Product Designer',
+  'Empresa Exemplo': 'Example Company',
+  'Outra Empresa': 'Another Company',
+  Híbrido: 'Hybrid',
+  falta: 'missing',
+  'Vagas de exemplo, só para ilustrar.': 'Example jobs, just to illustrate.',
+  'Currículo para a vaga': 'Resume for this job',
+  'Sem chave, já funciona': 'No key needed — it already works',
+  'No seu computador': 'On your computer',
+  'Com o ícone na tela inicial, você abre o JobPulse em um toque.':
+    'With the icon on your home screen, you open JobPulse in one tap.',
 };

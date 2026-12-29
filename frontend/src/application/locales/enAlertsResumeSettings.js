@@ -18,13 +18,13 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Bem-vindo ao JobPulse': 'Welcome to JobPulse',
   'Aqui você separa vagas que combinam com você e prepara cada candidatura com calma.':
     'Here you sort jobs that fit you and prepare each application calmly.',
-  '1. Conte quem você é': '1. Tell us who you are',
-  'Em Currículo, inclua seu currículo, cargos, tecnologias, cidade e preferências. Aperte Enter para cada item virar um balão.':
-    'In Resume, add your resume, job titles, technologies, city and preferences. Press Enter to turn each item into a chip.',
-  '2. Encontre vagas': '2. Find jobs',
-  'Em Vagas, toque em Buscar novas ou cole o link de uma vaga. Cada vaga mostra quanto combina com você.':
-    'In Jobs, tap Find new jobs or paste a job link. Each job shows how well it fits you.',
-  '3. Prepare e revise': '3. Prepare and review',
+  'Conte quem você é': 'Tell us who you are',
+  'Em Currículo, inclua seus cargos, tecnologias, cidade, preferências e o currículo. Aperte Enter para cada item virar um balão.':
+    'In Resume, add your job titles, technologies, city, preferences and your resume. Press Enter to turn each item into a chip.',
+  'Encontre vagas': 'Find jobs',
+  'Em Vagas, toque em Buscar novas ou cole o link de uma vaga. Cada vaga mostra as tecnologias em comum com você.':
+    'In Jobs, tap Find new jobs or paste a job link. Each job shows the technologies it shares with you.',
+  'Prepare e revise': 'Prepare and review',
   'Abra uma vaga para ver o que combina, o que falta e gerar um currículo para ela. Nada é inventado.':
     'Open a job to see what fits, what is missing and make a resume for it. Nothing is made up.',
   'Você envia': 'You send it',

@@ -129,7 +129,7 @@ async function run(job, task, action) {
 /* ---------- sem chave: o career-ops trabalha dentro do app ----------
    O método dele (comparar requisito a requisito, reorganizar só fatos,
    lacuna como lacuna) já roda aqui com o currículo da conta. No computador,
-   com o kit ligado, os scripts reais dele entram no mesmo botão: a nota do
+   com o programa do JobPulse aberto no computador, os scripts reais dele entram no mesmo botão: a nota do
    prescore na análise e o currículo salvo e conferido lá. No site, o app
    não alcança os arquivos do computador — e nada disso bloqueia o resultado. */
 const usingCareerOps = () => {
@@ -176,7 +176,7 @@ async function saveResumeInCareerOps(job, markdown) {
     showMessage(
       'resume',
       t(
-        'Currículo pronto aqui. Não consegui salvar no seu career-ops agora; tente “Salvar no career-ops” quando o kit estiver ligado.',
+        'Currículo pronto aqui. Não consegui salvar no seu career-ops agora; tente “Salvar no career-ops” quando o programa do JobPulse estiver aberto no computador.',
       ),
     );
   }

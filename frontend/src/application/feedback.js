@@ -5,6 +5,8 @@ import { getState, setEntry, setState } from './store.js';
 
 export const showMessage = (place, text) => setEntry('messages', place, { text, isError: false });
 export const showError = (place, text) => setEntry('messages', place, { text, isError: true });
+/** Aviso que pede ação, sem ser erro nem sucesso (ex.: alterações não salvas). */
+export const showWarning = (place, text) => setEntry('messages', place, { text, isWarning: true });
 
 /** kind: uma chave de SCENES, em Celebration.jsx. Só enfeite: quem informa é o aviso rápido, que vem junto. */
 export const celebrate = (kind, label) => setState({ celebration: { kind, label, id: crypto.randomUUID() } });

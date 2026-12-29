@@ -6,7 +6,7 @@ import {
   isSameResumeText,
   normalizeResumeFormatting,
 } from '../domain/offline/resumeFormat.js';
-import { celebrate, showMessage } from './feedback.js';
+import { celebrate, showMessage, showWarning } from './feedback.js';
 import { t } from './i18n.js';
 import { documentAt } from './runtime.js';
 import { getState, setState } from './store.js';
@@ -38,7 +38,7 @@ export async function finishTutorial() {
   }
 }
 
-export const markProfileUnsaved = () => showMessage(PLACE, t('Alterações não salvas.'));
+export const markProfileUnsaved = () => showWarning(PLACE, t('Alterações não salvas.'));
 
 export function editProfile(change) {
   setState((state) => ({ profileDraft: { ...state.profileDraft, ...change } }));

@@ -181,7 +181,7 @@ export async function importResumeFromCareerOps() {
   }
 }
 
-/** Salvar aqui também grava lá, com o kit ligado: os dois lados ficam iguais. */
+/** Salvar aqui também grava lá, com o programa do JobPulse aberto no computador: os dois lados ficam iguais. */
 export async function pushProfileToCareerOps(profile) {
   if (!runtime.kit?.isDirect || !temPerfil(profile)) return;
   try {
@@ -191,7 +191,7 @@ export async function pushProfileToCareerOps(profile) {
     showMessage(
       'profile',
       t(
-        'Salvo na sua conta. Não consegui gravar no seu career-ops agora; sincronize em Ajustes quando o kit estiver ligado.',
+        'Salvo na sua conta. Não consegui gravar no seu career-ops agora; sincronize em Ajustes quando o programa do JobPulse estiver aberto no computador.',
       ),
     );
   }

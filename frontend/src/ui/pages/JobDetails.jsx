@@ -47,21 +47,35 @@ function JobHeader({ job }) {
 
 const FLOW = STAGES.filter(([stage]) => stage !== 'arquivada');
 
-/** Etapa da vaga: trilha selecionável, destaque desliza e o progresso acompanha. */
+/**
+ * Etapa da vaga: stepper de 5 pontos (feito, atual, futura) com trilha.
+ * Arquivar é saída, não etapa de progresso: botão próprio abaixo.
+ */
 function StagePicker({ job }) {
   const index = FLOW.findIndex(([stage]) => stage === job.status);
   const current = STAGES.find(([stage]) => stage === job.status);
-  const [confirmed, setConfirmed] = useState(null);
+  const archived = job.status === 'arquivada';
+  const [confirmed, setConfirmed] = useState(null); // { jobId, stage }
+  const choose = (stage) =>
+    guarded(async () => {
+      await changeStage(job, stage);
+      setConfirmed({ jobId: job.id, stage });
+    })();
   return (
-    <div className="etapas-bloco">
+    <div className={'etapas-bloco' + (archived ? ' arquivada' : '')}>
       <div className="etapas-topo">
         <span className="etapas-rotulo">{t('Etapa')}</span>
-        {confirmed === job.status && (
+        {confirmed?.jobId === job.id && confirmed.stage === job.status && (
           <span key={job.status} className="etapa-confirmacao" role="status">
             ✓ {t('Etapa: {name}', { name: t(current?.[1] ?? '') })}
           </span>
         )}
       </div>
+      {archived && (
+        <p className="etapa-arquivada" role="status">
+          {t('Esta vaga está arquivada. Toque numa etapa para trazê-la de volta.')}
+        </p>
+      )}
       <div className="etapas" role="group" aria-label={t('Etapa')}>
         <span className="etapas-trilha" aria-hidden="true">
           <span
@@ -69,22 +83,30 @@ function StagePicker({ job }) {
             style={{ transform: `scaleX(${index < 0 ? 0 : index / (FLOW.length - 1)})` }}
           />
         </span>
-        {STAGES.map(([stage, name]) => (
-          <button
-            key={stage}
-            type="button"
-            className={stage === 'arquivada' ? 'etapa-chip arquivar' : 'etapa-chip'}
-            aria-pressed={job.status === stage}
-            onClick={guarded(async () => {
-              await changeStage(job, stage);
-              setConfirmed(stage);
-            })}
-          >
-            {job.status === stage && <CurrentMarker group="etapa" />}
-            <span>{t(name)}</span>
-          </button>
-        ))}
+        {FLOW.map(([stage, name], position) => {
+          const state = archived || position > index ? 'futura' : position === index ? 'atual' : 'feito';
+          return (
+            <button
+              key={stage}
+              type="button"
+              className={'etapa-chip ' + state}
+              aria-pressed={job.status === stage}
+              aria-label={t(name)}
+              onClick={() => choose(stage)}
+            >
+              <span className="etapa-ponto" aria-hidden="true">
+                {state === 'feito' ? '✓' : position + 1}
+              </span>
+              <span className="etapa-nome">{t(name)}</span>
+            </button>
+          );
+        })}
       </div>
+      {!archived && (
+        <button type="button" className="etapa-arquivar" aria-pressed={false} onClick={() => choose('arquivada')}>
+          {t('Arquivar vaga')}
+        </button>
+      )}
     </div>
   );
 }

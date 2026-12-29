@@ -52,25 +52,24 @@ const MESSAGES = {
   push_failed: 'A notificação não saiu. Desligue e ligue de novo neste aparelho.',
   // assistente: toda falha diz onde arrumar e lembra a saída grátis
   ai_not_configured:
-    'Falta terminar de conectar o assistente em Ajustes → Meu assistente. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+    'Falta terminar de conectar o assistente em Ajustes → Textos mais elaborados. Enquanto isso, o JobPulse continua fazendo de graça, sem conectar nada.',
   ai_invalid_key:
-    'A chave foi recusada. Confira em Ajustes → Meu assistente se copiou a chave inteira, sem espaços. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+    'A chave foi recusada. Confira em Ajustes → Textos mais elaborados se copiou a chave inteira, sem espaços. Enquanto isso, o JobPulse continua fazendo de graça, sem conectar nada.',
   ai_unknown_model:
-    'Essa versão não existe nesse serviço. Em Ajustes → Meu assistente, toque em “Ver opções” e escolha uma da lista. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+    'Essa versão não existe nesse serviço. Em Ajustes → Textos mais elaborados, toque em “Ver opções” e escolha uma da lista. Enquanto isso, o JobPulse continua fazendo de graça, sem conectar nada.',
   ai_no_credit:
-    'Sua conta nesse serviço está sem saldo. Para continuar com ele, adicione saldo no site do serviço — a assinatura do Claude não cobre esse caminho. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+    'Sua conta nesse serviço está sem saldo. Para continuar com ele, adicione saldo no site do serviço — a assinatura do Claude não cobre esse caminho. Enquanto isso, o JobPulse continua fazendo de graça, sem conectar nada.',
   ai_unreachable:
-    'Não consegui falar com o assistente. Pode ser a internet, ou esse serviço não aceita ser chamado direto do navegador. Confira a conexão e tente de novo; se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+    'Não consegui falar com o assistente. Pode ser a internet, ou esse serviço não aceita ser chamado direto do navegador. Confira a conexão e tente de novo; se continuar, escolha outro caminho em Ajustes → Textos mais elaborados. Enquanto isso, o JobPulse continua fazendo de graça, sem conectar nada.',
   ai_unavailable:
     'O assistente respondeu com erro. ' +
     RETRY +
-    ' Se continuar, escolha outro caminho em Ajustes → Meu assistente. Enquanto isso, o career-ops faz tudo de graça, sem chave.',
+    ' Se continuar, escolha outro caminho em Ajustes → Textos mais elaborados. Enquanto isso, o JobPulse continua fazendo de graça, sem conectar nada.',
   ai_browser_not_ready:
-    'O assistente do navegador ainda não está pronto neste aparelho (ele existe no Chrome de computador atualizado, com espaço e memória de sobra). Em Ajustes → Meu assistente, toque em “Testar a conexão” para preparar, ou deixe o career-ops fazer, sem chave.',
-  empty_completion: 'O assistente respondeu em branco. Tente de novo — ou deixe o career-ops fazer, sem chave.',
-  invalid_json: 'A resposta veio incompleta. Tente de novo — ou deixe o career-ops fazer, sem chave.',
-  refused:
-    'O assistente não respondeu a este texto. Revise a descrição da vaga ou deixe o career-ops fazer, sem chave.',
+    'O assistente do navegador ainda não está pronto neste aparelho (ele existe no Chrome de computador atualizado, com espaço e memória de sobra). Em Ajustes → Textos mais elaborados, toque em “Testar a conexão” para preparar, ou deixe o JobPulse fazer, de graça.',
+  empty_completion: 'O assistente respondeu em branco. Tente de novo — ou deixe o JobPulse fazer, de graça.',
+  invalid_json: 'A resposta veio incompleta. Tente de novo — ou deixe o JobPulse fazer, de graça.',
+  refused: 'O assistente não respondeu a este texto. Revise a descrição da vaga ou deixe o JobPulse fazer, de graça.',
   latex_failed: 'Não consegui compilar o PDF em LaTeX agora. Baixei o PDF padrão, legível pelo sistema de triagem.',
   invalid_latex:
     'Não consegui montar o PDF em LaTeX deste currículo. Baixei o PDF padrão, legível pelo sistema de triagem.',

@@ -13,12 +13,12 @@ const UNAVAILABLE = {
   kit: 'O programa no computador não respondeu. Abra o JobPulse por lá ou escolha outro caminho acima.',
   claude: 'O Claude não está disponível nesta janela. Escolha outro caminho acima.',
   navegador:
-    'Este navegador não tem assistente próprio pronto. Ele existe no Chrome de computador atualizado; nos outros, o career-ops faz, sem chave.',
+    'Este navegador não tem assistente próprio pronto. Ele existe no Chrome de computador atualizado; nos outros, o JobPulse faz, de graça.',
 };
 
 /** Toda falha nesse fluxo termina com a saída simples: o app continua resolvendo, de graça. */
-const EXIT = 'Enquanto isso, o career-ops continua fazendo tudo de graça, sem chave.';
-const WITHOUT_KEY = 'Sem chave, quem trabalha é o career-ops: os mesmos botões, dentro do app, de graça.';
+const EXIT = 'Enquanto isso, o JobPulse continua fazendo tudo de graça, sem conectar nada.';
+const WITHOUT_KEY = 'Sem conectar nada, quem trabalha é o JobPulse: os mesmos botões, dentro do app, de graça.';
 const isMissingKey = ({ source }, key) => !!AI_SERVICES[source] && source !== 'local' && !key;
 
 /**
@@ -30,7 +30,7 @@ function whatIsMissing(config, key) {
   if (!normalizeAiUrl(config.url ?? ''))
     return {
       text: t(
-        'Esse endereço não parece certo: ele precisa começar com https://. Confira o campo “Endereço do serviço” — ou volte para “Usar o career-ops”, que já funciona de graça.',
+        'Esse endereço não parece certo: ele precisa começar com https://. Confira o campo “Endereço do serviço” — ou volte para “Deixar como está”, que já funciona de graça.',
       ),
     };
   if (!config.model?.trim())
@@ -64,7 +64,7 @@ export function clearAiSettings() {
 }
 
 const SAVED = {
-  careerops: 'Salvo. Sem chave, quem trabalha é o career-ops: os mesmos botões em cada vaga, dentro do app.',
+  careerops: 'Salvo. Sem conectar nada, quem trabalha é o JobPulse: os mesmos botões em cada vaga, dentro do app.',
 };
 
 export function saveAiSettings(config, key, rememberKey) {

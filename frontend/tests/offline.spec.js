@@ -10,12 +10,12 @@ async function openJob(page) {
 
 test('sem chave: o career-ops analisa, gera o PDF e prepara a candidatura, sem copiar e colar', async ({ page }) => {
   const server = await openJob(page);
-  await expect(page.getByRole('heading', { name: 'Meu assistente (opcional)' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Textos mais elaborados (opcional)' })).toBeVisible();
   await expect(page.locator('#caminhoCareerOps')).toBeChecked();
   await expect(page.locator('#iaFonte')).toHaveCount(0); // o caminho com chave começa recolhido
   await page.click('nav a[href="#vagas"]');
   await page.click('#l-v1');
-  await expect(page.locator('#painel')).toContainText('Sem chave, quem trabalha é o career-ops');
+  await expect(page.locator('#painel')).toContainText('Sem conectar nada, quem trabalha é o JobPulse');
   const skills = page.getByRole('region', { name: 'O que a vaga pede' });
   await expect(skills).toContainText('Dá para destacar');
   await expect(skills.getByRole('list').last()).toHaveText('Kafka');
@@ -41,7 +41,7 @@ test('sem chave: o career-ops analisa, gera o PDF e prepara a candidatura, sem c
 
 const FAILURES = {
   'sem saldo': [400, 'invalid_request_error', 'Your credit balance is too low.', 'está sem saldo'],
-  'com chave recusada': [401, 'authentication_error', 'invalid x-api-key', 'chave do assistente foi recusada'],
+  'com chave recusada': [401, 'authentication_error', 'invalid x-api-key', 'serviço conectado recusou o código salvo'],
   'fora do ar': [529, 'overloaded_error', 'Overloaded', 'não respondeu'],
 };
 for (const [name, [status, type, message, reason]] of Object.entries(FAILURES)) {
@@ -84,7 +84,7 @@ test('sem chave do Muse: nada é exigido, e o career-ops faz o trabalho', async 
   await page.selectOption('#iaFonte', 'muse');
   await page.click('#bTestarIA');
   await expect(page.locator('#msgIA')).toContainText('Falta a sua chave');
-  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o JobPulse');
   await expect(page.locator('#msgIA')).not.toHaveClass(/erro/);
   await page.locator('#fIA button.p').click();
   await page.click('nav a[href="#vagas"]');
@@ -102,9 +102,9 @@ test('sem chave do Muse: nada é exigido, e o career-ops faz o trabalho', async 
 test('meu assistente: career-ops sem chave é o padrão, chave recolhida e validação guiada', async ({ page }) => {
   await openJob(page);
   const panel = page.locator('#ia');
-  await expect(panel).toContainText('Você não precisa de chave');
-  await expect(panel.getByText('Usar o career-ops — sem chave')).toBeVisible();
-  await expect(panel.getByText('Conectar com uma chave — avançado')).toBeVisible();
+  await expect(panel).toContainText('Você não precisa conectar nada');
+  await expect(panel.getByText('Deixar como está — grátis, sem conectar nada')).toBeVisible();
+  await expect(panel.getByText('Conectar um serviço de textos — avançado')).toBeVisible();
   await expect(panel.getByText('Usar o assistente que já tenho')).toHaveCount(0);
   // nenhum jargão exposto na seção
   await expect(panel).not.toContainText(/\bIA\b|agente|RAG|LLM|\.env|JSON|cache|API|modelo/);
@@ -116,7 +116,7 @@ test('meu assistente: career-ops sem chave é o padrão, chave recolhida e valid
 
   // salvar o caminho sem chave não pede nada e continua marcado
   await page.locator('#fIA button.p').click();
-  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o JobPulse');
   await page.reload();
   await expect(page.locator('#caminhoCareerOps')).toBeChecked();
 
@@ -127,11 +127,11 @@ test('meu assistente: career-ops sem chave é o padrão, chave recolhida e valid
   await page.fill('#iaUrl', 'endereco-errado');
   await page.locator('#fIA button.p').click();
   await expect(page.locator('#msgIA')).toContainText('precisa começar com https://');
-  await expect(page.locator('#msgIA')).toContainText('Usar o career-ops');
+  await expect(page.locator('#msgIA')).toContainText('Deixar como está');
   // voltar para o sem chave sempre funciona
   await page.check('#caminhoCareerOps');
   await page.locator('#fIA button.p').click();
-  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o JobPulse');
 });
 
 test('escolha antiga salva cai no career-ops sem a pessoa fazer nada', async ({ page }) => {
@@ -164,7 +164,7 @@ test('assistente do navegador: sem chave, preparo só no teste e nada sai do apa
   await openJob(page);
   await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'navegador');
-  await expect(page.locator('#ia')).toContainText('Sem chave e sem enviar nada para fora');
+  await expect(page.locator('#ia')).toContainText('Sem conectar nada e sem enviar nada para fora');
   await expect(page.locator('#iaChave')).toHaveCount(0);
   await page.click('#bTestarIA');
   await expect(page.locator('#msgIA')).toContainText('assistente do navegador respondeu');

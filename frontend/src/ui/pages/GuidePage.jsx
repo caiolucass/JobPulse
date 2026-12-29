@@ -21,13 +21,13 @@ const GUIDE = {
           'Em Vagas, toque em Buscar novas, ou adicione uma vaga por um link ou colando a descrição.',
           'Abra a vaga, veja a nota e o que combina ou falta, e prepare a candidatura.',
         ],
-        note: 'O assistente é opcional. Sem chave nenhuma, o career-ops já faz o trabalho, de graça.',
+        note: 'Você não precisa conectar nada: o JobPulse já faz o trabalho, de graça.',
       },
       {
         id: 'entrar',
         title: 'Entrar',
         steps: [
-          'Escolha como entrar: Google, GitHub ou conta pessoal com e-mail e senha. Com Google ou GitHub, recebemos só seu nome e seu e-mail confirmado. Na conta pessoal, você confirma o e-mail com um código que enviamos.',
+          'Escolha como entrar: Google, GitHub ou e-mail e senha. Com Google ou GitHub, recebemos só seu nome e seu e-mail confirmado. Com e-mail e senha, você confirma o e-mail com um código que enviamos.',
           'Use a mesma conta no celular e no computador: suas vagas e textos acompanham você.',
           'Por enquanto, só entra quem já foi liberado. Se ainda não foi, toque em Pedir acesso na tela de entrada e conte quem você é.',
         ],
@@ -54,17 +54,17 @@ const GUIDE = {
       },
       {
         id: 'assistente',
-        title: 'Meu assistente e o career-ops',
+        title: 'Preciso conectar alguma coisa?',
         steps: [
-          'Sem chave (o padrão): em Ajustes → Meu assistente, deixe “Usar o career-ops — sem chave”. Os mesmos botões funcionam dentro do app, de graça.',
-          'O career-ops é a fonte do projeto: guarda seus fatos e vagas em arquivos no seu computador. No site, o app usa o método dele com o currículo salvo na conta; varrer portais e sincronizar com esses arquivos só roda no computador, com o kit ligado.',
-          'Com chave (avançado): se você já tem uma chave de um serviço de assistente, conecte em Ajustes → Meu assistente. Ele alimenta o mesmo caminho, com as mesmas travas: nada inventado, nada enviado sem você.',
+          'Sem conectar nada (o padrão): em Ajustes → Textos mais elaborados, deixe “Deixar como está — grátis, sem conectar nada”. Os mesmos botões funcionam dentro do app, de graça.',
+          'O career-ops é a fonte do projeto: guarda seus fatos e vagas em arquivos no seu computador. No site, o app usa o método dele com o currículo salvo na conta; varrer portais e sincronizar com esses arquivos só roda no computador, com o programa do JobPulse aberto no computador.',
+          'Conectando um serviço (avançado): se você já tem uma chave de um serviço de assistente, conecte em Ajustes → Textos mais elaborados. Ele alimenta o mesmo caminho, com as mesmas travas: nada inventado, nada enviado sem você.',
           'Assinatura de um serviço não é a mesma coisa que chave: a chave é criada no site do serviço e pode ter custo próprio.',
         ],
       },
       {
         id: 'pdf',
-        title: 'Currículo em PDF (LaTeX)',
+        title: 'Currículo em PDF',
         steps: [
           'Na vaga, gere o currículo e toque em Baixar PDF pronto: o PDF já vem compilado, pronto para anexar.',
           'Ele é feito para ser lido pelos sistemas de triagem das empresas: texto de verdade, ordem certa e seus dados de contato.',
@@ -96,8 +96,8 @@ const GUIDE = {
         title: 'Dúvidas comuns',
         faq: [
           [
-            'Preciso pagar ou ter uma chave?',
-            'Não. Sem chave, o career-ops faz tudo de graça. A chave é só para quem quer textos mais elaborados.',
+            'Preciso pagar ou conectar alguma coisa?',
+            'Não. O JobPulse já faz tudo de graça, sem conectar nada. Conectar um serviço é opcional, só para textos mais elaborados.',
           ],
           [
             'O JobPulse envia minha candidatura?',
@@ -171,17 +171,17 @@ const GUIDE = {
       },
       {
         id: 'assistente',
-        title: 'My assistant and career-ops',
+        title: 'Do I need to connect anything?',
         steps: [
-          'No key (the default): under Settings → My assistant, keep “Use career-ops — no key”. The same buttons work inside the app, for free.',
-          'career-ops is the source of this project: it keeps your facts and jobs in files on your computer. On the website, the app uses its method with the resume saved in your account; scanning job boards and syncing with those files only run on your computer, with the kit connected.',
+          'Nothing to connect (the default): under Settings → More elaborate texts, keep “Leave it as is — free, nothing to connect”. The same buttons work inside the app, for free.',
+          'career-ops is the source of this project: it keeps your facts and jobs in files on your computer. On the website, the app uses its method with the resume saved in your account; scanning job boards and syncing with those files only run on your computer, with the JobPulse program open on the computer.',
           'With a key (advanced): if you already have a key from an assistant service, connect it under Settings → My assistant. It feeds the same path, with the same safeguards: nothing made up, nothing sent without you.',
           'A subscription is not the same as a key: the key is created on the service website and may have its own cost.',
         ],
       },
       {
         id: 'pdf',
-        title: 'Resume PDF (LaTeX)',
+        title: 'Resume PDF',
         steps: [
           'On the job, generate the resume and tap Download ready PDF: the PDF comes ready to attach.',
           'It is made to be read by company screening systems: real text, the right order, and your contact details.',

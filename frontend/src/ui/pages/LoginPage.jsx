@@ -79,7 +79,7 @@ const LinkedinIcon = () => (
 );
 
 const PROVIDER_ICONS = { google: GoogleIcon, github: GithubIcon, pessoal: PersonalIcon, linkedin: LinkedinIcon };
-const PROVIDER_NAMES = { google: 'Google', github: 'GitHub', pessoal: 'Conta pessoal', linkedin: 'LinkedIn' };
+const PROVIDER_NAMES = { google: 'Google', github: 'GitHub', pessoal: 'E-mail e senha', linkedin: 'LinkedIn' };
 
 /** Botões diretos dos provedores externos (tela de saída usa isto). */
 export function Providers({ providers, action = 'Entrar' }) {
@@ -99,7 +99,7 @@ export function Providers({ providers, action = 'Entrar' }) {
       {providers.personal && (
         <a className="btn btn-provedor" href="/">
           <PersonalIcon />
-          {t('Entrar com conta pessoal')}
+          {t('Entrar com e-mail e senha')}
         </a>
       )}
     </>

@@ -12,22 +12,22 @@ test('pós-login: primeiro acesso cai em Currículo, retorno cai em Vagas', asyn
   await expect(page).toHaveURL(/#curriculo$/);
 });
 
-test('pós-login: quem já tem currículo cai em Vagas com legenda do cartão', async ({ page }) => {
+test('pós-login: quem já tem currículo cai em Vagas, métrica do cartão sem legenda', async ({ page }) => {
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
   await expect(page.getByRole('heading', { name: 'Vagas', level: 1 })).toBeVisible();
-  await expect(page.locator('.legenda-cartao')).toContainText('nota de 5');
-  await expect(page.locator('.legenda-cartao')).toContainText('tecnologias');
+  await expect(page.locator('.legenda-cartao')).toHaveCount(0);
+  await expect(page.locator('.selo .unidade').first()).toContainText(/nota de 5|em comum/);
 });
 
 test('currículo: verdade sobre cidade, limite de 4 cargos e balão anunciado', async ({ page }) => {
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#curriculo');
   await expect(page.locator('#d-alvo')).toContainText('até 4 cargos');
-  await expect(page.locator('#d-cidade')).toContainText('vagas remotas e presenciais de qualquer lugar entram');
-  await expect(page.locator('#d-cidade')).toContainText('confira o local em cada vaga');
+  await expect(page.locator('#d-cidade')).toContainText('perto de você');
+  await expect(page.locator('#d-cidade')).not.toContainText('Indeed');
   await page.getByRole('button', { name: 'Editar texto' }).click();
-  await expect(page.locator('#d-cv')).toContainText('Cole seu currículo como texto puro');
+  await expect(page.locator('#d-cv')).toContainText('Cole seu currículo como texto.');
   await page.locator('#alvo').pressSequentially('Tech Lead');
   await page.keyboard.press('Enter');
   await expect(page.locator('.baloes [role="status"]').first()).toContainText('Tech Lead incluído.');
@@ -97,12 +97,14 @@ test('guia alinhado à tela: Buscar novas e nota × em comum', async ({ page }) 
   await expect(page.getByText(/Sincronizar agora para buscar/)).toHaveCount(0);
 });
 
-test('tema com nome visível e aria de ação; topo mobile com rótulo', async ({ page }) => {
+test('topo mobile em uma linha: marca e idioma; tema e conta em Ajustes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#vagas');
-  const theme = page.locator('#coresAtalho');
-  await expect(theme).toHaveAttribute('aria-label', /Cores: .+\. Toque para trocar\./);
-  await expect(theme.locator('.tema-nome')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Sair' }).locator('span')).toBeVisible();
+  await expect(page.locator('.barra .atalhos')).toBeHidden();
+  const barra = await page.locator('.barra .barra-topo').boundingBox();
+  expect(barra.height).toBeLessThanOrEqual(57);
+  await expect(page.locator('.barra-topo .marca-nome')).toBeVisible();
+  await page.click('nav a[href="#ajustes"]');
+  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
 });
