@@ -42,6 +42,7 @@ test('currículo: cargos, tecnologias e cidade viram balões e salvam como texto
     pref: 'Remoto',
     minimo: 3,
     tutorialVisto: true,
+    tutorialPasso: 4,
   };
   const server = await signIn(page, documents);
   await goTo(page, 'curriculo');
@@ -232,8 +233,13 @@ test('primeiro acesso: tutorial obrigatório por ação, com progresso salvo e r
   await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Pular tutorial' })).toHaveCount(0);
+  await expect(page.locator('.tutorial-destaque')).toBeVisible(); // área da ação destacada
   const salvar = page.getByRole('button', { name: 'Salvar e continuar' });
   await expect(salvar).toBeDisabled();
+  // Refinamento UI/UX: progresso legível e requisito explícito, sem adivinhar por que travou.
+  await expect(page.getByRole('progressbar', { name: 'Progresso do tutorial' })).toHaveAttribute('aria-valuenow', '1');
+  await expect(page.getByText('Falta preencher cargos e tecnologias para continuar.')).toBeVisible();
+  await expect(salvar).toHaveAttribute('aria-describedby', 'tutorial-falta');
   await page.getByLabel('Cargos que você busca').fill('Dev Java Sênior');
   await page.getByLabel('Suas tecnologias principais').fill('Java, Spring, AWS');
   await salvar.click();
@@ -258,6 +264,9 @@ test('primeiro acesso: tutorial obrigatório por ação, com progresso salvo e r
   await expect(page.getByRole('heading', { name: 'Revise antes de enviar' })).toBeVisible();
   const concluir = page.getByRole('button', { name: 'Concluir e entrar' });
   await expect(concluir).toBeDisabled();
+  await expect(page.getByRole('progressbar', { name: 'Progresso do tutorial' })).toHaveAttribute('aria-valuenow', '4');
+  await expect(page.locator('.tutorial-checklist')).toContainText('Favoritar uma vaga');
+  await expect(page.locator('.tutorial-checklist')).toContainText('Confirmar quem envia sou eu');
   await page
     .getByRole('button', { name: /Guardar nos favoritos/ })
     .first()
@@ -266,6 +275,7 @@ test('primeiro acesso: tutorial obrigatório por ação, com progresso salvo e r
   await concluir.click();
   await expect(page.getByRole('heading', { name: 'Vagas', level: 1 })).toBeVisible();
   await expect.poll(() => server.documents['config/perfil'].tutorialVisto).toBe(true);
+  await expect.poll(() => server.documents['config/perfil'].tutorialPasso).toBe(4);
 
   // Rever no guia volta ao guia, sem travar de novo.
   await goTo(page, 'guia');
@@ -278,6 +288,7 @@ test('primeiro acesso: tutorial obrigatório por ação, com progresso salvo e r
 test('tutorial também vale para o administrador; quem já concluiu não trava', async ({ page }) => {
   const documents = createDocuments();
   delete documents['config/perfil'].tutorialVisto;
+  delete documents['config/perfil'].tutorialPasso;
   await fakeServer(page, { user: { ...ANA, owner: true, role: 'admin' }, documents });
   await page.goto('/#ajustes');
   await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
@@ -288,10 +299,31 @@ test('tutorial em 320 px não estoura a tela', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   const documents = createDocuments();
   delete documents['config/perfil'].tutorialVisto;
+  delete documents['config/perfil'].tutorialPasso;
   await fakeServer(page, { user: ANA, documents });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.getByRole('button', { name: 'Salvar e continuar' })).toBeVisible();
+  // Rótulos curtos do stepper cabem em 320 px e a ação tem alvo de toque de 44 px.
+  await expect(page.locator('.tutorial-progresso-nome').first()).toBeVisible();
+  const alvo = await page.getByRole('button', { name: 'Sair' }).boundingBox();
+  expect(alvo.height).toBeGreaterThanOrEqual(44);
+});
+
+test('tutorial interativo: quem só viu os slides antigos faz uma vez; quem concluiu não trava', async ({ page }) => {
+  const documents = createDocuments();
+  delete documents['config/perfil'].tutorialPasso; // tutorialVisto dos slides (spec 023)
+  await fakeServer(page, { user: ANA, documents });
+  await page.goto('/#vagas');
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
+});
+
+test('tutorial interativo: conta nova sem documento de perfil cai no tutorial', async ({ page }) => {
+  const documents = createDocuments();
+  delete documents['config/perfil'];
+  await fakeServer(page, { user: ANA, documents });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
 });

@@ -333,7 +333,7 @@ test('design: navbar fixa no topo, dicas de ícone, LinkedIn e guia alinhado', a
         cidade: 'Recife',
         pref: '',
         minimo: 3,
-        tutorialVisto: true,
+        tutorialVisto: true, tutorialPasso: 4,
       },
     },
   });

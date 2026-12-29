@@ -13,11 +13,42 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   Preferências: 'Preferences',
   'Remoto, Inglês, Fintech': 'Remote, English, Fintech',
   'nenhuma preferência salva ainda': 'no preference saved yet',
+  Perfil: 'Profile',
+  Busca: 'Search',
+  Revisar: 'Review',
+  '4 passos curtos, um de cada vez. Pode sair e retomar de onde parou: o progresso fica salvo.':
+    'Four short steps, one at a time. You can leave and pick up where you stopped: progress is saved.',
+  'A busca usa isto para separar vagas que combinam com você. Separe por vírgula.':
+    'The search uses this to pick out jobs that match you. Separate with commas.',
+  'Exemplo: Desenvolvedor Java Sênior, Backend Pleno': 'Example: Senior Java Developer, Mid-level Backend',
+  'Exemplo: Java, Spring, AWS': 'Example: Java, Spring, AWS',
+  'Envie o arquivo ou cole o texto. Nada é inventado: o que não estiver nele aparece como lacuna.':
+    'Upload the file or paste the text. Nothing is made up: anything not in it shows up as a gap.',
+  'Currículo pronto para salvar.': 'Resume ready to save.',
+  'Busca real com o seu perfil. Pode demorar e pode não vir vaga nova: o passo vale pela busca feita.':
+    'A real search with your profile. It may take a while and may bring no new jobs: the step counts because the search ran.',
+  'O JobPulse prepara e para antes do envio. Quem confere e envia no site da vaga é você.':
+    'JobPulse prepares everything and stops before sending. You review and send it on the job site.',
+  'Sem vagas na lista agora. Você busca de novo depois, em Vagas — aqui falta só a regra do envio.':
+    'No jobs on the list right now. You can search again later under Jobs — here, only the sending rule is left.',
+  'O que falta neste passo': 'What is left in this step',
+  'Favoritar uma vaga': 'Favorite one job',
+  'Confirmar quem envia sou eu': 'Confirm that I send it myself',
+  ' (falta)': ' (still needed)',
+  'Falta preencher cargos e tecnologias para continuar.': 'Fill in job titles and technologies to continue.',
+  'Falta o currículo completo — ou toque em “Incluo depois”.':
+    'The full resume is missing — or tap “I will add it later”.',
+  'Falta fazer a busca para continuar.': 'Run the search to continue.',
+  'Falta favoritar uma vaga e confirmar a regra do envio.': 'Favorite one job and confirm the sending rule.',
+  'Falta confirmar a regra do envio para concluir.': 'Confirm the sending rule to finish.',
+  'Salvando…': 'Saving…',
   'Rever tutorial': 'See the tutorial again',
   'Tutorial rápido': 'Quick tutorial',
   'Primeiro acesso: tutorial obrigatório': 'First sign-in: required tutorial',
   'progresso salvo, você retoma daqui': 'progress saved, you pick up from here',
   'Progresso do tutorial': 'Tutorial progress',
+  'São 4 passos curtos, um de cada vez. Pode sair: você retoma do passo onde parou.':
+    'Four short steps, one at a time. You can leave: you will pick up at the step where you stopped.',
   'Voltar ao guia': 'Back to the guide',
   'Inclua seu currículo': 'Add your resume',
   'Busque vagas de verdade': 'Search for real jobs',
