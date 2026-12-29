@@ -6,10 +6,10 @@ sem ler o código inteiro. As regras que valem acima de qualquer mudança estão
 este documento descreve, não manda. Quando algo aqui divergir do código, o código
 vence e este arquivo deve ser corrigido no mesmo PR.
 
-> Estado em 2026-12-24, na branch local `feat/agentes-avaliacao` (passada dos
-> agentes, spec 024, ainda sem PR; capturas para aprovação do dono). O estado
-> do ambiente `development` na Vercel não foi verificado nesta passada e
-> segue pendente de conferência — não afirmar sem verificar. A versão visual está no FigJam:
+> Estado conferido em 2026-12-29 (spec 045, junto do desenho no README):
+> acesso aberto com só o dono administrador, tutorial obrigatório por ação,
+> front na linguagem do My-Portfy e ambiente `development` verificado na
+> Vercel com banco e Redis próprios. A versão visual está no FigJam:
 > [JobPulse — System design](https://www.figma.com/board/xFh3De2Lafkuz7EZTD5GHQ)
 > (arquitetura, contextos e camadas, fluxos de entrar, buscar vagas, da vaga
 > ao currículo e avisos, telas e navegação, decisões e gaps). Os diagramas
@@ -237,7 +237,7 @@ candidatura é preparada e para antes do Enviar: quem clica é a pessoa.
 
 ### Avisos
 
-A rodada agendada (`/api/cron` em dias úteis, pelo `vercel.json`; ou o
+A rodada agendada (`/api/cron` de hora em hora, pelo `vercel.json`; ou o
 `daily-scan` local) parte das preferências de tipos/horário de cada pessoa:
 quem escolheu entra mesmo sem canal ligado, e o resumo cai na aba
 Notificações. E-mail (Resend), Web Push e WhatsApp são só entrega. O WhatsApp usa a API oficial da plataforma WhatsApp Business, só para quem deu permissão explícita e confirmou o número com código, com modelos aprovados e revogação na aba Notificações ou respondendo PARAR (webhook com assinatura conferida); sem a configuração do provedor no ambiente, o canal fica desligado. Tipo desligado não avança
@@ -259,8 +259,8 @@ flowchart LR
   entrada["#login-* / #saida-*"] --> vagas
 ```
 
-- No celular, as cinco telas viram a barra de abas embaixo; no computador, o
-  menu lateral, com lista e detalhe lado a lado. Sem login, `#guia` abre o
+- No celular, as cinco telas viram a barra de abas embaixo; no computador, a
+  barra de navegação no topo, com lista e detalhe lado a lado. Sem login, `#guia` abre o
   guia público, sem menu do app nem caminho para telas internas.
 - Quem usa teclado ou leitor de tela cai no título da tela ao trocar de página,
   e volta ao cartão da vaga ao fechar o detalhe no celular
