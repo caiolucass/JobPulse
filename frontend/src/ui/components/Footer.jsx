@@ -16,7 +16,7 @@ export function Footer() {
         <a href="#guia">{t('Guia rápido')}</a>
         <a href="#instalar">{t('Instalar')}</a>
         <a href="https://career-ops.org/pt" target="_blank" rel="noreferrer">
-          career-ops
+          Feito com o career-ops
         </a>
         <a href="https://github.com/caiolucass/JobPulse" target="_blank" rel="noreferrer">
           <Icon name="github" />

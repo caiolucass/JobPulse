@@ -4,8 +4,9 @@ import { t } from '../../application/i18n.js';
  * Ícone do JobPulse (opção 5 aprovada por Caio em 2026-12-28): selo roxo
  * com o P de Pulse cortado pela linha verde do pulso — o significado do
  * nome. Mesmo desenho de public/icons/icon.svg e do ícone instalável.
- * Na barra ele só aparece quando o nome não cabe (320 px); nos demais
- * lugares quem assina é o wordmark da opção 1, sem selo.
+ * Ele é a marca principal na barra (spec 036): no tamanho real da
+ * barra o pulso dentro do P do wordmark vira rabisco, então quem
+ * mostra o significado de "pulse" é o selo, legível, ao lado do nome.
  */
 export const BrandMark = () => (
   <svg className="marca-simbolo" viewBox="0 0 256 256" aria-hidden="true" focusable="false">
@@ -35,41 +36,17 @@ export const BrandMark = () => (
 );
 
 /**
- * Logo do JobPulse (opção 1 aprovada por Caio em 2026-12-28): o nome
- * inteiro, "Job" na cor do texto e "Pulse" em roxo, com a linha verde do
- * pulso atravessando o P — pulse é o batimento, o sinal vivo da busca.
- * O texto continua texto (leitor de tela e busca leem "JobPulse"); o
- * pulso é só desenho por cima da letra.
+ * Logo do JobPulse: selo (opção 5) + nome inteiro (opção 1), "Job" na
+ * cor do texto e "Pulse" em roxo. O pulso verde mora no selo, onde é
+ * legível no tamanho real; o nome fica limpo, sem desenho por cima da
+ * letra. O texto continua texto (leitor de tela lê "JobPulse").
+ * Em 320 px o nome sai e fica só o selo, maior.
  */
 export const BrandLogo = ({ phrase = true }) => (
   <>
     <BrandMark />
     <span className="marca-nome">
-      Job
-      <span className="marca-pulse">
-        <span className="marca-p">
-          P
-          <svg className="marca-pulso" viewBox="0 0 44 30" aria-hidden="true" focusable="false">
-            <path
-              d="M2 16h9l5-12 6 22 5-10h15"
-              fill="none"
-              stroke="var(--marca-fundo, var(--bg))"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M2 16h9l5-12 6 22 5-10h15"
-              fill="none"
-              stroke="var(--lima-texto)"
-              strokeWidth="3.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-        ulse
-      </span>
+      Job<span className="marca-pulse">Pulse</span>
     </span>
     {phrase && <span className="marca-frase">{t('seu radar de vagas')}</span>}
   </>

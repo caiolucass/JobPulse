@@ -41,7 +41,7 @@ test('sem login só aparece a porta, explicando o app e o próximo passo', async
   // guia e instalação fora do login: só pelo rodapé, em telas separadas
   await expect(page.getByRole('button', { name: /Instalar/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
-  await expect(page.getByText(/arquivos necessários do navegador/)).toBeVisible();
+  await expect(page.getByText(/Só para manter sua entrada/)).toBeVisible();
   await page.getByRole('link', { name: 'Instalar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Instalar o JobPulse', level: 1 })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
@@ -376,7 +376,7 @@ test('sem internet continua, e envia quando volta', async ({ page }) => {
   await page.reload();
   await page.click('#l-v2');
   await expect(page.locator('#tituloVaga')).toHaveText('Dev Python Pleno');
-  await page.getByRole('button', { name: 'Arquivada', exact: true }).click();
+  await page.getByRole('button', { name: 'Arquivar vaga', exact: true }).click();
   await expect(page.locator('#recado')).toContainText('Arquivada');
 
   server.isDown = false;
@@ -469,9 +469,10 @@ test('currículo base: editar, salvar e ler PDF', async ({ page }) => {
   await signIn(page);
   await goTo(page, 'curriculo');
   await expect(page.getByText(/Valendo agora na busca e na análise/)).toBeVisible();
-  await expect(page.getByText(/não atualizam esta cópia sozinhos/)).toBeVisible();
+  await expect(page.getByText(/fica salvo na sua conta/)).toBeVisible();
   await page.fill('#cidade', 'Olinda');
   await expect(page.locator('#msgPerfil')).toHaveText('Alterações não salvas.');
+  await expect(page.locator('#msgPerfil')).toHaveClass(/atencao/); // warning, não verde (spec 035)
   await page.getByRole('button', { name: 'Salvar currículo' }).click();
   await expect(page.locator('#msgPerfil')).toHaveText('Salvo.');
 
@@ -593,11 +594,13 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
   await goTo(page, 'vagas');
   const list = page.locator('#lista');
   const filter = page.getByRole('group', { name: 'Filtrar vagas' }).getByRole('button', { name: 'Favoritas' });
-  await filter.click();
-  await expect(list).toContainText('Toque na estrela');
-  await list.getByRole('button', { name: 'Ver todas' }).click();
+  // spec 035: filtro zerado some da tela (contador 0 nunca aparece)
+  await expect(filter).toHaveCount(0);
+  await expect(page.locator('#funil')).not.toContainText(' 0');
   const total = await list.locator('.cartao').count();
-  const star = list.locator('li', { has: page.locator('#l-v2') }).getByRole('button', { name: 'Favorita' });
+  const star = list
+    .locator('li', { has: page.locator('#l-v2') })
+    .getByRole('button', { name: /Guardar nos favoritos/ });
   await star.hover();
   // A dica abre para cima, dentro do cartão, e o cartão fica acima do seguinte.
   await expect
@@ -609,7 +612,12 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
     )
     .toMatch(/^1\|[^|]+\|5$/);
   await star.click();
-  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  // o nome muda para a ação inversa; sem aria-pressed redundante (spec 036)
+  const estrela = list
+    .locator('li', { has: page.locator('#l-v2') })
+    .getByRole('button', { name: /Tirar dos favoritos/ });
+  await expect(estrela).toBeVisible();
+  await expect(estrela).not.toHaveAttribute('aria-pressed', /.+/);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/favoritas.png` });
   await filter.click();
   await expect(list.locator('.cartao')).toHaveCount(1);
@@ -618,8 +626,13 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
   await expect(filter).toContainText('1');
   // desmarcar pela tela da vaga
   await page.click('#l-v2');
-  await page.locator('#detalhe').getByRole('button', { name: 'Favorita' }).click();
-  await expect(filter).toContainText('0');
+  await page
+    .locator('#detalhe')
+    .getByRole('button', { name: /Tirar dos favoritos/ })
+    .click();
+  // selecionado e zerado: o filtro fica, mas sem contador 0
+  await expect(filter).toBeVisible();
+  await expect(filter).not.toContainText('0');
   await expect(list.locator('.cartao')).toHaveCount(total);
 });
 
@@ -629,7 +642,7 @@ test('primeiros passos guiam quem está começando', async ({ page }) => {
   await page.getByRole('button', { name: 'Pular tutorial' }).click();
   const guide = page.getByRole('region', { name: 'Primeiros passos' });
   await expect(guide).toContainText('0 de 3 prontos');
-  await expect(guide).toContainText('Meu assistente (opcional)');
+  await expect(guide).toContainText('Textos mais elaborados (opcional)');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/comeco.png` });
   await guide.getByRole('link', { name: 'Incluir' }).click();
   await page.locator('#alvo').pressSequentially('Dev Java');
@@ -715,9 +728,10 @@ for (const [name, [agent, expected, opensEdge]] of Object.entries(AGENTS)) {
 test('trocar de conta sai e cai na tela de login', async ({ page }) => {
   await signIn(page);
   await page.setViewportSize({ width: 360, height: 740 });
-  const bar = page.locator('.barra');
-  await expect(bar.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
-  await bar.getByRole('button', { name: 'Trocar conta' }).click();
+  // topo mobile é marca + idioma; conta vive rotulada em Ajustes (spec 037)
+  await expect(page.locator('.barra .atalhos')).toBeHidden();
+  await page.click('nav a[href="#ajustes"]');
+  await page.getByRole('button', { name: 'Trocar conta' }).click();
   await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
 });
 
@@ -726,7 +740,7 @@ test('versões: a lista vem do serviço, com a chave da pessoa', async ({ page, 
   await page.check('#caminhoChave');
   await page.selectOption('#iaFonte', 'anthropic');
   await page.click('#bModelos');
-  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o career-ops');
+  await expect(page.locator('#msgIA')).toContainText('quem trabalha é o JobPulse');
   let key;
   await context.route('https://api.anthropic.com/v1/models**', (route) => {
     key = route.request().headers()['x-api-key'];
@@ -844,9 +858,11 @@ test('idioma no app: menu e guia em inglês, dados da vaga intactos', async ({ p
   expect(caixa.x + caixa.width).toBeGreaterThan(360 - 48);
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
   await page.getByRole('button', { name: 'English' }).click();
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Quick guide' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Guide', exact: true }),
+  ).toBeVisible();
   await goTo(page, 'guia');
-  await expect(page.getByRole('heading', { name: 'Resume PDF (LaTeX)' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resume PDF', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Common questions' })).toBeVisible();
   await expect(page.locator('.idioma')).toHaveCount(1);
   await goTo(page, 'ajustes');

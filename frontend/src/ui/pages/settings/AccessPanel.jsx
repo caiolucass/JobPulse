@@ -40,22 +40,28 @@ export function AccessPanel() {
       {accessRequests && accessRequests.length > 0 && (
         <ul className="itens">
           {accessRequests.map((request) => (
-            <li key={request.id}>
-              <strong>{request.name}</strong> ({request.email}) — {request.reason}{' '}
-              <span className="s">{formatDateTime(request.createdAt)}</span>{' '}
-              <button
-                className="p"
-                onClick={guarded(() => approveAccessRequest(request))}
-                aria-label={t('Aprovar pedido de {email}', { email: request.email })}
-              >
-                {t('Aprovar')}
-              </button>{' '}
-              <button
-                onClick={guarded(() => rejectAccessRequest(request))}
-                aria-label={t('Recusar pedido de {email}', { email: request.email })}
-              >
-                {t('Recusar')}
-              </button>
+            <li key={request.id} className="pedido-cartao">
+              <span className="pedido-quem">
+                <strong>{request.name}</strong>
+                <span className="s">{request.email}</span>
+              </span>
+              {request.reason && <span className="pedido-motivo">{request.reason}</span>}
+              <span className="s">{formatDateTime(request.createdAt)}</span>
+              <span className="pedido-acoes">
+                <button
+                  className="p"
+                  onClick={guarded(() => approveAccessRequest(request))}
+                  aria-label={t('Aprovar pedido de {email}', { email: request.email })}
+                >
+                  {t('Aprovar')}
+                </button>
+                <button
+                  onClick={guarded(() => rejectAccessRequest(request))}
+                  aria-label={t('Recusar pedido de {email}', { email: request.email })}
+                >
+                  {t('Recusar')}
+                </button>
+              </span>
             </li>
           ))}
         </ul>
@@ -65,7 +71,7 @@ export function AccessPanel() {
           <summary>{t('E-mails liberados ({count})', { count: allowedEmails.length })}</summary>
           <ul className="itens">
             {allowedEmails.map((entry) => (
-              <li key={entry.email}>
+              <li key={entry.email} className="email-cartao">
                 <span className="email-liberado">
                   {entry.email}
                   {entry.owner && t(' (você)')}

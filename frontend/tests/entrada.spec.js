@@ -12,7 +12,7 @@ test('entrada tem tela para Google, GitHub e conta pessoal', async ({ page }) =>
   await page.getByRole('radio', { name: 'Criar conta' }).click();
   await expect(page.getByRole('link', { name: 'Criar conta com GitHub' })).toHaveAttribute('href', '/api/login/github');
 
-  await page.getByRole('tab', { name: 'Conta pessoal' }).click();
+  await page.getByRole('tab', { name: 'E-mail e senha' }).click();
   await expect(page.getByLabel('Seu e-mail')).toBeVisible();
   await expect(page.getByLabel('Sua senha')).toBeVisible();
 });
@@ -24,7 +24,7 @@ test('conta pessoal cadastra, confirma código e entra', async ({ page }) => {
   });
   await page.goto('/');
   await page.getByRole('radio', { name: 'Criar conta' }).click();
-  await page.getByRole('tab', { name: 'Conta pessoal' }).click();
+  await page.getByRole('tab', { name: 'E-mail e senha' }).click();
   await page.getByLabel('Seu nome').fill('Pessoa Teste');
   await page.getByLabel('Seu e-mail').fill('pessoa@exemplo.com');
   await page.getByLabel('Sua senha').fill('senha-bem-longa');
@@ -50,7 +50,7 @@ test('conta pessoal com senha errada mostra erro genérico', async ({ page }) =>
 test('divisão entrar/criar conta não rouba o foco do teclado', async ({ page }) => {
   await fakeServer(page, { providers: { google: true, github: true, linkedin: false, personal: true } });
   await page.goto('/');
-  await page.getByRole('tab', { name: 'Conta pessoal' }).click();
+  await page.getByRole('tab', { name: 'E-mail e senha' }).click();
   await page.getByRole('radio', { name: 'Entrar', exact: true }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: 'Criar conta' })).toBeFocused();

@@ -13,6 +13,7 @@ export function InstallPage() {
       <h1 id="h-instalar" tabIndex={-1}>
         {t('Instalar o JobPulse')}
       </h1>
+      <p className="abre">{t('Com o ícone na tela inicial, você abre o JobPulse em um toque.')}</p>
       <p>{t(text)}</p>
       {steps && (
         <>

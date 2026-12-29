@@ -159,7 +159,7 @@ function findWarnings(job, { foreignLanguage }, resume, profile, wanted = []) {
     englishWarning(job, profile),
     placeWarning(job, profile),
     years && `A vaga pede ${years} anos de experiência. Confira se o seu tempo na área atende.`,
-    'Análise do career-ops, sem chave: compara tecnologias. Requisitos de comportamento, idioma e formação ficam para você conferir.',
+    'Análise do JobPulse: compara tecnologias. Requisitos de comportamento, idioma e formação ficam para você conferir.',
   ].filter(Boolean);
 }
 
