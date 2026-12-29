@@ -1,4 +1,4 @@
-FROM maven:3.9-eclipse-temurin-25 AS montar
+FROM maven:3.10.2-eclipse-temurin-27 AS montar
 WORKDIR /app
 COPY pom.xml .
 # O Maven Central às vezes recusa por excesso de pedidos (429).
