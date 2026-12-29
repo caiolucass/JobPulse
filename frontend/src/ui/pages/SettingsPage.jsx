@@ -83,8 +83,8 @@ const getSections = (isSignedIn, admin) =>
   [
     isSignedIn && ['conta', 'Conta'],
     admin && ['acesso', 'Administração'],
-    ['ia', 'Meu assistente (opcional)'],
-    ['kit', 'career-ops'],
+    ['ia', 'Textos mais elaborados (opcional)'],
+    ['kit', 'Sem chave, já funciona'],
     ['inst', 'Instalar'],
     ['acessibilidade', 'Acessibilidade'],
     ['dados', 'Seus dados'],

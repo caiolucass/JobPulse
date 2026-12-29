@@ -126,7 +126,7 @@ const Preferences = () => (
       name="cidade"
       label={t('Cidade')}
       hint={t(
-        'Digite e aperte Enter para confirmar. A cidade ajuda a preparar textos e a busca do Indeed no Claude; na busca deste site, vagas remotas e presenciais de qualquer lugar entram — confira o local em cada vaga.',
+        'Digite e aperte Enter para confirmar. A cidade ajuda a preparar textos e a conferir se a vaga é perto de você.',
       )}
       autoComplete="address-level2"
       single
@@ -153,9 +153,7 @@ const ResumeEditor = () => {
       <Field
         id="cv"
         label={t('Currículo completo')}
-        hint={t(
-          'Cole seu currículo como texto puro; o app organiza sem mudar suas palavras. Se quiser, # é título, ## é seção, ### é emprego e - é item.',
-        )}
+        hint={t('Cole seu currículo como texto. O app organiza sem mudar suas palavras.')}
       >
         <textarea className="markdown" rows="22" spellCheck="false" aria-describedby={hintId('cv')} {...bind('cv')} />
       </Field>
@@ -241,11 +239,7 @@ function ProfileInEffect() {
         <p className="perfil-alerta">{t('Suas alterações na tela ainda não valem: salve para valer.')}</p>
       )}
       {!IS_CLAUDE && (
-        <p className="perfil-nota">
-          {t(
-            'Este perfil é a cópia salva na sua conta e acompanha você nos aparelhos. Os arquivos do seu career-ops ficam no seu computador e não atualizam esta cópia sozinhos: a conversa entre os dois acontece no JobPulse instalado no computador, com o kit ligado, ao salvar aqui ou sincronizar em Ajustes.',
-          )}
-        </p>
+        <p className="perfil-nota">{t('Este perfil fica salvo na sua conta e acompanha você nos aparelhos.')}</p>
       )}
     </section>
   );

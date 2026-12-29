@@ -16,7 +16,7 @@ export const EntryLayout = ({ blips, children, home = false }) => (
     </header>
     <main id="conteudo" className={'porta' + (home ? ' porta-home' : '')} tabIndex={-1}>
       <section className="porta-arte" aria-label={home ? t('Conheça o JobPulse') : undefined}>
-        <p className="porta-eyebrow">{'// ' + t('radar de vagas')}</p>
+        <p className="porta-eyebrow">{t('Radar de vagas')}</p>
         <Radar blips={blips} />
         {home ? (
           <h1 className="porta-frase">

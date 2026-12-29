@@ -11,8 +11,8 @@ export function useAiStatus(job) {
 }
 
 const FALLBACK_REASONS = {
-  ai_no_credit: 'o assistente conectado está sem saldo',
-  ai_invalid_key: 'a chave do assistente foi recusada',
+  ai_no_credit: 'o serviço conectado está sem saldo',
+  ai_invalid_key: 'o serviço conectado recusou o código salvo',
   ai_unknown_model: 'a versão escolhida não existe nesse serviço',
 };
 
@@ -37,18 +37,18 @@ export function AiRequirements({ job }) {
       )}
       {isIdle && aiFallback && (
         <p className="s">
-          {t('Feito pelo career-ops, sem chave, porque {reason}. Para arrumar ou trocar de caminho, veja', {
-            reason: t(FALLBACK_REASONS[aiFallback] ?? 'o assistente conectado não respondeu'),
+          {t('Feito pelo JobPulse, de graça, porque {reason}. Para arrumar ou trocar, veja', {
+            reason: t(FALLBACK_REASONS[aiFallback] ?? 'o serviço conectado não respondeu'),
           })}{' '}
-          <a href="#ajustes">{t('Ajustes → Meu assistente')}</a>.
+          <a href="#ajustes">{t('Ajustes → Textos mais elaborados')}</a>.
         </p>
       )}
       {isOffline && (
         <details className="como-feito">
-          <summary>{t('Como isso é feito, sem chave')}</summary>
+          <summary>{t('Como isso é feito')}</summary>
           <p className="s">
             {t(
-              'Sem chave, quem trabalha é o career-ops: compara o que a vaga pede com o seu currículo, reorganiza o currículo para a vaga e prepara os textos, sem inventar nada e sem copiar e colar em outro lugar. Para textos mais elaborados, conecte um assistente com chave em Ajustes → Meu assistente.',
+              'Sem conectar nada, quem trabalha é o JobPulse: compara o que a vaga pede com o seu currículo, reorganiza o currículo para a vaga e prepara os textos, sem inventar nada e sem copiar e colar em outro lugar. Quem envia a candidatura é você.',
             )}
           </p>
         </details>

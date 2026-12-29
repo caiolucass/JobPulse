@@ -7,6 +7,8 @@ import { EN_ENTRY_JOBS } from './enEntryJobs.js';
 import { EN_GUIDE } from './enGuide.js';
 
 export const EN = {
+  Avisos: 'Alerts',
+  Guia: 'Guide',
   ...EN_ENTRY_JOBS,
   ...EN_ALERTS_RESUME_SETTINGS,
   ...EN_COMPONENTS,

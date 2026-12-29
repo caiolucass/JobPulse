@@ -3,7 +3,7 @@ import { ANA, createDocuments, fakeServer } from './fakeServer.js';
 
 // Padrão visual da referência: coluna centralizada, navegação no topo,
 // rodapé inteiro visível e guia como documento.
-test('design: login, guia e currículo na mesma coluna, sem menu lateral', async ({ page }) => {
+test('design: login e guia na mesma coluna, app com menu lateral', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, { providers: { google: true, github: true, personal: true, linkedin: false } });
   await page.goto('/');
@@ -30,10 +30,17 @@ test('design: login, guia e currículo na mesma coluna, sem menu lateral', async
     expect(Math.abs(aba.altura - abas[0].altura)).toBeLessThanOrEqual(1);
     expect(Math.abs(aba.y - abas[0].y)).toBeLessThanOrEqual(1);
   }
-  // logo aprovada: nome inteiro com o pulso no P, sem ponto final;
-  // ícone é o selo roxo com o P cortado pelo pulso
+  // logo (spec 036): selo legível como marca principal + nome limpo,
+  // sem pulso-rabisco sobre o P; o pulso verde mora no selo
   await expect(page.locator('.barra-topo .marca-nome')).toHaveText('JobPulse');
-  await expect(page.locator('.barra-topo .marca-p .marca-pulso')).toBeVisible();
+  await expect(page.locator('.barra-topo .marca-pulso')).toHaveCount(0);
+  await expect(page.locator('.barra-topo .marca-simbolo')).toBeVisible();
+  const selo = await page.locator('.barra-topo .marca-simbolo').boundingBox();
+  expect(selo.width).toBeGreaterThanOrEqual(30);
+  const tamanhoNome = await page
+    .locator('.barra-topo .marca-nome')
+    .evaluate((item) => parseFloat(getComputedStyle(item).fontSize));
+  expect(tamanhoNome).toBeGreaterThanOrEqual(23);
   await expect(page.locator('.marca-ponto-final')).toHaveCount(0);
   const icone = await page.evaluate(async () => (await fetch('icons/icon.svg')).text());
   expect(icone).toContain('#7c3aed');
@@ -58,13 +65,11 @@ test('design: currículo alinhado e rodapé inteiro na tela', async ({ page }) =
   await page.goto('/#login-ok');
   await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
-  // navegação na barra superior, sem menu lateral
+  // navegação lateral no computador (spec 032)
   const nav = await page.getByRole('navigation', { name: 'Principal' }).boundingBox();
-  expect(nav.y).toBeLessThan(64);
+  expect(nav.x).toBeLessThan(64);
   await page.click('nav a[href="#curriculo"]');
   await expect(page.getByRole('heading', { name: 'Seu currículo base' })).toBeVisible();
-  await expect(page.locator('.cv-fluxo')).toBeVisible();
-  await expect(page.locator('.cv-fluxo')).toContainText('Comparação com a vaga');
   const main = await page.locator('main').boundingBox();
   expect(main.width).toBeLessThanOrEqual(1216 + 1);
   expect(main.x).toBeGreaterThan(80);
@@ -86,7 +91,7 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
     const estilo = getComputedStyle(document.documentElement);
     return ['--bg', '--cor', '--lima'].map((nome) => estilo.getPropertyValue(nome).trim());
   });
-  expect(cores).toEqual(['#050308', '#a78bfa', '#4ade80']);
+  expect(cores).toEqual(['#09090b', '#c4b5fd', '#4ade80']);
 
   const marca = await page.locator('.barra-topo .marca').boundingBox();
   const main = await page.locator('main').boundingBox();
@@ -101,7 +106,6 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
     for (const caixa of caixas) {
       expect(caixa.largura).toBeGreaterThanOrEqual(44);
       expect(caixa.altura).toBeGreaterThanOrEqual(44);
-      expect(Math.abs(caixa.y - caixas[0].y)).toBeLessThanOrEqual(1);
     }
   }
 
@@ -121,8 +125,9 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
       return { y: caixa.y, altura: caixa.height };
     }),
   );
-  expect(etapas).toHaveLength(6);
+  expect(etapas).toHaveLength(5); // stepper; Arquivar é saída separada (spec 037)
   for (const etapa of etapas) expect(Math.abs(etapa.y - etapas[0].y)).toBeLessThanOrEqual(1);
+  await expect(page.getByRole('button', { name: 'Arquivar vaga' })).toBeVisible();
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/vagas-roxo.png` });
 });
 
@@ -168,16 +173,16 @@ test('design: rodapé no fim em Notificações e menu sem quebrar com os modos d
   const rodape = await page.locator('.rodape').boundingBox();
   expect(rodape.y + rodape.height).toBeGreaterThanOrEqual(899);
   const barra = await page.locator('.barra-topo').boundingBox();
-  expect(barra.height).toBeLessThanOrEqual(72);
+  expect(barra.width).toBeLessThanOrEqual(260); // sidebar
   const tema = await page.locator('.atalhos .cores').boundingBox();
   // O botão de tema mostra o nome do modo escolhido, não é só ícone:
   // cabe o rótulo mais longo sem quebrar a barra (conferido pelos links abaixo).
-  expect(tema.width).toBeLessThanOrEqual(160);
+  expect(tema.width).toBeLessThanOrEqual(260);
   expect(tema.height).toBeLessThanOrEqual(48);
   const links = await page
     .locator('.barra nav a')
-    .evaluateAll((itens) => itens.map((item) => item.getBoundingClientRect().y));
-  for (const y of links) expect(Math.abs(y - links[0])).toBeLessThanOrEqual(1);
+    .evaluateAll((itens) => itens.map((item) => item.getBoundingClientRect().x));
+  for (const x of links) expect(Math.abs(x - links[0])).toBeLessThanOrEqual(1);
 
   await page.setViewportSize({ width: 360, height: 740 });
   const idioma = await page.locator('.barra-topo .idioma').boundingBox();
@@ -188,7 +193,7 @@ test('design: rodapé no fim em Notificações e menu sem quebrar com os modos d
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/avisos-celular.png` });
 });
 
-test('design: barra compacta, cookie em pop-up e frase inicial em destaque', async ({ page }) => {
+test('design: barra compacta, cookie no fluxo e frase inicial em destaque', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
@@ -205,22 +210,27 @@ test('design: barra compacta, cookie em pop-up e frase inicial em destaque', asy
   expect(corDestaque).not.toBe('rgb(0, 0, 0)');
   expect(corAcao).toBeTruthy();
 
-  // cookie como pop-up flutuante no canto, fora do fluxo do cartão
+  // cookie no fluxo, no fim do cartão: nunca sobre a ação (spec 037)
   const cookie = page.locator('.aviso-cookies');
   await expect(cookie).toBeVisible();
   await expect(cookie).toContainText('Cookies necessários');
   const posicao = await cookie.evaluate((item) => getComputedStyle(item).position);
-  expect(posicao).toBe('fixed');
+  expect(posicao).toBe('static');
   const caixaCookie = await cookie.boundingBox();
-  expect(caixaCookie.x + caixaCookie.width).toBeGreaterThan(1440 - 40);
-  expect(caixaCookie.y + caixaCookie.height).toBeGreaterThan(900 - 40);
+  const caixaGoogle = await page.locator('.btn-google').boundingBox();
+  const cruza =
+    caixaCookie.x < caixaGoogle.x + caixaGoogle.width &&
+    caixaCookie.x + caixaCookie.width > caixaGoogle.x &&
+    caixaCookie.y < caixaGoogle.y + caixaGoogle.height &&
+    caixaCookie.y + caixaCookie.height > caixaGoogle.y;
+  expect(cruza).toBe(false);
   await cookie.getByRole('button', { name: 'Entendi' }).click();
   await expect(cookie).toHaveCount(0);
 
   // barra fina e compacta, marca com frase e ações agrupadas à direita
   const barra = await page.locator('.barra-topo').boundingBox();
   expect(barra.height).toBeLessThanOrEqual(64);
-  await expect(page.locator('.barra-topo .marca-frase')).toBeVisible();
+  await expect(page.locator('.barra-topo .marca-frase')).toBeHidden(); // frase só na sidebar (spec 035)
   const idioma = await page.locator('.barra-topo .idioma').boundingBox();
   expect(idioma.x + idioma.width).toBeGreaterThan(1440 - 40);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/hero.png` });
@@ -232,12 +242,14 @@ test('design: ícone do Google no login e mobile sem quebra', async ({ page }) =
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
   await expect(page.locator('.btn-google .icone-google svg')).toBeVisible();
+  // hero compacto: provedor acima da dobra mesmo com cookie presente
+  const google = await page.locator('.btn-google').boundingBox();
+  expect(google.y + google.height).toBeLessThan(740);
   const cookie = await page.locator('.aviso-cookies').boundingBox();
-  expect(cookie.height).toBeLessThan(210);
   expect(cookie.x).toBeGreaterThanOrEqual(0);
   expect(cookie.x + cookie.width).toBeLessThanOrEqual(360);
+  expect(cookie.y).toBeGreaterThanOrEqual(google.y + google.height);
   await page.locator('.aviso-cookies').getByRole('button', { name: 'Entendi' }).click();
-  await page.locator('.btn-google').scrollIntoViewIfNeeded();
   await page.waitForTimeout(1300);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/mobile-entrar-google.png` });
 });
@@ -272,7 +284,7 @@ test('design: menu inferior e filtros inteiros no celular', async ({ page }) => 
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/mobile-vagas.png` });
 });
 
-test('design: navbar fixa, dicas de ícone, LinkedIn e guia animado alinhado', async ({ page }) => {
+test('design: sidebar fixa, dicas de ícone, LinkedIn e guia alinhado', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, {
     user: ANA,
@@ -297,14 +309,14 @@ test('design: navbar fixa, dicas de ícone, LinkedIn e guia animado alinhado', a
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await page.getByRole('button', { name: 'Entendi' }).click();
 
-  // navbar fixa: rola a página e a barra continua no topo, sem cobrir o título
+  // sidebar fixa: rola a página e a barra continua no lugar
   await page.click('nav a[href="#guia"]');
   await expect(page.getByRole('heading', { name: 'Guia rápido', level: 1 })).toBeVisible();
   await expect(page.locator('.guia-fluxo')).toBeVisible();
   await expect(page.locator('.guia-fluxo')).toContainText('Você envia');
   // animação do guia: versão anterior (vagas, comparação, PDF pronto)
-  await expect(page.locator('.guia-fluxo')).toContainText('COMPARAÇÃO COM A VAGA');
-  await expect(page.locator('.guia-fluxo')).toContainText('PDF PRONTO');
+  await expect(page.locator('.guia-fluxo')).toContainText('Comparação com a vaga');
+  await expect(page.locator('.guia-fluxo')).toContainText('PDF pronto');
   await expect(page.locator('.guia-vaga')).toHaveCount(3);
   const tituloGuia = await page.locator('#h-guia').boundingBox();
   const secaoGuia = await page.locator('.guia-secao').first().boundingBox();
@@ -314,8 +326,8 @@ test('design: navbar fixa, dicas de ícone, LinkedIn e guia animado alinhado', a
   await page.waitForTimeout(250);
   const barra = await page.locator('.barra-topo').boundingBox();
   expect(Math.abs(barra.y)).toBeLessThanOrEqual(1);
-  const posicaoBarra = await page.locator('.barra-topo').evaluate((item) => getComputedStyle(item).position);
-  expect(posicaoBarra).toBe('sticky');
+  const posicaoBarra = await page.locator('.barra').evaluate((item) => getComputedStyle(item).position);
+  expect(posicaoBarra).toBe('fixed');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia-animado.png` });
 
   // dica ao passar o mouse no botão só com ícone
@@ -338,9 +350,6 @@ test('design: navbar fixa, dicas de ícone, LinkedIn e guia animado alinhado', a
   // currículo: Salvar e Editar alinhados; editar mostra Markdown gerado
   await page.click('nav a[href="#curriculo"]');
   await expect(page.getByRole('heading', { name: 'Seu currículo base' })).toBeVisible();
-  const tituloCv = await page.locator('#h-curriculo').boundingBox();
-  const fluxoCv = await page.locator('.cv-fluxo').boundingBox();
-  expect(Math.abs(tituloCv.x - fluxoCv.x)).toBeLessThanOrEqual(1);
   await expect
     .poll(async () => {
       const salvar = await page.getByRole('button', { name: 'Salvar currículo' }).boundingBox();

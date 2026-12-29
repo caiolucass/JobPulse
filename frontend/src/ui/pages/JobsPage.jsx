@@ -22,7 +22,7 @@ function JobCard({ job, match, isCurrent, index }) {
   const score = getScore(job);
   const hasScore = score != null;
   const stands = hasScore ? score >= GOOD_SCORE : match.isMatch;
-  const fraction = hasScore ? score / MAX_SCORE : match.common.length / (match.all.length || 1);
+  const stageName = STAGES.find(([stage]) => stage === job.status)?.[1] ?? '';
   return (
     <ListItem index={index}>
       <a className="cartao" id={'l-' + job.id} href={'#vaga-' + job.id} aria-current={isCurrent || undefined}>
@@ -31,16 +31,26 @@ function JobCard({ job, match, isCurrent, index }) {
           <strong>{job.cargo}</strong>
           <span>{job.empresa}</span>
           <span className="s">{joinParts(job.local, job.fonte, formatAge(job.publicada))}</span>
+          <span className="so-leitor">{t('Etapa: {name}', { name: t(stageName) })}</span>
         </span>
-        <span className={'selo' + (stands ? ' m' : '')}>
-          <b className="medidor">
-            <Ring fraction={fraction} />
-            <span>{hasScore ? formatScore(score) : match.common.length}</span>
-          </b>
+        {/* Anel é nota, sempre. Sem nota, chip quadrado: forma e rótulo
+            distinguem as duas métricas, sem precisar de legenda. */}
+        <span className={'selo ' + (hasScore ? 'com-nota' : 'sem-nota') + (stands ? ' m' : '')}>
+          {hasScore ? (
+            <b className="medidor">
+              <Ring fraction={score / MAX_SCORE} />
+              <span>{formatScore(score)}</span>
+            </b>
+          ) : (
+            <b className="medidor chip">{match.common.length}</b>
+          )}
           <span className="unidade">{hasScore ? t('nota de 5') : t('em comum')}</span>
         </span>
       </a>
       <JobSiteLink job={job} className="externo" />
+      <span className="etapa-cartao" aria-hidden="true">
+        {t(stageName)}
+      </span>
       <FavoriteButton job={job} className="no-cartao" />
     </ListItem>
   );
@@ -101,11 +111,28 @@ function StageFilter() {
     [FAVORITES, 'Favoritas', jobs.filter((job) => job.favorita).length],
     ...STAGES.map(([stage, , name]) => [stage, name, count(stage)]),
   ];
+  // Etapa vazia some da tela: contador zero só ocupa espaço e desanima.
+  // Fica a principal (Todas) e a selecionada, para a pessoa poder voltar.
+  const visible = options.filter(
+    ([stage, , total]) => total > 0 || stage === '' || stage === FAVORITES || stage === stageFilter,
+  );
+  const biggest = Math.max(1, jobs.length);
+  const kind = (stage) =>
+    stage === '' || stage === FAVORITES ? 'vista' : stage === 'arquivada' ? 'arquivada' : 'etapa';
   return (
     <div id="funil" role="group" aria-label={t('Filtrar vagas')}>
-      {options.map(([stage, name, total]) => (
-        <button key={stage} aria-pressed={stageFilter === stage} onClick={() => setState({ stageFilter: stage })}>
-          {t(name)} <b>{total}</b>
+      {visible.map(([stage, name, total]) => (
+        <button
+          key={stage}
+          className={kind(stage)}
+          aria-pressed={stageFilter === stage}
+          onClick={() => setState({ stageFilter: stage })}
+        >
+          {kind(stage) === 'etapa' && (
+            <span className="funil-barra" aria-hidden="true" style={{ '--parte': total / biggest }} />
+          )}
+          <span className="funil-nome">{t(name)}</span>
+          {total > 0 && <b>{total}</b>}
         </button>
       ))}
     </div>
@@ -159,13 +186,6 @@ function Header() {
             <p className="s">{discoveryDetails}</p>
           </details>
         )}
-        {!!jobs.length && (
-          <p className="s legenda-cartao">
-            {t(
-              'No cartão, o número é a nota de 5 quando a vaga já foi analisada, ou quantas tecnologias suas ela pede. Abra a vaga para analisar com calma.',
-            )}
-          </p>
-        )}
       </div>
       <Radar blips={countMatches()} isSearching={!!busy.discovery} />
     </header>
@@ -198,11 +218,20 @@ function OrderField() {
   return (
     <div className="linha entre">
       <p className="s" role="status">
-        {loaded.vagas ? (total === 1 ? t('1 vaga') : t('{total} vagas', { total })) : t('Carregando vagas…')}
+        {loaded.vagas
+          ? total === 1
+            ? t('1 vaga na lista')
+            : t('{total} vagas na lista', { total })
+          : t('Carregando vagas…')}
       </p>
       <label className="ordem" htmlFor="ordem">
         <span className="s">{t('Ordenar')}</span>
-        <select id="ordem" value={order} onChange={(event) => setState({ order: event.target.value })}>
+        <select
+          id="ordem"
+          aria-label={t('Ordenar')}
+          value={order}
+          onChange={(event) => setState({ order: event.target.value })}
+        >
           <option value="match">{t('Mais combinam')}</option>
           <option value="data">{t('Mais recentes')}</option>
         </select>

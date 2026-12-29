@@ -31,9 +31,9 @@ import { SignedOutPage } from './pages/SignedOutPage.jsx';
 const PAGES = [
   { id: 'vagas', name: 'Vagas', Page: JobsPage },
   { id: 'curriculo', name: 'Currículo', Page: ResumePage },
-  { id: 'notificacoes', name: 'Notificações', Page: AlertsPage },
+  { id: 'notificacoes', name: 'Notificações', short: 'Avisos', Page: AlertsPage },
   { id: 'ajustes', name: 'Ajustes', Page: SettingsPage },
-  { id: 'guia', name: 'Guia rápido', Page: GuidePage },
+  { id: 'guia', name: 'Guia rápido', short: 'Guia', Page: GuidePage },
 ];
 // Tela apartada, fora do menu: alcançável pelo rodapé, com ou sem login.
 const ROUTE_PAGES = [...PAGES, { id: 'instalar', name: 'Instalar', Page: InstallPage }];
@@ -139,12 +139,13 @@ function Navigation() {
         </a>
         <nav aria-label={t('Principal')}>
           <ul>
-            {PAGES.map(({ id, name }) => (
+            {PAGES.map(({ id, name, short }) => (
               <li key={id}>
                 <a href={'#' + id} aria-current={page === id ? 'page' : undefined}>
                   {page === id && <CurrentMarker group="menu" />}
                   <Icon name={id} />
-                  <span>{t(name)}</span>
+                  <span className="nav-longo">{t(name)}</span>
+                  <span className="nav-curto">{t(short || name)}</span>
                   {id === 'notificacoes' && unread > 0 && (
                     <b>
                       {unread}
@@ -180,10 +181,10 @@ function MainScreen({ Page }) {
         <p id="estado" role="status">
           {t(loadingText)}
         </p>
-        <CookieNotice />
         <Entrance key={page}>
           <Page />
         </Entrance>
+        <CookieNotice />
       </main>
       <Footer />
       <Tutorial />

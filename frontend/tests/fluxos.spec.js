@@ -232,7 +232,7 @@ test('primeiro acesso: tutorial interativo, pular grava por usuário e dá para 
   const tutorial = page.getByRole('dialog', { name: 'Bem-vindo ao JobPulse' });
   await expect(tutorial).toBeVisible();
   await tutorial.getByRole('button', { name: 'Próximo' }).click();
-  await expect(page.getByRole('dialog', { name: '1. Conte quem você é' })).toContainText('Enter');
+  await expect(page.getByRole('dialog', { name: 'Conte quem você é' })).toContainText('Enter');
   await page.getByRole('button', { name: 'Pular tutorial' }).click();
   await expect(tutorial).toBeHidden();
   await expect.poll(() => server.documents['config/perfil'].tutorialVisto).toBe(true);

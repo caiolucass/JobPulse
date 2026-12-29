@@ -1,27 +1,24 @@
 import { isEnglish, t } from '../../application/i18n.js';
 
 /**
- * Animação do Guia rápido (versão anterior, a que o Caio preferiu): janela
- * do JobPulse com vagas chegando, comparação com a vaga (nota 4,5), PDF
- * pronto e o botão "Você envia" com cursor clicando, em loop suave.
- * Só enfeite (aria-hidden); com menos movimento, a cena fica parada e
- * completa (as animações são desligadas globalmente no CSS).
+ * Animação do Guia rápido: janela do JobPulse com vagas fictícias de
+ * verdade (cargo, empresa, nota, etapa), a comparação requisito a
+ * requisito, o PDF pronto e o botão "Você envia". Só enfeite
+ * (aria-hidden); com menos movimento, a cena fica parada e completa.
+ * Os nomes são inventados para a ilustração e marcados como exemplo.
  */
-function Linhas({ quantas = 2 }) {
-  return (
-    <span className="guia-linhas">
-      {Array.from({ length: quantas }, (_, indice) => (
-        <span key={indice} className={`linha-${indice}`} />
-      ))}
-    </span>
-  );
-}
+const VAGAS = [
+  { cargo: 'Desenvolvedora Java Sênior', empresa: 'Empresa Exemplo', local: 'Remoto', nota: '4,5', destaque: true },
+  { cargo: 'Analista de Dados Pleno', empresa: 'Outra Empresa', local: 'Híbrido', nota: '3,8' },
+  { cargo: 'Designer de Produto', empresa: 'Empresa Exemplo', local: 'Remoto', nota: '3,2' },
+];
 
 export function GuideFlow() {
   const score = isEnglish() ? '4.5' : '4,5';
+  const nota = (value) => (isEnglish() ? value.replace(',', '.') : value);
   return (
     <div className="guia-fluxo" aria-hidden="true">
-      <span className="cv-fluxo-rotulo">{'// ' + t('como funciona')}</span>
+      <span className="cv-fluxo-rotulo">{t('Como funciona')}</span>
       <div className="guia-janela">
         <div className="guia-janela-topo">
           <span />
@@ -31,36 +28,49 @@ export function GuideFlow() {
         </div>
         <div className="guia-cena">
           <div className="guia-coluna">
-            <p className="guia-capitulo">01 · {t('Vagas').toUpperCase()}</p>
-            <div className="guia-vaga destaque">
-              <span className="guia-mini-logo" />
-              <Linhas />
-              <b className="guia-vaga-nota">{score}</b>
-            </div>
-            <div className="guia-vaga">
-              <span className="guia-mini-logo" />
-              <Linhas />
-            </div>
-            <div className="guia-vaga">
-              <span className="guia-mini-logo" />
-              <Linhas />
-            </div>
+            <p className="guia-capitulo">01 · {t('Vagas')}</p>
+            {VAGAS.map((vaga) => (
+              <div key={vaga.cargo} className={'guia-vaga' + (vaga.destaque ? ' destaque' : '')}>
+                <span className="guia-mini-logo">{vaga.empresa[0]}</span>
+                <span className="guia-vaga-texto">
+                  <strong>{t(vaga.cargo)}</strong>
+                  <span>
+                    {t(vaga.empresa)} · {t(vaga.local)}
+                  </span>
+                </span>
+                <span className="guia-vaga-lado">
+                  <b className="guia-vaga-nota">{nota(vaga.nota)}</b>
+                  <span className="guia-vaga-etapa">{t('Nova')}</span>
+                </span>
+              </div>
+            ))}
+            <p className="guia-exemplo">{t('Vagas de exemplo, só para ilustrar.')}</p>
           </div>
           <div className="guia-coluna">
-            <p className="guia-capitulo">02 · {t('Comparação com a vaga').toUpperCase()}</p>
+            <p className="guia-capitulo">02 · {t('Comparação com a vaga')}</p>
             <div className="guia-comparacao">
-              <span className="guia-anel" />
-              <b>{score}</b>
-              <Linhas quantas={3} />
+              <span className="guia-anel">
+                <b>{score}</b>
+              </span>
+              <ul className="guia-requisitos">
+                <li className="ok">Java ✓</li>
+                <li className="ok">Spring ✓</li>
+                <li className="ok">AWS ✓</li>
+                <li className="falta">Kafka — {t('falta')}</li>
+              </ul>
             </div>
-            <p className="guia-capitulo">03 · {t('PDF pronto').toUpperCase()}</p>
+            <p className="guia-capitulo">03 · {t('PDF pronto')}</p>
             <div className="guia-pdf">
-              <Linhas quantas={3} />
+              <span className="guia-pdf-texto">
+                <strong>{t('Currículo para a vaga')}</strong>
+                <span>
+                  {t('Desenvolvedora Java Sênior')} · {t('Empresa Exemplo')}
+                </span>
+              </span>
               <span className="guia-check">✓</span>
             </div>
             <span className="guia-envia">{t('Você envia')}</span>
           </div>
-          <span className="guia-cursor" />
         </div>
       </div>
     </div>
