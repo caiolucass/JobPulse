@@ -6,7 +6,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.util.StringUtils;
 
 @ConfigurationProperties("radar.identity")
-public record IdentityProperties(List<String> allowedEmails, Map<String, Provider> providers) {
+/** {@code allowedEmails} é legado: só o primeiro e-mail ainda serve, como dono, se {@code adminEmail} faltar. */
+public record IdentityProperties(String adminEmail, List<String> allowedEmails, Map<String, Provider> providers) {
 
     public IdentityProperties {
         allowedEmails = allowedEmails == null ? List.of() : List.copyOf(allowedEmails);

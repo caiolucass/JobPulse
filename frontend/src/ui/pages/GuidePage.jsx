@@ -29,7 +29,7 @@ const GUIDE = {
         steps: [
           'Escolha como entrar: Google, GitHub ou e-mail e senha. Com Google ou GitHub, recebemos só seu nome e seu e-mail confirmado. Com e-mail e senha, você confirma o e-mail com um código que enviamos.',
           'Use a mesma conta no celular e no computador: suas vagas e textos acompanham você.',
-          'Por enquanto, só entra quem já foi liberado. Se ainda não foi, toque em Pedir acesso na tela de entrada e conte quem você é.',
+          'Qualquer pessoa pode entrar: não precisa de convite nem de liberação. Conta nova entra direto.',
         ],
       },
       {
@@ -86,9 +86,9 @@ const GUIDE = {
         id: 'acesso',
         title: 'Quem pode entrar',
         steps: [
-          'Só e-mails liberados conseguem entrar. Quem administra o app libera e remove e-mails em Ajustes → Administração. Usuário comum não vê a lista de e-mails liberados.',
-          'Remover um e-mail vale na hora, inclusive para quem já está dentro.',
-          'Se o seu e-mail ainda não foi liberado, peça acesso na tela de entrada. Quem administra avalia o pedido e aprova ou recusa no mesmo painel.',
+          'Qualquer pessoa com e-mail confirmado entra, sem convite, liberação ou pedido de acesso.',
+          'Cada conta vê só as próprias vagas, currículos e avisos. Ninguém vê lista de usuários.',
+          'Só o dono da instalação é administrador e vê a seção Administração em Ajustes.',
         ],
       },
       {
@@ -146,7 +146,7 @@ const GUIDE = {
         steps: [
           'Choose how to sign in: Google, GitHub, or a personal account with email and password. With Google or GitHub, we only get your name and your verified email. With a personal account, you confirm your email with a code we send.',
           'Use the same account on your phone and computer: your jobs and texts follow you.',
-          'For now, only people who were already allowed in can sign in. If you have not been allowed in yet, tap Ask for access on the sign-in screen and say who you are.',
+          'Anyone can sign in: no invite or approval needed. A new account gets in right away.',
         ],
       },
       {
@@ -203,9 +203,9 @@ const GUIDE = {
         id: 'acesso',
         title: 'Who can sign in',
         steps: [
-          'Only allowed emails can sign in. Whoever runs the app allows and removes emails under Settings → Administration. Regular users do not see the allowed-email list.',
-          'Removing an email takes effect right away, even for someone already signed in.',
-          'If your email is not allowed yet, ask for access on the sign-in screen. Whoever runs the app reviews the request and approves or declines it in the same panel.',
+          'Anyone with a verified email can sign in, with no invite, approval or access request.',
+          'Each account sees only its own jobs, resumes and alerts. Nobody sees a user list.',
+          'Only the owner of the installation is the administrator and sees the Administration section under Settings.',
         ],
       },
       {

@@ -162,16 +162,14 @@ test('perfil ainda não carregado: salvar e buscar avisam em vez de apagar ou ig
   await expect(page.locator('#msgBusca')).toHaveText('Espere seu perfil carregar e tente de novo.');
 });
 
-test('em inglês, a recusa abre o formulário de pedir acesso', async ({ page }) => {
+test('em inglês, a entrada é aberta e sem pedir acesso', async ({ page }) => {
   await fakeServer(page, { providers: { google: true, linkedin: false } });
   await page.goto('/');
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Your jobs start here' })).toBeVisible();
-  await page.evaluate(() => {
-    location.hash = 'login-not-allowed';
-  });
-  await expect(page.getByRole('alert')).toContainText('Access has not been allowed for this email yet');
-  await expect(page.getByRole('heading', { name: 'Ask for access' })).toBeVisible();
+  await page.getByRole('radio', { name: 'Create account' }).click();
+  await expect(page.getByText(/get in right away, with no approval to wait for/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ask for access' })).toHaveCount(0);
 });
 
 test('link de vaga inexistente limpa a seleção e avisa, carregando ou já carregado', async ({ page }) => {
@@ -225,38 +223,75 @@ test('busca da lista ignora acento', async ({ page }) => {
   await expect(list).toContainText('Dev Sênior');
 });
 
-test('primeiro acesso: tutorial interativo, pular grava por usuário e dá para rever no guia', async ({ page }) => {
+test('primeiro acesso: tutorial obrigatório por ação, com progresso salvo e retomada', async ({ page }) => {
   const documents = createDocuments();
-  delete documents['config/perfil'].tutorialVisto;
-  const server = await signIn(page, documents);
-  const tutorial = page.getByRole('dialog', { name: 'Bem-vindo ao JobPulse' });
-  await expect(tutorial).toBeVisible();
-  await tutorial.getByRole('button', { name: 'Próximo' }).click();
-  await expect(page.getByRole('dialog', { name: 'Conte quem você é' })).toContainText('Enter');
-  await page.getByRole('button', { name: 'Pular tutorial' }).click();
-  await expect(tutorial).toBeHidden();
-  await expect.poll(() => server.documents['config/perfil'].tutorialVisto).toBe(true);
+  documents['config/perfil'] = { cv: '', alvo: '', tecs: '', cidade: '', pref: '', minimo: 3 };
+  const server = await fakeServer(page, { user: ANA, documents });
+  await page.goto('/#vagas');
+  // Gate: sem menu nem vagas antes de concluir, mesmo pedindo a rota.
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pular tutorial' })).toHaveCount(0);
+  const salvar = page.getByRole('button', { name: 'Salvar e continuar' });
+  await expect(salvar).toBeDisabled();
+  await page.getByLabel('Cargos que você busca').fill('Dev Java Sênior');
+  await page.getByLabel('Suas tecnologias principais').fill('Java, Spring, AWS');
+  await salvar.click();
+  await expect(page.getByRole('heading', { name: 'Inclua seu currículo' })).toBeVisible();
+  await expect.poll(() => server.documents['config/perfil'].tutorialPasso).toBe(1);
+  await expect.poll(() => server.documents['config/perfil'].alvo).toContain('Dev Java');
+
+  // Recarregar retoma no passo salvo.
   await page.reload();
+  await expect(page.getByRole('heading', { name: 'Inclua seu currículo' })).toBeVisible();
+  await page
+    .getByLabel('Currículo completo')
+    .fill(
+      '# Ana Souza\nDesenvolvedora Java com 5 anos de Spring Boot, AWS, Kafka e PostgreSQL em sistemas de pagamento.',
+    );
+  await page.getByRole('button', { name: 'Salvar currículo e continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Busque vagas de verdade' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Continuar' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Buscar vagas agora' }).click();
+  await expect(page.getByText(/vagas na lista para revisar/)).toBeVisible();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('heading', { name: 'Revise antes de enviar' })).toBeVisible();
+  const concluir = page.getByRole('button', { name: 'Concluir e entrar' });
+  await expect(concluir).toBeDisabled();
+  await page
+    .getByRole('button', { name: /Guardar nos favoritos/ })
+    .first()
+    .click();
+  await page.getByLabel(/quem envia a candidatura sou eu/).check();
+  await concluir.click();
   await expect(page.getByRole('heading', { name: 'Vagas', level: 1 })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Bem-vindo ao JobPulse' })).toHaveCount(0);
+  await expect.poll(() => server.documents['config/perfil'].tutorialVisto).toBe(true);
+
+  // Rever no guia volta ao guia, sem travar de novo.
   await goTo(page, 'guia');
   await page.getByRole('button', { name: 'Rever tutorial' }).click();
-  await expect(page.getByRole('dialog', { name: 'Bem-vindo ao JobPulse' })).toBeVisible();
-  for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Próximo' }).click();
-  await expect(page.getByRole('dialog', { name: 'Você envia' })).toContainText('para antes do envio');
-  await page.getByRole('button', { name: 'Incluir meu currículo' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar ao guia' }).click();
+  await expect(page.getByRole('heading', { name: 'Guia rápido', level: 1 })).toBeVisible();
+});
+
+test('tutorial também vale para o administrador; quem já concluiu não trava', async ({ page }) => {
+  const documents = createDocuments();
+  delete documents['config/perfil'].tutorialVisto;
+  await fakeServer(page, { user: { ...ANA, owner: true, role: 'admin' }, documents });
+  await page.goto('/#ajustes');
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
+  await expect(page.getByText('Administração')).toHaveCount(0);
 });
 
 test('tutorial em 320 px não estoura a tela', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   const documents = createDocuments();
   delete documents['config/perfil'].tutorialVisto;
-  await signIn(page, documents);
-  const tutorial = page.getByRole('dialog', { name: 'Bem-vindo ao JobPulse' });
-  await expect(tutorial).toBeVisible();
-  const box = await tutorial.boundingBox();
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(320);
-  await expect(page.getByRole('button', { name: 'Pular tutorial' })).toBeVisible();
+  await fakeServer(page, { user: ANA, documents });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole('button', { name: 'Salvar e continuar' })).toBeVisible();
 });

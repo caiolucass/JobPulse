@@ -19,6 +19,8 @@ export const EN_ENTRY_JOBS = {
   Principal: 'Main',
   'não lidos': 'unread',
   'Verificando se você já entrou…': 'Checking if you are already signed in…',
+  'Você não precisa: o JobPulse já faz tudo, de graça. Só conecte algo se quiser textos mais elaborados.':
+    'You do not need to: JobPulse already does everything, for free. Only connect something if you want more elaborate texts.',
   'O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura.':
     'JobPulse picks out jobs that match you and helps you prepare each application.',
   // Loading texts from the application layer, shown in the shell
@@ -64,22 +66,9 @@ export const EN_ENTRY_JOBS = {
   'Entre para ver suas vagas': 'Sign in to see your jobs',
   'O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura. Você não precisa entender de tecnologia para usar.':
     'JobPulse picks out jobs that match you and helps you prepare each application. You do not need to know technology to use it.',
-  'Use a mesma conta no celular e no computador: suas vagas e textos acompanham você. Por enquanto, só entra quem já foi liberado. Se ainda não foi, peça acesso abaixo.':
-    'Use the same account on your phone and computer: your jobs and texts follow you. For now, only people who were already let in can sign in. If you have not been let in yet, ask for access below.',
-  'Ainda não tem acesso? Pedir acesso': 'Do not have access yet? Ask for access',
-  'Pedir acesso': 'Ask for access',
-  'Conte quem você é e por que quer usar. A pessoa responsável avalia o pedido; se aprovar, você entra com o e-mail que escrever aqui. Guardamos o pedido só para avaliar.':
-    'Say who you are and why you want to use it. The person in charge reviews your request; if they approve it, you sign in with the email you write here. We keep your request only to review it.',
   'Seu nome': 'Your name',
-  'E-mail que você usa para entrar': 'Email you sign in with',
-  'Motivo, em poucas palavras': 'Reason, in a few words',
   'Não preencha este campo': 'Do not fill in this field',
-  'Enviar pedido': 'Send request',
   'Enviando…': 'Sending…',
-  'Pedido recebido. Se for aprovado, você conseguirá entrar com esse e-mail. Não precisa pedir de novo.':
-    'Request received. If it is approved, you will be able to sign in with this email. You do not need to ask again.',
-  'Não conseguimos enviar agora. Tente de novo em alguns minutos.':
-    'We could not send it just now. Try again in a few minutes.',
   'Suas vagas e seus currículos continuam guardados na conta.': 'Your jobs and resumes stay saved in your account.',
   'A cópia que estava neste aparelho foi apagada, e ele não recebe mais notificações.':
     'The copy on this device was deleted, and it no longer gets notifications.',
@@ -261,8 +250,6 @@ export const EN_ENTRY_JOBS = {
   'Código ou senha não conferem. Confira e tente de novo; se cadastrou de novo, use o código e a senha mais recentes.':
     'Code or password does not match. Check and try again; if you signed up again, use the most recent code and password.',
   'Confirme o código que enviamos para o seu e-mail para entrar.': 'Confirm the code we sent to your email to sign in.',
-  'Conta confirmada. Se ainda não foi liberado, o pedido de acesso foi enviado e avisamos por e-mail quando liberar.':
-    'Account confirmed. If you have not been let in yet, your access request was sent and we will email you once you are let in.',
   'Muitas tentativas. Espere alguns minutos e tente de novo.': 'Too many attempts. Wait a few minutes and try again.',
   'Entrar ou criar conta com {provider}': 'Sign in or create an account with {provider}',
   'Reenviar código': 'Resend code',
@@ -276,8 +263,9 @@ export const EN_ENTRY_JOBS = {
   'Currículo e respostas prontos para cada vaga.': 'Resume and answers ready for each job.',
   Envie: 'Send',
   'Você revisa e envia. Nada sai sem você.': 'You review and send. Nothing goes out without you.',
-  'Novo por aqui? Crie sua conta. Por enquanto, só entra quem já foi liberado; se ainda não foi, seu pedido de acesso é enviado.':
-    'New here? Create your account. For now, only people already let in can sign in; if you have not been let in yet, your access request is sent.',
+  'Novo por aqui? Crie sua conta e entre direto, sem esperar liberação.':
+    'New here? Create your account and get in right away, with no approval to wait for.',
+  'Conta nova entra direto, sem esperar liberação.': 'A new account gets in right away, with no approval to wait for.',
   'Já tem conta? Entre com a mesma conta no celular e no computador.':
     'Already have an account? Sign in with the same account on your phone and computer.',
   'Criar conta com {provider}': 'Create an account with {provider}',
@@ -286,10 +274,4 @@ export const EN_ENTRY_JOBS = {
   Prepare: 'Prepare',
   'Suas vagas começam aqui': 'Your jobs start here',
   'Confirmar código do cadastro': 'Confirm your signup code',
-  'Conta confirmada. Se ainda não foi liberado, avisamos por e-mail quando liberar; não precisa tentar de novo.':
-    'Account confirmed. If you have not been let in yet, we will email you once you are; no need to try again.',
-  'Novo por aqui? Crie sua conta. Por enquanto, só entra quem já foi liberado.':
-    'New here? Create your account. For now, only people already let in can sign in.',
-  'Se seu e-mail ainda não foi liberado, a entrada é recusada: peça acesso no formulário abaixo.':
-    'If your email has not been let in yet, sign-in is refused: request access in the form below.',
 };

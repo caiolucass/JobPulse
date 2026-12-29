@@ -15,6 +15,38 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'nenhuma preferência salva ainda': 'no preference saved yet',
   'Rever tutorial': 'See the tutorial again',
   'Tutorial rápido': 'Quick tutorial',
+  'Primeiro acesso: tutorial obrigatório': 'First sign-in: required tutorial',
+  'progresso salvo, você retoma daqui': 'progress saved, you pick up from here',
+  'Progresso do tutorial': 'Tutorial progress',
+  'Voltar ao guia': 'Back to the guide',
+  'Inclua seu currículo': 'Add your resume',
+  'Busque vagas de verdade': 'Search for real jobs',
+  'Revise antes de enviar': 'Review before sending',
+  'Preencha de verdade: é isto que a busca usa para separar vagas que combinam com você. Separe por vírgula.':
+    'Fill this in for real: this is what the search uses to pick out jobs that match you. Separate with commas.',
+  'Salvar e continuar': 'Save and continue',
+  'Cole seu currículo ou envie o arquivo. Todo texto gerado depois sai só dele: nada é inventado, lacuna aparece como lacuna.':
+    'Paste your resume or upload the file. Every text generated later comes only from it: nothing is made up, and gaps show as gaps.',
+  'Incluo depois': 'I will add it later',
+  'Salvar currículo e continuar': 'Save resume and continue',
+  'Cole o currículo inteiro para valer: este texto está curto demais.':
+    'Paste the whole resume for it to count: this text is too short.',
+  'Agora a busca de verdade, com os cargos e tecnologias que você salvou. Pode demorar um pouco e pode não vir vaga nova: o passo vale pela busca feita.':
+    'Now the real search, with the job titles and technologies you saved. It may take a while and may bring no new jobs: the step counts because the search ran.',
+  'Buscar vagas agora': 'Search jobs now',
+  'Pronto: você tem {count} vagas na lista para revisar no próximo passo.':
+    'Done: you have {count} jobs on the list to review in the next step.',
+  'Busca feita. Nenhuma vaga na lista agora: você pode buscar de novo depois, em Vagas.':
+    'Search done. No jobs on the list right now: you can search again later, under Jobs.',
+  'Abra uma vaga, veja o que combina e o que falta, e prepare a candidatura com calma. O JobPulse para antes do envio: quem confere e clica em enviar no site da vaga é você.':
+    'Open a job, check what matches and what is missing, and prepare your application calmly. JobPulse stops before sending: you review and click send on the job site.',
+  'Guarde uma vaga nos favoritos para praticar:': 'Save one job to favorites to practice:',
+  'Sem vagas na lista agora, este passo é só a regra do envio abaixo.':
+    'With no jobs on the list right now, this step is just the sending rule below.',
+  'Entendi: o JobPulse prepara, e quem envia a candidatura sou eu.':
+    'I understand: JobPulse prepares it, and I am the one who sends the application.',
+  'Concluir e entrar': 'Finish and get in',
+  Continuar: 'Continue',
   'Bem-vindo ao JobPulse': 'Welcome to JobPulse',
   'Aqui você separa vagas que combinam com você e prepara cada candidatura com calma.':
     'Here you sort jobs that fit you and prepare each application calmly.',
@@ -31,7 +63,6 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'O JobPulse prepara e para antes do envio. Você confere tudo e clica em enviar no site da vaga.':
     'JobPulse prepares everything and stops before sending. You review it and click send on the job site.',
   'Passo {atual} de {total}': 'Step {atual} of {total}',
-  'Pular tutorial': 'Skip tutorial',
   Voltar: 'Back',
   Próximo: 'Next',
   Começar: 'Get started',
@@ -84,6 +115,8 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Você escolhe a vaga. O JobPulse prepara. Você envia.': 'You choose the job. JobPulse prepares it. You send it.',
   'Pare de se candidatar no escuro.': 'Stop applying in the dark.',
   'Comece a escolher onde vale entrar.': 'Start choosing where it is worth getting in.',
+  'Comece a escolher': 'Start choosing',
+  'onde vale entrar.': 'where it is worth getting in.',
   'Cookies necessários': 'Necessary cookies',
   'Voltar para a tela de entrada': 'Back to the sign-in screen',
   'Etapa atualizada': 'Stage updated',
@@ -92,7 +125,6 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   'Primeiros passos': 'First steps',
   '{done} de {required} prontos': '{done} of {required} done',
   ' (pronto)': ' (done)',
-  'Inclua seu currículo': 'Add your resume',
   'É com ele que cada vaga é comparada.': 'Each job is compared with it.',
   Incluir: 'Add',
   'Adicione a primeira vaga': 'Add your first job',
@@ -134,28 +166,15 @@ export const EN_ALERTS_RESUME_SETTINGS = {
   Administração: 'Administration',
   Administrador: 'Administrator',
   Usuário: 'User',
-  'Você administra quem pode entrar, em Administração.': 'You manage who can sign in, under Administration.',
+  'Você é o administrador desta instalação; a entrada está aberta para qualquer conta confirmada.':
+    'You are the administrator of this installation; sign-in is open to any confirmed account.',
   'Sua conta vê só as suas vagas, currículos e avisos.': 'Your account only sees your own jobs, resumes and notices.',
-  'Só você, como administrador, vê esta parte. Usuário comum não vê a lista de e-mails liberados.':
-    'Only you, as administrator, see this part. Regular users do not see the allowed-email list.',
-  'E-mails liberados ({count})': 'Allowed emails ({count})',
   'Quem pode entrar': 'Who can sign in',
-  'Libere um e-mail e a pessoa já consegue entrar com ele, sem esperar nada. Remover vale na hora.':
-    'Allow an email and the person can sign in with it right away, with no waiting. Removing takes effect at once.',
-  ' (você)': ' (you)',
-  'Remover {email}': 'Remove {email}',
   Remover: 'Remove',
-  ' — não sai por aqui': ' — cannot be removed here',
-  'E-mail para liberar': 'Email to allow',
   'pessoa@exemplo.com': 'person@example.com',
-  Liberar: 'Allow',
-  'Pedidos esperando': 'Requests waiting',
-  'Nenhum pedido esperando agora.': 'No requests waiting right now.',
-  'Quem já pode entrar': 'Who can already sign in',
-  'Aprovar pedido de {email}': 'Approve request from {email}',
-  'Recusar pedido de {email}': 'Decline request from {email}',
-  Aprovar: 'Approve',
-  Recusar: 'Decline',
+  'Só você, como administrador, vê esta parte.': 'Only you, as administrator, see this part.',
+  'A entrada está aberta: qualquer pessoa entra com Google, GitHub ou conta pessoal confirmada, sem liberação nem pedido de acesso. Cada conta vê só as próprias vagas, currículos e avisos.':
+    'Sign-in is open: anyone can sign in with Google, GitHub or a confirmed personal account, with no approval or access request. Each account sees only its own jobs, resumes and alerts.',
 
   // Settings: accessibility and themes
   Acessibilidade: 'Accessibility',

@@ -3,21 +3,14 @@ package br.com.radar.identity.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import br.com.radar.identity.domain.AccessPolicy;
-import br.com.radar.identity.domain.AccessRequest;
-import br.com.radar.identity.domain.AccessRequestRepository;
-import br.com.radar.identity.domain.AllowedEmail;
-import br.com.radar.identity.domain.AllowedEmailRepository;
+import br.com.radar.identity.domain.AdminPolicy;
 import br.com.radar.identity.domain.PersonalCredential;
 import br.com.radar.identity.domain.PersonalCredentialRepository;
 import br.com.radar.identity.domain.SignIn;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.domain.UserRepository;
-import br.com.radar.notification.application.NotificationCenterService;
 import br.com.radar.notification.domain.Email;
 import br.com.radar.notification.domain.EmailSender;
-import br.com.radar.notification.domain.NotificationHistoryRepository;
-import br.com.radar.notification.domain.UserNotification;
 import br.com.radar.shared.web.ApiException;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -29,18 +22,17 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** Conta pessoal: confirmar o e-mail não libera; liberar continua sendo do administrador. */
+/** Conta pessoal: e-mail confirmado entra direto, sem lista de liberação (spec 038). */
 class PersonalAccountServiceTest {
 
     private final Map<String, PersonalCredential> credentials = new HashMap<>();
     private final Map<String, PersonalCredentialRepository.StoredCode> codes = new HashMap<>();
     private final List<Email> sent = new ArrayList<>();
-    private final List<String> accessRequests = new ArrayList<>();
     private RateLimiterShim limiter;
     private boolean saveCodeRefuses;
 
     @Test
-    void allowedEmailRegistersVerifiesAndSignsIn() {
+    void anyEmailRegistersVerifiesAndSignsIn() {
         var service = service();
         service.register("Bia", "bia@exemplo.com", "senha-bem-longa", "");
         assertThat(sent).hasSize(1);
@@ -50,13 +42,12 @@ class PersonalAccountServiceTest {
     }
 
     @Test
-    void unallowedEmailVerifiesButBecomesAccessRequest() {
+    void brandNewEmailVerifiesAndSignsInWithoutApproval() {
         var service = service();
         service.register("Novo", "novo@exemplo.com", "senha-bem-longa", "");
-        assertThatThrownBy(() -> service.verify("novo@exemplo.com", codeFromEmail(), "senha-bem-longa"))
-                .isInstanceOf(ApiException.class)
-                .extracting(e -> ((ApiException) e).code()).isEqualTo("not_allowed");
-        assertThat(accessRequests).containsExactly("novo@exemplo.com");
+        User user = service.verify("novo@exemplo.com", codeFromEmail(), "senha-bem-longa");
+        assertThat(user.email()).isEqualTo("novo@exemplo.com");
+        assertThat(service.login("novo@exemplo.com", "senha-bem-longa").email()).isEqualTo("novo@exemplo.com");
     }
 
     @Test
@@ -210,14 +201,12 @@ class PersonalAccountServiceTest {
     }
 
     private PersonalAccountService service(EmailSender sender, java.util.concurrent.Executor executor, String dataKey) {
-        var policy = new AccessPolicy(List.of("ana@exemplo.com"), allowedEmails());
+        var policy = new AdminPolicy("ana@exemplo.com", List.of());
         limiter = new RateLimiterShim();
         var accounts = new AccountService(users(), policy, event -> {}, credentialRepository());
         var properties = new br.com.radar.shared.config.AppProperties("http://localhost:5173",
                 dataKey, java.util.List.of(), 450, false);
-        var requests = new AccessRequestService(policy, accessRequestRepository(), allowedEmails(), users(),
-                new NotificationCenterService(history()), limiter, sender, properties);
-        return new PersonalAccountService(credentialRepository(), accounts, requests, users(), sender, limiter,
+        return new PersonalAccountService(credentialRepository(), accounts, users(), sender, limiter,
                 properties, executor);
     }
 
@@ -324,69 +313,7 @@ class PersonalAccountServiceTest {
         };
     }
 
-    private AccessRequestRepository accessRequestRepository() {
-        return new AccessRequestRepository() {
-            @Override
-            public boolean hasPending(String email) {
-                return accessRequests.contains(email);
-            }
 
-            @Override
-            public boolean wasRejectedSince(String email, Instant since) {
-                return false;
-            }
-
-            @Override
-            public int countPending() {
-                return accessRequests.size();
-            }
-
-            @Override
-            public boolean add(String name, String email, String reason) {
-                accessRequests.add(email);
-                return true;
-            }
-
-            @Override
-            public List<AccessRequest> findPending(int limit) {
-                return List.of();
-            }
-
-            @Override
-            public Optional<AccessRequest> findPendingById(UUID id) {
-                return Optional.empty();
-            }
-
-            @Override
-            public boolean decide(UUID id, boolean approved) {
-                return false;
-            }
-        };
-    }
-
-    private static AllowedEmailRepository allowedEmails() {
-        return new AllowedEmailRepository() {
-            @Override
-            public boolean contains(String email) {
-                return "bia@exemplo.com".equals(email);
-            }
-
-            @Override
-            public List<AllowedEmail> findAll() {
-                return List.of();
-            }
-
-            @Override
-            public boolean add(String email, String addedBy) {
-                return false;
-            }
-
-            @Override
-            public boolean remove(String email) {
-                return false;
-            }
-        };
-    }
 
     private static UserRepository users() {
         Map<String, User> byEmail = new HashMap<>();
@@ -439,31 +366,4 @@ class PersonalAccountServiceTest {
         };
     }
 
-    private static NotificationHistoryRepository history() {
-        return new NotificationHistoryRepository() {
-            @Override
-            public void save(UUID userId, UserNotification notification) {}
-
-            @Override
-            public List<UserNotification> findByUser(UUID userId, int limit) {
-                return List.of();
-            }
-
-            @Override
-            public boolean markRead(UUID userId, UUID notificationId) {
-                return false;
-            }
-
-            @Override
-            public void markAllRead(UUID userId) {}
-
-            @Override
-            public boolean delete(UUID userId, UUID notificationId) {
-                return false;
-            }
-
-            @Override
-            public void deleteAll(UUID userId) {}
-        };
-    }
 }

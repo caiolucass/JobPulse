@@ -3,7 +3,7 @@ package br.com.radar.identity.web;
 import br.com.radar.assistant.application.AssistantService;
 import br.com.radar.identity.application.AccountService;
 import br.com.radar.identity.application.PersonalAccountService;
-import br.com.radar.identity.domain.AccessPolicy;
+import br.com.radar.identity.domain.AdminPolicy;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.infrastructure.AuthenticatedUser;
 import br.com.radar.identity.infrastructure.IdentityProperties;
@@ -45,7 +45,7 @@ class MeController {
     }
 
     private final AccountService accounts;
-    private final AccessPolicy accessPolicy;
+    private final AdminPolicy adminPolicy;
     private final IdentityProperties identity;
     private final EmailSender emailSender;
     private final AssistantService assistant;
@@ -53,10 +53,10 @@ class MeController {
     private final WhatsAppService whatsapp;
     private final PersonalAccountService personal;
 
-    MeController(AccountService accounts, AccessPolicy accessPolicy, IdentityProperties identity, EmailSender emailSender,
+    MeController(AccountService accounts, AdminPolicy adminPolicy, IdentityProperties identity, EmailSender emailSender,
             AssistantService assistant, NotificationPreferencesService notificationPreferences, WhatsAppService whatsapp, PersonalAccountService personal) {
         this.accounts = accounts;
-        this.accessPolicy = accessPolicy;
+        this.adminPolicy = adminPolicy;
         this.identity = identity;
         this.emailSender = emailSender;
         this.assistant = assistant;
@@ -79,8 +79,8 @@ class MeController {
 
     private Response signedIn(Providers providers, AuthenticatedUser session, User user) {
         var features = new Features(emailSender.isConfigured(), whatsapp.isAvailable(), assistant.model().orElse(null));
-        return new Response(providers, new Profile(user.email(), session.displayName(), accessPolicy.isOwner(user.email()),
-                        accessPolicy.role(user.email())),
+        return new Response(providers, new Profile(user.email(), session.displayName(), adminPolicy.isOwner(user.email()),
+                        adminPolicy.role(user.email())),
                 user.digest().active(), features, PreferencesView.of(notificationPreferences.get(user.id())));
     }
 }

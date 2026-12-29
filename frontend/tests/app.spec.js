@@ -27,17 +27,18 @@ const loginHeading = (page) => page.getByRole('heading', { name: 'Suas vagas com
 
 test('sem login só aparece a porta, explicando o app e o próximo passo', async ({ page }) => {
   await fakeServer(page, { providers: { google: true, linkedin: false } });
-  await page.goto('/#login-not-allowed');
+  await page.goto('/');
   await expect(loginHeading(page)).toBeVisible();
   await expect(page.getByText('separa vagas que combinam com você')).toBeVisible();
   await expect(page.getByRole('heading', { name: /Pare de se candidatar no escuro/ })).toBeVisible();
   await expect(page.getByText('Você revisa e envia. Nada sai sem você.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Pedir acesso' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pedir acesso' })).toHaveCount(0);
+  await expect(page.getByText(/Pedir acesso|liberado/)).toHaveCount(0);
   await expect(page.getByText(/recebemos só seu nome e seu e-mail confirmado/)).toBeVisible();
   await expect(page.getByRole('link', { name: /Entrar com LinkedIn/ })).toHaveCount(0);
-  await expect(page.getByRole('alert')).toContainText('acesso ainda não foi liberado');
-  await expect(page.getByRole('alert')).not.toContainText('ALLOWED_EMAILS');
-  await expect(page.getByRole('link', { name: 'Entrar com Google' })).toHaveAttribute('href', '/api/login/google');
+  await page.getByRole('radio', { name: 'Criar conta' }).click();
+  await expect(page.getByText(/entre direto, sem esperar liberação/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Criar conta com Google' })).toHaveAttribute('href', '/api/login/google');
   // guia e instalação fora do login: só pelo rodapé, em telas separadas
   await expect(page.getByRole('button', { name: /Instalar/ })).toHaveCount(0);
   await expect(page.getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
@@ -72,8 +73,8 @@ test('servidor fora do ar no primeiro acesso', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Não conseguimos falar com o JobPulse agora');
 });
 
-test('administrador libera e remove e-mail em Ajustes, com a lista de usuários suspensa', async ({ page }) => {
-  const server = await fakeServer(page, {
+test('administrador vê Administração aberta, sem lista de usuários nem pedidos', async ({ page }) => {
+  await fakeServer(page, {
     user: { ...ANA, owner: true, role: 'admin' },
     documents: createDocuments(),
   });
@@ -81,20 +82,10 @@ test('administrador libera e remove e-mail em Ajustes, com a lista de usuários 
   const panel = page.locator('#acesso');
   await expect(panel.getByRole('heading', { name: 'Administração' })).toBeVisible();
   await expect(page.getByText('Administrador', { exact: true })).toBeVisible();
-  const lista = panel.locator('details.lista-usuarios');
-  await expect(lista).not.toHaveAttribute('open', '');
-  await expect(panel.getByText('ana@exemplo.com (você)')).toBeHidden();
-  await lista.locator('summary').click();
-  await expect(panel.getByText('E-mails liberados (2)')).toBeVisible();
-  await expect(panel.getByText('ana@exemplo.com (você)')).toBeVisible();
-  await panel.getByLabel('E-mail para liberar').fill('caio@exemplo.com');
-  await panel.getByRole('button', { name: 'Liberar' }).click();
-  await expect(panel.getByText('caio@exemplo.com')).toBeVisible();
-  await expect.poll(() => server.allowedEmails.map((entry) => entry.email)).toContain('caio@exemplo.com');
-
-  await panel.getByRole('button', { name: 'Remover caio@exemplo.com' }).click();
-  await page.getByRole('button', { name: 'Remover', exact: true }).click();
-  await expect(panel.getByText('caio@exemplo.com')).toHaveCount(0);
+  await expect(panel.getByText(/A entrada está aberta/)).toBeVisible();
+  await expect(panel.getByText(/bia@exemplo.com|E-mails liberados|Pedidos esperando/)).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: /Liberar|Remover|Aprovar|Recusar/ })).toHaveCount(0);
+  await expect(panel.locator('details.lista-usuarios')).toHaveCount(0);
 });
 
 test('usuário comum não vê administração nem a lista de usuários', async ({ page }) => {
@@ -110,53 +101,7 @@ test('usuário comum não vê administração nem a lista de usuários', async (
   await expect(page.getByText('E-mails liberados')).toHaveCount(0);
 });
 
-test('quem não foi liberado pede acesso na entrada, sem entrar', async ({ page }) => {
-  const server = await fakeServer(page, { providers: { google: true, linkedin: false } });
-  await page.goto('/#login-not-allowed');
-  await page.getByLabel('Seu nome').fill('Novo Pedido');
-  await page.getByLabel('E-mail que você usa para entrar').fill('novo@exemplo.com');
-  await page.getByLabel('Motivo, em poucas palavras').fill('Quero buscar vaga de Java.');
-  await page.getByRole('button', { name: 'Enviar pedido' }).click();
-  await expect(page.getByText(/Pedido recebido/)).toBeVisible();
-  await expect.poll(() => server.accessRequests.map((entry) => entry.email)).toEqual(['novo@exemplo.com']);
-  await expect(loginHeading(page)).toBeVisible();
-});
-
-test('administrador aprova e recusa pedidos em Ajustes', async ({ page }) => {
-  const server = await fakeServer(page, {
-    user: { ...ANA, owner: true, role: 'admin' },
-    documents: createDocuments(),
-    accessRequests: [
-      {
-        id: 'p1',
-        name: 'Novo Pedido',
-        email: 'novo@exemplo.com',
-        reason: 'Quero buscar vaga.',
-        createdAt: '2026-12-23T10:00:00.000Z',
-      },
-      {
-        id: 'p2',
-        name: 'Outro',
-        email: 'outro@exemplo.com',
-        reason: 'Só olhando.',
-        createdAt: '2026-12-23T11:00:00.000Z',
-      },
-    ],
-  });
-  await page.goto('/#ajustes');
-  const panel = page.locator('#acesso');
-  await expect(panel.getByText('Novo Pedido')).toBeVisible();
-  await panel.getByRole('button', { name: 'Aprovar pedido de novo@exemplo.com' }).click();
-  await panel.locator('details.lista-usuarios summary').click();
-  await expect(panel.getByText('novo@exemplo.com')).toBeVisible();
-  await expect.poll(() => server.allowedEmails.map((entry) => entry.email)).toContain('novo@exemplo.com');
-  await panel.getByRole('button', { name: 'Recusar pedido de outro@exemplo.com' }).click();
-  await page.getByRole('button', { name: 'Recusar', exact: true }).click();
-  await expect(panel.getByText('Nenhum pedido esperando agora.')).toBeVisible();
-  await expect.poll(() => server.accessRequests).toEqual([]);
-});
-
-test('sem ser dono, o painel de acesso não aparece', async ({ page }) => {
+test('sem ser dono, a Administração não aparece', async ({ page }) => {
   await signIn(page);
   await page.goto('/#ajustes');
   await expect(page.locator('#acesso')).toHaveCount(0);
@@ -594,8 +539,9 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
   await goTo(page, 'vagas');
   const list = page.locator('#lista');
   const filter = page.getByRole('group', { name: 'Filtrar vagas' }).getByRole('button', { name: 'Favoritas' });
-  // spec 035: filtro zerado some da tela (contador 0 nunca aparece)
-  await expect(filter).toHaveCount(0);
+  // spec 037/042: Favoritas sempre visível, mesmo zerado (contador 0 nunca aparece)
+  await expect(filter).toBeVisible();
+  await expect(filter).not.toContainText('0');
   await expect(page.locator('#funil')).not.toContainText(' 0');
   const total = await list.locator('.cartao').count();
   const star = list
@@ -612,12 +558,14 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
     )
     .toMatch(/^1\|[^|]+\|5$/);
   await star.click();
-  // o nome muda para a ação inversa; sem aria-pressed redundante (spec 036)
+  // o nome muda para a ação inversa e o aria-pressed acende a estrela amarela (spec 042)
   const estrela = list
     .locator('li', { has: page.locator('#l-v2') })
     .getByRole('button', { name: /Tirar dos favoritos/ });
   await expect(estrela).toBeVisible();
-  await expect(estrela).not.toHaveAttribute('aria-pressed', /.+/);
+  await expect(estrela).toHaveAttribute('aria-pressed', 'true');
+  const preenchimento = await estrela.locator('svg[data-icon]').evaluate((svg) => getComputedStyle(svg).fill);
+  expect(preenchimento).toBe('rgb(255, 193, 7)'); // amarelo #ffc107
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/favoritas.png` });
   await filter.click();
   await expect(list.locator('.cartao')).toHaveCount(1);
@@ -637,9 +585,13 @@ test('favoritas: marcar no cartão, filtrar e continuar depois de recarregar', a
 });
 
 test('primeiros passos guiam quem está começando', async ({ page }) => {
-  await fakeServer(page, { user: ANA });
+  await fakeServer(page, {
+    user: ANA,
+    documents: {
+      'config/perfil': { cv: '', alvo: '', tecs: '', cidade: '', pref: '', minimo: 3, tutorialVisto: true },
+    },
+  });
   await page.goto('/#vagas');
-  await page.getByRole('button', { name: 'Pular tutorial' }).click();
   const guide = page.getByRole('region', { name: 'Primeiros passos' });
   await expect(guide).toContainText('0 de 3 prontos');
   await expect(guide).toContainText('Textos mais elaborados (opcional)');
@@ -822,14 +774,14 @@ test('idioma: botão PT-BR/EN na entrada, guia sem login e escolha salva', async
   expect(caixa.height).toBeLessThanOrEqual(56);
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
   // no canto direito da barra, como na referência
-  expect(caixa.x + caixa.width).toBeGreaterThan(1280 - 40);
+  expect(caixa.x + caixa.width).toBeLessThanOrEqual(1280 - 80); // dentro do container de 1100px (spec 043)
   await expect(page.locator('.barra-topo .marca')).toHaveText(/JobPulse/);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.getByRole('heading', { name: 'Your jobs start here' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await page.getByRole('button', { name: 'Do not have access yet? Ask for access' }).click();
-  await expect(page.getByRole('heading', { name: 'Ask for access' })).toBeVisible();
-  await expect(page.getByLabel('Reason, in a few words')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Ask for access/ })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Create account' }).click();
+  await expect(page.getByText(/get in right away, with no approval to wait for/)).toBeVisible();
   await page.getByRole('link', { name: 'Quick guide', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Quick guide', level: 1 })).toBeVisible();
   // guia sem login é tela apartada: sem menu do app nem caminho para telas internas

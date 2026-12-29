@@ -20,10 +20,6 @@ const MESSAGES = {
   sync_rejected:
     'Algumas mudanças não foram aceitas pelo servidor e continuam neste aparelho. Confira os dados e sincronize de novo.',
   invalid_email: 'Confira o e-mail: ele não parece válido.',
-  email_already_allowed: 'Esse e-mail já está liberado.',
-  email_protected: 'Esse e-mail não pode ser removido por aqui.',
-  email_not_allowed: 'Esse e-mail não está na lista.',
-  invalid_access_request: 'Confira nome, e-mail e motivo: algo não parece válido.',
   invalid_registration: 'Confira nome e e-mail: algo não parece válido.',
   weak_password: 'A senha precisa ter pelo menos 10 caracteres.',
   invalid_credentials: 'E-mail ou senha não conferem. Confira e tente de novo.',
@@ -31,10 +27,7 @@ const MESSAGES = {
   invalid_code_or_password:
     'Código ou senha não conferem. Confira e tente de novo; se cadastrou de novo, use o código e a senha mais recentes.',
   email_not_verified: 'Confirme o código que enviamos para o seu e-mail para entrar.',
-  not_allowed:
-    'Conta confirmada. Se ainda não foi liberado, o pedido de acesso foi enviado e avisamos por e-mail quando liberar.',
   too_many_attempts: 'Muitas tentativas. Espere alguns minutos e tente de novo.',
-  access_request_not_found: 'Esse pedido não está mais esperando.',
   body_too_large: 'O conteúdo enviado é grande demais. Reduza e tente de novo.',
   account_full: 'A conta chegou ao limite de itens. Apague vagas antigas.',
   email_not_configured: 'O envio de e-mail não está disponível agora.',

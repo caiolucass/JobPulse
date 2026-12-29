@@ -1,6 +1,6 @@
 package br.com.radar.identity.application;
 
-import br.com.radar.identity.domain.AccessPolicy;
+import br.com.radar.identity.domain.AdminPolicy;
 import br.com.radar.identity.domain.PersonalCredential;
 import br.com.radar.identity.domain.PersonalCredentialRepository;
 import br.com.radar.identity.domain.PersonalCredentialRepository.StoredCode;
@@ -36,8 +36,8 @@ import org.springframework.stereotype.Service;
 /**
  * Conta pessoal (e-mail + senha), ao lado de Google/GitHub.
  *
- * <p>Cadastrar não libera: confirmar o e-mail por código prova que a caixa é da pessoa; entrar continua
- * exigindo o e-mail liberado pelo administrador. Quem confirma sem estar liberado vira pedido de acesso.
+ * <p>Confirmar o e-mail por código prova que a caixa é da pessoa; confirmado, entra direto, como
+ * qualquer conta (spec 038).
  * A senha do cadastro só vale depois da confirmação e fica amarrada ao código. Confirmar exige o código
  * e a senha daquele cadastro: recadastrar com o e-mail alheio troca a senha pendente, mas quem recebe o
  * código não confirma com a própria senha e a conta não nasce com a senha de quem recadastrou
@@ -61,7 +61,6 @@ public class PersonalAccountService {
 
     private final PersonalCredentialRepository credentials;
     private final AccountService accounts;
-    private final AccessRequestService accessRequests;
     private final UserRepository users;
     private final EmailSender emailSender;
     private final RateLimiter rateLimiter;
@@ -74,18 +73,17 @@ public class PersonalAccountService {
 
     @Autowired
     PersonalAccountService(PersonalCredentialRepository credentials, AccountService accounts,
-            AccessRequestService accessRequests, UserRepository users, EmailSender emailSender,
+            UserRepository users, EmailSender emailSender,
             RateLimiter rateLimiter, AppProperties properties) {
-        this(credentials, accounts, accessRequests, users, emailSender, rateLimiter, properties,
+        this(credentials, accounts, users, emailSender, rateLimiter, properties,
                 Executors.newVirtualThreadPerTaskExecutor());
     }
 
     PersonalAccountService(PersonalCredentialRepository credentials, AccountService accounts,
-            AccessRequestService accessRequests, UserRepository users, EmailSender emailSender,
+            UserRepository users, EmailSender emailSender,
             RateLimiter rateLimiter, AppProperties properties, Executor emailDispatch) {
         this.credentials = credentials;
         this.accounts = accounts;
-        this.accessRequests = accessRequests;
         this.users = users;
         this.emailSender = emailSender;
         this.rateLimiter = rateLimiter;
@@ -124,7 +122,7 @@ public class PersonalAccountService {
     /** Reenvia o código do cadastro ou da recuperação, com a mesma resposta genérica. */
     public void resend(String rawEmail, String purpose) {
         requireEmailConfigured();
-        String email = AccessPolicy.normalize(rawEmail);
+        String email = AdminPolicy.normalize(rawEmail);
         if (email.length() > MAX_EMAIL || !EMAIL.matcher(email).matches()) {
             return;
         }
@@ -138,7 +136,7 @@ public class PersonalAccountService {
     }
 
     /**
-     * Confirma o cadastro com código + senha do cadastro. Liberado entra; não liberado vira pedido.
+     * Confirma o cadastro com código + senha do cadastro e entra.
      *
      * <p>Exigir a senha fecha o pré-hijacking: se outra pessoa recadastrou o e-mail e trocou a senha
      * pendente, o código novo chega à dona da caixa, mas a senha dela não confere com a pendente e nada
@@ -171,11 +169,11 @@ public class PersonalAccountService {
                 : stored.pendingName();
         credentials.applyVerified(email, name, stored.pendingPasswordHash(), Instant.now());
         var credential = credentials.findByEmail(email).orElseThrow(PersonalAccountService::invalidCode);
-        return signInOrRequestAccess(credential);
+        return accounts.signIn(credential.email(), credential.name());
     }
 
     public User login(String rawEmail, String password) {
-        String email = AccessPolicy.normalize(rawEmail);
+        String email = AdminPolicy.normalize(rawEmail);
         String candidate = password == null ? "" : password;
         if (email.length() > MAX_EMAIL || candidate.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
             passwords.matches(candidate, dummyHash);
@@ -195,7 +193,7 @@ public class PersonalAccountService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials");
         }
         rateLimiter.refund(limitKey);
-        return signInOrRequestAccess(credential.get());
+        return accounts.signIn(credential.get().email(), credential.get().name());
     }
 
     /** Resposta sempre a mesma, exista a conta ou não. */
@@ -204,7 +202,7 @@ public class PersonalAccountService {
         if (honeypot != null && !honeypot.isBlank()) {
             return;
         }
-        String email = AccessPolicy.normalize(rawEmail);
+        String email = AdminPolicy.normalize(rawEmail);
         if (email.length() > MAX_EMAIL || !EMAIL.matcher(email).matches()) {
             return;
         }
@@ -222,19 +220,13 @@ public class PersonalAccountService {
         credentials.changePassword(email, passwords.encode(newPassword), Instant.now());
         users.findByEmail(email).ifPresent(user -> users.invalidateSessions(user.id(), Instant.now()));
         var credential = credentials.findByEmail(email).orElseThrow(PersonalAccountService::invalidCode);
-        return signInOrRequestAccess(credential);
+        return accounts.signIn(credential.email(), credential.name());
     }
 
     public String displayName(String email) {
-        return credentials.findByEmail(AccessPolicy.normalize(email)).map(PersonalCredential::name).orElse("");
+        return credentials.findByEmail(AdminPolicy.normalize(email)).map(PersonalCredential::name).orElse("");
     }
 
-    private User signInOrRequestAccess(PersonalCredential credential) {
-        return accounts.signIn(credential.email(), credential.name()).orElseGet(() -> {
-            accessRequests.requestFromVerifiedAccount(credential.name(), credential.email());
-            throw new ApiException(HttpStatus.FORBIDDEN, "not_allowed");
-        });
-    }
 
     private void requireEmailConfigured() {
         if (!emailSender.isConfigured()) {
@@ -352,7 +344,7 @@ public class PersonalAccountService {
     }
 
     private static String validEmail(String rawEmail) {
-        String email = AccessPolicy.normalize(rawEmail);
+        String email = AdminPolicy.normalize(rawEmail);
         if (email.length() > MAX_EMAIL || !EMAIL.matcher(email).matches()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "invalid_registration");
         }

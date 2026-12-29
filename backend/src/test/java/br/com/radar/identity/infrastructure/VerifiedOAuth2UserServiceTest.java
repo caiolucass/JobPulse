@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
-class AllowedOAuth2UserServiceTest {
+class VerifiedOAuth2UserServiceTest {
 
     private final JsonMapper mapper = JsonMapper.builder().build();
 
@@ -14,14 +14,14 @@ class AllowedOAuth2UserServiceTest {
         var body = mapper.readTree("""
                 [{"email":"publico@exemplo.com","primary":false,"verified":true},
                  {"email":"principal@exemplo.com","primary":true,"verified":true}]""");
-        assertThat(AllowedOAuth2UserService.verifiedPrimaryEmail(body)).isEqualTo("principal@exemplo.com");
+        assertThat(VerifiedOAuth2UserService.verifiedPrimaryEmail(body)).isEqualTo("principal@exemplo.com");
     }
 
     @Test
     void primarioNaoVerificadoNaoVale() throws Exception {
         var body = mapper.readTree("""
                 [{"email":"principal@exemplo.com","primary":true,"verified":false}]""");
-        assertThat(AllowedOAuth2UserService.verifiedPrimaryEmail(body)).isNull();
-        assertThat(AllowedOAuth2UserService.verifiedPrimaryEmail(null)).isNull();
+        assertThat(VerifiedOAuth2UserService.verifiedPrimaryEmail(body)).isNull();
+        assertThat(VerifiedOAuth2UserService.verifiedPrimaryEmail(null)).isNull();
     }
 }

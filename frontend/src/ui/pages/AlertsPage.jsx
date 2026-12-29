@@ -36,7 +36,7 @@ function mergeAlerts(alerts, notifications, jobIds) {
     text: item.body,
     at: item.createdAt,
     read: item.read,
-    // Pedido de acesso se decide em Ajustes: o aviso leva para lá.
+    // Aviso que aponta para Ajustes leva para lá.
     link:
       item.route === 'ajustes'
         ? { href: '#ajustes', label: t('Ver em Ajustes') }

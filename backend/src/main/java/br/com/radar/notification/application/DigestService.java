@@ -1,6 +1,5 @@
 package br.com.radar.notification.application;
 
-import br.com.radar.identity.domain.AccessPolicy;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.domain.UserRepository;
 import br.com.radar.jobs.application.JobDiscoveryService;
@@ -62,7 +61,6 @@ public class DigestService {
     private static final Duration FIRST_DIGEST_RANGE = Duration.ofDays(2);
 
     private final List<NotificationChannel> channels;
-    private final AccessPolicy accessPolicy;
     private final JobDiscoveryService discovery;
     private final JobRepository jobs;
     private final JobMatcher matcher;
@@ -71,11 +69,10 @@ public class DigestService {
     private final NotificationPreferencesService preferences;
     private final UserRepository users;
 
-    DigestService(List<NotificationChannel> channels, AccessPolicy accessPolicy, JobDiscoveryService discovery, JobRepository jobs,
+    DigestService(List<NotificationChannel> channels, JobDiscoveryService discovery, JobRepository jobs,
             JobMatcher matcher, LockManager locks, NotificationCenterService center, NotificationPreferencesService preferences,
             UserRepository users) {
         this.channels = channels;
-        this.accessPolicy = accessPolicy;
         this.discovery = discovery;
         this.jobs = jobs;
         this.matcher = matcher;
@@ -120,7 +117,6 @@ public class DigestService {
             }
         }
         return people.values().stream()
-                .filter(user -> accessPolicy.allows(user.email()))
                 .map(user -> new Round(user, byUser.getOrDefault(user.id(), List.of())))
                 .toList();
     }

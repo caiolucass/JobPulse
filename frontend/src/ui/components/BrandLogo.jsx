@@ -27,7 +27,7 @@ export const BrandMark = () => (
     <path
       d="M27 139h69l21-59 22 112 18-53h67"
       fill="none"
-      stroke="#4ade80"
+      stroke="#5cebae"
       strokeWidth="17"
       strokeLinecap="round"
       strokeLinejoin="round"

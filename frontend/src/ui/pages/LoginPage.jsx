@@ -3,7 +3,6 @@ import {
   confirmPasswordReset,
   loginPersonal,
   registerPersonal,
-  requestAccess,
   requestPasswordReset,
   resendPersonalCode,
   verifyPersonal,
@@ -153,14 +152,7 @@ function PersonalPanel({ intent }) {
       await action();
       after?.();
     } catch (failure) {
-      if (failure?.code === 'not_allowed') {
-        setError('');
-        setNotice(
-          t(
-            'Conta confirmada. Se ainda não foi liberado, avisamos por e-mail quando liberar; não precisa tentar de novo.',
-          ),
-        );
-      } else if (failure?.code === 'email_not_verified') {
+      if (failure?.code === 'email_not_verified') {
         setMode('verify');
         setNotice(t('Enviamos um código para o seu e-mail. Digite ele aqui para confirmar.'));
       } else {
@@ -170,10 +162,14 @@ function PersonalPanel({ intent }) {
       setSending(false);
     }
   };
+  const fieldIcons = { email: 'mail', password: 'key', code: 'code', name: 'user' };
   const field = (id, label, props) => (
     <div className="campo">
       <label htmlFor={id}>{t(label)}</label>
-      <input id={id} value={fields[props.name]} onChange={set(props.name)} {...props.input} />
+      <span className="campo-caixa">
+        <Icon name={fieldIcons[props.name] || 'user'} />
+        <input id={id} value={fields[props.name]} onChange={set(props.name)} {...props.input} />
+      </span>
     </div>
   );
   const emailField = field('pessoalEmail', 'Seu e-mail', {
@@ -348,11 +344,7 @@ function ExternalPanel({ name, intent }) {
           provider: PROVIDER_NAMES[name],
         })}
       </p>
-      {intent === 'signup' && (
-        <p className="s">
-          {t('Se seu e-mail ainda não foi liberado, a entrada é recusada: peça acesso no formulário abaixo.')}
-        </p>
-      )}
+      {intent === 'signup' && <p className="s">{t('Conta nova entra direto, sem esperar liberação.')}</p>}
       <a className={'btn p btn-provedor btn-' + name} href={'/api/login/' + name}>
         <Icon />
         {t(intent === 'signup' ? 'Criar conta com {provider}' : 'Entrar com {provider}', {
@@ -429,9 +421,7 @@ function EntryOptions({ providers }) {
       </div>
       <p className="entrada-intencao-texto">
         {intent === 'signup'
-          ? t(
-              'Novo por aqui? Crie sua conta. Por enquanto, só entra quem já foi liberado; se ainda não foi, seu pedido de acesso é enviado.',
-            )
+          ? t('Novo por aqui? Crie sua conta e entre direto, sem esperar liberação.')
           : t('Já tem conta? Entre com a mesma conta no celular e no computador.')}
       </p>
       <div className="entrada-abas" role="tablist" aria-label={t('Como você quer entrar')}>
@@ -450,7 +440,7 @@ function EntryOptions({ providers }) {
               onKeyDown={onTabKey}
             >
               <Icon />
-              {t(PROVIDER_NAMES[name])}
+              <span className="entrada-aba-rotulo">{t(PROVIDER_NAMES[name])}</span>
             </button>
           );
         })}
@@ -471,128 +461,9 @@ function EntryOptions({ providers }) {
   );
 }
 
-/** Quem ainda não foi liberado pede acesso aqui. Pedir não libera: a pessoa responsável avalia. */
-function AccessRequestForm({ startOpen }) {
-  const [open, setOpen] = useState(startOpen);
-  // A recusa pode chegar com a tela já aberta: abre na hora, em qualquer idioma.
-  useEffect(() => {
-    if (startOpen) setOpen(true);
-  }, [startOpen]);
-  const [fields, setFields] = useState({ name: '', email: '', reason: '', website: '' });
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
-  const [error, setError] = useState('');
-  const set = (key) => (event) => setFields((current) => ({ ...current, [key]: event.target.value }));
-  const ready = fields.name.trim() && fields.email.trim() && fields.reason.trim();
-
-  const send = async () => {
-    setSending(true);
-    setError('');
-    try {
-      await requestAccess({
-        name: fields.name.trim(),
-        email: fields.email.trim(),
-        reason: fields.reason.trim(),
-        website: fields.website,
-      });
-      setDone(true);
-    } catch (failure) {
-      setError(describeError(failure, t('Não conseguimos enviar agora. Tente de novo em alguns minutos.')));
-    } finally {
-      setSending(false);
-    }
-  };
-
-  if (done) {
-    return (
-      <p className="msg" role="status">
-        {t('Pedido recebido. Se for aprovado, você conseguirá entrar com esse e-mail. Não precisa pedir de novo.')}
-      </p>
-    );
-  }
-  if (!open) {
-    return (
-      <p>
-        <button
-          className="btn"
-          aria-expanded="false"
-          onClick={() => {
-            setOpen(true);
-            setTimeout(() => document.getElementById('pedidoNome')?.focus(), 50);
-          }}
-        >
-          {t('Ainda não tem acesso? Pedir acesso')}
-        </button>
-      </p>
-    );
-  }
-  return (
-    <section aria-labelledby="h-pedir-acesso">
-      <h2 id="h-pedir-acesso">{t('Pedir acesso')}</h2>
-      <p>
-        {t(
-          'Conte quem você é e por que quer usar. A pessoa responsável avalia o pedido; se aprovar, você entra com o e-mail que escrever aqui. Guardamos o pedido só para avaliar.',
-        )}
-      </p>
-      <div className="campo">
-        <label htmlFor="pedidoNome">{t('Seu nome')}</label>
-        <p className="s" id="d-pedidoNome">
-          {t('Como você quer ser chamado.')}
-        </p>
-        <input
-          id="pedidoNome"
-          autoComplete="name"
-          maxLength={80}
-          aria-describedby="d-pedidoNome"
-          value={fields.name}
-          onChange={set('name')}
-        />
-      </div>
-      <div className="campo">
-        <label htmlFor="pedidoEmail">{t('E-mail que você usa para entrar')}</label>
-        <p className="s" id="d-pedidoEmail">
-          {t('É com este e-mail que você entra se o pedido for aprovado.')}
-        </p>
-        <input
-          id="pedidoEmail"
-          type="email"
-          autoComplete="email"
-          maxLength={254}
-          aria-describedby="d-pedidoEmail"
-          placeholder={t('pessoa@exemplo.com')}
-          value={fields.email}
-          onChange={set('email')}
-        />
-      </div>
-      <div className="campo">
-        <label htmlFor="pedidoMotivo">{t('Motivo, em poucas palavras')}</label>
-        <p className="s" id="d-pedidoMotivo">
-          {t('Uma frase basta: quem você é e o que procura.')}
-        </p>
-        <textarea
-          id="pedidoMotivo"
-          rows={3}
-          maxLength={280}
-          aria-describedby="d-pedidoMotivo"
-          value={fields.reason}
-          onChange={set('reason')}
-        />
-      </div>
-      <div className="armadilha" aria-hidden="true">
-        <label htmlFor="pedidoSite">{t('Não preencha este campo')}</label>
-        <input id="pedidoSite" tabIndex={-1} autoComplete="off" value={fields.website} onChange={set('website')} />
-      </div>
-      {error && <Problem>{error}</Problem>}
-      <button className="p" disabled={!ready || sending} onClick={send}>
-        {sending ? t('Enviando…') : t('Enviar pedido')}
-      </button>
-    </section>
-  );
-}
-
-/** Porta do app: explica o que ele faz e o próximo passo, sem jargão e sem revelar como liberar acesso. */
+/** Porta do app: explica o que ele faz e o próximo passo, sem jargão. Entrada aberta (spec 038). */
 export function LoginPage() {
-  const { account, signInNotice, signInCode } = useStore();
+  const { account, signInNotice } = useStore();
   const notice = signInNotice || (account?.expired && EXPIRED);
   const providers = account?.providers;
   return (
@@ -600,7 +471,6 @@ export function LoginPage() {
       <h2>{t('Suas vagas começam aqui')}</h2>
       {notice && <Problem>{t(notice)}</Problem>}
       {providers ? <EntryOptions providers={providers} /> : <ServerUnreachable />}
-      {providers && <AccessRequestForm startOpen={signInCode === 'not-allowed'} />}
       <CookieNotice />
     </EntryLayout>
   );

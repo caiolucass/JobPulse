@@ -146,7 +146,7 @@ Um pacote por contexto, cada um com `domain`, `application`, `infrastructure` e
 
 | Contexto | Responsabilidade |
 |---|---|
-| `identity` | Entrada (Google, GitHub, conta pessoal e LinkedIn), sessão, quem pode entrar, conta |
+| `identity` | Entrada aberta (Google, GitHub, conta pessoal e LinkedIn), sessão, papel do dono, conta |
 | `jobs` | Busca nos portais, leitura de página de vaga, documentos da pessoa |
 | `notification` | Web Push, e-mail (Resend), WhatsApp com permissão (API oficial), resumo agendado |
 | `assistant` | IA da conta, quando configurada |
@@ -178,7 +178,7 @@ e limite em `docs/conectar-assistente.md`. `kit/daily-scan.mjs`
 
 ### Dados
 
-- PostgreSQL guarda contas, quem pode entrar, inscrições de push e os documentos
+- PostgreSQL guarda contas, inscrições de push e os documentos
   da pessoa (cifrados). Mudança no banco é um arquivo novo em `db/migration`.
 - Redis guarda sessão, limites, travas e cache. Todo cache do servidor passa
   pelo `CacheStore`: cifrado, com validade, e fora do ar não derruba a leitura.
@@ -199,13 +199,13 @@ sequenceDiagram
   App->>Back: /api/login/*
   Back->>IdP: pede a confirmação de quem é
   IdP-->>Back: volta com a identidade
-  Back->>Back: o e-mail está liberado?
-  alt liberado
-    Back-->>App: sessão criada; primeiro acesso cai em Currículo, retorno em Vagas
-  else não liberado
-    Back-->>App: aviso genérico, sem dizer como liberar
+  Back->>Back: o e-mail está confirmado?
+  alt confirmado
+    Back-->>App: sessão criada (conta nova nasce aqui); primeiro acesso cai em Currículo, retorno em Vagas
+  else não confirmado
+    Back-->>App: aviso genérico
   end
-  Note over P,Back: Conta pessoal: cadastro com código de 6 dígitos no e-mail;<br/>confirmado sem liberação vira pedido de acesso ao administrador,<br/>que avisa por e-mail ao aprovar. Home com hero e cartão<br/>dividido em Entrar | Criar conta (Google, pessoal, GitHub).
+  Note over P,Back: Conta pessoal: cadastro com código de 6 dígitos no e-mail;<br/>confirmado, entra direto. Só o dono é administrador. Home com hero e cartão<br/>dividido em Entrar | Criar conta (Google, pessoal, GitHub).
 ```
 
 ### Buscar vagas novas

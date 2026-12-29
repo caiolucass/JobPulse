@@ -5,8 +5,6 @@ export const EN_GUIDE = {
   'Você cancelou a entrada.': 'You cancelled sign-in.',
   'O login não respondeu. Tente de novo.': 'Sign-in did not respond. Try again.',
   'Essa conta não tem um e-mail confirmado.': 'This account has no confirmed email.',
-  'O acesso ainda não foi liberado para este e-mail. Se você deveria ter acesso, fale com quem te convidou.':
-    'Access has not been allowed for this email yet. If you should have access, ask whoever invited you.',
   'Você entrou. Seus dados agora acompanham você em qualquer aparelho.':
     'You are in. Your data now follows you on any device.',
   'Esse endereço não existe. Mostramos suas vagas.': 'That address does not exist. Here are your jobs.',

@@ -187,7 +187,6 @@ function MainScreen({ Page }) {
         <CookieNotice />
       </main>
       <Footer />
-      <Tutorial />
       <JobFormDialog />
     </>
   );
@@ -238,9 +237,15 @@ export function App() {
   const { name, Page } = ROUTE_PAGES.find(({ id }) => id === state.page);
   useFocusOnNavigation(state);
   usePageTitle(state.page, t(name));
+  // Gate do tutorial (spec 039): logado e nunca concluiu, só o tutorial —
+  // qualquer rota, admin inclusive. Quem já concluiu entra direto.
+  const tutorialGate =
+    !state.mustSignIn && !state.checkingEntry && state.loaded.perfil && state.profile && !state.profile.tutorialVisto;
   return (
     <MotionRoot>
-      {['guia', 'instalar'].includes(state.page) && !IS_CLAUDE && !state.account?.user ? (
+      {tutorialGate || state.tutorialReaberto ? (
+        <Tutorial />
+      ) : ['guia', 'instalar'].includes(state.page) && !IS_CLAUDE && !state.account?.user ? (
         <PublicPage Page={Page} />
       ) : ['guia', 'instalar'].includes(state.page) ? (
         <MainScreen Page={Page} />

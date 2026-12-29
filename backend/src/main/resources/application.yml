@@ -33,7 +33,7 @@ spring:
       url: ${REDIS_URL:${KV_URL:redis://localhost:6379}}
       timeout: 5s
   session:
-    # Sem uso por 7 dias, a sessão acaba; com uso, dura no máximo 30 (AccessPolicy).
+    # Sem uso por 7 dias, a sessão acaba; com uso, dura no máximo 30 (AdminPolicy).
     timeout: 7d
     data:
       redis:
@@ -83,9 +83,12 @@ radar:
     model: ${AI_MODEL:}
     api-key: ${AI_API_KEY:}
     daily-limit: ${AI_DAILY_LIMIT:60}
-    # Teto de todas as contas juntas, para a chave do dono não somar por e-mail liberado.
+    # Teto de todas as contas juntas, para a chave do dono não somar por conta.
     global-daily-limit: ${AI_GLOBAL_DAILY_LIMIT:200}
   identity:
+    # Único administrador (dono). Vazio: vale o primeiro e-mail de ALLOWED_EMAILS (legado).
+    admin-email: ${ADMIN_EMAIL:}
+    # Legado da lista de acesso: só o primeiro e-mail ainda serve, como dono, se ADMIN_EMAIL faltar.
     allowed-emails: ${ALLOWED_EMAILS:}
     providers:
       google:

@@ -7,7 +7,7 @@ import { InstallSteps } from '../components/InstallButton.jsx';
 import { FilePicker } from '../components/FilePicker.jsx';
 import { Message, Panel } from '../components/basics.jsx';
 import { AccessibilityPanel } from './settings/AccessibilityPanel.jsx';
-import { AccessPanel } from './settings/AccessPanel.jsx';
+import { AdminPanel } from './settings/AdminPanel.jsx';
 import { AccountPanel } from './settings/AccountPanel.jsx';
 import { AiPanel } from './settings/AiPanel.jsx';
 import { CareerOpsPanel } from './settings/CareerOpsPanel.jsx';
@@ -84,7 +84,7 @@ const getSections = (isSignedIn, admin) =>
     isSignedIn && ['conta', 'Conta'],
     admin && ['acesso', 'Administração'],
     ['ia', 'Textos mais elaborados (opcional)'],
-    ['kit', 'Sem chave, já funciona'],
+    ['kit', 'Já funciona, sem conectar nada'],
     ['inst', 'Instalar'],
     ['acessibilidade', 'Acessibilidade'],
     ['dados', 'Seus dados'],
@@ -101,7 +101,7 @@ export function SettingsPage() {
       <SectionIndex sections={getSections(!!account?.user, isAdmin(account?.user))} />
       <div className="pagina">
         <AccountPanel />
-        <AccessPanel />
+        <AdminPanel />
         <AiPanel />
         <CareerOpsPanel />
         <InstallationPanel />

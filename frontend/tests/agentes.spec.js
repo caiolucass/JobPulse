@@ -79,14 +79,12 @@ test('candidatura em sequência numerada, Já enviei secundário com confirmaç�
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('pedir acesso: foco no nome e ajuda ligada aos campos', async ({ page }) => {
+test('entrada aberta: sem pedir acesso, criar conta entra direto', async ({ page }) => {
   await fakeServer(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Ainda não tem acesso? Pedir acesso' }).click();
-  await expect(page.locator('#pedidoNome')).toBeFocused();
-  await expect(page.locator('#pedidoNome')).toHaveAttribute('aria-describedby', 'd-pedidoNome');
-  await expect(page.locator('#pedidoEmail')).toHaveAttribute('aria-describedby', 'd-pedidoEmail');
-  await expect(page.locator('#pedidoMotivo')).toHaveAttribute('aria-describedby', 'd-pedidoMotivo');
+  await expect(page.getByRole('button', { name: /Pedir acesso/ })).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Criar conta' }).click();
+  await expect(page.getByText(/entre direto, sem esperar liberação/)).toBeVisible();
 });
 
 test('guia alinhado à tela: Buscar novas e nota × em comum', async ({ page }) => {
@@ -103,7 +101,7 @@ test('topo mobile em uma linha: marca e idioma; tema e conta em Ajustes', async 
   await page.goto('/#vagas');
   await expect(page.locator('.barra .atalhos')).toBeHidden();
   const barra = await page.locator('.barra .barra-topo').boundingBox();
-  expect(barra.height).toBeLessThanOrEqual(57);
+  expect(barra.height).toBeLessThanOrEqual(61); // navbar 60px (spec 043)
   await expect(page.locator('.barra-topo .marca-nome')).toBeVisible();
   await page.click('nav a[href="#ajustes"]');
   await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
