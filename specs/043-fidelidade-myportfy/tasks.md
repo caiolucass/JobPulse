@@ -73,3 +73,5 @@
 - [x] Manifest/theme-color/meta/e-mail na linguagem; PNGs do ícone regenerados
 - [x] Lint/prettier/build + suítes design/entrada/acessibilidade/app/layout/motion/agentes
 - [x] Capturas novas de todas as telas conferidas uma a uma
+
+- [x] Publicação aprovada pelo Caio e PR aberto para `development` (2026-12-28).
