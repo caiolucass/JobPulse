@@ -130,7 +130,7 @@ test('etapa: selecionar anima o destaque, o progresso e confirma o novo estado',
   await expect(page.locator('.festa')).toHaveText('Etapa: Entrevista');
   await expect(entrevista).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.etapa-confirmacao')).toHaveText('✓ Etapa: Entrevista');
-  await expect(entrevista.locator('.marcador-atual')).toHaveCount(1);
+  await expect(entrevista).toHaveClass(/etapa-chip atual/);
   const progresso = await page.locator('.etapas-progresso').evaluate((el) => el.style.transform);
   expect(progresso).toBe('scaleX(1)');
   await page.waitForTimeout(700);
