@@ -31,16 +31,14 @@ const Requirements = ({ items }) => (
     <Heading level={3}>{t('Requisitos')}</Heading>
     <ul className="req">
       {items.map(({ item, status, evidencia }, index) => (
-        <li key={index}>
-          <b className={status}>{t(STATUS[status])}</b>
-          <span>
-            {item}
-            {evidencia && (
-              <>
-                <br />
-                <span className="s">{evidencia}</span>
-              </>
-            )}
+        <li key={index} className="req-item">
+          <span className={'req-status ' + status}>
+            {t(STATUS[status])}
+            <ScreenReaderText>:</ScreenReaderText>
+          </span>
+          <span className="req-texto">
+            <b className="req-titulo">{item}</b>
+            {evidencia && <span className="req-evidencia">{evidencia}</span>}
           </span>
         </li>
       ))}
