@@ -481,6 +481,7 @@ test('currículo tirado de PDF aparece organizado e continua editável', async (
     'config/perfil': {
       alvo: 'Dev',
       tutorialVisto: true,
+      tutorialPasso: 4,
       cv: 'Ana\nDev\nResumo\nTrabalho com pagamentos em\nJava.\nExperiência\nBanco Azul\nDev pleno\njaneiro de 2023 - Present (3 anos)\n• Migrei filas\npara Kafka.',
     },
   });
@@ -588,7 +589,16 @@ test('primeiros passos guiam quem está começando', async ({ page }) => {
   await fakeServer(page, {
     user: ANA,
     documents: {
-      'config/perfil': { cv: '', alvo: '', tecs: '', cidade: '', pref: '', minimo: 3, tutorialVisto: true },
+      'config/perfil': {
+        cv: '',
+        alvo: '',
+        tecs: '',
+        cidade: '',
+        pref: '',
+        minimo: 3,
+        tutorialVisto: true,
+        tutorialPasso: 4,
+      },
     },
   });
   await page.goto('/#vagas');

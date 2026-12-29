@@ -5,7 +5,16 @@ import { ANA, createDocuments, fakeServer } from './fakeServer.js';
 
 test('pós-login: primeiro acesso cai em Currículo, retorno cai em Vagas', async ({ page }) => {
   const documents = createDocuments();
-  documents['config/perfil'] = { cv: '', alvo: '', tecs: '', cidade: '', pref: '', minimo: 3, tutorialVisto: true };
+  documents['config/perfil'] = {
+    cv: '',
+    alvo: '',
+    tecs: '',
+    cidade: '',
+    pref: '',
+    minimo: 3,
+    tutorialVisto: true,
+    tutorialPasso: 4,
+  };
   await fakeServer(page, { user: ANA, documents });
   await page.goto('/#login-ok');
   await expect(page.getByRole('heading', { name: 'Seu currículo base' })).toBeVisible();
