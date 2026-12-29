@@ -240,7 +240,11 @@ export function App() {
   // Gate do tutorial (spec 039): logado e nunca concluiu o tutorial interativo (passo < 4; quem só viu os slides antigos, spec 023, faz este uma vez), só o tutorial —
   // qualquer rota, admin inclusive. Quem já concluiu entra direto.
   const tutorialGate =
-    !state.mustSignIn && !state.checkingEntry && state.loaded.perfil && state.profile && state.profile.tutorialPasso < 4;
+    !state.mustSignIn &&
+    !state.checkingEntry &&
+    state.loaded.perfil &&
+    state.profile &&
+    state.profile.tutorialPasso < 4;
   return (
     <MotionRoot>
       {tutorialGate || state.tutorialReaberto ? (

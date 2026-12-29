@@ -8950,11 +8950,34 @@ body:has(.tutorial-porta) #recado {
    confirmação; foco programático do título não vira caixa; primário
    habilitado precisa de contraste nos dois temas; toast no topo do
    tutorial, longe do CTA e da confirmação. */
-.tutorial-cartao { display: flex; flex-direction: column; }
-.tutorial-cartao h1:focus { outline: none; }
-.tutorial-acoes { position: static; }
-.tutorial-rodape { order: 91; }
-.tutorial-falta { order: 90; }
-.tutorial-acoes button.p:not(:disabled) { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
-body:has(.tutorial-porta) #recado { top: 4.75rem; bottom: auto; }
-@media (max-width: 30rem) { body:has(.tutorial-porta) #recado { top: 4.25rem; bottom: auto; } }
+.tutorial-cartao {
+  display: flex;
+  flex-direction: column;
+}
+.tutorial-cartao h1:focus {
+  outline: none;
+}
+.tutorial-acoes {
+  position: static;
+}
+.tutorial-rodape {
+  order: 91;
+}
+.tutorial-falta {
+  order: 90;
+}
+.tutorial-acoes button.p:not(:disabled) {
+  background: var(--brand);
+  color: var(--on-brand);
+  border-color: var(--brand);
+}
+body:has(.tutorial-porta) #recado {
+  top: 4.75rem;
+  bottom: auto;
+}
+@media (max-width: 30rem) {
+  body:has(.tutorial-porta) #recado {
+    top: 4.25rem;
+    bottom: auto;
+  }
+}
