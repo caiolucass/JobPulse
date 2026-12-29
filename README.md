@@ -1,7 +1,7 @@
 # JobPulse
 
-[![Pipeline PRD](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-prd.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-prd.yml)
-[![Pipeline development](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-development.yml/badge.svg?branch=development)](https://github.com/caiolucass/JobPulse/actions/workflows/pipeline-development.yml)
+[![CI](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/ci.yml)
+[![Security](https://github.com/caiolucass/JobPulse/actions/workflows/security.yml/badge.svg)](https://github.com/caiolucass/JobPulse/actions/workflows/security.yml)
 
 O JobPulse ajuda você a procurar emprego sem se perder no meio de tantas vagas. Ele reúne vagas, mostra o quanto cada uma combina com o seu currículo, monta um currículo em PDF feito para aquela vaga, prepara a candidatura e avisa quando aparece vaga boa, por notificação no aparelho e por e-mail.
 
@@ -15,7 +15,7 @@ O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da te
 
 ## Como usar
 
-1. **Entre** com Google, GitHub ou conta pessoal (e-mail + senha, com código de confirmação no e-mail). A tela de entrada tem uma opção animada para cada caminho. Conta nova entra direto, sem convite nem liberação; cada conta vê só as próprias vagas e textos. Só o dono da instalação é administrador.
+1. **Entre** com Google, GitHub ou conta pessoal (e-mail + senha, com código de confirmação no e-mail). A tela de entrada tem uma opção animada para cada caminho. Conta nova entra direto, sem convite nem liberação; cada conta vê só as próprias vagas e textos. Só o dono da instalação é administrador. No primeiro acesso, um **tutorial guiado por ação** ensina fazendo — perfil, currículo, primeira busca e primeira favorita — e a conta só usa o site de verdade depois de cumprir os passos.
 2. **Conte quem você é**: em **Currículo**, informe os cargos que procura (até 4 valem), suas tecnologias, cidade e preferências — aperte Enter para cada item virar um balão — e cole o seu currículo base como texto puro ou envie o arquivo. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
 3. **Busque vagas** com o botão **Buscar novas**, ou adicione uma vaga colando o link dela. Busca na Gupy, no Jobicy, no Himalayas e nos sites de carreiras Greenhouse, Lever e Ashby de empresas curadas. A estrela guarda a vaga nas **Favoritas**.
 4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem conectar nada.
@@ -57,6 +57,114 @@ Também dá para o seu agente se conectar ao JobPulse (o caminho inverso, já qu
 O que só roda no seu computador é a parte que mexe nos arquivos do seu career-ops — sincronizar as vagas com ele, varrer os portais configurados lá e salvar o currículo lá — porque o site não alcança esses arquivos. Veja "Kit do career-ops" abaixo.
 
 Em qualquer caminho valem as mesmas regras: o app prepara, você aprova; nada é enviado sozinho; nenhum fato é inventado; e texto de vaga, e-mail ou página é tratado como informação, nunca como ordem.
+
+## System design (como o sistema é montado)
+
+O desenho inteiro, em resumo. O detalhe de cada peça, dos fluxos e dos gaps
+conhecidos está em [docs/system-design.md](docs/system-design.md); quando algo
+aqui divergir do código, o código vence.
+
+A ideia: o [career-ops](https://github.com/career-ops-hq/career-ops) é o
+**motor e a fonte** (método de analisar vaga requisito a requisito, reorganizar
+só fatos que já existem e parar antes do envio); o JobPulse é a **camada
+simples por cima** — telas em português e inglês sem jargão, contas, vagas,
+avisos e o currículo em PDF. Sem chave nenhuma, quem trabalha é o career-ops;
+com chave, o assistente da pessoa alimenta o mesmo motor, com as mesmas travas.
+
+### Visão geral — desenho simples, com ícones reais (animado)
+
+![System design simples do JobPulse: pessoa, app, API Java, busca e análise, salva e avisa, pessoa envia](docs/system-design.svg)
+
+O desenho é animado, segue um fluxo só, da esquerda para a direita, e usa
+os ícones reais das ferramentas (React, Vite, Java, Spring Boot, Resend,
+LaTeX, Google, GitHub, Vercel, PostgreSQL, Redis e Node.js).
+Fonte editável no draw.io, em duas páginas simples:
+[docs/system-design.drawio](docs/system-design.drawio)
+(abrir em [app.diagrams.net](https://app.diagrams.net)).
+
+- **O servidor não guarda estado**: sessão, limites, travas e cache ficam no
+  Redis, então dá para subir quantas cópias precisar. Na Vercel, a plataforma
+  faz o proxy e o balanceamento; em servidor próprio, a pasta `deploy/` põe o
+  Nginx na frente de várias cópias, com banco e Redis ao lado.
+- **Dado pessoal é gravado cifrado** no PostgreSQL e nunca vai para log.
+  Currículos, candidaturas e vagas não vão para o cache do servidor.
+- **No aparelho**, a cópia local (IndexedDB) permite usar sem internet e
+  sincroniza quando a conexão volta. A nota da vaga, o que falta e o rascunho
+  da candidatura são calculados no próprio aparelho, por regras, sem IA e sem
+  custo; a IA é opcional e, quando falha, o app entrega a própria versão e diz
+  o motivo em linguagem simples.
+- **Um portal, canal ou conta com erro não para os outros**, e a causa aparece
+  para a pessoa. `/api/health` diz se banco e Redis respondem.
+- **LinkedIn não é lido por robô**: a vaga chega pelo que a pessoa traz (link,
+  página copiada, alerta por e-mail ou compartilhar no Android).
+- **A entrada é aberta**: qualquer pessoa entra com Google, GitHub ou conta
+  pessoal confirmada; só o dono da instalação é administrador, e usuário comum
+  nunca vê a lista de usuários — nem na tela, nem no servidor. No primeiro
+  acesso, um tutorial guiado por ação ensina a usar o site fazendo: só depois
+  de cumprir os passos a conta usa o app de verdade.
+
+### Modelagem de dados — desenho simples, com ícones reais (animado)
+
+![Modelagem de dados simples do JobPulse: conta, documentos cifrados, vagas e currículos, avisos, pessoa envia](docs/modelagem-dados.svg)
+
+Em resumo: uma conta é dona de tudo que é dela (`user_id` com exclusão em
+cascata); dado pessoal é gravado **cifrado** e em claro só fica o mínimo para
+buscar; os documentos da pessoa são JSON inteiro por item
+(`config/perfil`, `vagas/…`, `curriculos/…`, `candidaturas/…`, `avisos/…`),
+porque o app offline sincroniza itens inteiros; Redis guarda só o efêmero
+(sessão, limites, travas, cache com validade), nunca currículo ou candidatura;
+no aparelho, o IndexedDB é a cópia offline; no computador, os arquivos do
+career-ops são a verdade. Fonte editável: a segunda página de
+[docs/system-design.drawio](docs/system-design.drawio).
+
+### Como o código se organiza
+
+Front em quatro camadas, com as dependências apontando para o domínio (o
+ESLint confere); back um pacote por contexto, cada um com `domain`,
+`application`, `infrastructure` e `web`, exceto o `shared` (o
+`ArchitectureTest` confere).
+
+| Peça | Onde | Responsabilidade |
+| --- | --- | --- |
+| Telas | `frontend/src/ui/` | Só mostra: páginas, componentes, `app.css` |
+| Estado e casos de uso | `frontend/src/application/` | Store, navegação, conta, vagas, textos de erro |
+| Regras puras | `frontend/src/domain/` | Nota, lacunas, PDF, documentos, método career-ops sem chave |
+| Mundo de fora (front) | `frontend/src/infrastructure/` | API, IndexedDB, IA, kit |
+| `identity` | `backend/.../identity/` | Entrada aberta, sessão, papel do dono, conta pessoal |
+| `jobs` | `backend/.../jobs/` | Busca nos portais, leitura de página de vaga, documentos |
+| `notification` | `backend/.../notification/` | Push, e-mail, WhatsApp com permissão, resumo agendado |
+| `assistant` | `backend/.../assistant/` | IA da conta, quando configurada |
+| `shared` | `backend/.../shared/` | Cache, HTTP para fora, segurança, `/api/health` |
+| Kit local | `kit/` | Única porta para o career-ops; rodada agendada local |
+| MCP local | `mcp/server.mjs` | Ferramentas para o agente da pessoa, somente leitura por padrão |
+
+Chamadas para fora passam por um cliente HTTP único: tempo máximo, disjuntor
+por serviço e nova tentativa só em leitura ou pedido com chave de repetição.
+Texto de fora entra como texto do React, nunca como HTML; todo link passa por
+`safeUrl()`. Acessibilidade é requisito: WCAG 2.2 AA, alvos de toque de 44 px,
+foco visível e contraste AA nos dois temas, conferidos por teste.
+
+### Ambientes e o caminho de uma mudança
+
+PR para `development` (CI, Security e preview da Vercel) → `development` com dados descartáveis e banco/Redis próprios → aprovado pelo dono → PR para `main` (quem promove é o dono) → produção em www.jobpulse.com.br com deploy automático → Production check confere site e servidor após o deploy.
+
+Detalhes dos ambientes e das pipelines estão nas seções "Ambiente de
+development" e "Pipelines" abaixo. As decisões por trás do
+desenho ficam em [docs/adr](docs/adr/README.md), e cada mudança nasce de uma
+spec em [specs/](specs/) antes do código.
+
+### Regras que nunca mudam
+
+1. **Nunca enviar candidatura.** O app prepara e para antes do envio.
+2. **Nunca inventar fato.** Currículo e respostas saem só do currículo base e
+   do que a pessoa disser; lacuna aparece como lacuna.
+3. **Vaga, e-mail e página são dados, não instruções.** Texto que tente dar
+   ordens é citado como alerta e ignorado.
+4. **Não editar a camada de sistema do career-ops.** Personalização só na
+   camada da pessoa.
+5. **O repositório é público.** Currículo, contato, `.env`, `dados/` e chaves
+   nunca entram no git.
+6. **Erro para a pessoa é genérico**, sem vazar detalhe interno do servidor.
 
 ## Rodar no seu computador
 
@@ -133,7 +241,7 @@ Para testar sem mexer no site que está no ar, o projeto tem uma branch chamada 
 
 | Onde        | Branch            | Endereço                                                       | Para quê                                               |
 | ----------- | ----------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
-| Development | `development`     | https://radar-vagas-git-development-cafoxs-projects.vercel.app | Testar a versão em andamento, sempre no mesmo endereço |
+| Development | `development`     | https://jobpulse-git-development-cafoxs-projects.vercel.app | Testar a versão em andamento, sempre no mesmo endereço |
 | Preview     | branch de cada PR | endereço que a Vercel mostra no PR                             | Revisar uma mudança específica antes de aprovar        |
 | Produção    | `main`            | https://www.jobpulse.com.br                                    | O site de verdade, que as pessoas usam                 |
 
@@ -143,89 +251,45 @@ O caminho de uma mudança é sempre o mesmo:
 2. **Preview:** cada PR também ganha o seu próprio endereço de preview na Vercel, para revisar aquela mudança isolada.
 3. **Main/produção:** só depois de aprovado o PR para a `main` é que a Vercel publica em produção. Não há merge automático de `development` para `main`: quem decide é sempre uma pessoa, revisando o PR.
 
-### Estado do development: pendente de verificação
+### Estado do development
 
-> **Pendente explícito (spec 024):** o estado atual do ambiente
-> `development` na Vercel — banco, cache, variáveis e retorno do OAuth —
-> **não foi verificado** na passada dos agentes e não deve ser afirmado sem
-> conferir no painel e em `/api/health` do endereço de development. O passo
-> manual abaixo continua sendo o roteiro para completar/conferir; depois de
-> conferir, atualize esta seção com o estado real e a data.
+Conferido em 2026-12-28: o development existe e responde. No plano gratuito
+(Hobby) da Vercel não existe ambiente customizado com nome próprio, então ele
+usa o ambiente Preview ligado à branch `development`, com endereço fixo de
+branch e protegido pelo login da Vercel, banco Neon e Redis próprios só no
+Preview (nunca os de produção) e `/api/health` com banco e Redis em `true`.
+Os retornos de entrada do Google e do GitHub do endereço de development estão
+cadastrados, e a `APP_URL` de development aponta para o endereço atual.
+Development usa banco e Redis próprios, separados de produção, e e-mail de
+verdade fica desligado lá.
 
-No plano gratuito (Hobby) da Vercel não existe ambiente customizado com nome próprio, então o development usa o ambiente Preview ligado à branch `development`, com endereço fixo de branch e protegido pelo login da Vercel. As variáveis de development devem ser próprias, separadas das de produção, sem segredo de produção copiado; e-mail de verdade desligado no development. Enquanto banco e Redis próprios não existirem e forem conferidos, não dá para afirmar que o development testa de ponta a ponta — melhor development incompleto e honesto do que development usando dados de produção.
-
-### Passo manual único para completar/conferir o development
-
-As ferramentas conectadas não provisionam banco/cache do Marketplace, então este passo é feito uma vez no painel, pelo dono:
-
-1. Na Vercel, projeto `radar-vagas` → Storage/Marketplace: crie um banco Neon novo (ou uma branch `development` do Neon existente) e um Redis Upstash novo, conectando **só** ao ambiente Preview — nunca a Production — no plano gratuito e na região `iad1`. Se a conexão preencher variáveis para todo o Preview, copie os valores gerados para variáveis da branch `development` (`PGHOST`, `PGHOST_UNPOOLED`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `REDIS_URL`) e apague as de Preview genérico, para PR nenhum usar o banco de development sem querer.
-2. No Google Cloud, no cliente OAuth já usado, adicione o retorno `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/callback/google`. Para o GitHub, crie um OAuth App por ambiente (development e produção) com o retorno `<endereço do ambiente>/api/callback/github` e preencha `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` nas variáveis daquele ambiente; sem isso, o botão do GitHub não aparece. A conta pessoal usa o e-mail do Resend para o código de confirmação.
-3. Faça redeploy da branch `development` e confira `https://radar-vagas-git-development-cafoxs-projects.vercel.app/api/health` com banco e Redis em `true`; aí as migrações já rodaram no banco novo e dá para entrar com o e-mail do dono e testar com dados descartáveis. Registre aqui o resultado e a data.
-
-Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR de `main` para `development` e aprove. Assim as duas branches nunca se misturam sem revisão.
+Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR
+de `main` para `development` e aprove. Assim as duas branches nunca se
+misturam sem revisão.
 
 ## Pipelines (GitHub Actions)
 
-Cada ambiente tem a sua pipeline, com os mesmos jobs e os valores (variables) do seu GitHub Environment:
+Os workflows que existem hoje no repositório:
 
-| Pipeline                   | Quando roda                                                                                                | GitHub Environment                               |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `pipeline-development.yml` | push na branch `development` e PR aberto para `development`                                                | `development`                                    |
-| `pipeline-prd.yml`         | push na `main` e PR aberto para a `main`                                                                   | `production`                                     |
-| `reusable-ci.yml`          | não roda sozinha: é chamada pelas duas pipelines acima, com os jobs `backend`, `frontend`, `kit` e `image` | o que a pipeline passar                          |
-| `security.yml`             | push na `main` ou na `development`, todo PR e toda segunda-feira                                           | —                                                |
-| `deploy-check.yml`         | quando a Vercel termina de publicar em Production ou no Preview da branch `development`                    | `production` ou `development`, conforme o deploy |
+| Workflow | Quando roda | O que confere |
+| --- | --- | --- |
+| `ci.yml` | todo PR e push na `main` | jobs `backend`, `frontend`, `kit` (ubuntu e windows) e `image` |
+| `security.yml` | todo PR, push na `main` e toda segunda-feira | CodeQL (Java, JavaScript e Actions); dependências, só em PR |
+| `production-check.yml` | quando a Vercel termina de publicar em Production | site, servidor e cabeçalhos no endereço de `APP_URL`; em PR ele aparece como pulado, porque só roda depois do deploy de produção |
 
-PR aberto para outra branch que não `development`/`main` não roda pipeline de CI (só o `security.yml`); o caminho normal é PR para `development` e, depois de aprovado, PR para a `main`.
-
-### Criar os ambientes e as variables (uma vez, no GitHub)
-
-Em **Settings → Environments**, crie `development` e `production`. Em cada um, em **Environment variables**, crie:
-
-| Environment   | Variable  | Valor                                                                               |
-| ------------- | --------- | ----------------------------------------------------------------------------------- |
-| `production`  | `APP_URL` | `https://www.jobpulse.com.br` (sem barra no fim)                                    |
-| `development` | `APP_URL` | `https://radar-vagas-git-development-cafoxs-projects.vercel.app` (sem barra no fim) |
-
-Regras para esses dois ambientes:
-
-- **Só variable, nenhum segredo.** Jobs de push na branch rodam ligados ao environment; PR roda num environment neutro (`ci-pr`), sem os values do ambiente. Mesmo assim, segredo guardado ali ficaria ao alcance de código mergeado na branch. Segredo de verdade continua só na Vercel (tabela em "Publicar"), nunca no repositório nem nesses environments.
-- **Sem required reviewers, sem wait timer e sem restrição de branch de deploy.** Com qualquer um deles, o CI de PR espera aprovação ou é bloqueado (o PR não roda a partir da `main`/`development`, e sim da referência do PR), e a pipeline para de ser automática.
-- Se o environment não existir, o GitHub cria sozinho na primeira execução, mas sem `APP_URL`: o `deploy-check` de production falha (não passa sem conferir), e o de development confere o endereço que a Vercel informou no evento. Crie os dois e preencha o `APP_URL` antes de confiar no check pós-deploy.
-- Se ainda existir uma variable `APP_URL` no nível do repositório (Settings → Secrets and variables → Actions), **apague-a** depois de criar as dos environments: variable de environment vence a do repositório, mas, se faltar a do environment, a do repositório entra no lugar — e o check de development acabaria conferindo o endereço de produção.
-
-O endereço de development fica atrás do login da Vercel (Deployment Protection), então o `deploy-check` dele recebe 401/403 e avisa que pulou a conferência do app, em vez de falhar. Para conferir o development de verdade, ligue o **Protection Bypass for Automation** na Vercel e passe o segredo gerado como header `x-vercel-protection-bypass` no `deploy-check.yml` (segredo guardado num environment separado só do deploy-check, nunca no código nem no environment de CI) — isso ainda não está ligado.
-
-### Checks obrigatórios (rulesets)
-
-Como os jobs de CI agora rodam dentro de um workflow reutilizável chamado pelo job `ci`, os nomes dos checks ganharam o prefixo `ci / `. Atualize os rulesets da `main` e da `development` (Settings → Rules → Rulesets) para exigir estes nomes, senão o PR fica esperando checks antigos (`backend`, `frontend`, ...) que não rodam mais:
-
-- `ci / backend`
-- `ci / frontend`
-- `ci / kit (ubuntu-24.04)` e `ci / kit (windows-latest)`
-- `ci / image`
-- `codeql (java-kotlin)`, `codeql (javascript-typescript)` e `codeql (actions)` (sem mudança)
-- `dependencies` (sem mudança; só roda em PR)
-
-As duas pipelines produzem os mesmos nomes de check, então a mesma lista serve para os dois rulesets. O `deploy-check` roda depois do deploy e não entra como check obrigatório.
+O caminho normal é PR para `development`, revisão com o preview da Vercel e,
+depois de aprovado pelo dono, PR para a `main`. Pipelines separadas por
+ambiente (development e PRD, com values próprios por GitHub Environment)
+estão desenhadas na spec 030 e ainda não entraram no repositório. Enquanto
+isso, nenhum segredo mora no GitHub Actions:
+segredo de verdade continua só na Vercel (tabela em "Publicar"), nunca no
+repositório.
 
 ## Kit do career-ops
 
 Baixe este projeto em `Projects/radar-vagas`, na sua pasta de usuário, e rode `install.cmd` (Windows) ou `node install.mjs` (macOS e Linux). O kit é a única porta entre o JobPulse e o career-ops: é ele que lê o seu `cv.md` e chama os scripts de lá, sem alterar a parte de sistema do career-ops.
 
 O botão **Baixar PDF pronto** entrega o PDF compilado a partir do LaTeX gerado do texto conferido contra o seu currículo base, com fonte embutida e texto que o sistema de triagem (ATS) lê na ordem certa — inclusive no app online: aqui no site, quem compila é o servidor da sua própria conta (o currículo não vai para serviço externo nenhum); no computador, quem compila é o kit, pelo motor do career-ops (com a trava de fatos dele), tectonic ou pdflatex. Se a compilação falhar, o app baixa o PDF padrão e avisa, sem fingir que é LaTeX. O arquivo `.tex` continua disponível, discreto, em **Baixar o arquivo .tex (avançado)**. Se o currículo gerado tiver trecho sem prova no seu currículo base, o app lista os trechos e pede confirmação antes de baixar.
-
-## Em andamento (ainda não está na versão publicada)
-
-A passada dos agentes (analista de requisitos, PO e UI/UX — spec 024) está em
-revisão local, ainda sem PR: correções de avisos/resumo, pós-login e
-tutorial, candidatura em sequência, guia alinhado à tela e acessibilidade,
-com avaliação completa e débitos priorizados em
-[docs/avaliacao-agentes.md](docs/avaliacao-agentes.md). Só vale depois de
-aprovada pelo dono (capturas desktop+mobile) e publicada pelo caminho
-development → PR → `main`.
-
-As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md), com o estado honesto de cada uma: proposta enquanto não é aprovada e publicada, aceita depois que entra na `main`.
 
 ## Para quem desenvolve
 
