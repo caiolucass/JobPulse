@@ -1,7 +1,6 @@
 package br.com.radar.identity.infrastructure;
 
-import br.com.radar.identity.domain.AccessPolicy;
-import br.com.radar.identity.domain.AllowedEmailRepository;
+import br.com.radar.identity.domain.AdminPolicy;
 import br.com.radar.identity.infrastructure.IdentityProperties.Provider;
 import br.com.radar.shared.config.AppProperties;
 import java.util.HashMap;
@@ -36,8 +35,8 @@ class OAuthClientConfig {
     }
 
     @Bean
-    AccessPolicy accessPolicy(AllowedEmailRepository stored) {
-        return new AccessPolicy(identity.allowedEmails(), stored);
+    AdminPolicy adminPolicy() {
+        return new AdminPolicy(identity.adminEmail(), identity.allowedEmails());
     }
 
     @Bean

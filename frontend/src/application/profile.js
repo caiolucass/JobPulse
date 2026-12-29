@@ -17,22 +17,35 @@ const MIN_TEXT = 80;
 
 export const getProfileField = (field) => getState().profileDraft?.[field] ?? getState().profile?.[field] ?? '';
 
+/** Progresso do tutorial obrigatório (spec 039): grava só o passo, parcial. */
+export async function saveTutorialProgress(step) {
+  const { profile } = getState();
+  if (!profile || profile.tutorialVisto) return;
+  const tutorialPasso = Math.max(profile.tutorialPasso || 0, step);
+  setState({ profile: normalizeProfile({ ...profile, tutorialPasso }) });
+  try {
+    await documentAt('config/perfil').update({ tutorialPasso });
+  } catch {
+    /* retoma do passo anterior no próximo acesso */
+  }
+}
+
 export async function finishTutorial() {
   const { profile } = getState();
   setState({ tutorialReaberto: false });
   if (!profile || profile.tutorialVisto) return;
-  setState({ profile: normalizeProfile({ ...profile, tutorialVisto: true }) });
+  setState({ profile: normalizeProfile({ ...profile, tutorialVisto: true, tutorialPasso: 4 }) });
   try {
-    // Só o tutorialVisto: gravar o perfil inteiro aqui poderia passar por
+    // Só os campos do tutorial: gravar o perfil inteiro aqui poderia passar por
     // cima de uma edição feita em outro aparelho.
-    await documentAt('config/perfil').update({ tutorialVisto: true });
+    await documentAt('config/perfil').update({ tutorialVisto: true, tutorialPasso: 4 });
   } catch {
     // Conta antiga sem documento de perfil: update não tem o que atualizar.
-    // Cria só com o tutorialVisto, sem inventar o resto do perfil.
+    // Cria só com os campos do tutorial, sem inventar o resto do perfil.
     const empty = !profile.cv?.trim() && !profile.alvo?.trim() && !profile.tecs?.trim();
     if (empty)
       await documentAt('config/perfil')
-        .set({ tutorialVisto: true })
+        .set({ tutorialVisto: true, tutorialPasso: 4 })
         .catch(() => {});
     /* fecha agora; tenta de novo no próximo acesso */
   }

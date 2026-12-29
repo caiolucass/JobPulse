@@ -9,7 +9,6 @@ import { confirm, showError, showMessage, toast, whileBusy } from './feedback.js
 import { t } from './i18n.js';
 import { hasJustSignedIn, signOutRoute } from './navigation.js';
 import { removePushFromServer, restorePushOnServer, turnPushOff } from './notifications.js';
-import { isAdmin } from '../domain/roles.js';
 import { documentAt, runtime } from './runtime.js';
 import { getState, setState } from './store.js';
 
@@ -98,46 +97,6 @@ export async function openDatabase() {
 /* ---------- ações ---------- */
 export const syncAccount = () => whileBusy(PLACE, () => runtime.database.sync());
 
-/* ---------- quem pode entrar (só o administrador) ---------- */
-const adminOnly = () => {
-  if (isAdmin(getState().account?.user)) return true;
-  setState({ allowedEmails: null, accessRequests: null });
-  return false;
-};
-export async function loadAllowedEmails() {
-  if (!adminOnly()) return;
-  try {
-    setState({ allowedEmails: await requestApi('account/allowed-emails') });
-  } catch (error) {
-    showError('access', describeError(error, t(SERVER_DOWN)));
-  }
-}
-
-export async function addAllowedEmail(email) {
-  try {
-    const entry = await requestApi('account/allowed-emails', { method: 'POST', body: { email } });
-    setState((state) => ({ allowedEmails: [...(state.allowedEmails || []), entry] }));
-    toast(t('E-mail liberado. A pessoa já pode entrar.'));
-    return true;
-  } catch (error) {
-    showError('access', describeError(error, t(SERVER_DOWN)));
-    return false;
-  }
-}
-
-export async function removeAllowedEmail(email) {
-  const warning =
-    'A pessoa perde o acesso na hora, inclusive se estiver com o app aberto. As vagas e os textos dela continuam guardados.';
-  if (!(await confirm(t('Remover este e-mail?'), t(warning), t('Remover')))) return;
-  try {
-    await requestApi('account/allowed-emails/' + encodeURIComponent(email), { method: 'DELETE' });
-    setState((state) => ({ allowedEmails: (state.allowedEmails || []).filter((entry) => entry.email !== email) }));
-    toast(t('E-mail removido da lista.'));
-  } catch (error) {
-    showError('access', describeError(error, t(SERVER_DOWN)));
-  }
-}
-
 /* ---------- conta pessoal (e-mail + senha) ---------- */
 export async function registerPersonal({ name, email, password, website }) {
   await requestApi('auth/register', { method: 'POST', body: { name, email, password, website } });
@@ -159,52 +118,6 @@ export async function requestPasswordReset({ email, website }) {
 export async function confirmPasswordReset({ email, code, password }) {
   await requestApi('auth/reset/confirm', { method: 'POST', body: { email, code, password } });
   reload('#vagas');
-}
-
-/* ---------- pedir acesso (sem login) e decidir pedidos (só o administrador) ---------- */
-/** A resposta é sempre a mesma: não diz se o e-mail já entra ou já pediu. */
-export async function requestAccess({ name, email, reason, website }) {
-  await requestApi('access-requests', { method: 'POST', body: { name, email, reason, website } });
-}
-
-export async function loadAccessRequests() {
-  if (!adminOnly()) return;
-  try {
-    setState({ accessRequests: await requestApi('account/access-requests') });
-  } catch (error) {
-    showError('access', describeError(error, t(SERVER_DOWN)));
-  }
-}
-
-export async function approveAccessRequest(request) {
-  try {
-    const entry = await requestApi(`account/access-requests/${request.id}/approve`, { method: 'POST', body: {} });
-    setState((state) => ({
-      accessRequests: (state.accessRequests || []).filter((item) => item.id !== request.id),
-      allowedEmails: (state.allowedEmails || []).some((item) => item.email === entry.email)
-        ? state.allowedEmails
-        : [...(state.allowedEmails || []), entry],
-    }));
-    toast(t('Pedido aprovado. A pessoa já pode entrar.'));
-  } catch (error) {
-    showError('access', describeError(error, t(SERVER_DOWN)));
-    loadAccessRequests();
-  }
-}
-
-export async function rejectAccessRequest(request) {
-  const warning = 'A pessoa não entra e não recebe aviso da recusa.';
-  if (!(await confirm(t('Recusar este pedido?'), t(warning), t('Recusar')))) return;
-  try {
-    await requestApi(`account/access-requests/${request.id}/reject`, { method: 'POST', body: {} });
-    setState((state) => ({
-      accessRequests: (state.accessRequests || []).filter((item) => item.id !== request.id),
-    }));
-    toast(t('Pedido recusado.'));
-  } catch (error) {
-    showError('access', describeError(error, t(SERVER_DOWN)));
-    loadAccessRequests();
-  }
 }
 
 export async function loadSignIns() {

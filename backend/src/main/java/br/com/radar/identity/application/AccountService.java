@@ -1,6 +1,6 @@
 package br.com.radar.identity.application;
 
-import br.com.radar.identity.domain.AccessPolicy;
+import br.com.radar.identity.domain.AdminPolicy;
 import br.com.radar.identity.domain.PersonalCredentialRepository;
 import br.com.radar.identity.domain.SessionsEnded;
 import br.com.radar.identity.domain.SignIn;
@@ -17,26 +17,26 @@ import org.springframework.stereotype.Service;
 public class AccountService {
 
     private final UserRepository users;
-    private final AccessPolicy accessPolicy;
+    private final AdminPolicy adminPolicy;
     private final ApplicationEventPublisher events;
     private final PersonalCredentialRepository credentials;
 
-    AccountService(UserRepository users, AccessPolicy accessPolicy, ApplicationEventPublisher events,
+    AccountService(UserRepository users, AdminPolicy adminPolicy, ApplicationEventPublisher events,
             PersonalCredentialRepository credentials) {
         this.users = users;
-        this.accessPolicy = accessPolicy;
+        this.adminPolicy = adminPolicy;
         this.events = events;
         this.credentials = credentials;
     }
 
-    /** Vazio quando o e-mail não está liberado. */
-    public Optional<User> signIn(String email, String name) {
-        return accessPolicy.allows(email) ? Optional.of(users.findOrCreate(AccessPolicy.normalize(email), name)) : Optional.empty();
+    /** Entrada aberta: e-mail confirmado (quem chama confere) entra; conta nova nasce aqui. */
+    public User signIn(String email, String name) {
+        return users.findOrCreate(AdminPolicy.normalize(email), name);
     }
 
     /** A conta por trás de uma sessão, se ela ainda vale. */
     public Optional<User> findActive(UUID id, Instant signedInAt) {
-        return users.findById(id).filter(user -> accessPolicy.isSessionValid(user, signedInAt, Instant.now()));
+        return users.findById(id).filter(user -> adminPolicy.isSessionValid(user, signedInAt, Instant.now()));
     }
 
     public void recordSignIn(UUID id, String provider, String device) {

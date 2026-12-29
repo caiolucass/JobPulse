@@ -49,7 +49,7 @@ export function AccountPanel() {
       <p>
         <span className={'papel' + (isAdmin(user) ? ' papel-adm' : '')}>{t(roleLabel(user))}</span>{' '}
         {isAdmin(user)
-          ? t('Você administra quem pode entrar, em Administração.')
+          ? t('Você é o administrador desta instalação; a entrada está aberta para qualquer conta confirmada.')
           : t('Sua conta vê só as suas vagas, currículos e avisos.')}
       </p>
       <div className="linha">

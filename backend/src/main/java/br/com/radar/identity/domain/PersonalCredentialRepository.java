@@ -15,7 +15,7 @@ public interface PersonalCredentialRepository {
 
     void changePassword(String email, String passwordHash, Instant at);
 
-    /** Apaga credencial e códigos (apagar conta / sair da lista de liberados). */
+    /** Apaga credencial e códigos (apagar conta). */
     void delete(String email);
 
     /**

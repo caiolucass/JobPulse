@@ -3,14 +3,14 @@ import { ANA, createDocuments, fakeServer } from './fakeServer.js';
 
 // Padrão visual da referência: coluna centralizada, navegação no topo,
 // rodapé inteiro visível e guia como documento.
-test('design: login e guia na mesma coluna, app com menu lateral', async ({ page }) => {
+test('design: login e guia na mesma coluna, app com navbar no topo (spec 042)', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, { providers: { google: true, github: true, personal: true, linkedin: false } });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
   const porta = await page.locator('main.porta').boundingBox();
-  expect(porta.width).toBeLessThanOrEqual(1216 + 1);
-  expect(porta.x).toBeGreaterThan(80);
+  expect(porta.width).toBeLessThanOrEqual(1100 + 1); // container da referência (spec 043)
+  expect(porta.x).toBeGreaterThan(40);
   const radar = await page.locator('.porta-arte .radar').boundingBox();
   expect(radar.width).toBeLessThanOrEqual(180);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/login.png` });
@@ -21,7 +21,15 @@ test('design: login e guia na mesma coluna, app com menu lateral', async ({ page
   const abas = await page.locator('.entrada-aba').evaluateAll((itens) =>
     itens.map((item) => {
       const caixa = item.getBoundingClientRect();
-      return { largura: caixa.width, altura: caixa.height, y: caixa.y };
+      const estilo = getComputedStyle(item);
+      return {
+        largura: caixa.width,
+        altura: caixa.height,
+        y: caixa.y,
+        borda: estilo.borderTopWidth,
+        fundo: estilo.backgroundColor,
+        ativa: item.classList.contains('ativa'),
+      };
     }),
   );
   expect(abas.length).toBeGreaterThan(1);
@@ -29,7 +37,12 @@ test('design: login e guia na mesma coluna, app com menu lateral', async ({ page
     expect(Math.abs(aba.largura - abas[0].largura)).toBeLessThanOrEqual(1);
     expect(Math.abs(aba.altura - abas[0].altura)).toBeLessThanOrEqual(1);
     expect(Math.abs(aba.y - abas[0].y)).toBeLessThanOrEqual(1);
+    // pill retangular (spec 043): bem mais larga que alta, borda de 2px
+    expect(aba.largura).toBeGreaterThan(aba.altura * 1.4);
+    expect(aba.borda).toBe('2px');
   }
+  // a ativa é a menta da referência
+  expect(abas.find((aba) => aba.ativa).fundo).toBe('rgb(160, 243, 208)');
   // logo (spec 036): selo legível como marca principal + nome limpo,
   // sem pulso-rabisco sobre o P; o pulso verde mora no selo
   await expect(page.locator('.barra-topo .marca-nome')).toHaveText('JobPulse');
@@ -44,7 +57,7 @@ test('design: login e guia na mesma coluna, app com menu lateral', async ({ page
   await expect(page.locator('.marca-ponto-final')).toHaveCount(0);
   const icone = await page.evaluate(async () => (await fetch('icons/icon.svg')).text());
   expect(icone).toContain('#7c3aed');
-  expect(icone).toContain('#4ade80');
+  expect(icone).toContain('#5cebae');
   expect(icone).not.toContain('<circle');
   await page.getByRole('link', { name: 'Guia rápido', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Guia rápido', level: 1 })).toBeVisible();
@@ -65,21 +78,22 @@ test('design: currículo alinhado e rodapé inteiro na tela', async ({ page }) =
   await page.goto('/#login-ok');
   await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
-  // navegação lateral no computador (spec 032)
+  // navbar branca no topo no computador (spec 042, referência My-Portfy)
   const nav = await page.getByRole('navigation', { name: 'Principal' }).boundingBox();
-  expect(nav.x).toBeLessThan(64);
+  expect(nav.y).toBeLessThan(80);
+  expect(nav.x).toBeGreaterThan(200);
   await page.click('nav a[href="#curriculo"]');
   await expect(page.getByRole('heading', { name: 'Seu currículo base' })).toBeVisible();
   const main = await page.locator('main').boundingBox();
-  expect(main.width).toBeLessThanOrEqual(1216 + 1);
-  expect(main.x).toBeGreaterThan(80);
+  expect(main.width).toBeLessThanOrEqual(1100 + 1);
+  expect(main.x).toBeGreaterThanOrEqual(0);
   const rodape = await page.locator('.rodape-marca').boundingBox();
   expect(rodape.x).toBeGreaterThanOrEqual(main.x);
   await expect(page.getByText('Prepara cada candidatura. Quem envia é você.')).toBeVisible();
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/curriculo.png` });
 });
 
-test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma linha', async ({ page }) => {
+test('design: menta e darkBlue (spec 042), rodapé e ícones alinhados, etapas em uma linha', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: 'dark' });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
@@ -91,11 +105,11 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
     const estilo = getComputedStyle(document.documentElement);
     return ['--bg', '--cor', '--lima'].map((nome) => estilo.getPropertyValue(nome).trim());
   });
-  expect(cores).toEqual(['#09090b', '#c4b5fd', '#4ade80']);
+  expect(cores).toEqual(['#101522', '#a0f3d0', '#5cebae']);
 
   const marca = await page.locator('.barra-topo .marca').boundingBox();
   const main = await page.locator('main').boundingBox();
-  expect(marca.x).toBeLessThanOrEqual(25); // barra como a referência: marca junto da borda
+  expect(Math.abs(marca.x - main.x)).toBeLessThanOrEqual(25); // container 1100px centrado (spec 043)
   for (const seletor of ['.atalhos button', '.atalhos .cores']) {
     const caixas = await page.locator(seletor).evaluateAll((itens) =>
       itens.map((item) => {
@@ -118,7 +132,7 @@ test('design: roxo, preto e verde, rodapé e ícones alinhados, etapas em uma li
   expect(rodapeAno.y).toBeGreaterThan(rodapeMarca.y + rodapeMarca.height);
 
   await page.click('nav a[href="#vagas"]');
-  await page.locator('.cartao').first().click();
+  await page.locator('.cartoes > li').first().click();
   const etapas = await page.locator('.etapa-chip').evaluateAll((itens) =>
     itens.map((item) => {
       const caixa = item.getBoundingClientRect();
@@ -173,7 +187,8 @@ test('design: rodapé no fim em Notificações e menu sem quebrar com os modos d
   const rodape = await page.locator('.rodape').boundingBox();
   expect(rodape.y + rodape.height).toBeGreaterThanOrEqual(899);
   const barra = await page.locator('.barra-topo').boundingBox();
-  expect(barra.width).toBeLessThanOrEqual(260); // sidebar
+  expect(barra.width).toBeGreaterThanOrEqual(1000); // navbar no topo, largura inteira (spec 042)
+  expect(barra.height).toBeLessThanOrEqual(61); // navbar 60px da referência
   const tema = await page.locator('.atalhos .cores').boundingBox();
   // O botão de tema mostra o nome do modo escolhido, não é só ícone:
   // cabe o rótulo mais longo sem quebrar a barra (conferido pelos links abaixo).
@@ -181,8 +196,8 @@ test('design: rodapé no fim em Notificações e menu sem quebrar com os modos d
   expect(tema.height).toBeLessThanOrEqual(48);
   const links = await page
     .locator('.barra nav a')
-    .evaluateAll((itens) => itens.map((item) => item.getBoundingClientRect().x));
-  for (const x of links) expect(Math.abs(x - links[0])).toBeLessThanOrEqual(1);
+    .evaluateAll((itens) => itens.map((item) => item.getBoundingClientRect().y));
+  for (const y of links) expect(Math.abs(y - links[0])).toBeLessThanOrEqual(1);
 
   await page.setViewportSize({ width: 360, height: 740 });
   const idioma = await page.locator('.barra-topo .idioma').boundingBox();
@@ -199,15 +214,33 @@ test('design: barra compacta, cookie no fluxo e frase inicial em destaque', asyn
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Suas vagas começam aqui' })).toBeVisible();
 
-  // frase de destaque com a parte impactante em roxo
+  // frase de destaque com sublinhado menta (spec 043, sem gradiente)
   const frase = page.locator('.porta-frase');
   await expect(frase).toContainText('Pare de se candidatar no escuro.');
   await expect(frase).toContainText('Comece a escolher onde vale entrar.');
+  // o destaque menta fica só sob o texto, sem vazar pela largura do bloco
+  const destaque = await page.locator('.porta-frase-destaque').evaluate((item) => {
+    const caixa = item.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(item);
+    const texto = range.getBoundingClientRect();
+    return {
+      texto: item.textContent,
+      display: getComputedStyle(item).display,
+      largura: caixa.width,
+      larguraTexto: texto.width,
+      larguraFrase: item.closest('.porta-frase').getBoundingClientRect().width,
+    };
+  });
+  expect(destaque.texto).toBe('onde vale entrar.');
+  expect(destaque.display).toBe('inline');
+  expect(Math.abs(destaque.largura - destaque.larguraTexto)).toBeLessThanOrEqual(1);
+  expect(destaque.largura).toBeLessThan(destaque.larguraFrase);
   const corDestaque = await page.locator('.porta-frase-destaque').evaluate((item) => getComputedStyle(item).color);
   const corAcao = await page.evaluate(() =>
     getComputedStyle(document.documentElement).getPropertyValue('--cor').trim(),
   );
-  expect(corDestaque).not.toBe('rgb(0, 0, 0)');
+  expect(corDestaque).toBe('rgb(27, 27, 27)');
   expect(corAcao).toBeTruthy();
 
   // cookie no fluxo, no fim do cartão: nunca sobre a ação (spec 037)
@@ -229,10 +262,10 @@ test('design: barra compacta, cookie no fluxo e frase inicial em destaque', asyn
 
   // barra fina e compacta, marca com frase e ações agrupadas à direita
   const barra = await page.locator('.barra-topo').boundingBox();
-  expect(barra.height).toBeLessThanOrEqual(64);
-  await expect(page.locator('.barra-topo .marca-frase')).toBeHidden(); // frase só na sidebar (spec 035)
+  expect(barra.height).toBeLessThanOrEqual(61);
+  await expect(page.locator('.barra-topo .marca-frase')).toBeHidden(); // navbar limpa, só logo e nome (spec 042)
   const idioma = await page.locator('.barra-topo .idioma').boundingBox();
-  expect(idioma.x + idioma.width).toBeGreaterThan(1440 - 40);
+  expect(idioma.x + idioma.width).toBeLessThanOrEqual(1440 - 140); // dentro do container de 1100px
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/hero.png` });
 });
 
@@ -284,7 +317,7 @@ test('design: menu inferior e filtros inteiros no celular', async ({ page }) => 
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/mobile-vagas.png` });
 });
 
-test('design: sidebar fixa, dicas de ícone, LinkedIn e guia alinhado', async ({ page }) => {
+test('design: navbar fixa no topo, dicas de ícone, LinkedIn e guia alinhado', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, {
     user: ANA,
@@ -309,7 +342,7 @@ test('design: sidebar fixa, dicas de ícone, LinkedIn e guia alinhado', async ({
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
   await page.getByRole('button', { name: 'Entendi' }).click();
 
-  // sidebar fixa: rola a página e a barra continua no lugar
+  // navbar fixa no topo: rola a página e a barra continua no lugar
   await page.click('nav a[href="#guia"]');
   await expect(page.getByRole('heading', { name: 'Guia rápido', level: 1 })).toBeVisible();
   await expect(page.locator('.guia-fluxo')).toBeVisible();
@@ -327,7 +360,7 @@ test('design: sidebar fixa, dicas de ícone, LinkedIn e guia alinhado', async ({
   const barra = await page.locator('.barra-topo').boundingBox();
   expect(Math.abs(barra.y)).toBeLessThanOrEqual(1);
   const posicaoBarra = await page.locator('.barra').evaluate((item) => getComputedStyle(item).position);
-  expect(posicaoBarra).toBe('fixed');
+  expect(posicaoBarra).toBe('sticky');
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia-animado.png` });
 
   // dica ao passar o mouse no botão só com ícone
@@ -340,9 +373,9 @@ test('design: sidebar fixa, dicas de ícone, LinkedIn e guia alinhado', async ({
   await expect(page.locator('.idioma button').first()).toHaveAttribute('data-dica', 'Português (Brasil)');
 
   // LinkedIn no rodapé, com ícone, ao lado do GitHub
-  const linkedin = page.locator('.rodape a[href*="linkedin.com/in/"]');
+  const linkedin = page.locator('.rodape-coluna a[href*="linkedin.com/in/"]');
   await expect(linkedin).toBeVisible();
-  await expect(linkedin.locator('[data-icon="linkedin"]')).toBeVisible();
+  await expect(page.locator('.rodape-redes [data-icon="linkedin"]')).toBeVisible();
   await expect(linkedin).toContainText('LinkedIn');
   await linkedin.scrollIntoViewIfNeeded();
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/rodape-linkedin.png` });
@@ -378,4 +411,74 @@ test('design: sidebar fixa, dicas de ícone, LinkedIn e guia alinhado', async ({
   const larguraPagina = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(larguraPagina).toBeLessThanOrEqual(360);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/guia-mobile.png` });
+});
+
+test('design: fidelidade My-Portfy — navbar, botões, campos, footer (spec 043)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#login-ok');
+  await page.goto('/#vagas');
+  await expect(page.getByRole('heading', { name: 'Vagas', level: 1 })).toBeVisible();
+
+  // navbar 60px, ícone sobre o rótulo, sem pill de ativo
+  const barra = await page.locator('.barra-topo').boundingBox();
+  expect(Math.abs(barra.height - 60)).toBeLessThanOrEqual(1);
+  const ativo = page.locator('.barra nav a[aria-current="page"]');
+  const geometria = await ativo.evaluate((link) => {
+    const icone = link.querySelector('svg').getBoundingClientRect();
+    const rotulo = link.querySelector('.nav-longo').getBoundingClientRect();
+    const estilo = getComputedStyle(link);
+    return {
+      iconeY: icone.y,
+      rotuloY: rotulo.y,
+      icone: icone.width,
+      fundo: estilo.backgroundColor,
+      fonte: estilo.fontSize,
+    };
+  });
+  expect(geometria.iconeY).toBeLessThan(geometria.rotuloY);
+  expect(geometria.icone).toBeGreaterThanOrEqual(23);
+  expect(geometria.fundo).toBe('rgba(0, 0, 0, 0)');
+  expect(geometria.fonte).toBe('12px');
+
+  // botão primário menta, neutro #efefef, ambos pill sem borda
+  const botoes = await page.evaluate(() => {
+    const primario = getComputedStyle(document.querySelector('button.p'));
+    const neutro = getComputedStyle(
+      [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Adicionar'),
+    );
+    return [primario.backgroundColor, neutro.backgroundColor, primario.borderTopWidth, primario.borderRadius];
+  });
+  expect(botoes).toEqual(['rgb(160, 243, 208)', 'rgb(239, 239, 239)', '0px', '80px']);
+
+  // busca e Ordenar: pill com borda 2px preta
+  const campos = await page.evaluate(() =>
+    ['.campo-busca input', '.ordem select'].map((seletor) => {
+      const estilo = getComputedStyle(document.querySelector(seletor));
+      return [estilo.borderTopWidth, estilo.borderTopColor, estilo.borderRadius];
+    }),
+  );
+  expect(campos).toEqual([
+    ['2px', 'rgb(27, 27, 27)', '80px'],
+    ['2px', 'rgb(27, 27, 27)', '80px'],
+  ]);
+
+  // card raio 5px sem sombra; footer azul-marinho com 4 colunas
+  const card = await page
+    .locator('.cartoes > li')
+    .first()
+    .evaluate((item) => {
+      const estilo = getComputedStyle(item);
+      return [estilo.borderRadius, estilo.boxShadow, estilo.backgroundColor];
+    });
+  expect(card).toEqual(['5px', 'none', 'rgb(255, 255, 255)']);
+  const rodape = await page.locator('.rodape').evaluate((item) => getComputedStyle(item).backgroundColor);
+  expect(rodape).toBe('rgb(16, 21, 34)');
+  await expect(page.locator('.rodape-coluna')).toHaveCount(3);
+  await expect(page.locator('.rodape-marca')).toBeVisible();
+
+  // ajustes sem jargão no chip
+  await page.click('nav a[href="#ajustes"]');
+  await expect(page.getByRole('button', { name: 'Já funciona, sem conectar nada' })).toBeVisible();
+  await expect(page.getByText('Sem chave, já funciona')).toHaveCount(0);
 });

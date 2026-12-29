@@ -86,6 +86,7 @@ export const normalizeProfile = (p) => ({
   pref: text(p?.pref, 500),
   minimo: Math.min(15, Math.max(1, Math.round(Number(p?.minimo)) || 3)),
   tutorialVisto: p?.tutorialVisto === true,
+  tutorialPasso: Math.min(4, Math.max(0, Math.round(Number(p?.tutorialPasso)) || 0)),
 });
 
 /** Lê uma cópia de segurança. Ignora o que não reconhece; recusa arquivo de outro tipo. */

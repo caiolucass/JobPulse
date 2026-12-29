@@ -40,11 +40,17 @@ documentado em `docs/avaliacao-agentes.md`: não renumerar sem atualizar este
 | [028-curriculo-duplicado](028-curriculo-duplicado/spec.md) | Currículo completo duplicando e sem atualizar |
 | [029-relogio-resumo](029-relogio-resumo/spec.md) | Relógio no horário do resumo (react-time-picker) |
 | [030-login-cadastro-pipelines](030-login-cadastro-pipelines/spec.md) | Login/cadastro Google, GitHub e conta pessoal; pipelines PRD/development |
+| [038-acesso-aberto-admin](038-acesso-aberto-admin/spec.md) | Acesso aberto para qualquer conta confirmada; dono como único administrador |
+| [039-tutorial-obrigatorio-acao](039-tutorial-obrigatorio-acao/spec.md) | Tutorial obrigatório guiado por ação, com progresso salvo |
+| [040-layout-vagas-curriculo](040-layout-vagas-curriculo/spec.md) | Layout de Vagas e Currículo: largura útil e alinhamento |
+| [041-design-premium](041-design-premium/spec.md) | Design premium (substituído visualmente pela 042) |
+| [042-front-myportfy](042-front-myportfy/spec.md) | Front na linguagem do My-Portfy: menta, pill, navbar no topo, estrela amarela |
 
 ## Substituídas (histórico, não apagar)
 
 | Spec | Substituída por |
 |---|---|
 | [001-radar](001-radar/spec.md) | 002, 003, 007 e 021 (fontes, conta/servidor, motor sem chave e fontes atuais) |
-| [004-allowed-emails](004-allowed-emails/spec.md) | 010-pedir-acesso e 022 (papéis, pedidos e lista de e-mails liberados) |
+| [004-allowed-emails](004-allowed-emails/spec.md) | 010-pedir-acesso e 022; lista/pedidos removidos pela 038 |
+| [010-pedir-acesso](010-pedir-acesso/spec.md) | 038 (pedidos de acesso removidos; entrada aberta) |
 | [005-notification-center](005-notification-center/spec.md) | 010-avisos-claros e 024 (preferências, rodada pelas preferências e central) |

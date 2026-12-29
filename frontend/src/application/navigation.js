@@ -16,8 +16,6 @@ const LOGIN_NOTICES = {
   cancelled: 'Você cancelou a entrada.',
   failed: 'O login não respondeu. Tente de novo.',
   'email-not-verified': 'Essa conta não tem um e-mail confirmado.',
-  'not-allowed':
-    'O acesso ainda não foi liberado para este e-mail. Se você deveria ter acesso, fale com quem te convidou.',
 };
 
 let justSignedIn = false;

@@ -31,7 +31,9 @@ class ApiIntegrationTest {
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry r) {
         r.add("radar.app.url", () -> "http://localhost:5173");
-        r.add("radar.identity.allowed-emails", () -> "Ana@Exemplo.com, bia@exemplo.com");
+        r.add("radar.identity.admin-email", () -> "Ana@Exemplo.com");
+        // Legado: mesmo com bia primeiro na lista antiga, quem manda é o ADMIN_EMAIL.
+        r.add("radar.identity.allowed-emails", () -> "bia@exemplo.com, ana@exemplo.com");
         r.add("radar.app.allowed-origins", () -> "https://parceiro.exemplo");
         r.add("radar.app.data-key", () -> "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=");
         r.add("radar.cron-secret", () -> "cron-secret-123");
@@ -69,8 +71,6 @@ class ApiIntegrationTest {
     @BeforeEach
     void reset() {
         sql.sql("delete from app_user").update();
-        sql.sql("delete from allowed_email").update();
-        sql.sql("delete from access_request").update();
         redis.execute((org.springframework.data.redis.core.RedisCallback<Void>) c -> { c.serverCommands().flushDb(); return null; });
         SERVICES.emails.clear();
         SERVICES.prompts.clear();
@@ -180,8 +180,9 @@ class ApiIntegrationTest {
 
     @Test
     void refusesInvalidLogins() throws Exception {
-        SERVICES.email = "estranho@exemplo.com";
-        assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
+        // E-mail nunca visto entra direto, como usuário comum (spec 038).
+        var stranger = signedIn("estranho@exemplo.com");
+        assertThat(stranger.get("/api/me").body()).contains("\"owner\":false", "\"role\":\"user\"");
         SERVICES.email = "ana@exemplo.com";
         SERVICES.emailVerified = "false";
         assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-email-not-verified");
@@ -194,128 +195,46 @@ class ApiIntegrationTest {
         SERVICES.nonce = "outro";
         String authorization = Browser.location(n.get("/api/login/google"));
         assertThat(Browser.location(n.get("/api/callback/google?code=c&state=" + java.net.URLEncoder.encode(Browser.parameter(authorization, "state"), "UTF-8")))).endsWith("#login-failed");
-        assertThat(sql.sql("select count(*) from app_user").query(Integer.class).single()).isZero();
+        // Só a conta do estranho nasceu; as tentativas inválidas não criaram nada.
+        assertThat(sql.sql("select count(*) from app_user").query(Integer.class).single()).isEqualTo(1);
     }
 
-@Test
-    void ownerManagesWhoCanSignIn() throws Exception {
-        var visitor = new Browser(port);
-        assertThat(visitor.get("/api/account/allowed-emails").statusCode()).isEqualTo(401);
-
-        // Ana é a primeira da reserva: é a dona. Bia entra, mas não gerencia a lista.
+    @Test
+    void openAccessWithOnlyTheOwnerAsAdmin() throws Exception {
+        // Ana é o ADMIN_EMAIL: dona. Bia, mesmo primeira na lista legada, é usuária comum.
         var ana = signedIn("ana@exemplo.com");
         assertThat(ana.get("/api/me").body()).contains("\"owner\":true", "\"role\":\"admin\"");
         var bia = signedIn("bia@exemplo.com");
         assertThat(bia.get("/api/me").body()).contains("\"owner\":false", "\"role\":\"user\"");
-        assertThat(bia.get("/api/account/allowed-emails").statusCode()).isEqualTo(403);
-        assertThat(bia.post("/api/account/allowed-emails", "{\"email\":\"caio@exemplo.com\"}").statusCode()).isEqualTo(403);
 
-        var list = ana.get("/api/account/allowed-emails");
-        assertThat(list.statusCode()).isEqualTo(200);
-        assertThat(list.body()).contains("ana@exemplo.com", "bia@exemplo.com", "\"removable\":false");
+        // Quem nunca foi visto entra direto e só vê os próprios dados.
+        var novo = signedIn("novo@exemplo.com");
+        assertThat(novo.get("/api/me").body()).contains("\"role\":\"user\"");
+        assertThat(novo.get("/api/documents").statusCode()).isEqualTo(200);
 
-        // E-mail inválido e repetido são recusados sem detalhe interno.
-        var invalid = ana.post("/api/account/allowed-emails", "{\"email\":\"nao-e-email\"}");
-        assertThat(invalid.statusCode()).isEqualTo(400);
-        assertThat(invalid.body()).contains("invalid_email").doesNotContain("ALLOWED");
-        assertThat(ana.post("/api/account/allowed-emails", "{\"email\":\"BIA@exemplo.com\"}").statusCode()).isEqualTo(409);
-
-        // Liberado pelo app, entra no próximo login, sem republicar.
-        var added = ana.post("/api/account/allowed-emails", "{\"email\":\" Caio@Exemplo.com \"}");
-        assertThat(added.statusCode()).isEqualTo(201);
-        assertThat(added.body()).contains("caio@exemplo.com", "\"removable\":true");
-        var caio = signedIn("caio@exemplo.com");
-        assertThat(caio.get("/api/documents").statusCode()).isEqualTo(200);
-        assertThat(caio.get("/api/account/allowed-emails").statusCode()).isEqualTo(403);
-
-        // Quem está na reserva não sai pelo app.
-        assertThat(ana.send("DELETE", "/api/account/allowed-emails/bia@exemplo.com", null, "x-xsrf-token", ana.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(409);
-
-        // Remover vale na hora, inclusive para a sessão aberta.
-        assertThat(ana.send("DELETE", "/api/account/allowed-emails/caio@exemplo.com", null, "x-xsrf-token", ana.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(204);
-        assertThat(caio.get("/api/documents").statusCode()).isEqualTo(401);
-        SERVICES.email = "caio@exemplo.com";
-        assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
-        assertThat(ana.send("DELETE", "/api/account/allowed-emails/caio@exemplo.com", null, "x-xsrf-token", ana.cookies.get("XSRF-TOKEN")).statusCode()).isEqualTo(404);
-    }
-
-    @Test
-    void accessRequestsWaitForTheOwnerWithoutEnumeratingWhoIsIn() throws Exception {
-        var ana = signedIn("ana@exemplo.com"); // dona
-        var visitor = new Browser(port);
-        visitor.get("/api/me"); // cookie do CSRF, como o app faz
-
-        // Pedido novo: mesma resposta de sempre, e nada é liberado sozinho.
-        var asked = visitor.post("/api/access-requests",
-                "{\"name\":\"Caio Pedido\",\"email\":\" Novo@Exemplo.com \",\"reason\":\"Quero usar para buscar vaga.\",\"website\":\"\"}");
-        assertThat(asked.statusCode()).isEqualTo(202);
-        assertThat(asked.body()).isEqualTo("{\"status\":\"received\"}");
-        SERVICES.email = "novo@exemplo.com";
-        assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
-
-        // Anti-enumeração: já liberada (bia), já pendente (novo) e honeypot respondem igualzinho.
-        for (String body : new String[] {
-                "{\"name\":\"Bia\",\"email\":\"bia@exemplo.com\",\"reason\":\"oi\"}",
-                "{\"name\":\"Outro\",\"email\":\"novo@exemplo.com\",\"reason\":\"de novo\"}",
-                "{\"name\":\"Robô\",\"email\":\"robo@exemplo.com\",\"reason\":\"spam\",\"website\":\"http://spam.example\"}"}) {
-            var same = visitor.post("/api/access-requests", body);
-            assertThat(same.statusCode()).isEqualTo(202);
-            assertThat(same.body()).isEqualTo(asked.body());
-        }
-        assertThat(sql.sql("select count(*) from access_request where status = 'pending'").query(Integer.class).single())
-                .isEqualTo(1);
-        // Nome, e-mail e motivo não ficam em claro no banco.
-        assertThat(new String(sql.sql("select content from access_request").query(byte[].class).single(),
-                java.nio.charset.StandardCharsets.ISO_8859_1)).doesNotContain("Caio", "novo@exemplo.com", "buscar vaga");
-
-        // Inválido é genérico, sem detalhe interno.
-        var invalid = visitor.post("/api/access-requests", "{\"name\":\"\",\"email\":\"nao-e-email\",\"reason\":\"\"}");
-        assertThat(invalid.statusCode()).isEqualTo(400);
-        assertThat(invalid.body()).contains("invalid_access_request").doesNotContain("ALLOWED", "allowed_email");
-
-        // A dona foi avisada na central; quem não é dona não vê nem decide.
-        assertThat(ana.get("/api/notifications").body())
-                .contains("Pedido de acesso novo", "novo@exemplo.com", "\"route\":\"ajustes\"");
-        var bia = signedIn("bia@exemplo.com");
-        assertThat(bia.get("/api/account/access-requests").statusCode()).isEqualTo(403);
-        assertThat(new Browser(port).get("/api/account/access-requests").statusCode()).isEqualTo(401);
-
-        var pending = ana.get("/api/account/access-requests");
-        assertThat(pending.statusCode()).isEqualTo(200);
-        assertThat(pending.body()).contains("Caio Pedido", "novo@exemplo.com", "Quero usar para buscar vaga.");
-        String id = pending.body().replaceAll("(?s).*\"id\":\"([^\"]+)\".*", "$1");
-        assertThat(bia.post("/api/account/access-requests/" + id + "/approve", "{}").statusCode()).isEqualTo(403);
-
-        // Recusar não libera e pedir de novo logo depois não cria outro pendente.
-        assertThat(ana.post("/api/account/access-requests/" + id + "/reject", "{}").statusCode()).isEqualTo(204);
-        assertThat(ana.get("/api/account/access-requests").body()).isEqualTo("[]");
-        assertThat(visitor.post("/api/access-requests",
-                "{\"name\":\"Caio\",\"email\":\"novo@exemplo.com\",\"reason\":\"insisto\"}").statusCode()).isEqualTo(202);
-        assertThat(ana.get("/api/account/access-requests").body()).isEqualTo("[]");
-        SERVICES.email = "novo@exemplo.com";
-        assertThat(new Browser(port).signIn(SERVICES, "google")).endsWith("#login-not-allowed");
-
-        // Aprovar libera na hora e o pedido sai da fila; decidir de novo é 404 genérico.
-        visitor.post("/api/access-requests", "{\"name\":\"Duda\",\"email\":\"duda@exemplo.com\",\"reason\":\"Indicação.\"}");
-        String dudaId = ana.get("/api/account/access-requests").body().replaceAll("(?s).*\"id\":\"([^\"]+)\".*", "$1");
-        var approved = ana.post("/api/account/access-requests/" + dudaId + "/approve", "{}");
-        assertThat(approved.statusCode()).isEqualTo(200);
-        assertThat(approved.body()).contains("duda@exemplo.com", "\"removable\":true");
-        assertThat(signedIn("duda@exemplo.com").get("/api/documents").statusCode()).isEqualTo(200);
-        assertThat(ana.post("/api/account/access-requests/" + dudaId + "/approve", "{}").statusCode()).isEqualTo(404);
-    }
-
-    @Test
-    void accessRequestRouteIsRateLimitedPerAddress() throws Exception {
+        // Lista de usuários e pedidos de acesso não existem mais, para ninguém.
         var visitor = new Browser(port);
         visitor.get("/api/me");
-        String spam = "{\"name\":\"Robô\",\"email\":\"robo@exemplo.com\",\"reason\":\"spam\",\"website\":\"x\"}";
+        assertThat(visitor.post("/api/access-requests",
+                "{\"name\":\"Novo\",\"email\":\"novo@exemplo.com\",\"reason\":\"oi\"}").statusCode()).isEqualTo(401);
+        for (var browser : new Browser[] {ana, bia, novo}) {
+            assertThat(browser.get("/api/account/allowed-emails").statusCode()).isEqualTo(404);
+            assertThat(browser.get("/api/account/access-requests").statusCode()).isEqualTo(404);
+            assertThat(browser.get("/api/account/allowed-emails").body())
+                    .doesNotContain("ana@exemplo.com", "bia@exemplo.com", "novo@exemplo.com");
+        }
+        assertThat(sql.sql("select count(*) from information_schema.tables where table_name in ('allowed_email', 'access_request')")
+                .query(Integer.class).single()).isZero();
+    }
+
+    @Test
+    void openRoutesAreRateLimitedPerAddress() throws Exception {
+        var visitor = new Browser(port);
         int last = 0;
         for (int i = 0; i < 40 && last != 429; i++) {
-            last = visitor.post("/api/access-requests", spam).statusCode();
+            last = visitor.get("/api/health").statusCode();
         }
         assertThat(last).isEqualTo(429);
-        assertThat(sql.sql("select count(*) from access_request").query(Integer.class).single()).isZero();
     }
 
     @Test

@@ -128,10 +128,6 @@ export const EN_COMPONENTS = {
   '1 ficou para a próxima busca, pelo limite de cada fonte': '1 was left for the next search, due to each source limit',
   '{count} ficaram para a próxima busca, pelo limite de cada fonte':
     '{count} were left for the next search, due to each source limit',
-  'Como você quer ser chamado.': 'What you would like to be called.',
-  'É com este e-mail que você entra se o pedido for aprovado.':
-    'This is the email you will sign in with if your request is approved.',
-  'Uma frase basta: quem você é e o que procura.': 'One sentence is enough: who you are and what you are looking for.',
   'Textos mais elaborados (opcional)': 'More elaborate texts (optional)',
   'Ajustes \u2192 Textos mais elaborados': 'Settings \u2192 More elaborate texts',
   'Como isso é feito': 'How this is done',
@@ -158,7 +154,12 @@ export const EN_COMPONENTS = {
   falta: 'missing',
   'Vagas de exemplo, só para ilustrar.': 'Example jobs, just to illustrate.',
   'Currículo para a vaga': 'Resume for this job',
-  'Sem chave, já funciona': 'No key needed — it already works',
+  'Já funciona, sem conectar nada': 'Already works — nothing to connect',
+  Ajuda: 'Help',
+  'Código-fonte': 'Source code',
+  Projeto: 'Project',
+  Desenvolvedor: 'Developer',
+  'Todos os direitos reservados': 'All rights reserved',
   'No seu computador': 'On your computer',
   'Com o ícone na tela inicial, você abre o JobPulse em um toque.':
     'With the icon on your home screen, you open JobPulse in one tap.',
