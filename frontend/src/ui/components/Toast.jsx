@@ -33,6 +33,7 @@ export function Toast() {
   // O elemento fica sempre na página: leitores de tela só anunciam mudanças em algo que já existia.
   return (
     <div id="recado" ref={ref} role="status" className={toast ? '' : 'some'}>
+      {toast && <Icon name="check" />}
       <span>{t(toast?.text)}</span>
       {toast?.undo && <button onClick={undo}>{t('Desfazer')}</button>}
       {toast && (
@@ -40,6 +41,7 @@ export function Toast() {
           <Icon name="close" />
         </button>
       )}
+      {toast && !toast.undo && <span className="recado-barra" aria-hidden="true" />}
     </div>
   );
 }

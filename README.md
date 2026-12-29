@@ -9,13 +9,13 @@ Uma regra não muda: **quem envia a candidatura é sempre você**. O app prepara
 
 Ele funciona sozinho e sem custo. Se quiser, você pode usar um assistente seu depois (veja "Meu assistente (opcional)" abaixo).
 
-Versão publicada: [www.jobpulse.com.br](https://www.jobpulse.com.br) (o endereço sem `www`, jobpulse.com.br, redireciona para ele). A entrada é só para e-mails liberados pelo dono.
+Versão publicada: [www.jobpulse.com.br](https://www.jobpulse.com.br) (o endereço sem `www`, jobpulse.com.br, redireciona para ele). A entrada é aberta: qualquer pessoa entra com Google, GitHub ou conta pessoal confirmada.
 
 O site fala **português e inglês**: toque em **PT-BR** ou **EN** no topo da tela (a escolha fica salva no aparelho; seu currículo e suas vagas não mudam). E a tela **Guia rápido**, no menu e pelo rodapé, ensina a usar e configurar o app passo a passo, nos dois idiomas.
 
 ## Como usar
 
-1. **Entre** com Google, GitHub ou conta pessoal (e-mail + senha, com código de confirmação no e-mail). A tela de entrada tem uma opção animada para cada caminho. Cadastrar não libera sozinho: quem ainda não foi liberado pelo dono vira pedido de acesso.
+1. **Entre** com Google, GitHub ou conta pessoal (e-mail + senha, com código de confirmação no e-mail). A tela de entrada tem uma opção animada para cada caminho. Conta nova entra direto, sem convite nem liberação; cada conta vê só as próprias vagas e textos. Só o dono da instalação é administrador.
 2. **Conte quem você é**: em **Currículo**, informe os cargos que procura (até 4 valem), suas tecnologias, cidade e preferências — aperte Enter para cada item virar um balão — e cole o seu currículo base como texto puro ou envie o arquivo. É dele que saem todas as respostas — o app não inventa experiência, curso ou número que não esteja lá. O que falta aparece como falta, para você decidir.
 3. **Busque vagas** com o botão **Buscar novas**, ou adicione uma vaga colando o link dela. Busca na Gupy, no Jobicy, no Himalayas e nos sites de carreiras Greenhouse, Lever e Ashby de empresas curadas. A estrela guarda a vaga nas **Favoritas**.
 4. **Veja o que a vaga pede**: cada vaga mostra o que você já tem, o que dá para destacar e o que falta. Isso funciona sem conectar nada.
@@ -64,7 +64,7 @@ Para desenvolver ou testar. Precisa de Docker, Java 21, Maven e Node 22.19 ou ma
 
 ```bash
 docker compose up -d
-cd backend && PORT=8080 PGPASSWORD=radar PGSSLMODE=disable DATA_KEY=$(openssl rand -base64 32) ALLOWED_EMAILS=voce@exemplo.com mvn spring-boot:run
+cd backend && PORT=8080 PGPASSWORD=radar PGSSLMODE=disable DATA_KEY=$(openssl rand -base64 32) ADMIN_EMAIL=voce@exemplo.com mvn spring-boot:run
 cd frontend && npm ci && npm run dev      # em outro terminal: http://localhost:5173
 ```
 
@@ -78,11 +78,11 @@ Sobre as configurações (variáveis de ambiente):
 
 A lista completa de variáveis, com o que cada uma é e onde obter, está em [`.env.example`](.env.example) (e, para servidor próprio, em [`deploy/.env.example`](deploy/.env.example)). O `.env` da raiz é só do kit local; o back-end recebe as variáveis pelo terminal, pelo painel da Vercel ou pelo `deploy/.env`. Nenhum `.env` de verdade vai para o git: o `.gitignore` cobre `.env` e variantes, `dados/`, currículo, chaves e certificados, e só os arquivos `.env.example`, sem valores reais, são versionados.
 
-| Teste | Comando |
-|---|---|
-| Servidor | `cd backend && mvn verify` (precisa do `docker compose up -d`) |
-| Telas | `cd frontend && npm run lint && npm run build && npm run test:ui` |
-| Kit | `npm test` |
+| Teste    | Comando                                                           |
+| -------- | ----------------------------------------------------------------- |
+| Servidor | `cd backend && mvn verify` (precisa do `docker compose up -d`)    |
+| Telas    | `cd frontend && npm run lint && npm run build && npm run test:ui` |
+| Kit      | `npm test`                                                        |
 
 ## Publicar a sua própria cópia
 
@@ -94,27 +94,27 @@ Cabe nos planos gratuitos de Vercel, Neon, Upstash e Resend.
 4. No [Resend](https://resend.com), crie a conta com o e-mail que vai receber as vagas (sem domínio próprio, ele só entrega para esse) e gere uma chave com permissão Sending access. A instalação pelo Marketplace da Vercel exige domínio.
 5. Em Settings → Environment Variables, preencha só em Production, com chaves e segredos no tipo **Secret**, e faça Redeploy:
 
-| Variável | Valor |
-|---|---|
-| `PORT` | `8080` |
-| `APP_URL` | endereço do site, sem barra no fim |
-| `ALLOWED_EMAILS` | reserva de quem pode entrar, separado por vírgula; o primeiro e-mail é o administrador (dono da instalação) e libera os demais em Ajustes → Administração; usuário comum não vê a lista de e-mails liberados, onde também aprova ou recusa pedidos de acesso feitos na tela de entrada. Vazio não libera ninguém |
-| `DATA_KEY` | saída de `openssl rand -base64 32`. **Guarde uma cópia**: sem ela, os dados cifrados não voltam |
-| `CRON_SECRET` | saída de `openssl rand -hex 32` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | passo 3 |
-| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | passo 3, opcional |
-| `RESEND_API_KEY` | passo 4 |
-| `EMAIL_FROM` | opcional: remetente dos e-mails; sem domínio próprio, deixe o padrão do Resend |
-| `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFICATION_TEMPLATE`, `WHATSAPP_MATCHES_TEMPLATE`, `WHATSAPP_SUMMARY_TEMPLATE` | opcional: avisos pelo WhatsApp, só para quem der permissão e confirmar o número. Exige conta comercial na plataforma oficial do WhatsApp Business, número próprio e modelos aprovados (autenticação para o código, utilidade para os avisos); a plataforma cobra por mensagem entregue. Sem preencher, o canal fica desligado |
-| `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET` | obrigatório junto com o item acima: retorno em `<APP_URL>/api/notifications/whatsapp/webhook` para a pessoa poder parar respondendo PARAR |
+| Variável                                                                                                                                        | Valor                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                                                                                                                                          | `8080`                                                                                                                                                                                                                                                                                                                               |
+| `APP_URL`                                                                                                                                       | endereço do site, sem barra no fim                                                                                                                                                                                                                                                                                                   |
+| `ADMIN_EMAIL`                                                                                                                                   | e-mail do único administrador (dono da instalação), que vê a seção Administração em Ajustes. A entrada é aberta para qualquer conta confirmada; usuário comum não vê Administração nem lista de usuários. Sem `ADMIN_EMAIL`, vale o primeiro e-mail de `ALLOWED_EMAILS` (legado da antiga lista de acesso; os demais não têm efeito) |
+| `DATA_KEY`                                                                                                                                      | saída de `openssl rand -base64 32`. **Guarde uma cópia**: sem ela, os dados cifrados não voltam                                                                                                                                                                                                                                      |
+| `CRON_SECRET`                                                                                                                                   | saída de `openssl rand -hex 32`                                                                                                                                                                                                                                                                                                      |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                                                                                      | passo 3                                                                                                                                                                                                                                                                                                                              |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`                                                                                                  | passo 3, opcional                                                                                                                                                                                                                                                                                                                    |
+| `RESEND_API_KEY`                                                                                                                                | passo 4                                                                                                                                                                                                                                                                                                                              |
+| `EMAIL_FROM`                                                                                                                                    | opcional: remetente dos e-mails; sem domínio próprio, deixe o padrão do Resend                                                                                                                                                                                                                                                       |
+| `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFICATION_TEMPLATE`, `WHATSAPP_MATCHES_TEMPLATE`, `WHATSAPP_SUMMARY_TEMPLATE` | opcional: avisos pelo WhatsApp, só para quem der permissão e confirmar o número. Exige conta comercial na plataforma oficial do WhatsApp Business, número próprio e modelos aprovados (autenticação para o código, utilidade para os avisos); a plataforma cobra por mensagem entregue. Sem preencher, o canal fica desligado        |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_APP_SECRET`                                                                                          | obrigatório junto com o item acima: retorno em `<APP_URL>/api/notifications/whatsapp/webhook` para a pessoa poder parar respondendo PARAR                                                                                                                                                                                            |
 
 > Ligar o WhatsApp é decisão do dono da instalação: a conta comercial passa por verificação da empresa, usa número dedicado (não o pessoal), começa com limite baixo de conversas por dia e tem nota de qualidade — muita gente respondendo PARAR ou denunciando pode restringir ou derrubar o número. Cada código e cada aviso entregue é cobrança da plataforma, sem teto automático no app: defina seu teto de gasto antes de abrir para todos.
-| `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
-| `TRUST_PROXY_HEADERS` | `true` na Vercel (a plataforma sobrescreve o `x-real-ip`); sem isso o limite por endereço usa o endereço do proxy |
-| `FORWARD_HEADERS_STRATEGY` | `framework` na Vercel, junto com o item acima |
-| `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
-| `AI_DAILY_LIMIT` | opcional: teto de chamadas de IA por dia (padrão 60) |
-| `PGHOST`, `PGHOST_UNPOOLED`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGSSLMODE`, `REDIS_URL`/`KV_URL` | preenchidas pelas integrações do Neon e do Upstash no passo 2; não preencha na mão |
+> | `ALLOWED_ORIGINS` | opcional: outros sites que podem chamar a API pelo navegador |
+> | `TRUST_PROXY_HEADERS` | `true` na Vercel (a plataforma sobrescreve o `x-real-ip`); sem isso o limite por endereço usa o endereço do proxy |
+> | `FORWARD_HEADERS_STRATEGY` | `framework` na Vercel, junto com o item acima |
+> | `AI_URL`, `AI_MODEL`, `AI_API_KEY` | opcional: IA da conta. Claude: `https://api.anthropic.com/v1` e `claude-sonnet-5-6`. Também aceita serviços no formato da OpenAI |
+> | `AI_DAILY_LIMIT` | opcional: teto de chamadas de IA por dia (padrão 60) |
+> | `PGHOST`, `PGHOST_UNPOOLED`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGSSLMODE`, `REDIS_URL`/`KV_URL` | preenchidas pelas integrações do Neon e do Upstash no passo 2; não preencha na mão |
 
 Para conferir, abra `/api/health` (banco e Redis em `true`) e `/api/me` (`"google":true`).
 
@@ -131,11 +131,11 @@ docker compose -f deploy/docker-compose.yml up -d --build --scale backend=3
 
 Para testar sem mexer no site que está no ar, o projeto tem uma branch chamada `development`. Ela é a área de ensaio: nada que entra nela vai para produção sozinho, e os dados dela são descartáveis — pode apagar o banco de development e começar do zero sem afetar ninguém.
 
-| Onde | Branch | Endereço | Para quê |
-|---|---|---|---|
-| Development | `development` | https://radar-vagas-git-development-cafoxs-projects.vercel.app | Testar a versão em andamento, sempre no mesmo endereço |
-| Preview | branch de cada PR | endereço que a Vercel mostra no PR | Revisar uma mudança específica antes de aprovar |
-| Produção | `main` | https://www.jobpulse.com.br | O site de verdade, que as pessoas usam |
+| Onde        | Branch            | Endereço                                                       | Para quê                                               |
+| ----------- | ----------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
+| Development | `development`     | https://radar-vagas-git-development-cafoxs-projects.vercel.app | Testar a versão em andamento, sempre no mesmo endereço |
+| Preview     | branch de cada PR | endereço que a Vercel mostra no PR                             | Revisar uma mudança específica antes de aprovar        |
+| Produção    | `main`            | https://www.jobpulse.com.br                                    | O site de verdade, que as pessoas usam                 |
 
 O caminho de uma mudança é sempre o mesmo:
 
@@ -168,13 +168,13 @@ Para trazer o que foi aprovado em produção de volta para o ensaio, abra um PR 
 
 Cada ambiente tem a sua pipeline, com os mesmos jobs e os valores (variables) do seu GitHub Environment:
 
-| Pipeline | Quando roda | GitHub Environment |
-|---|---|---|
-| `pipeline-development.yml` | push na branch `development` e PR aberto para `development` | `development` |
-| `pipeline-prd.yml` | push na `main` e PR aberto para a `main` | `production` |
-| `reusable-ci.yml` | não roda sozinha: é chamada pelas duas pipelines acima, com os jobs `backend`, `frontend`, `kit` e `image` | o que a pipeline passar |
-| `security.yml` | push na `main` ou na `development`, todo PR e toda segunda-feira | — |
-| `deploy-check.yml` | quando a Vercel termina de publicar em Production ou no Preview da branch `development` | `production` ou `development`, conforme o deploy |
+| Pipeline                   | Quando roda                                                                                                | GitHub Environment                               |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `pipeline-development.yml` | push na branch `development` e PR aberto para `development`                                                | `development`                                    |
+| `pipeline-prd.yml`         | push na `main` e PR aberto para a `main`                                                                   | `production`                                     |
+| `reusable-ci.yml`          | não roda sozinha: é chamada pelas duas pipelines acima, com os jobs `backend`, `frontend`, `kit` e `image` | o que a pipeline passar                          |
+| `security.yml`             | push na `main` ou na `development`, todo PR e toda segunda-feira                                           | —                                                |
+| `deploy-check.yml`         | quando a Vercel termina de publicar em Production ou no Preview da branch `development`                    | `production` ou `development`, conforme o deploy |
 
 PR aberto para outra branch que não `development`/`main` não roda pipeline de CI (só o `security.yml`); o caminho normal é PR para `development` e, depois de aprovado, PR para a `main`.
 
@@ -182,9 +182,9 @@ PR aberto para outra branch que não `development`/`main` não roda pipeline de 
 
 Em **Settings → Environments**, crie `development` e `production`. Em cada um, em **Environment variables**, crie:
 
-| Environment | Variable | Valor |
-|---|---|---|
-| `production` | `APP_URL` | `https://www.jobpulse.com.br` (sem barra no fim) |
+| Environment   | Variable  | Valor                                                                               |
+| ------------- | --------- | ----------------------------------------------------------------------------------- |
+| `production`  | `APP_URL` | `https://www.jobpulse.com.br` (sem barra no fim)                                    |
 | `development` | `APP_URL` | `https://radar-vagas-git-development-cafoxs-projects.vercel.app` (sem barra no fim) |
 
 Regras para esses dois ambientes:
@@ -238,4 +238,4 @@ As decisões por trás disso ficam registradas em [docs/adr](docs/adr/README.md)
 
 Tecnologias: React 19 (app instalável, PWA) · Java 21 com Spring Boot 4 · PostgreSQL · Redis · kit em Node para o career-ops.
 
-Terceiros: PDF.js (Apache 2.0), Motion (MIT) e [Schibsted Grotesk](frontend/src/ui/fonts/LICENSE-schibsted.txt) (OFL).
+Terceiros: PDF.js (Apache 2.0), Motion (MIT), Montserrat e Open Sans via Fontsource (OFL) e [Lucide](frontend/src/ui/fonts/LICENSE-lucide.txt) (ISC).

@@ -16,7 +16,6 @@ import { IS_CLAUDE, useStore } from '../../application/store.js';
 import { normalizeResumeFormatting } from '../../domain/offline/resumeFormat.js';
 import { FilePicker } from '../components/FilePicker.jsx';
 import { Markdown } from '../components/Markdown.jsx';
-import { ResumeFlow } from '../components/ResumeFlow.jsx';
 import { Field, Message, hintId } from '../components/basics.jsx';
 
 const bind = (field) => ({
@@ -265,7 +264,6 @@ export function ResumePage() {
           )}
         </p>
       </div>
-      <ResumeFlow />
       <ProfileInEffect />
       <form id="fPerfil" className="perfil" onSubmit={handleSubmit}>
         <FilePicker

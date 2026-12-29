@@ -2,9 +2,6 @@ package br.com.radar.notification.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import br.com.radar.identity.domain.AccessPolicy;
-import br.com.radar.identity.domain.AllowedEmail;
-import br.com.radar.identity.domain.AllowedEmailRepository;
 import br.com.radar.identity.domain.SignIn;
 import br.com.radar.identity.domain.User;
 import br.com.radar.identity.domain.UserRepository;
@@ -196,7 +193,7 @@ class DigestServiceTest {
             @Override
             public void release(String name) {}
         };
-        return new DigestService(channels, new AccessPolicy(List.of(user.email()), allowedEmails()),
+        return new DigestService(channels,
                 new JobDiscoveryService(jobs(), new JobBoards(List.of()), matcher), jobs(), matcher, locks,
                 center, preferences, users());
     }
@@ -289,29 +286,6 @@ class DigestServiceTest {
         };
     }
 
-    private static AllowedEmailRepository allowedEmails() {
-        return new AllowedEmailRepository() {
-            @Override
-            public boolean contains(String email) {
-                return false;
-            }
-
-            @Override
-            public List<AllowedEmail> findAll() {
-                return List.of();
-            }
-
-            @Override
-            public boolean add(String email, String addedBy) {
-                return false;
-            }
-
-            @Override
-            public boolean remove(String email) {
-                return false;
-            }
-        };
-    }
 
     private UserRepository users() {
         return new UserRepository() {

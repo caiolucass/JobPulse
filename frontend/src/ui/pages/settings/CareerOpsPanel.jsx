@@ -52,7 +52,7 @@ export function CareerOpsPanel() {
   const { kitStatus, kitBlocked, busy } = useStore();
   if (!IS_CLAUDE)
     return (
-      <Panel id="kit" title={t('Sem chave, já funciona')}>
+      <Panel id="kit" title={t('Já funciona, sem conectar nada')}>
         <p>
           {t(
             'Sem conectar nada, o JobPulse usa o método do career-ops, a fonte do projeto. Aqui no site, o JobPulse usa o método dele com o currículo salvo na sua conta: analisar a vaga, gerar o currículo e preparar a candidatura funcionam aqui mesmo, sem copiar e colar em outro lugar.',

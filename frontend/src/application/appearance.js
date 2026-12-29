@@ -55,7 +55,7 @@ export function drawAppIcon() {
   context.strokeStyle = '#7c3aed'; // halo: o pulso corta o P
   context.lineWidth = 34;
   pulse();
-  context.strokeStyle = '#4ade80';
+  context.strokeStyle = '#5cebae';
   context.lineWidth = 17;
   pulse();
   return canvas.toDataURL('image/png');

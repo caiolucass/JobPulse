@@ -35,7 +35,8 @@ test('conta pessoal cadastra, confirma código e entra', async ({ page }) => {
   // A senha do cadastro é exigida de novo na confirmação (já vem preenchida do cadastro).
   await expect(page.getByLabel('Sua senha')).toHaveValue('senha-bem-longa');
   await page.getByRole('button', { name: 'Confirmar e entrar' }).click();
-  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+  // Conta nova cai no tutorial obrigatório (spec 039), não direto nas vagas.
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
 });
 
 test('conta pessoal com senha errada mostra erro genérico', async ({ page }) => {

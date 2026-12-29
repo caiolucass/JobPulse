@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
  * o e-mail público do perfil pode ser qualquer texto e não prova posse da caixa.
  */
 @Component
-class AllowedOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
+class VerifiedOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, OAuth2User> {
 
     private static final URI EMAILS_URI = URI.create("https://api.github.com/user/emails");
     private static final int MAX_NAME = 80;
@@ -28,7 +28,7 @@ class AllowedOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
     private final AccountService accounts;
     private final JsonHttpClient http;
 
-    AllowedOAuth2UserService(AccountService accounts, JsonHttpClient http) {
+    VerifiedOAuth2UserService(AccountService accounts, JsonHttpClient http) {
         this.accounts = accounts;
         this.http = http;
     }
@@ -36,17 +36,16 @@ class AllowedOAuth2UserService implements OAuth2UserService<OAuth2UserRequest, O
     @Override
     public OAuth2User loadUser(OAuth2UserRequest request) {
         if (!"github".equals(request.getClientRegistration().getRegistrationId())) {
-            throw refused(AllowedOidcUserService.NOT_ALLOWED);
+            throw refused("failed");
         }
         OAuth2User source = delegate.loadUser(request);
         String email = verifiedPrimaryEmail(request.getAccessToken().getTokenValue());
         if (email == null) {
-            throw refused(AllowedOidcUserService.EMAIL_NOT_VERIFIED);
+            throw refused(VerifiedOidcUserService.EMAIL_NOT_VERIFIED);
         }
         String name = displayName(source);
-        return accounts.signIn(email, name)
-                .map(user -> new AuthenticatedUser(user.id(), user.email(), name))
-                .orElseThrow(() -> refused(AllowedOidcUserService.NOT_ALLOWED));
+        var user = accounts.signIn(email, name);
+        return new AuthenticatedUser(user.id(), user.email(), name);
     }
 
     private String verifiedPrimaryEmail(String accessToken) {

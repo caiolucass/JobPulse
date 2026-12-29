@@ -9,18 +9,17 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Component;
 
-/** Aceita só e-mail confirmado pelo provedor e liberado na configuração. */
+/** Aceita qualquer e-mail confirmado pelo provedor (spec 038); sem confirmação, recusa genérica. */
 @Component
-class AllowedOidcUserService implements OAuth2UserService<OidcUserRequest, OidcUser> {
+class VerifiedOidcUserService implements OAuth2UserService<OidcUserRequest, OidcUser> {
 
     static final String EMAIL_NOT_VERIFIED = "email-not-verified";
-    static final String NOT_ALLOWED = "not-allowed";
     private static final int MAX_NAME = 80;
 
     private final OidcUserService delegate = new OidcUserService();
     private final AccountService accounts;
 
-    AllowedOidcUserService(AccountService accounts) {
+    VerifiedOidcUserService(AccountService accounts) {
         this.accounts = accounts;
     }
 
@@ -31,9 +30,8 @@ class AllowedOidcUserService implements OAuth2UserService<OidcUserRequest, OidcU
             throw refused(EMAIL_NOT_VERIFIED);
         }
         String name = displayName(source);
-        return accounts.signIn(source.getEmail(), name)
-                .map(user -> new AuthenticatedUser(source, user.id(), name))
-                .orElseThrow(() -> refused(NOT_ALLOWED));
+        var user = accounts.signIn(source.getEmail(), name);
+        return new AuthenticatedUser(source, user.id(), name);
     }
 
     /** O LinkedIn pode mandar o valor como texto. */

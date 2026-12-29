@@ -21,12 +21,16 @@ export const EntryLayout = ({ blips, children, home = false }) => (
         {home ? (
           <h1 className="porta-frase">
             <span className="porta-frase-linha">{t('Pare de se candidatar no escuro.')}</span>{' '}
-            <span className="porta-frase-linha porta-frase-destaque">{t('Comece a escolher onde vale entrar.')}</span>
+            <span className="porta-frase-linha">
+              {t('Comece a escolher')} <span className="porta-frase-destaque">{t('onde vale entrar.')}</span>
+            </span>
           </h1>
         ) : (
           <p className="porta-frase">
             <span className="porta-frase-linha">{t('Pare de se candidatar no escuro.')}</span>{' '}
-            <span className="porta-frase-linha porta-frase-destaque">{t('Comece a escolher onde vale entrar.')}</span>
+            <span className="porta-frase-linha">
+              {t('Comece a escolher')} <span className="porta-frase-destaque">{t('onde vale entrar.')}</span>
+            </span>
           </p>
         )}
         <p className="porta-apoio">{t('Você escolhe a vaga. O JobPulse prepara. Você envia.')}</p>

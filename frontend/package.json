@@ -13,6 +13,9 @@
     "test:ui": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/montserrat": "6.0.1",
+    "@fontsource-variable/open-sans": "6.0.1",
+    "lucide-react": "1.96.0",
     "motion": "15.0.3",
     "pdfjs-dist": "6.5.438",
     "react": "19.3.1",

@@ -112,13 +112,21 @@ function StageFilter() {
     ...STAGES.map(([stage, , name]) => [stage, name, count(stage)]),
   ];
   // Etapa vazia some da tela: contador zero só ocupa espaço e desanima.
-  // Fica a principal (Todas) e a selecionada, para a pessoa poder voltar.
+  // Ficam a principal (Todas), a selecionada e Favoritas sempre
+  // (spec 037/042: a estrela amarela é o caminho para guardar vaga,
+  // mesmo antes da primeira favoritada — sem contador 0).
   const visible = options.filter(
     ([stage, , total]) => total > 0 || stage === '' || stage === FAVORITES || stage === stageFilter,
   );
   const biggest = Math.max(1, jobs.length);
   const kind = (stage) =>
-    stage === '' || stage === FAVORITES ? 'vista' : stage === 'arquivada' ? 'arquivada' : 'etapa';
+    stage === FAVORITES
+      ? 'vista favoritas-filtro'
+      : stage === ''
+        ? 'vista'
+        : stage === 'arquivada'
+          ? 'arquivada'
+          : 'etapa';
   return (
     <div id="funil" role="group" aria-label={t('Filtrar vagas')}>
       {visible.map(([stage, name, total]) => (

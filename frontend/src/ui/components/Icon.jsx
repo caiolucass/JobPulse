@@ -1,3 +1,55 @@
+import {
+  ArrowLeft,
+  Bell,
+  BookOpen,
+  Check,
+  Download,
+  ExternalLink,
+  FileText,
+  Hash,
+  KeyRound,
+  LogOut,
+  Mail,
+  Monitor,
+  Moon,
+  Radar,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  Star,
+  Sun,
+  Upload,
+  User,
+  UserRoundPlus,
+  X,
+} from 'lucide-react';
+
+const LUCIDE = {
+  vagas: Radar,
+  curriculo: FileText,
+  guia: BookOpen,
+  notificacoes: Bell,
+  ajustes: SlidersHorizontal,
+  back: ArrowLeft,
+  search: Search,
+  check: Check,
+  upload: Upload,
+  install: Download,
+  themeAuto: Monitor,
+  themeLight: Sun,
+  themeDark: Moon,
+  external: ExternalLink,
+  star: Star,
+  switchAccount: UserRoundPlus,
+  signOut: LogOut,
+  close: X,
+  sync: RefreshCw,
+  mail: Mail,
+  key: KeyRound,
+  user: User,
+  code: Hash,
+};
+
 const SHAPES = {
   vagas: (
     <>
@@ -143,8 +195,13 @@ const SHAPES = {
   ),
 };
 
-export const Icon = ({ name, className }) => (
-  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className={className} data-icon={name}>
-    {SHAPES[name]}
-  </svg>
-);
+export const Icon = ({ name, className }) => {
+  const Lucide = LUCIDE[name];
+  if (Lucide)
+    return <Lucide aria-hidden="true" focusable="false" className={className} data-icon={name} strokeWidth={1.75} />;
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" className={className} data-icon={name}>
+      {SHAPES[name]}
+    </svg>
+  );
+};

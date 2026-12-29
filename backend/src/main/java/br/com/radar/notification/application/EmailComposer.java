@@ -21,7 +21,7 @@ class EmailComposer {
     private static final int MAX_JOBS = 15;
     private static final int MAX_SUBJECT = 200;
     private static final String FOOTER = "Você recebe este e-mail porque ligou os avisos no JobPulse.";
-    private static final String BUTTON = "display:inline-block;background:#2f54eb;color:#ffffff;font-weight:bold;padding:12px 20px;border-radius:10px;text-decoration:none";
+    private static final String BUTTON = "display:inline-block;background:#a0f3d0;color:#1b1b1b;font-weight:500;padding:10px 22px;border-radius:999px;text-decoration:none";
 
     private final String appUrl;
 
@@ -58,8 +58,8 @@ class EmailComposer {
 
     private Email compose(User user, String subject, String html, String text, Optional<String> idempotencyKey) {
         String unsubscribeUrl = appUrl + "/api/unsubscribe?token=" + user.digest().unsubscribeToken();
-        String fullHtml = "<div style=\"font:16px/1.5 Arial,sans-serif;color:#0f1424;max-width:600px\">" + html
-                + "<p style=\"font-size:13px;color:#525c73;margin-top:28px\">" + FOOTER + " <a href=\"" + unsubscribeUrl + "\">Parar de receber</a></p></div>";
+        String fullHtml = "<div style=\"font:18px/1.5 Montserrat,Arial,sans-serif;color:#1b1b1b;max-width:600px\">" + html
+                + "<p style=\"font-size:13px;color:#6a6a68;margin-top:28px\">" + FOOTER + " <a href=\"" + unsubscribeUrl + "\">Parar de receber</a></p></div>";
         String fullText = text + "\n\n" + FOOTER + "\nParar de receber: " + unsubscribeUrl;
         return new Email(user.email(), singleLine(subject), fullHtml, fullText, unsubscribeUrl, idempotencyKey);
     }
@@ -87,9 +87,9 @@ class EmailComposer {
     }
 
     private static String htmlCard(MatchedJob match) {
-        return "<div style=\"border:1px solid #dfe4ee;border-radius:12px;padding:14px 16px;margin:0 0 10px\"><a href=\"" + escape(match.job().url())
-                + "\" style=\"font-weight:bold;font-size:17px;color:#2443c4\">" + escape(match.job().title()) + "</a><br>" + escape(place(match.job()))
-                + "<br><span style=\"font-size:14px;color:#525c73\">Em comum: " + escape(String.join(", ", match.commonTechnologies())) + "</span></div>";
+        return "<div style=\"border:1px solid #dddddd;border-radius:5px;padding:14px 16px;margin:0 0 10px\"><a href=\"" + escape(match.job().url())
+                + "\" style=\"font-weight:bold;font-size:17px;color:#05603a\">" + escape(match.job().title()) + "</a><br>" + escape(place(match.job()))
+                + "<br><span style=\"font-size:14px;color:#6a6a68\">Em comum: " + escape(String.join(", ", match.commonTechnologies())) + "</span></div>";
     }
 
     private static String textCard(MatchedJob match) {

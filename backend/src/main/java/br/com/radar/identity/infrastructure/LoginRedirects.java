@@ -46,7 +46,7 @@ class LoginRedirects implements AuthenticationSuccessHandler, AuthenticationFail
     private static String reason(AuthenticationException exception) {
         String code = exception instanceof OAuth2AuthenticationException e ? e.getError().getErrorCode() : "";
         return switch (code) {
-            case AllowedOidcUserService.EMAIL_NOT_VERIFIED, AllowedOidcUserService.NOT_ALLOWED -> code;
+            case VerifiedOidcUserService.EMAIL_NOT_VERIFIED -> code;
             case "access_denied", "user_cancelled_login", "user_cancelled_authorize" -> "cancelled";
             case "authorization_request_not_found", "invalid_state_parameter" -> "expired";
             default -> "failed";
