@@ -8579,3 +8579,99 @@ dialog textarea {
   min-width: 0;
   text-align: center;
 }
+
+/* spec 044: requisito da análise em bloco (chip + título + evidência) e
+   descrição da vaga formatada em seções/parágrafos/listas. */
+.req {
+  display: grid;
+  gap: 0.75rem;
+  font-weight: 400;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.req-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  min-width: 0;
+}
+.req-status {
+  flex: none;
+  padding: 0.1875rem 0.625rem;
+  border: 1px solid currentColor;
+  border-radius: 5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.req-status.atende {
+  color: var(--success-text);
+  background: var(--success-tint);
+}
+.req-status.parcial {
+  color: var(--warning-text);
+  background: var(--warning-tint);
+}
+.req-status.falta {
+  color: var(--danger-text);
+  background: var(--danger-tint);
+}
+.req-texto {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.req-titulo {
+  font-weight: 700;
+  line-height: 1.35;
+}
+.req-evidencia {
+  font-weight: 400;
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.descricao {
+  display: grid;
+  gap: 0.875rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.descricao > p {
+  margin: 0;
+  line-height: 1.65;
+}
+.descricao > h4 {
+  margin: 0.625rem 0 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.descricao > h4:first-child {
+  margin-top: 0;
+}
+.descricao-fonte {
+  color: var(--text-3);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.descricao-lista {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.375rem;
+  line-height: 1.6;
+}
+@media (max-width: 22.5rem) {
+  .req-item {
+    flex-wrap: wrap;
+    padding: 0.75rem;
+  }
+}
