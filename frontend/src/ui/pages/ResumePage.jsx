@@ -255,7 +255,7 @@ export function ResumePage() {
   return (
     <section className="pagina pagina-curriculo" aria-labelledby="h-curriculo">
       <div className="pagina-cabecalho">
-        <h1 id="h-curriculo" tabIndex={-1}>
+        <h1 id="h-curriculo" tabIndex={-1} data-editorial={t('pronto')}>
           {t('Seu currículo base')}
         </h1>
         <p className="abre">

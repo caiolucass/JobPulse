@@ -4,11 +4,22 @@ import { Icon } from './Icon.jsx';
 
 /**
  * Rodapé de todas as telas, na composição da referência (spec 043):
- * fundo azul-marinho, quatro colunas de links e linha social embaixo.
+ * preto editorial, chamada gigante, colunas de links e linha social embaixo.
  */
 export function Footer() {
   return (
     <footer className="rodape">
+      <div className="rodape-chamada">
+        <p>
+          {t('Sua próxima vaga')} <em>{t('começa aqui')}</em>
+        </p>
+        <a href="#guia">
+          {t('Ver como funciona')}
+          <span className="seta-circulo" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
       <div className="rodape-colunas">
         <div className="rodape-marca">
           <span className="marca">

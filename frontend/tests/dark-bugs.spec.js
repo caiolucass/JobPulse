@@ -14,8 +14,8 @@ test('dark: aba ativa, rodapé e currículo legíveis (spec 047)', async ({ page
     const estilo = getComputedStyle(item);
     return { fundo: estilo.backgroundColor, texto: estilo.color };
   });
-  expect(cores.fundo).toBe('rgb(160, 243, 208)');
-  expect(cores.texto).toBe('rgb(27, 27, 27)');
+  expect(cores.fundo).toBe('rgb(255, 184, 28)');
+  expect(cores.texto).toBe('rgb(9, 9, 9)');
   const rodape = await page.locator('.rodape').evaluate((item) => ({
     fundo: getComputedStyle(item).backgroundColor,
     pagina: getComputedStyle(document.body).backgroundColor,
@@ -46,8 +46,8 @@ test('dark: currículo escuro (spec 047)', async ({ page }) => {
     const estilo = getComputedStyle(item);
     return { fundo: estilo.backgroundColor, texto: estilo.color };
   });
-  expect(cv.fundo).toBe('rgb(26, 35, 52)');
-  expect(cv.texto).toBe('rgb(252, 252, 252)');
+  expect(cv.fundo).toBe('rgb(20, 20, 20)');
+  expect(cv.texto).toBe('rgb(255, 248, 219)');
   if (process.env.SCREENSHOTS) {
     await folha.screenshot({ path: `${process.env.SCREENSHOTS}/curriculo-dark.png` });
     await page.screenshot({ path: `${process.env.SCREENSHOTS}/curriculo-dark-pagina.png` });

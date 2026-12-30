@@ -41,7 +41,8 @@ test('sem login só aparece a porta, explicando o app e o próximo passo', async
   await expect(page.getByRole('link', { name: 'Criar conta com Google' })).toHaveAttribute('href', '/api/login/google');
   // guia e instalação fora do login: só pelo rodapé, em telas separadas
   await expect(page.getByRole('button', { name: /Instalar/ })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
+  await expect(page.locator('.porta-cartao').getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
+  await expect(page.locator('.rodape').getByRole('link', { name: /Ver como funciona/ })).toHaveCount(1);
   await expect(page.getByText(/Só para manter sua entrada/)).toBeVisible();
   await page.getByRole('link', { name: 'Instalar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Instalar o JobPulse', level: 1 })).toBeVisible();
@@ -817,7 +818,7 @@ test('idioma no app: menu e guia em inglês, dados da vaga intactos', async ({ p
   const caixa = await page.locator('.barra-topo .idioma').boundingBox();
   const titulo = await page.getByRole('heading', { level: 1 }).first().boundingBox();
   expect(caixa.y).toBeLessThan(24);
-  expect(caixa.x + caixa.width).toBeGreaterThan(360 - 48);
+  expect(caixa.x + caixa.width).toBeLessThanOrEqual(360); // idioma antes do menu overlay (spec 048)
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(

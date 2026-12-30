@@ -1,0 +1,77 @@
+# Spec 048 — design The Janeiro no JobPulse inteiro
+
+Pedido do Caio (2026-12-30): copiar o design inteiro de
+`thejaneiro.ag` para o JobPulse, incluindo as animações do mouse.
+A referência vale como especificação de linguagem visual e de
+interação. Código, textos, imagens, vídeos, logotipos, símbolo,
+ilustração, mapa, métricas e fontes proprietárias da referência não
+são reutilizados; conteúdo, ilustração e implementação são do
+JobPulse.
+
+## Requisitos
+
+1. **Linguagem em todas as telas.** Entrada/login/cadastro/recuperar/
+   código, shell/header/menu/footer, vagas/lista/detalhe/análise,
+   currículo, ajustes, notificações/avisos, administração, guia,
+   instalar e tutorial obrigatório usam a mesma linguagem: preto
+   `#090909`, creme `#FFF8DB`, rosa `#F7AAE0`, azul saturado próximo
+   de `#0069A6`, amarelo de ação próximo de `#FFB81C` e taupe
+   secundário. Claro, escuro e alto contraste continuam existindo;
+   o escuro é o mais próximo da referência, o claro usa creme como
+   base com cortes pretos/azuis e o contraste preserva 7:1.
+2. **Tipografia-assinatura.** Títulos em sans condensada extra-bold
+   em caixa alta, com palavra ou trecho em serifada itálica rosa
+   sobreposta quando o título é editorial; eyebrows e metas em
+   caixa alta com tracking; botões em caixa alta. Fontes livres
+   auto-hospedadas: Archivo Narrow Variable e Playfair Display
+   Variable (OFL-1.1), mantendo Montserrat/Open Sans no corpo.
+3. **Shell da referência.** Header fixo enxuto com marca, tagline
+   central em caixa alta no desktop, idioma, tema/conta e botão
+   circular creme que abre menu overlay azul em tela cheia, com
+   itens gigantes numerados em rosa, hover rosa-claro com leve
+   skew, contato/ajuda no canto e fechar circular. O menu fechado
+   fica fora da ordem de Tab; o aberto prende o foco, fecha com
+   Esc e devolve o foco ao botão. No celular, a navegação inferior
+   existente continua para uso com uma mão e o overlay continua
+   disponível pelo header.
+4. **Entrada editorial.** Hero preto em tela cheia no desktop com
+   ilustração própria abstrata de pulso/linhas de sinal, título
+   gigante misto, bloco curto à direita e CTA amarelo que vira
+   creme no hover; marquee tipográfico gigante; passos numerados
+   em linhas-marquee que ficam rosas no hover; seção azul de
+   métricas do produto sem inventar números de mercado; cards
+   contornados. O formulário de entrada continua alcançável sem
+   rolagem desnecessária no celular e sem bloquear quem já tem
+   conta.
+5. **Mouse.** Cursor-ponto rosa complementar com lerp/atraso,
+   coexistindo com o cursor nativo, expandindo translúcido sobre
+   interativos e recolhendo sobre a ação principal; parallax leve
+   de poucos pixels no elemento gráfico de pulso; hovers de CTA,
+   seta em círculo, cards e linhas-marquee. Touch,
+   `prefers-reduced-motion`, a preferência de menos movimento do
+   app e `forced-colors` desativam cursor/parallax. Listeners e
+   `requestAnimationFrame` têm cleanup.
+6. **Scroll.** Entradas fade+subida curta; régua lateral segmentada
+   de progresso; cards/faixas com deslocamento horizontal ligado
+   ao scroll onde não prejudica a tarefa; fundos em cortes secos
+   preto/creme/azul. Sem smooth-scroll imposto: a rolagem nativa
+   continua, para não brigar com teclado, leitor de tela e testes.
+   Marquee decorativo pausa no hover/foco e some com menos
+   movimento.
+7. **Sem preloader bloqueante.** A abertura equivalente é o hero
+   editorial com entrada animada e indicador de scroll; nada atrasa
+   login, tutorial ou uso.
+8. **Produto preservado.** Funcionalidades, rotas, permissões e
+   dados não mudam. Usuário comum nunca vê Administração nem lista
+   de usuários/e-mails, na tela e no servidor. Tutorial obrigatório
+   por ação, PT-BR/EN, estrela amarela de favorito, erros genéricos
+   e acessibilidade WCAG 2.2 AA/ABNT NBR 17225 continuam. Mobile
+   sem overflow, inclusive 320 px, alvos de 44 px e textos longos
+   sem quebra ruim.
+
+## Fora do escopo
+
+- Push, PR, merge e promoção: esta entrega é local, para aprovação
+  pelas capturas. Quem promove para `main`/PRD é o Caio.
+- Backend, banco, autenticação e regras de negócio.
+- Ativos, textos ou identidade da referência.
