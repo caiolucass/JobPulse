@@ -197,6 +197,39 @@ localmente, sem push/PR/merge, preservando a grade uniforme de
   ícone, logo/ícone recoloridos); pen-tester local aprovou sem
   achado crítico/alto/médio (inert completo aplicado).
 
+## Critérios de aceitação × evidência
+
+- **Todas as telas na linguagem, sem corte/sobreposição:** 83
+  capturas refinadas de página inteira e testes geométricos de
+  overlay/mobile/lista/marquee — atendido.
+- **Menu com ícones uniformes e overlay acessível:** grade de 5
+  colunas, teste geométrico, foco preso/Esc/devolução e links vivos
+  — atendido.
+- **Mouse/marquee acessíveis:** cursor-ponto com lerp, pausa fora
+  do texto e desligamento em touch/menos movimento/forced-colors
+  cobertos por testes — atendido.
+- **Usuária comum sem Administração/lista:** teste de UI e servidor
+  intocado — atendido.
+- **Tutorial obrigatório por ação:** passos 1–4 capturados e
+  suíte verde — atendido.
+- **Deploy só para `development`:** PR #112, sem merge/promoção —
+  atendido.
+
+## Achados, trade-offs e dívida
+
+- **Corrigidos:** contraste/foco, PT/EN da entrada, menu com
+  ícones mal espaçados, overlay logado sobreposto e com links
+  mortos, barra mobile cobrindo conteúdo, lista desktop cortada,
+  marquee sobre o texto, tutorial pintado de preto e avatar oval.
+- **Trade-offs aceitos pelo Caio nas capturas:** lista de vagas
+  desktop sem sticky/rolagem própria, eco desvanecido nos passos,
+  rodapé gigante nas internas, utilitárias só com ícone e
+  logo/ícone recoloridos.
+- **Dívida restante:** desvios deliberados sem preloader
+  bloqueante, cards pinados horizontais, smooth-scroll imposto e
+  pílula flutuante; camadas históricas de CSS seguem sob a camada
+  da spec 048.
+
 ## Aprovação e Deploy SDD (2026-12-30)
 
 - **Specify/Plan/Tasks:** `spec.md`, `plan.md` e `tasks.md` desta
@@ -213,5 +246,14 @@ localmente, sem push/PR/merge, preservando a grade uniforme de
 - **Aprovação:** Caio aprovou pelas capturas refinadas em
   2026-12-30: “Aprovado, publica e abre o PR para development”.
 - **Deploy:** branch `feat/design-thejaneiro` publicada e PR #112
-  aberto somente para `development`. Sem merge e sem promoção
-  para `main`/PRD; essa decisão continua do Caio.
+  aberto somente para `development`:
+  https://github.com/caiolucass/JobPulse/pull/112
+- **Head/base:** head remoto da branch sobre base `development`
+  `0593426`; commits locais `eacc0e0`, `10664c9`, `603073f` e docs
+  SDD, publicados como commits do PR.
+- **Preview:** Vercel Ready em
+  https://jobpulse-git-feat-design-thejaneiro-cafoxs-projects.vercel.app
+- **Produção:** inalterada; PR aberto não é produção. Sem merge e
+  sem promoção para `main`/PRD; essa decisão continua do Caio.
+- **Checks:** acompanhados no PR #112 até a conclusão; resultado
+  final registrado no relatório de entrega e no próprio PR.

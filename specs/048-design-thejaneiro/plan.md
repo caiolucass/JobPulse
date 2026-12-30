@@ -9,6 +9,15 @@ Verify (testes, capturas e quatro lentes em `validation.md`) →
 Deploy (push e PR somente para `development`, após aprovação do
 Caio pelas capturas; sem merge/promoção).
 
+## Estado atual inspecionado
+
+- Código, testes e caminho de entrega conferidos na base
+  `development` `0593426`: front React com camadas históricas de
+  CSS das specs 032–047, testes Playwright de design/acessibilidade
+  e entrega por branch → PR para `development` → promoção do Caio.
+- Restrições confirmadas: sem backend/banco/migração, sem ativos da
+  referência, sem dados reais e sem merge/promoção pelo agente.
+
 ## Abordagem
 
 1. **Camada visual nova no fim de `frontend/src/ui/app.css`**
@@ -50,3 +59,43 @@ Caio pelas capturas; sem merge/promoção).
    abertos, árvore limpa e ausência de segredos; publicar a
    branch e abrir PR somente para `development`, acompanhando os
    checks sem mergear nem promover.
+
+## Alternativas consideradas
+
+- **Biblioteca nova de animação:** rejeitada; CSS +
+  `requestAnimationFrame` com cleanup cobre cursor, marquee e
+  parallax sem peso nem risco novo.
+- **Reescrever o CSS histórico:** rejeitada; camada nova no fim de
+  `app.css` preserva comportamento e reduz regressão, com testes
+  geométricos travando menu/overlay/mobile.
+- **Preloader, cards pinados horizontais, smooth-scroll imposto e
+  pílula flutuante:** rejeitados por atrasar login/tutorial, brigar
+  com teclado/leitor de tela ou cobrir ações reais.
+
+## Riscos e modos de falha
+
+- Vazamento de seletores do header para o overlay: mitigado com
+  classe própria da nav principal, isolamento do overlay e testes
+  geométricos de sobreposição/links vivos.
+- Contraste em cortes azul/preto e acentos cortados: mitigado com
+  lentes de UI/UX/analista, axe/contraste 7:1 e capturas nos três
+  temas.
+- Lista longa de vagas sem sticky no desktop: trade-off aprovado
+  nas capturas, registrado em `validation.md`.
+
+## Migração e rollback
+
+- Migração: nenhuma; mudança só de front, fontes livres e docs.
+- Rollback: reverter o PR/commit da spec 048 em `development`
+  antes da promoção, ou commit de reversão se já promovido pelo
+  Caio. Nenhum dado precisa ser migrado de volta.
+
+## Plano de verificação
+
+- Automático: `format:check`, `lint`, `build`, `test:ui` e checks
+  do PR.
+- Visual: capturas de página inteira desktop/mobile em
+  claro/escuro/alto contraste e preview da Vercel do PR.
+- Lentes: analista de requisitos, PO, UI/UX e pen-tester local.
+- Gate de aprovação: capturas refinadas aprovadas pelo Caio antes
+  do push/PR; merge/promoção fora deste plano.

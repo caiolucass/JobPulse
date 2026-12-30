@@ -8,6 +8,20 @@ ilustração, mapa, métricas e fontes proprietárias da referência não
 são reutilizados; conteúdo, ilustração e implementação são do
 JobPulse.
 
+## Contexto
+
+- **Problema:** o JobPulse tinha linguagem visual própria, mas o
+  Caio pediu a linguagem editorial e as animações de mouse da
+  referência aplicadas ao site inteiro, sem perder o produto.
+- **Pessoa afetada:** quem usa o JobPulse para encontrar vagas,
+  preparar currículo/candidatura e enviar por conta própria,
+  incluindo pessoa comum, usuária logada e admin.
+- **Resultado desejado:** todas as telas com a mesma linguagem
+  preto/creme/rosa/azul/amarelo, tipografia editorial, menu em
+  tela cheia, marquees e mouse animado acessível.
+- **Por que agora:** decisão visual do Caio em 2026-12-30, com
+  aprovação pelas capturas antes de qualquer PR.
+
 ## Requisitos
 
 1. **Linguagem em todas as telas.** Entrada/login/cadastro/recuperar/
@@ -68,6 +82,68 @@ JobPulse.
    e acessibilidade WCAG 2.2 AA/ABNT NBR 17225 continuam. Mobile
    sem overflow, inclusive 320 px, alvos de 44 px e textos longos
    sem quebra ruim.
+
+## Critérios de aceitação
+
+- Dada qualquer tela do app, quando ela abre em claro, escuro ou
+  alto contraste, então usa a linguagem da spec sem texto cortado,
+  sobreposição ou overflow, inclusive em 320 px.
+- Dado o header logado, quando a pessoa navega, então os ícones do
+  menu têm tamanho e espaçamento uniformes, o badge não desloca o
+  item e o menu azul abre com foco preso, Esc e foco devolvido.
+- Dada a entrada, quando a pessoa usa mouse, então cursor-ponto,
+  marquee, linhas de passos e hovers respondem sem esconder o
+  cursor nativo; em touch/menos movimento/forced-colors, o
+  movimento decorativo desliga.
+- Dada uma usuária comum, quando ela entra, então não vê
+  Administração nem lista de usuários/e-mails, e o servidor segue
+  recusando esses dados.
+- Dado o tutorial obrigatório, quando uma conta nova ou antiga sem
+  conclusão entra, então ela só usa o site após cumprir as ações
+  reais dos quatro passos.
+- Dadas as capturas refinadas aprovadas, quando o Deploy acontece,
+  então a branch vai em PR somente para `development`, sem merge
+  nem promoção para `main`/PRD.
+
+## Comportamento preservado
+
+- Rotas, dados, permissões, autenticação, busca de vagas, análise,
+  currículo, notificações, PT-BR/EN e estrela amarela de favorito.
+- Nunca enviar candidatura automaticamente e nunca inventar fatos.
+- Erros para a pessoa continuam genéricos, sem detalhe interno.
+
+## Restrições e riscos
+
+- **Segurança/privacidade:** repositório público; sem `.env`,
+  currículo, contato, chaves ou dados reais em código, testes ou
+  capturas. Links do menu passam por allowlist interna.
+- **Acessibilidade/localização:** WCAG 2.2 AA/ABNT NBR 17225,
+  contraste 7:1 no alto contraste, foco visível, alvos de 44 px,
+  PT-BR/EN e rótulos longos sem quebra ruim.
+- **Performance/compatibilidade:** fontes livres auto-hospedadas,
+  animação com cleanup e sem layout thrash, mobile/desktop e
+  320 px.
+- **Operação:** sem backend, banco ou migração; publicação só em
+  `development` após aprovação visual.
+
+## Evidência exigida
+
+- Testes de design/geometria/acessibilidade e suíte de UI verdes,
+  além de format check, lint e build.
+- Capturas de página inteira de todas as telas alteradas,
+  desktop/mobile e claro/escuro/alto contraste, com fixtures
+  fictícias.
+- Lentes de analista de requisitos, PO, UI/UX e pen-tester local.
+- PR para `development` com checks e preview registrados em
+  `validation.md`, sem confundir PR aberto com produção.
+
+## Decisões abertas
+
+- Nenhuma para abrir o PR: o Caio aprovou nas capturas a lista de
+  vagas desktop sem sticky, o eco dos passos, o rodapé gigante nas
+  internas, utilitárias só com ícone e logo/ícone recoloridos.
+- Merge em `development` e promoção para `main`/PRD seguem decisão
+  do Caio.
 
 ## Fluxo SDD
 
