@@ -1,8 +1,10 @@
 # Validação — spec 048
 
-Entrega local na branch `feat/design-thejaneiro`, base `development`
-`0593426`. Sem push, sem PR, sem merge: aprovação do Caio pelas
-capturas antes de qualquer publicação; promoção para `main`/PRD é dele.
+Branch `feat/design-thejaneiro`, base `development` `0593426`.
+Fluxo SDD completo: Specify → Plan → Tasks → Build → Verify →
+Deploy. A aprovação do Caio veio pelas capturas refinadas antes da
+publicação; o Deploy é o PR #112 somente para `development`, sem
+merge nem promoção para `main`/PRD.
 
 ## Testes executados (2026-12-30)
 
@@ -194,3 +196,22 @@ localmente, sem push/PR/merge, preservando a grade uniforme de
   pendentes (rodapé gigante nas internas, utilitárias só com
   ícone, logo/ícone recoloridos); pen-tester local aprovou sem
   achado crítico/alto/médio (inert completo aplicado).
+
+## Aprovação e Deploy SDD (2026-12-30)
+
+- **Specify/Plan/Tasks:** `spec.md`, `plan.md` e `tasks.md` desta
+  pasta, atualizados com refinamento, correção de defeitos,
+  aprovação e publicação.
+- **Build:** commits locais `eacc0e0` (design inteiro), `10664c9`
+  (refinamento editorial e menu em grade uniforme) e `603073f`
+  (overlay/lista/marquee sem sobreposição), sobre `development`
+  `0593426`.
+- **Verify:** `format:check`, `lint` e `build` verdes;
+  `test:ui` **148/148**; 83 capturas refinadas de página inteira;
+  analista, PO, UI/UX e pen-tester local aprovando após as
+  correções, com desvios e decisões registrados acima.
+- **Aprovação:** Caio aprovou pelas capturas refinadas em
+  2026-12-30: “Aprovado, publica e abre o PR para development”.
+- **Deploy:** branch `feat/design-thejaneiro` publicada e PR #112
+  aberto somente para `development`. Sem merge e sem promoção
+  para `main`/PRD; essa decisão continua do Caio.

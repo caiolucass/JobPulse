@@ -1,7 +1,13 @@
 # Plano — spec 048
 
-Base: `development` em `0593426`, branch local
-`feat/design-thejaneiro`. Sem push/PR/merge.
+Base: `development` em `0593426`, branch
+`feat/design-thejaneiro`.
+
+Fluxo SDD: Specify (`spec.md`) → Plan (este arquivo) → Tasks
+(`tasks.md`) → Build (implementação e refinamentos locais) →
+Verify (testes, capturas e quatro lentes em `validation.md`) →
+Deploy (push e PR somente para `development`, após aprovação do
+Caio pelas capturas; sem merge/promoção).
 
 ## Abordagem
 
@@ -35,3 +41,12 @@ Base: `development` em `0593426`, branch local
 7. **Capturas**: página inteira, desktop e mobile, claro/escuro/
    alto contraste, de todas as telas/estados alterados, com
    fixtures fictícias, fora do repositório.
+
+8. **Refinamento e correção:** aplicar o refinamento pedido pelo
+   Caio (“Refina mais antes do PR” e menu com ícones espaçados),
+   corrigir defeitos achados na inspeção das capturas, rerodar
+   testes/lentes e recapturar antes de pedir aprovação final.
+9. **Deploy aprovado:** conferir `development`/`main`, PRs
+   abertos, árvore limpa e ausência de segredos; publicar a
+   branch e abrir PR somente para `development`, acompanhando os
+   checks sem mergear nem promover.

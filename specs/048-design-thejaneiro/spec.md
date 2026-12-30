@@ -69,9 +69,26 @@ JobPulse.
    sem overflow, inclusive 320 px, alvos de 44 px e textos longos
    sem quebra ruim.
 
+## Fluxo SDD
+
+1. **Specify:** esta spec, a partir do pedido e da inspeção da
+   referência.
+2. **Plan:** `plan.md`, com abordagem, componentes, testes,
+   validação e capturas.
+3. **Tasks:** `tasks.md`, incluindo implementação, refinamento
+   pedido pelo Caio, correção dos defeitos das capturas e
+   publicação aprovada.
+4. **Build:** implementação local na branch
+   `feat/design-thejaneiro`, sem mudar backend, dados ou regras.
+5. **Verify:** testes, capturas de página inteira e lentes de
+   analista, PO, UI/UX e pen-tester local, registrados em
+   `validation.md`.
+6. **Deploy:** após aprovação do Caio pelas capturas refinadas,
+   push da branch e PR somente para `development`. Merge e
+   promoção para `main`/PRD são do Caio.
+
 ## Fora do escopo
 
-- Push, PR, merge e promoção: esta entrega é local, para aprovação
-  pelas capturas. Quem promove para `main`/PRD é o Caio.
+- Merge e promoção para `main`/PRD.
 - Backend, banco, autenticação e regras de negócio.
 - Ativos, textos ou identidade da referência.
