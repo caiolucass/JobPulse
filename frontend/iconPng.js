@@ -1,13 +1,13 @@
 // Gera os PNGs do ícone no build, do mesmo desenho de public/icons/icon.svg:
-// selo roxo, P branco de Pulse cortado pela linha verde do pulso (opção 5
+// selo preto, P creme de Pulse cortado pela linha rosa do pulso (opção 5
 // aprovada por Caio em 2026-12-28). Assim o binário não precisa ser
 // versionado e o ícone instalável nunca fica com a cor antiga.
 import { Buffer } from 'node:buffer';
 import { deflateSync } from 'node:zlib';
 
-const PURPLE = [124, 58, 237, 255];
-const WHITE = [255, 255, 255, 255];
-const GREEN = [74, 222, 128, 255];
+const BLACK = [9, 9, 9, 255];
+const CREAM = [255, 248, 219, 255];
+const PINK = [247, 170, 224, 255];
 const CLEAR = [0, 0, 0, 0];
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, index) => {
@@ -84,14 +84,14 @@ function colorAt(x, y, fullBleed) {
   for (let i = 0; i + 1 < pulse.length; i++) {
     pulseDistance = Math.min(pulseDistance, distanceToSegment(x, y, ...pulse[i], ...pulse[i + 1]));
   }
-  if (pulseDistance <= 8.5) return GREEN;
-  if (pulseDistance <= 17) return PURPLE; // halo roxo: o pulso corta o P
+  if (pulseDistance <= 8.5) return PINK;
+  if (pulseDistance <= 17) return BLACK; // halo preto: o pulso corta o P
   // P de Pulse: haste mais a barriga, com o vão vazado
   const stem = x >= 88 && x <= 124 && y >= 60 && y <= 196;
   const bowl = (x >= 88 && x <= 136 && y >= 60 && y <= 144) || Math.hypot(x - 136, y - 102) <= 42;
   const counter = (x >= 124 && x <= 140 && y >= 88 && y <= 116) || Math.hypot(x - 140, y - 102) <= 14;
-  if ((stem || bowl) && !counter) return WHITE;
-  return PURPLE;
+  if ((stem || bowl) && !counter) return CREAM;
+  return BLACK;
 }
 
 /** PNG quadrado do ícone; `fullBleed` é para maskable e Apple, que recortam. */

@@ -110,7 +110,7 @@ test('topo mobile em uma linha: marca e idioma; tema e conta em Ajustes', async 
   await page.goto('/#vagas');
   await expect(page.locator('.barra .atalhos')).toBeHidden();
   const barra = await page.locator('.barra .barra-topo').boundingBox();
-  expect(barra.height).toBeLessThanOrEqual(61); // navbar 60px (spec 043)
+  expect(barra.height).toBeLessThanOrEqual(61); // navbar mobile compacta (spec 048)
   await expect(page.locator('.barra-topo .marca-nome')).toBeVisible();
   await page.click('nav a[href="#ajustes"]');
   await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();

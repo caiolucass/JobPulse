@@ -1,6 +1,6 @@
 // Dados da conta: grava primeiro no aparelho e depois no servidor. Sem internet, a mudança espera na fila.
 import { hash } from '../domain/text.js';
-import { requestApi } from './apiClient.js';
+import { fetchMe, requestApi } from './apiClient.js';
 import { deleteLocalDatabase, openLocalDatabase } from './localDatabase.js';
 
 const QUEUE = 'queue/';
@@ -48,6 +48,12 @@ export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
 
   const pendingCount = () => Object.keys(local.snapshot()).filter((path) => path.startsWith(QUEUE)).length;
 
+  /** Aba antiga não sincroniza na conta de outra pessoa: o cookie precisa ser do dono desta cópia. */
+  async function confirmOwner() {
+    const me = await fetchMe();
+    if (me?.offline) throw { code: 'offline' };
+    if (!me?.user || me.user.email !== email) throw { code: 'sign_in_required' };
+  }
   async function push() {
     for (let batch = nextBatch(local.snapshot()); batch.length && !closed; batch = nextBatch(local.snapshot())) {
       const { rejected } =
@@ -96,7 +102,9 @@ export async function openAccountDatabase(email, { onStatus = () => {} } = {}) {
     try {
       do {
         runAgain = false;
+        await confirmOwner();
         await push();
+        await confirmOwner();
         await pull();
       } while (runAgain && !closed);
       retryDelay = FIRST_RETRY;

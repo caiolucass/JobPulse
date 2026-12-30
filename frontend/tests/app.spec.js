@@ -41,7 +41,8 @@ test('sem login só aparece a porta, explicando o app e o próximo passo', async
   await expect(page.getByRole('link', { name: 'Criar conta com Google' })).toHaveAttribute('href', '/api/login/google');
   // guia e instalação fora do login: só pelo rodapé, em telas separadas
   await expect(page.getByRole('button', { name: /Instalar/ })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
+  await expect(page.locator('.porta-cartao').getByRole('link', { name: /Ver como funciona/ })).toHaveCount(0);
+  await expect(page.locator('.rodape').getByRole('link', { name: /Ver como funciona/ })).toHaveCount(1);
   await expect(page.getByText(/Só para manter sua entrada/)).toBeVisible();
   await page.getByRole('link', { name: 'Instalar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Instalar o JobPulse', level: 1 })).toBeVisible();
@@ -65,6 +66,143 @@ test('abertura sem sessão não pisca a tela de vagas', async ({ page }) => {
   await expect(page.getByText(/servidor/i)).toHaveCount(0);
   releaseMe();
   await expect(loginHeading(page)).toBeVisible();
+});
+
+async function rememberedAccount(page, initial = {}) {
+  const server = await fakeServer(page, {
+    user: { ...ANA, owner: true, role: 'admin' },
+    documents: createDocuments(),
+    ...initial,
+  });
+  await page.goto('/#ajustes');
+  await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
+  await expect(page.getByText('Você entrou como Ana, ana@exemplo.com.')).toBeVisible();
+  return server;
+}
+
+async function holdMe(page) {
+  let release;
+  const held = new Promise((resolve) => (release = resolve));
+  await page.route('**/api/me', async (route) => {
+    await held;
+    await route.fallback();
+  });
+  return release;
+}
+
+test('conta lembrada não mostra dados antes de confirmar a mesma sessão', async ({ page }) => {
+  await rememberedAccount(page);
+  const releaseMe = await holdMe(page);
+  await page.reload();
+  await expect(page.getByText('Verificando se você já entrou…')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+  await expect(page.getByText('Administração')).toHaveCount(0);
+  releaseMe();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+  await expect(page.getByText('Você entrou como Ana, ana@exemplo.com.')).toBeVisible();
+});
+
+test('conta lembrada com sessão encerrada cai na entrada sem mostrar a cópia local', async ({ page }) => {
+  const server = await rememberedAccount(page);
+  server.user = null;
+  const releaseMe = await holdMe(page);
+  await page.goto('/#vagas');
+  await page.reload();
+  await expect(page.getByText('Verificando se você já entrou…')).toBeVisible();
+  await expect(page.getByText(/Dev Java Sênior/)).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
+  releaseMe();
+  await expect(loginHeading(page)).toBeVisible();
+  await expect(page.getByText(/Sua sessão acabou/)).toBeVisible();
+  await expect(page.getByText(/Dev Java Sênior/)).toHaveCount(0);
+  server.user = { ...ANA, owner: true, role: 'admin' };
+  await page.reload();
+  await expect(page.getByText(/Dev Java Sênior/)).not.toHaveCount(0);
+});
+
+test('conta lembrada com sessão de outra pessoa não mostra a cópia anterior', async ({ page }) => {
+  const server = await rememberedAccount(page);
+  server.user = { email: 'bia@exemplo.com', name: 'Bia', owner: false, role: 'user' };
+  const releaseMe = await holdMe(page);
+  await page.reload();
+  await expect(page.getByText('Verificando se você já entrou…')).toBeVisible();
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+  await expect(page.getByText(/Dev Java Sênior/)).toHaveCount(0);
+  await expect(page.getByText('Administração')).toHaveCount(0);
+  releaseMe();
+  await expect(page.getByText('Você entrou como Bia, bia@exemplo.com.')).toBeVisible();
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+  await expect(page.getByText('Administração')).toHaveCount(0);
+});
+
+test('conta lembrada sem resposta do servidor mantém a cópia local escondida', async ({ page }) => {
+  const server = await rememberedAccount(page);
+  server.isDown = true;
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('Não conseguimos falar com o JobPulse agora');
+  await expect(page.getByRole('button', { name: 'Tentar de novo' })).toBeVisible();
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
+});
+
+test('guia público abre sem confirmar a conta lembrada e sem dados dela', async ({ page }) => {
+  await rememberedAccount(page);
+  await holdMe(page);
+  await page.goto('/#guia');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Guia rápido' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+});
+
+test('aba antiga não sincroniza na conta de outra pessoa', async ({ page }) => {
+  const server = await rememberedAccount(page);
+  const writesBefore = server.writes.length;
+  server.user = { email: 'bia@exemplo.com', name: 'Bia', owner: false, role: 'user' };
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  await expect(page.getByText(/Sua sessão acabou/)).toBeVisible();
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+  expect(server.writes.length).toBe(writesBefore);
+});
+
+test('tutorial de revisão fecha quando a sessão cai', async ({ page }) => {
+  const server = await rememberedAccount(page);
+  await page.goto('/#guia');
+  await page.getByRole('button', { name: 'Rever tutorial' }).click();
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toBeVisible();
+  server.user = null;
+  await page.evaluate(() => dispatchEvent(new Event('online')));
+  // Trava e cai no guia público, sem os dados do tutorial de revisão.
+  await expect(page.getByRole('heading', { name: 'Conte quem você é' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Guia rápido' })).toBeVisible();
+  await expect(page.getByText('ana@exemplo.com')).toHaveCount(0);
+});
+
+test('conta lembrada antiga é migrada para só o e-mail', async ({ page }) => {
+  const server = await rememberedAccount(page);
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'radar-account',
+      JSON.stringify({ user: { email: 'ana@exemplo.com', name: 'Ana', role: 'admin', owner: true }, providers: {} }),
+    ),
+  );
+  server.user = null;
+  await page.reload();
+  await expect(page.getByText(/Sua sessão acabou/)).toBeVisible();
+  const stored = await page.evaluate(() => localStorage.getItem('radar-account'));
+  expect(JSON.parse(stored)).toEqual({ user: { email: 'ana@exemplo.com' } });
+});
+
+test('foco durante a verificação pousa no título ao entrar', async ({ page }) => {
+  await rememberedAccount(page);
+  const releaseMe = await holdMe(page);
+  await page.reload();
+  await expect(page.getByText('Verificando se você já entrou…')).toBeVisible();
+  await page.keyboard.press('Tab');
+  releaseMe();
+  await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+  await expect(page.locator('#h-ajustes')).toBeFocused();
 });
 
 test('servidor fora do ar no primeiro acesso', async ({ page }) => {
@@ -311,21 +449,24 @@ test('busca vagas novas no servidor', async ({ page }) => {
   await expect(page.locator('#lista')).toContainText('Himalayas');
 });
 
-test('sem internet continua, e envia quando volta', async ({ page }) => {
+test('sem internet esconde a cópia lembrada, e a fila envia quando volta', async ({ page }) => {
   const server = await signIn(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(1);
-  server.isDown = true;
-  await page.context().setOffline(true);
   await page.goto('/#vagas');
-  await page.reload();
   await page.click('#l-v2');
   await expect(page.locator('#tituloVaga')).toHaveText('Dev Python Pleno');
+  server.isDown = true;
+  await page.context().setOffline(true);
   await page.getByRole('button', { name: 'Arquivar vaga', exact: true }).click();
   await expect(page.locator('#recado')).toContainText('Arquivada');
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('Não conseguimos falar com o JobPulse agora');
+  await expect(page.getByText('Dev Python')).toHaveCount(0);
 
   server.isDown = false;
   await page.context().setOffline(false);
+  await page.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect.poll(() => server.documents['vagas/v2'].status, { timeout: 15_000 }).toBe('arquivada');
 });
 
@@ -817,7 +958,7 @@ test('idioma no app: menu e guia em inglês, dados da vaga intactos', async ({ p
   const caixa = await page.locator('.barra-topo .idioma').boundingBox();
   const titulo = await page.getByRole('heading', { level: 1 }).first().boundingBox();
   expect(caixa.y).toBeLessThan(24);
-  expect(caixa.x + caixa.width).toBeGreaterThan(360 - 48);
+  expect(caixa.x + caixa.width).toBeLessThanOrEqual(360); // idioma antes do menu overlay (spec 048)
   expect(caixa.y + caixa.height).toBeLessThanOrEqual(titulo.y);
   await page.getByRole('button', { name: 'English' }).click();
   await expect(

@@ -1,5 +1,6 @@
 import { isEnglish } from '../../application/i18n.js';
 import { GuideFlow } from '../components/GuideFlow.jsx';
+import { Marquee } from '../components/Editorial.jsx';
 import { t } from '../../application/i18n.js';
 import { IS_CLAUDE, setState, useStore } from '../../application/store.js';
 
@@ -248,17 +249,18 @@ const goToSection = (id) => {
 };
 
 export function GuidePage() {
-  const { account } = useStore();
+  const { account, mustSignIn } = useStore();
   const guide = GUIDE[isEnglish() ? 'en' : 'pt-BR'];
   return (
     <section className="guia-rapido" aria-labelledby="h-guia">
       <div className="guia-cabecalho">
-        <h1 id="h-guia" tabIndex={-1}>
+        <h1 id="h-guia" tabIndex={-1} data-editorial={t('sem jargão')}>
           {guide.title}
         </h1>
         <p className="abre">{guide.intro}</p>
         <GuideFlow />
-        {(IS_CLAUDE || account?.user) && (
+        <Marquee className="guia-marquee" items={[t('Encontre'), t('prepare'), t('revise'), t('você envia')]} />
+        {(IS_CLAUDE || (account?.user && !mustSignIn)) && (
           <p>
             <button type="button" onClick={() => setState({ tutorialReaberto: true })}>
               {t('Rever tutorial')}

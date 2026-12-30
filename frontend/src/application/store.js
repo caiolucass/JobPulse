@@ -52,8 +52,8 @@ let state = {
   aiKey: IS_CLAUDE ? '' : tabStorage.get('ai-key') || deviceStorage.get('ai-key'),
   account: null, // resposta de /api/me; .expired quando a sessão acabou
   mustSignIn: false,
-  // Sem conta lembrada neste aparelho, a abertura confere a entrada antes de mostrar as vagas.
-  checkingEntry: !IS_CLAUDE && !deviceStorage.get('account'),
+  // A abertura confere a entrada antes de mostrar qualquer dado, mesmo com conta lembrada.
+  checkingEntry: !IS_CLAUDE,
   signInNotice: '',
   signedOut: '', // por que a pessoa acabou de sair: 'conta', 'todos' ou 'apagada'
   signIns: null,

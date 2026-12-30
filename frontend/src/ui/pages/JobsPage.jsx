@@ -8,8 +8,8 @@ import { CompanyLogo } from '../components/CompanyLogo.jsx';
 import { FavoriteButton } from '../components/FavoriteButton.jsx';
 import { JobSiteLink } from '../components/JobSiteLink.jsx';
 import { Icon } from '../components/Icon.jsx';
+import { PulseArt } from '../components/Editorial.jsx';
 import { ListItem, Ring } from '../components/motion.jsx';
-import { Radar } from '../components/Radar.jsx';
 import { Message } from '../components/basics.jsx';
 import { formatAge, formatGreeting, formatScore, joinParts } from '../formatting.js';
 import { JobDetails } from './JobDetails.jsx';
@@ -175,13 +175,16 @@ function Actions() {
 }
 
 function Header() {
-  const { account, jobs, busy, discoveryDetails } = useStore();
+  const { account, jobs, discoveryDetails } = useStore();
+  const matches = countMatches();
+  const favorites = jobs.filter((job) => job.favorita).length;
+  const total = jobs.filter((job) => job.status !== 'arquivada').length;
   return (
     <header className="destaque">
       <div className="pilha">
         <div>
           <p className="saudacao">{formatGreeting(account?.user?.name)}</p>
-          <h1 id="h-vagas" tabIndex={-1}>
+          <h1 id="h-vagas" tabIndex={-1} data-editorial={t('para você')}>
             {t('Vagas')}
           </h1>
           <p>{describeMatches(jobs)}</p>
@@ -195,7 +198,23 @@ function Header() {
           </details>
         )}
       </div>
-      <Radar blips={countMatches()} isSearching={!!busy.discovery} />
+      <div className="destaque-lado">
+        <PulseArt blips={Math.min(matches, 6)} className="destaque-arte" />
+        <dl className="destaque-numeros">
+          <div>
+            <dt>{t('Vagas')}</dt>
+            <dd>{total}</dd>
+          </div>
+          <div>
+            <dt>{t('Combinam')}</dt>
+            <dd>{matches}</dd>
+          </div>
+          <div>
+            <dt>{t('Favoritas')}</dt>
+            <dd>{favorites}</dd>
+          </div>
+        </dl>
+      </div>
     </header>
   );
 }
