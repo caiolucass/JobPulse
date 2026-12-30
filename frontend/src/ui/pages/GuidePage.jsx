@@ -259,6 +259,7 @@ export function GuidePage() {
         </h1>
         <p className="abre">{guide.intro}</p>
         <GuideFlow />
+        <Marquee className="guia-marquee" items={[t('Encontre'), t('prepare'), t('revise'), t('você envia')]} />
         {(IS_CLAUDE || (account?.user && !mustSignIn)) && (
           <p>
             <button type="button" onClick={() => setState({ tutorialReaberto: true })}>

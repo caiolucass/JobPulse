@@ -70,9 +70,15 @@
 
 - Aprovação recebida: dono aprovou adaptar, capturar e abrir PR em
   2026-12-30 ("faça isso tb").
-- Branch e head: registrados ao publicar.
-- Pull request: registrado ao abrir, somente para `development`.
-- Checks: registrados ao acompanhar.
+- Branch `fix/conta-lembrada-sessao-atual`, publicada sobre a
+  `development` `0593426`; depois atualizada com a `development`
+  `7670246` (redesign spec 048 mergeado pelo dono no PR #112).
+- Pull request #113, somente para `development`:
+  https://github.com/caiolucass/JobPulse/pull/113
+- Checks: primeira rodada após o merge com o redesign falhou no
+  lint (`Marquee` importado sem uso no Guia, resíduo da resolução do
+  merge); marquee restaurado mantendo a trava de sessão e checks
+  reacompanhados até o fim.
 - Preview: não se aplica além do PR.
 - Produção: sem merge e sem promoção nesta passada.
 - Decisão restante do dono: merge na `development` e promoção.

@@ -32,7 +32,8 @@
 
 ## Deploy
 
-- [ ] Publicar a branch e abrir PR somente para `development`.
-- [ ] Acompanhar checks e corrigir falhas da branch.
-- [ ] Registrar resultado e decisão restante em `validation.md`.
+- [x] Publicar a branch e abrir PR somente para `development` (#113).
+- [x] Acompanhar checks e corrigir falhas da branch (lint do
+      marquee após merge com o redesign).
+- [x] Registrar resultado e decisão restante em `validation.md`.
 - [ ] Sem merge e sem promoção para `main`/PRD.
