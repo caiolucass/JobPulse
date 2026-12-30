@@ -23,9 +23,11 @@ const Problem = ({ children }) => (
   </p>
 );
 
-const ServerUnreachable = () => (
+const SAVED_OFFLINE = 'Suas vagas continuam guardadas neste aparelho e aparecem quando a conexão voltar.';
+const ServerUnreachable = ({ saved }) => (
   <>
     <Problem>{t('Não conseguimos falar com o JobPulse agora. Confira a internet e tente de novo.')}</Problem>
+    {saved && <p>{t(SAVED_OFFLINE)}</p>}
     <button className="p" onClick={() => location.reload()}>
       {t('Tentar de novo')}
     </button>
@@ -464,13 +466,17 @@ function EntryOptions({ providers }) {
 /** Porta do app: explica o que ele faz e o próximo passo, sem jargão. Entrada aberta (spec 038). */
 export function LoginPage() {
   const { account, signInNotice } = useStore();
-  const notice = signInNotice || (account?.expired && EXPIRED);
+  const notice = (signInNotice !== SAVED_OFFLINE && signInNotice) || (account?.expired && EXPIRED);
   const providers = account?.providers;
   return (
     <EntryLayout blips={5} home>
       <h2>{t('Suas vagas começam aqui')}</h2>
       {notice && <Problem>{t(notice)}</Problem>}
-      {providers ? <EntryOptions providers={providers} /> : <ServerUnreachable />}
+      {providers ? (
+        <EntryOptions providers={providers} />
+      ) : (
+        <ServerUnreachable saved={signInNotice === SAVED_OFFLINE} />
+      )}
       <CookieNotice />
     </EntryLayout>
   );

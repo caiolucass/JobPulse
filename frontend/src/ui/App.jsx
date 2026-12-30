@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { goToLogin, signOut } from '../application/account.js';
 import { changePreference } from '../application/appearance.js';
 import { guarded } from '../application/feedback.js';
@@ -39,25 +39,39 @@ const PAGES = [
 const ROUTE_PAGES = [...PAGES, { id: 'instalar', name: 'Instalar', Page: InstallPage }];
 
 /** Quem usa teclado ou leitor de tela precisa cair no lugar certo quando a tela muda. */
-function useFocusOnNavigation({ page, selectedJobId, isWide }) {
+function useFocusOnNavigation({ page, selectedJobId, isWide, checkingEntry, mustSignIn }) {
   const previous = useRef(null);
+  const focusedInside = useRef(false);
+  useEffect(() => {
+    const mark = () => (focusedInside.current = true);
+    document.addEventListener('focusin', mark);
+    return () => document.removeEventListener('focusin', mark);
+  }, []);
   useEffect(() => {
     const before = previous.current;
-    previous.current = { page, selectedJobId };
+    previous.current = { page, selectedJobId, checkingEntry, mustSignIn };
+    // A tela de verificação desmonta antes deste efeito: o foco já voltou
+    // ao body, então vale o registro do focusin durante a espera.
+    const hadFocusInside =
+      (document.activeElement && document.activeElement !== document.body) ||
+      (focusedInside.current && before && (before.checkingEntry || before.mustSignIn));
+    const entered =
+      before && (before.checkingEntry || before.mustSignIn) && !checkingEntry && !mustSignIn && hadFocusInside;
     const samePage = before?.page === page;
-    if (!before || (samePage && (isWide || before.selectedJobId === selectedJobId))) return;
+    if (!before || (!entered && samePage && (isWide || before.selectedJobId === selectedJobId))) return;
     const isJobOnPhone = !isWide && page === 'vagas' && selectedJobId;
     const cardLeft = !isWide && samePage && !selectedJobId && document.getElementById('l-' + before.selectedJobId);
     if (cardLeft) return cardLeft.focus();
     scrollTo(0, 0);
     document.getElementById(isJobOnPhone ? 'tituloVaga' : 'h-' + page)?.focus({ preventScroll: true });
-  }, [page, selectedJobId, isWide]);
+  }, [page, selectedJobId, isWide, checkingEntry, mustSignIn]);
 }
 
-function usePageTitle(page, name) {
+function usePageTitle(page, name, checkingEntry, mustSignIn) {
   useEffect(() => {
-    document.title = (page === 'vagas' ? '' : name + ' · ') + 'JobPulse';
-  }, [page, name]);
+    const entry = page !== 'guia' && page !== 'instalar' && (checkingEntry || mustSignIn);
+    document.title = entry ? t('Entrar') + ' · JobPulse' : (page === 'vagas' ? '' : name + ' · ') + 'JobPulse';
+  }, [page, name, checkingEntry, mustSignIn]);
 }
 
 function SkipLink() {
@@ -223,20 +237,45 @@ function PublicPage({ Page }) {
   );
 }
 
-/** Abertura sem conta lembrada: nada de vagas piscando antes de saber se a pessoa já entrou. */
-const CheckingEntry = () => (
-  <EntryLayout blips={5}>
-    <h1>JobPulse</h1>
-    <p role="status">{t('Verificando se você já entrou…')}</p>
-    <p>{t('O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura.')}</p>
-  </EntryLayout>
-);
+/** Abertura: nada de dados piscando antes de o servidor confirmar a sessão. */
+const CheckingEntry = () => {
+  const { loadingText } = useStore();
+  const [slow, setSlow] = useState(false);
+  const [verySlow, setVerySlow] = useState(false);
+  useEffect(() => {
+    const timers = [setTimeout(() => setSlow(true), 8000), setTimeout(() => setVerySlow(true), 20000)];
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  return (
+    <EntryLayout blips={5}>
+      <h1>JobPulse</h1>
+      <p role="status">
+        <strong>
+          {t(slow ? 'Ainda verificando… pode levar alguns segundos.' : loadingText || 'Verificando se você já entrou…')}
+        </strong>
+      </p>
+      <p>{t('O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura.')}</p>
+      {slow && (
+        <p>
+          <a href="#guia">{t('Ver o guia enquanto espera')}</a>
+        </p>
+      )}
+      {verySlow && (
+        <p>
+          <button type="button" onClick={() => location.reload()}>
+            {t('Tentar de novo')}
+          </button>
+        </p>
+      )}
+    </EntryLayout>
+  );
+};
 
 export function App() {
   const state = useStore();
   const { name, Page } = ROUTE_PAGES.find(({ id }) => id === state.page);
   useFocusOnNavigation(state);
-  usePageTitle(state.page, t(name));
+  usePageTitle(state.page, t(name), state.checkingEntry, state.mustSignIn);
   // Gate do tutorial (spec 039): logado e nunca concluiu o tutorial interativo (passo < 4; quem só viu os slides antigos, spec 023, faz este uma vez), só o tutorial —
   // qualquer rota, admin inclusive. Quem já concluiu entra direto.
   const tutorialGate =
@@ -247,9 +286,11 @@ export function App() {
     state.profile.tutorialPasso < 4;
   return (
     <MotionRoot>
-      {tutorialGate || state.tutorialReaberto ? (
+      {tutorialGate || (state.tutorialReaberto && !state.mustSignIn) ? (
         <Tutorial />
-      ) : ['guia', 'instalar'].includes(state.page) && !IS_CLAUDE && !state.account?.user ? (
+      ) : ['guia', 'instalar'].includes(state.page) &&
+        !IS_CLAUDE &&
+        (!state.account?.user || state.mustSignIn || state.checkingEntry) ? (
         <PublicPage Page={Page} />
       ) : ['guia', 'instalar'].includes(state.page) ? (
         <MainScreen Page={Page} />

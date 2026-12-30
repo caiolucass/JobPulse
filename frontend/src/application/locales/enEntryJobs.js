@@ -21,6 +21,10 @@ export const EN_ENTRY_JOBS = {
   'Verificando se você já entrou…': 'Checking if you are already signed in…',
   'Você não precisa: o JobPulse já faz tudo, de graça. Só conecte algo se quiser textos mais elaborados.':
     'You do not need to: JobPulse already does everything, for free. Only connect something if you want more elaborate texts.',
+  'Ainda verificando… pode levar alguns segundos.': 'Still checking… this can take a few seconds.',
+  'Ver o guia enquanto espera': 'See the guide while you wait',
+  'Suas vagas continuam guardadas neste aparelho e aparecem quando a conexão voltar.':
+    'Your jobs stay saved on this device and appear when the connection returns.',
   'O JobPulse separa vagas que combinam com você e ajuda a preparar cada candidatura.':
     'JobPulse picks out jobs that match you and helps you prepare each application.',
   // Loading texts from the application layer, shown in the shell

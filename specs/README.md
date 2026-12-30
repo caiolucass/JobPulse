@@ -45,6 +45,7 @@ documentado em `docs/avaliacao-agentes.md`: não renumerar sem atualizar este
 | [040-layout-vagas-curriculo](040-layout-vagas-curriculo/spec.md) | Layout de Vagas e Currículo: largura útil e alinhamento |
 | [041-design-premium](041-design-premium/spec.md) | Design premium (substituído visualmente pela 042) |
 | [042-front-myportfy](042-front-myportfy/spec.md) | Front na linguagem do My-Portfy: menta, pill, navbar no topo, estrela amarela |
+| [049-conta-lembrada-sessao](049-conta-lembrada-sessao/spec.md) | Conta lembrada só depois da sessão confirmada |
 
 ## Substituídas (histórico, não apagar)
 
