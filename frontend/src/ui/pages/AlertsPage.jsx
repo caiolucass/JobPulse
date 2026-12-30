@@ -119,7 +119,7 @@ export function AlertsPage() {
   return (
     <section className="pagina" aria-labelledby="h-notificacoes">
       <div className="cab">
-        <h1 id="h-notificacoes" tabIndex={-1}>
+        <h1 id="h-notificacoes" tabIndex={-1} data-editorial={t('sem ruído')}>
           {t('Notificações')}
         </h1>
         <div className="acoes">
