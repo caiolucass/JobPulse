@@ -138,6 +138,11 @@ test('spec 048 correção: overlay logado sem sobreposição, badge afastado e l
     ],
   });
   await page.goto('/#vagas');
+  // Spec 051: "Abrir menu" também existe na tela de verificação de
+  // sessão; clicar antes de confirmar abre o overlay público, que
+  // desmonta quando a tela principal entra. Esperar a navegação
+  // principal (só existe logado) antes de clicar.
+  await expect(page.locator('.barra nav a').first()).toBeVisible();
   await page.getByRole('button', { name: 'Abrir menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu principal' });
   await expect(menu).toBeVisible();
@@ -203,6 +208,9 @@ test('spec 048 correção: overlay logado no mobile e em 320px sem corte', async
   for (const largura of [390, 320]) {
     await page.setViewportSize({ width: largura, height: 844 });
     await page.goto('/#vagas');
+    // Spec 051: idem overlay logado — esperar a tela principal
+    // antes de clicar, para não abrir o overlay da verificação.
+    await expect(page.locator('.barra nav a').first()).toBeVisible();
     await page.getByRole('button', { name: 'Abrir menu' }).click();
     const menu = page.getByRole('dialog', { name: 'Menu principal' });
     await expect(menu).toBeVisible();
