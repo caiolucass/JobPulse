@@ -31,9 +31,9 @@
 
 ## Deploy
 
-- [ ] Publicar na `development` via snapshot, conferindo head
+- [x] Publicar na `development` via snapshot, conferindo head
   remoto antes e árvore depois.
-- [ ] Acompanhar checks do PR #114 até concluírem e registrar por
+- [x] Acompanhar checks do PR #114 até concluírem e registrar por
   nome/conclusão em validation.md.
-- [ ] Registrar estado final: PR #114, preview, produção
+- [x] Registrar estado final: PR #114, preview, produção
   inalterada e decisão restante do Caio.

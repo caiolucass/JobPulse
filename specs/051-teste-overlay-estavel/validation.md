@@ -11,7 +11,9 @@
   (`descricao-analise.spec.js`, instabilidade já conhecida de
   outra frente; isolado passou 2/2 em seguida). Nenhuma falha do
   overlay na suíte.
-- Checks do PR #114 após publicar: registrados abaixo.
+- Checks do PR #114 após publicar: todos verdes no head
+  `0153b2f` (abaixo); `mergeable_state` saiu de `unstable` para
+  `clean`.
 - Diff final: só `frontend/tests/design-thejaneiro.spec.js`
   (+8 linhas) e documentação desta spec; produto inalterado, sem
   capturas novas porque nenhuma tela muda.
@@ -77,11 +79,17 @@ Sem sleep, sem retry, sem timeout maior, sem assertion removida.
 - Aprovação recebida: Caio, 2026-12-30, "Endurece o teste
   instável do overlay". Publicar na `development` autorizado;
   merge do PR #114 e promoção não.
-- Branch e head: `development` em `a2a8bd2` no início; commit
-  desta correção registrado após publicar.
+- Branch e head: `development` em `0153b2f` (correção + esta
+  spec, sobre `a2a8bd2`).
 - Pull request: #114, `development` → `main`, aberto, sem
   conflito.
-- Checks: registrados após a rodada do novo head.
-- Preview: registrado após publicar.
+- Checks no head `0153b2f`: success em frontend, backend,
+  image, kit (ubuntu-24.04), kit (windows-latest), dependencies,
+  codeql (actions), codeql (javascript-typescript),
+  codeql (java-kotlin), CodeQL e Vercel Preview Comments;
+  `check` (Production check) skipped, porque só roda após deploy
+  de Production, não em PR.
+- Preview: https://jobpulse-git-development-cafoxs-projects.vercel.app
+  (Vercel Preview Comments success).
 - Produção: `main` em `9774e4f`, inalterada.
 - Decisão restante do Caio: mergear o PR #114 quando quiser.
