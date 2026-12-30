@@ -20,11 +20,16 @@ const updateAccount = (change) => setState((state) => ({ account: { ...state.acc
 const post = (path, body = {}) => requestApi(path, { method: 'POST', body });
 
 /* ---------- a conta lembrada neste aparelho ---------- */
-const remember = (account) => deviceStorage.set(STORAGE_KEY, JSON.stringify(account));
+// Só o e-mail fica lembrado: é a dica de qual cópia abrir, nada além disso.
+const remember = (account) => deviceStorage.set(STORAGE_KEY, JSON.stringify({ user: { email: account.user.email } }));
 function recall() {
   try {
     const account = JSON.parse(deviceStorage.get(STORAGE_KEY) || 'null');
-    return account?.user?.email ? account : null;
+    if (!account?.user?.email) return null;
+    const minimal = { user: { email: account.user.email } };
+    // Formato antigo guardava a conta inteira: regrava só a dica.
+    if (JSON.stringify(account) !== JSON.stringify(minimal)) deviceStorage.set(STORAGE_KEY, JSON.stringify(minimal));
+    return minimal;
   } catch {
     return null;
   }
@@ -38,12 +43,20 @@ function reload(route = '#ajustes') {
 function handleSyncStatus(status) {
   if (status === 'syncing') return showMessage(PLACE, t('Sincronizando…'));
   if (status === 'synced') return showMessage(PLACE, t('Tudo sincronizado.'));
-  if (status === 'sign_in_required') lock();
+  if (status === 'sign_in_required') return lock();
   showError(PLACE, describeError({ code: status }, t(SERVER_DOWN)));
 }
 function lock() {
+  getState().question?.answer(false);
   updateAccount({ expired: true });
-  setState({ mustSignIn: true });
+  setState({
+    mustSignIn: true,
+    toast: null,
+    question: null,
+    celebration: null,
+    tutorialReaberto: false,
+    jobForm: null,
+  });
 }
 
 async function openAccount(account) {
@@ -55,42 +68,43 @@ async function openAccount(account) {
   return database;
 }
 
-/** O servidor pode estar acordando: o app já abriu com a cópia do aparelho e confere a sessão depois. */
-async function confirmSession(database, remembered) {
-  const me = await fetchMe();
-  if (me?.user && me.user.email !== remembered.user.email) {
-    remember(me);
-    return reload();
-  }
-  if (me?.user) {
-    remember(me);
-    setState({ account: me });
-  } else if (me?.providers) {
-    updateAccount({ providers: me.providers });
-    return lock();
-  }
-  database.sync();
-}
-
-/** Banco da conta, do aparelho quando não há servidor, ou null quando falta entrar. */
+/**
+ * Banco da conta, do aparelho quando não há servidor, ou null quando falta entrar.
+ * A conta lembrada é só uma dica: a cópia local só abre depois que o servidor
+ * confirma a sessão, para ninguém ver dados de uma sessão já encerrada.
+ */
 export async function openDatabase() {
   const remembered = recall();
-  if (remembered) {
-    const database = await openAccount(remembered);
-    confirmSession(database, remembered);
-    return database;
-  }
-  setState({ loadingText: hasJustSignedIn() ? t('Entrando…') : t('Verificando se você já entrou…') });
+  setState({ loadingText: hasJustSignedIn() ? 'Entrando…' : 'Verificando se você já entrou…' });
   const me = await fetchMe();
+  if (remembered && !me?.user) {
+    // Sessão encerrada ou servidor sem resposta: a cópia local fica guardada,
+    // mas escondida atrás da tela de entrada.
+    setState({
+      account: me?.providers ? { ...me, expired: true } : null,
+      mustSignIn: true,
+      loadingText: '',
+      ...(me?.providers
+        ? {}
+        : { signInNotice: 'Suas vagas continuam guardadas neste aparelho e aparecem quando a conexão voltar.' }),
+    });
+    return null;
+  }
   if (!me) return openLocalDatabase();
   if (!me.user) {
     setState({ account: me, mustSignIn: true, loadingText: '' });
     return null;
   }
+  if (remembered && remembered.user.email !== me.user.email) clearAiSettings();
   remember(me);
   const database = await openAccount(me);
-  // Num aparelho novo, espera a primeira carga para não mostrar um radar vazio.
-  await database.sync();
+  if (remembered?.user.email === me.user.email) {
+    // Sessão confirmada: a cópia local já pode aparecer e sincroniza atrás.
+    database.sync();
+  } else {
+    // Num aparelho novo ou com outra conta, espera a primeira carga para não mostrar um radar vazio.
+    await database.sync();
+  }
   return database;
 }
 

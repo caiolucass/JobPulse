@@ -46,6 +46,8 @@ documentado em `docs/avaliacao-agentes.md`: não renumerar sem atualizar este
 | [041-design-premium](041-design-premium/spec.md) | Design premium (substituído visualmente pela 042) |
 | [042-front-myportfy](042-front-myportfy/spec.md) | Front na linguagem do My-Portfy: menta, pill, navbar no topo, estrela amarela (substituído visualmente pela 048) |
 | [048-design-thejaneiro](048-design-thejaneiro/spec.md) | Design editorial preto/creme/rosa/azul/amarelo, menu overlay azul, cursor rosa e marquee |
+| [048-design-thejaneiro](048-design-thejaneiro/spec.md) | Design editorial preto/creme/rosa/azul/amarelo, menu overlay azul, cursor rosa e marquee |
+| [049-conta-lembrada-sessao](049-conta-lembrada-sessao/spec.md) | Conta lembrada só depois da sessão confirmada |
 
 ## Substituídas (histórico, não apagar)
 

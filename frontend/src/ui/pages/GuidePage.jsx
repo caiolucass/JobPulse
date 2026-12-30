@@ -249,7 +249,7 @@ const goToSection = (id) => {
 };
 
 export function GuidePage() {
-  const { account } = useStore();
+  const { account, mustSignIn } = useStore();
   const guide = GUIDE[isEnglish() ? 'en' : 'pt-BR'];
   return (
     <section className="guia-rapido" aria-labelledby="h-guia">
@@ -260,7 +260,7 @@ export function GuidePage() {
         <p className="abre">{guide.intro}</p>
         <GuideFlow />
         <Marquee className="guia-marquee" items={[t('Encontre'), t('prepare'), t('revise'), t('você envia')]} />
-        {(IS_CLAUDE || account?.user) && (
+        {(IS_CLAUDE || (account?.user && !mustSignIn)) && (
           <p>
             <button type="button" onClick={() => setState({ tutorialReaberto: true })}>
               {t('Rever tutorial')}
