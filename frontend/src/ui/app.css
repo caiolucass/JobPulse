@@ -8981,3 +8981,75 @@ body:has(.tutorial-porta) #recado {
     bottom: auto;
   }
 }
+
+/* spec 047: bugs do escuro (capturas do Caio, 2026-12-29)
+   1) aba de provedor ativa é menta: legenda escura (--on-brand),
+      nunca o branco do texto do tema escuro sobre o verde claro.
+   2) rodapé no escuro se separa do fundo #101522 (superfície mais
+      clara + borda), em vez de sumir na página.
+   3) folha do currículo acompanha o tema na tela; o PDF gerado
+      continua o mesmo (esta regra é só de exibição). */
+.entrada-aba.ativa[role='tab'],
+.entrada-aba.ativa[role='tab']:hover,
+.entrada-aba[role='tab'][aria-selected='true'],
+.entrada-aba[role='tab'][aria-selected='true']:hover {
+  color: var(--on-brand);
+}
+.rodape {
+  background: light-dark(#101522, #1a2334);
+  border-top: 1px solid light-dark(transparent, #46587a);
+  --marca-fundo: light-dark(#101522, #1a2334);
+}
+.cv {
+  background: light-dark(#ffffff, #1a2334);
+  color: light-dark(#1b1b1b, #fcfcfc);
+}
+.cv a {
+  color: light-dark(#05603a, #a0f3d0);
+}
+.cv h3,
+.cv h4,
+.cv h5,
+.cv h6 {
+  color: light-dark(#1b1b1b, #a0f3d0);
+}
+:root[data-tema='contraste'] .rodape {
+  background: #111111;
+  border-top: 1px solid #ffffff;
+  --marca-fundo: #111111;
+}
+:root[data-tema='contraste'] .cv {
+  background: #000000;
+  color: #ffffff;
+}
+:root[data-tema='contraste'] .cv a,
+:root[data-tema='contraste'] .cv h3,
+:root[data-tema='contraste'] .cv h4,
+:root[data-tema='contraste'] .cv h5,
+:root[data-tema='contraste'] .cv h6 {
+  color: #a0f3d0;
+}
+@media (forced-colors: active) {
+  .entrada-aba.ativa[role='tab'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .cv {
+    border: 1px solid CanvasText;
+  }
+}
+/* impressão pelo navegador: folha sempre branca no papel */
+@media print {
+  .cv {
+    background: #ffffff;
+    color: #1b1b1b;
+  }
+  .cv a,
+  .cv h3,
+  .cv h4,
+  .cv h5,
+  .cv h6 {
+    color: #05603a;
+  }
+}
