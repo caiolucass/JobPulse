@@ -48,6 +48,7 @@ documentado em `docs/avaliacao-agentes.md`: não renumerar sem atualizar este
 | [048-design-thejaneiro](048-design-thejaneiro/spec.md) | Design editorial preto/creme/rosa/azul/amarelo, menu overlay azul, cursor rosa e marquee |
 | [048-design-thejaneiro](048-design-thejaneiro/spec.md) | Design editorial preto/creme/rosa/azul/amarelo, menu overlay azul, cursor rosa e marquee |
 | [049-conta-lembrada-sessao](049-conta-lembrada-sessao/spec.md) | Conta lembrada só depois da sessão confirmada |
+| [050-conflitos-pr114](050-conflitos-pr114/spec.md) | Conflitos do PR #114 (development → main) |
 
 ## Substituídas (histórico, não apagar)
 
