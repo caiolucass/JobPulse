@@ -141,7 +141,7 @@ export function Tutorial() {
               {t('4 passos curtos, um de cada vez. Pode sair e retomar de onde parou: o progresso fica salvo.')}
             </p>
           )}
-          <h1 id="h-tutorial" ref={headingRef} tabIndex={-1}>
+          <h1 id="h-tutorial" ref={headingRef} tabIndex={-1} data-editorial={t('passo a passo')}>
             {t(TITLES[step])}
           </h1>
 

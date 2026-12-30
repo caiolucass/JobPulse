@@ -16,6 +16,9 @@ import { JobFormDialog } from './components/JobFormDialog.jsx';
 import { CurrentMarker, Entrance, MotionRoot } from './components/motion.jsx';
 import { Toast } from './components/Toast.jsx';
 import { Tutorial } from './components/Tutorial.jsx';
+import { ScrollRail } from './components/Editorial.jsx';
+import { MenuOverlay } from './components/MenuOverlay.jsx';
+import { MouseFx } from './components/MouseFx.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
 import { THEME_ICONS, THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
@@ -151,7 +154,10 @@ function Navigation() {
         <a className="marca" href="#vagas" aria-label={t('JobPulse — voltar para as vagas')}>
           <BrandLogo />
         </a>
-        <nav aria-label={t('Principal')}>
+        <p className="barra-tagline" aria-hidden="true">
+          {t('Vagas que combinam · você envia')}
+        </p>
+        <nav className="nav-principal" aria-label={t('Principal')}>
           <ul>
             {PAGES.map(({ id, name, short }) => (
               <li key={id}>
@@ -177,6 +183,15 @@ function Navigation() {
           <AccountButtons />
         </div>
         <LanguageSelect />
+        <MenuOverlay
+          items={PAGES.map(({ id, name }) => ({
+            id,
+            name,
+            href: '#' + id,
+            current: page === id,
+            badge: id === 'notificacoes' ? unread : 0,
+          }))}
+        />
       </div>
     </header>
   );
@@ -219,10 +234,20 @@ function PublicPage({ Page }) {
         <p className="marca" aria-label="JobPulse">
           <BrandLogo />
         </p>
+        <p className="barra-tagline" aria-hidden="true">
+          {t('Vagas que combinam · você envia')}
+        </p>
         <a className="btn p guia-entrar" href="#vagas">
           {t('Entrar')}
         </a>
         <LanguageSelect />
+        <MenuOverlay
+          items={[
+            { id: 'vagas', name: 'Entrar', href: '#vagas' },
+            { id: 'guia', name: 'Guia rápido', href: '#guia' },
+            { id: 'instalar', name: 'Instalar', href: '#instalar' },
+          ]}
+        />
       </header>
       <main id="conteudo" className="guia-publico" tabIndex={-1}>
         <Page />
@@ -308,6 +333,8 @@ export function App() {
       <ConfirmDialog />
       <Toast />
       <Celebration />
+      <ScrollRail />
+      <MouseFx />
     </MotionRoot>
   );
 }

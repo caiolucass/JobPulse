@@ -95,6 +95,7 @@ export const EN_ENTRY_JOBS = {
   'Filtrar vagas': 'Filter jobs',
   Todas: 'All',
   Favoritas: 'Favorites',
+  Combinam: 'Match you',
   Novas: 'New',
   Analisadas: 'Analyzed',
   'Com currículo': 'With resume',

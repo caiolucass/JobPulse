@@ -95,9 +95,11 @@ export function SettingsPage() {
   const { account } = useStore();
   return (
     <section className="ajustes" aria-labelledby="h-ajustes">
-      <h1 id="h-ajustes" tabIndex={-1}>
-        {t('Ajustes')}
-      </h1>
+      <div className="pagina-cabecalho ajustes-cabecalho">
+        <h1 id="h-ajustes" tabIndex={-1} data-editorial={t('do seu jeito')}>
+          {t('Ajustes')}
+        </h1>
+      </div>
       <SectionIndex sections={getSections(!!account?.user, isAdmin(account?.user))} />
       <div className="pagina">
         <AccountPanel />

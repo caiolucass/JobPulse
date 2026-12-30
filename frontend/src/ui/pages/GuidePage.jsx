@@ -1,5 +1,6 @@
 import { isEnglish } from '../../application/i18n.js';
 import { GuideFlow } from '../components/GuideFlow.jsx';
+import { Marquee } from '../components/Editorial.jsx';
 import { t } from '../../application/i18n.js';
 import { IS_CLAUDE, setState, useStore } from '../../application/store.js';
 
@@ -253,7 +254,7 @@ export function GuidePage() {
   return (
     <section className="guia-rapido" aria-labelledby="h-guia">
       <div className="guia-cabecalho">
-        <h1 id="h-guia" tabIndex={-1}>
+        <h1 id="h-guia" tabIndex={-1} data-editorial={t('sem jargão')}>
           {guide.title}
         </h1>
         <p className="abre">{guide.intro}</p>

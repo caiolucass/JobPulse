@@ -15,13 +15,13 @@ export function changePreference(field, value) {
   applyPreferences();
 }
 
-/** O mesmo desenho de public/icons/icon.svg, em PNG: selo roxo, P branco
- * de Pulse cortado pela linha verde do pulso. */
+/** O mesmo desenho de public/icons/icon.svg, em PNG: selo preto, P creme
+ * de Pulse cortado pela linha rosa do pulso. */
 export function drawAppIcon() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const context = canvas.getContext('2d');
-  context.fillStyle = '#7c3aed';
+  context.fillStyle = '#090909';
   context.beginPath();
   context.roundRect(12, 12, 232, 232, 52);
   context.fill();
@@ -52,10 +52,10 @@ export function drawAppIcon() {
   };
   context.lineCap = 'round';
   context.lineJoin = 'round';
-  context.strokeStyle = '#7c3aed'; // halo: o pulso corta o P
+  context.strokeStyle = '#090909'; // halo: o pulso corta o P
   context.lineWidth = 34;
   pulse();
-  context.strokeStyle = '#5cebae';
+  context.strokeStyle = '#f7aae0';
   context.lineWidth = 17;
   pulse();
   return canvas.toDataURL('image/png');
