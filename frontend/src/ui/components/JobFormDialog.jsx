@@ -159,7 +159,7 @@ export function JobFormDialog() {
   return (
     <Dialog id="dlg" aria-labelledby="dlgT" focusOn={form.id ? 'fDesc' : FIRST_FIELD[form.mode]} onClose={closeJobForm}>
       <form id="fVaga" className="pilha" noValidate onSubmit={handleSubmit} onPaste={handlePaste}>
-        <div className="cab">
+        <div className="cab-dialogo">
           <h2 id="dlgT">{t(form.id ? 'Editar vaga' : 'Adicionar vaga')}</h2>
           <button
             type="button"

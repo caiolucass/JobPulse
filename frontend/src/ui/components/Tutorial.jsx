@@ -40,7 +40,9 @@ export function Tutorial() {
   const [saving, setSaving] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const headingRef = useRef(null);
+  // Sem o scrollTo, o tutorial abria na altura em que a tela anterior estava.
   useEffect(() => {
+    scrollTo({ top: 0, behavior: 'instant' });
     headingRef.current?.focus({ preventScroll: true });
   }, [step]);
 

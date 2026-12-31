@@ -13,10 +13,8 @@
     "test:ui": "playwright test"
   },
   "dependencies": {
-    "@fontsource-variable/archivo-narrow": "6.0.1",
-    "@fontsource-variable/montserrat": "6.0.1",
-    "@fontsource-variable/open-sans": "6.0.1",
-    "@fontsource-variable/playfair-display": "6.0.1",
+    "@fontsource-variable/newsreader": "6.0.3",
+    "@fontsource-variable/work-sans": "6.0.2",
     "lucide-react": "1.96.0",
     "motion": "15.0.3",
     "pdfjs-dist": "6.5.438",

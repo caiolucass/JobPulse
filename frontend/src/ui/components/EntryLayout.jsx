@@ -2,7 +2,7 @@ import { t } from '../../application/i18n.js';
 import { Footer } from './Footer.jsx';
 import { BrandLogo } from './BrandLogo.jsx';
 import { LanguageSelect } from './LanguageSelect.jsx';
-import { Marquee, PulseArt } from './Editorial.jsx';
+import { HorizonArt, Marquee } from './Editorial.jsx';
 import { MenuOverlay } from './MenuOverlay.jsx';
 import { Entrance } from './motion.jsx';
 
@@ -13,7 +13,7 @@ const STEPS = [
 ];
 
 /**
- * Entrada editorial da spec 048: hero preto com arte própria de pulso,
+ * Entrada editorial (specs 048 e 054): hero de borda a borda com arte própria,
  * título gigante misto, marquee, passos numerados, faixa azul e cards
  * contornados. O formulário continua sendo o mesmo, sem preloader.
  */
@@ -38,7 +38,7 @@ export const EntryLayout = ({ blips, children, home = false }) => (
     <main id="conteudo" className={'porta' + (home ? ' porta-home' : '')} tabIndex={-1}>
       <section className="porta-arte" aria-label={home ? t('Conheça o JobPulse') : undefined}>
         <p className="porta-eyebrow">{t('Radar de vagas')}</p>
-        <PulseArt blips={blips} className="porta-pulso" />
+        <HorizonArt blips={blips} />
         {home ? (
           <h1 className="porta-frase">
             <span className="porta-frase-linha">{t('Pare de se candidatar')}</span>{' '}
@@ -136,25 +136,16 @@ export const EntryLayout = ({ blips, children, home = false }) => (
           </section>
           <section className="porta-cartoes" aria-label={t('Compromissos do JobPulse')}>
             <article>
-              <span className="porta-cartao-numero" aria-hidden="true">
-                01
-              </span>
               <p className="rotulo">{t('Sem envio automático')}</p>
               <h2>{t('Nada sai sem você')}</h2>
               <p>{t('O JobPulse prepara e para antes de enviar. Quem clica é você.')}</p>
             </article>
             <article>
-              <span className="porta-cartao-numero" aria-hidden="true">
-                02
-              </span>
               <p className="rotulo">{t('Sem inventar fato')}</p>
               <h2>{t('Só o que é seu')}</h2>
               <p>{t('Currículo e respostas saem do seu texto. Lacuna aparece como lacuna.')}</p>
             </article>
             <article>
-              <span className="porta-cartao-numero" aria-hidden="true">
-                03
-              </span>
               <p className="rotulo">{t('Sem jargão')}</p>
               <h2>{t('Feito para usar')}</h2>
               <p>{t('Você não precisa entender de tecnologia para acompanhar cada etapa.')}</p>

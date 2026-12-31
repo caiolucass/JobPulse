@@ -130,28 +130,6 @@ const SHAPES = {
       <path d="M12 3.5v17a8.5 8.5 0 010-17z" fill="currentColor" stroke="none" />
     </>
   ),
-  flagBr: (
-    <g stroke="none">
-      <rect x="2" y="5" width="20" height="14" rx="2" fill="#009b3a" />
-      <polygon points="12,7 19,12 12,17 5,12" fill="#fedf00" />
-      <circle cx="12" cy="12" r="3" fill="#002776" />
-      <path d="M9.4 13.2c1.7-.9 3.5-1.1 5.2-.5" fill="none" stroke="#fff" strokeWidth="0.8" />
-    </g>
-  ),
-  flagUs: (
-    <g stroke="none">
-      <rect x="2" y="5" width="20" height="14" rx="2" fill="#fff" />
-      <path d="M2 7h20M2 11h20M2 15h20M2 19h20" stroke="#b22234" strokeWidth="2" />
-      <rect x="2" y="5" width="9" height="7" rx="2" fill="#3c3b6e" />
-      <g fill="#fff">
-        <circle cx="4" cy="7" r="0.7" />
-        <circle cx="6.5" cy="7" r="0.7" />
-        <circle cx="9" cy="7" r="0.7" />
-        <circle cx="5.2" cy="9.5" r="0.7" />
-        <circle cx="7.8" cy="9.5" r="0.7" />
-      </g>
-    </g>
-  ),
   github: (
     <path
       fill="currentColor"

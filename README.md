@@ -302,4 +302,4 @@ O botão **Baixar PDF pronto** entrega o PDF compilado a partir do LaTeX gerado 
 
 Tecnologias: React 19 (app instalável, PWA) · Java 21 com Spring Boot 4 · PostgreSQL · Redis · kit em Node para o career-ops.
 
-Terceiros: PDF.js (Apache 2.0), Motion (MIT), Montserrat, Open Sans, Archivo Narrow e Playfair Display via Fontsource (OFL-1.1) e [Lucide](frontend/src/ui/fonts/LICENSE-lucide.txt) (ISC).
+Terceiros: PDF.js (Apache 2.0), Motion (MIT), Work Sans e Newsreader via Fontsource (OFL-1.1) e [Lucide](frontend/src/ui/fonts/LICENSE-lucide.txt) (ISC).
