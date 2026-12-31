@@ -50,6 +50,7 @@ documentado em `docs/avaliacao-agentes.md`: não renumerar sem atualizar este
 | [049-conta-lembrada-sessao](049-conta-lembrada-sessao/spec.md) | Conta lembrada só depois da sessão confirmada |
 | [050-conflitos-pr114](050-conflitos-pr114/spec.md) | Conflitos do PR #114 (development → main) |
 | [051-teste-overlay-estavel](051-teste-overlay-estavel/spec.md) | Teste do overlay logado estável (corrida com a verificação de sessão) |
+| [052-bugs-visuais-avisos](052-bugs-visuais-avisos/spec.md) | Bugs visuais das capturas de 2026-12-31: avisos, toast, relógio, atalhos e cursor |
 
 ## Substituídas (histórico, não apagar)
 
