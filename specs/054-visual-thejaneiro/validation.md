@@ -29,13 +29,16 @@ Outros defeitos corrigidos, vários anteriores a esta spec:
 - link "Pular para o conteúdo" aparecendo sem foco com texto ampliado;
 - contador do filtro abaixo de 7:1 no alto contraste;
 - texto dos primeiros passos sob o botão em 320 px;
-- contador de avisos sem limite: acima de 99 mostra "99+".
+- contador de avisos sem limite: acima de 99 mostra "99+";
+- passos de instalação em preto sobre preto em Avisos, no claro, em navegador sem notificação (iPhone antes de instalar). Achado no WebKit.
 
 ## Evidência
 
 - Lint, formatação, `build` e `build:claude`: verdes.
-- `npm run test:ui`: 246/246, com 80 testes novos em `visual-054.spec.js` (15) e `visual-054-bordas.spec.js` (65).
+- `npm run test:ui`: 247/247, com 81 testes novos em `visual-054.spec.js` (16) e `visual-054-bordas.spec.js` (65).
 - Varredura final: 18 telas, 3 temas e 4 larguras (1440, 768, 390 e 320), 216 combinações. Único aviso: o rosa do logotipo sobre o azul do menu, isento por ser marca.
+- WebKitGTK 2.52, o motor do Safari em versão Linux, com os cabeçalhos de segurança do `vercel.json` (menos HSTS e com quadro liberado para simular larguras): as mesmas 216 combinações, com o mesmo aviso único, sem violação de CSP. Fluxos conferidos: entrar com senha, trocar etapa e aba, abrir e fechar o menu em tela baixa, navegar, abrir e fechar o diálogo, mudar para inglês.
+- CI do PR 118, no commit anterior a esta correção: verde, com back-end testado contra PostgreSQL e Redis.
 
 ## Decisões com texto ampliado
 
@@ -45,6 +48,6 @@ Outros defeitos corrigidos, vários anteriores a esta spec:
 
 ## Não verificado
 
-- Safari, Firefox, leitor de tela e aparelhos físicos.
-- Servidor real: a suíte usa o simulado.
+- Firefox, Safari da Apple (macOS e iOS), leitor de tela e aparelhos físicos.
+- Front e servidor real juntos: a suíte e o WebKit usam a API simulada.
 - Administração, diálogo de confirmação e impressão.

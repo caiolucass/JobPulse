@@ -270,3 +270,30 @@ test('texto ampliado nunca deixa o título da página menor que no tamanho norma
     expect(medidas[1], rota).toBeGreaterThanOrEqual(medidas[0] - 1);
   }
 });
+
+test('navegador sem notificação: passos de instalação legíveis em Avisos', async ({ browser }) => {
+  // No iPhone antes de instalar, e em navegador sem push, a tela troca o botão pelos passos.
+  const context = await browser.newContext({
+    baseURL: 'http://localhost:4173',
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+    viewport: { width: 390, height: 844 },
+  });
+  const page = await context.newPage();
+  await page.addInitScript(() => delete window.PushManager);
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  for (const [valor, preto] of [
+    ['theme=claro', 'rgb(9, 9, 9)'],
+    ['theme=escuro', 'rgb(20, 20, 20)'],
+  ]) {
+    await tema(page, valor);
+    await page.goto('/#notificacoes');
+    await page.reload();
+    const passo = page.locator('#preferencias-avisos .passos li').first();
+    await expect(passo).toBeVisible();
+    const { texto, fundo } = await cores(passo);
+    expect(fundo).toBe(preto);
+    expect(texto).toBe('rgb(243, 236, 210)');
+  }
+  await context.close();
+});

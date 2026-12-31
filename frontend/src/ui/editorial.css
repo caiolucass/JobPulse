@@ -593,6 +593,12 @@ main:has(.instalar-pagina) {
   margin-top: 1.5rem;
 }
 
+/* a área de preferências é sempre preta; só os itens de lista ficavam com a
+   cor do tema claro (passos de instalação no iPhone, Safari e Firefox) */
+#preferencias-avisos li {
+  color: #f3ecd2;
+}
+
 /* vermelho claro o bastante para a luz rosa do cabeçalho */
 .cab button.perigo {
   color: #ffd0d9;
