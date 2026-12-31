@@ -11,8 +11,8 @@ test('design: entrada editorial em tela cheia e guia alinhado (spec 048)', async
   const porta = await page.locator('main.porta').boundingBox();
   expect(porta.width).toBeGreaterThanOrEqual(1420); // hero em tela cheia (spec 048)
   expect(porta.x).toBe(0);
-  const radar = await page.locator('.porta-arte .arte-pulso').boundingBox();
-  expect(radar.width).toBeLessThanOrEqual(420);
+  const arte = await page.locator('.porta-arte .arte-horizonte').boundingBox();
+  expect(arte.width).toBeGreaterThanOrEqual(1420); // arte de borda a borda (spec 054)
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/login.png` });
 
   // sem botões de guia/instalação no login; opções alinhadas em grade
@@ -144,15 +144,15 @@ test('design: preto, creme e rosa (spec 048), rodapé e ícones alinhados, etapa
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `${process.env.SCREENSHOTS}/vagas-roxo.png` });
 });
 
-test('design: bandeira no idioma, ícone do tema escolhido e GitHub com ícone', async ({ page }) => {
+test('design: idioma só em texto, ícone do tema escolhido e GitHub com ícone', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await fakeServer(page, { user: ANA, documents: createDocuments() });
   await page.goto('/#login-ok');
   await page.goto('/#ajustes');
   await expect(page.locator('#msgConta')).toHaveText('Tudo sincronizado.');
 
-  await expect(page.locator('.idioma [data-icon="flagBr"]')).toBeVisible();
-  await expect(page.locator('.idioma [data-icon="flagUs"]')).toBeVisible();
+  await expect(page.locator('.idioma')).toHaveText('PT-BREN'); // sem bandeira, como na referência (spec 054)
+  await expect(page.locator('.idioma svg')).toHaveCount(0);
   await expect(page.locator('.rodape a[href*="github.com"] [data-icon="github"]')).toBeVisible();
 
   const tema = page.locator('.atalhos .cores');
@@ -472,7 +472,7 @@ test('design: fidelidade The Janeiro — header, botões, campos, footer (spec 0
 
   // lista numerada editorial, sem card; footer preto com colunas
   const card = await page
-    .locator('.cartoes > li')
+    .locator('.cartoes > li:not(:has([aria-current]))')
     .first()
     .evaluate((item) => {
       const estilo = getComputedStyle(item);

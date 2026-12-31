@@ -56,3 +56,6 @@ export function formatGreeting(fullName = '', hour = new Date().getHours()) {
   const [firstName] = fullName.trim().split(/\s+/);
   return firstName ? `${greeting}, ${firstName}` : greeting;
 }
+
+/** Contador curto: o selo não cresce por cima do ícone e do menu ao lado. */
+export const formatCount = (total) => (total > 99 ? '99+' : String(total));

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { t } from '../../application/i18n.js';
+import { formatCount } from '../formatting.js';
 import { BrandLogo } from './BrandLogo.jsx';
 import { PulseArt } from './Editorial.jsx';
 import { Icon } from './Icon.jsx';
@@ -104,7 +105,7 @@ export function MenuOverlay({ items, label = 'Menu principal' }) {
                     <span className="menu-nome">{t(item.name)}</span>
                     {item.badge > 0 && (
                       <b className="menu-badge">
-                        {item.badge}
+                        {formatCount(item.badge)}
                         <ScreenReaderText>{' ' + t('não lidos')}</ScreenReaderText>
                       </b>
                     )}

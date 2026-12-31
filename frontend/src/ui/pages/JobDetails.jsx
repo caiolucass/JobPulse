@@ -65,6 +65,11 @@ function StagePicker({ job }) {
     <div className={'etapas-bloco' + (archived ? ' arquivada' : '')}>
       <div className="etapas-topo">
         <span className="etapas-rotulo">{t('Etapa')}</span>
+        {!archived && current && (
+          <strong className="etapas-atual" aria-hidden="true">
+            {t(current[1])}
+          </strong>
+        )}
         {confirmed?.jobId === job.id && confirmed.stage === job.status && (
           <span key={job.status} className="etapa-confirmacao" role="status">
             ✓ {t('Etapa: {name}', { name: t(current?.[1] ?? '') })}

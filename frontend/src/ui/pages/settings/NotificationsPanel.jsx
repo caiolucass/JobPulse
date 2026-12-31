@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Clock from 'react-clock';
 import TimePicker from 'react-time-picker';
-import 'react-clock/dist/Clock.css';
-import 'react-time-picker/dist/TimePicker.css';
 import { changePreference } from '../../../application/appearance.js';
 import { isEnglish, t } from '../../../application/i18n.js';
 import { install, isAppInstalled, isAppleMobile, refreshInstallation } from '../../../application/installation.js';

@@ -30,7 +30,7 @@ export function GuideFlow() {
           <div className="guia-coluna">
             <p className="guia-capitulo">01 · {t('Vagas')}</p>
             {VAGAS.map((vaga) => (
-              <div key={vaga.cargo} className={'guia-vaga' + (vaga.destaque ? ' destaque' : '')}>
+              <div key={vaga.cargo} className={'guia-vaga' + (vaga.destaque ? ' guia-vaga-foco' : '')}>
                 <span className="guia-mini-logo">{vaga.empresa[0]}</span>
                 <span className="guia-vaga-texto">
                   <strong>{t(vaga.cargo)}</strong>

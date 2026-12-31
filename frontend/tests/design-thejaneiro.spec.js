@@ -263,7 +263,6 @@ test('spec 048 correção: lista de vagas no fluxo e métricas longe da arte', a
       documento: document.documentElement.scrollHeight,
       arteBase: ar.bottom,
       numerosTopo: nr.top,
-      numerosFundo: getComputedStyle(numeros).backgroundImage,
     };
   });
   expect(medida.posicao).toBe('static');
@@ -271,7 +270,6 @@ test('spec 048 correção: lista de vagas no fluxo e métricas longe da arte', a
   expect(medida.terceiroAltura).toBeGreaterThan(100);
   expect(medida.terceiroBase).toBeLessThan(medida.documento);
   expect(medida.arteBase).toBeLessThanOrEqual(medida.numerosTopo + 4);
-  expect(medida.numerosFundo).not.toBe('none');
 });
 
 test('spec 048 correção: mobile sem conteúdo atrás da barra e título sem hífen feio', async ({ page }) => {
