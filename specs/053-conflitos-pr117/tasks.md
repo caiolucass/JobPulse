@@ -29,7 +29,7 @@
 
 ## Deploy
 
-- [ ] Publicar a resolução na `development` com merge commit de dois pais.
-- [ ] Recheck `mergeable_state`, checks por job, preview e produção.
-- [ ] Registrar o resultado e a decisão restante do Caio em
+- [x] Publicar a resolução na `development` com merge commit de dois pais.
+- [x] Recheck `mergeable_state`, checks por job, preview e produção.
+- [x] Registrar o resultado e a decisão restante do Caio em
       `validation.md`.
