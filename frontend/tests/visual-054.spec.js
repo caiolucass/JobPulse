@@ -180,3 +180,93 @@ test('guia e instalação sem login: topo em uma linha no celular', async ({ pag
     }
   }
 });
+
+// Regressões achadas na validação independente da spec 054.
+
+test('vaga arquivada no celular: toda etapa mostra o nome', async ({ page }) => {
+  const documents = createDocuments();
+  documents['vagas/v1'].status = 'arquivada';
+  await fakeServer(page, { user: ANA, documents });
+  for (const width of [640, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/#vaga-v1');
+    await expect(page.locator('.etapa-chip .etapa-nome')).toHaveCount(5);
+    for (const nome of await page.locator('.etapa-chip .etapa-nome').all()) await expect(nome).toBeVisible();
+  }
+});
+
+test('alto contraste: cabeçalho de Instalar sem degradê', async ({ page }) => {
+  await tema(page, 'theme=contraste');
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#instalar');
+  await expect(page.locator('.instalar-pagina')).toHaveCSS('background-image', 'none');
+  await expect(page.locator('.instalar-pagina')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+});
+
+test('Limpar avisos legível mesmo no ponto mais claro da luz do cabeçalho', async ({ page }) => {
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#notificacoes');
+  const razao = await page.locator('.cab button.perigo').evaluate((item) => {
+    const luz = (cor) =>
+      cor
+        .map((canal) => canal / 255)
+        .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        .reduce((soma, c, i) => soma + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const texto = getComputedStyle(item)
+      .color.match(/[\d.]+/g)
+      .slice(0, 3)
+      .map(Number);
+    // Pior fundo possível: rosa a 36% sobre o preto do cabeçalho.
+    const fundo = [247, 170, 224].map((canal) => canal * 0.36 + 9 * 0.64);
+    return (luz(texto) + 0.05) / (luz(fundo) + 0.05);
+  });
+  expect(razao).toBeGreaterThanOrEqual(4.5);
+});
+
+test('marca com alvo de 44 px em telas estreitas', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  await page.goto('/#vagas');
+  const marca = await page.locator('.barra-topo a.marca').boundingBox();
+  expect(marca.width).toBeGreaterThanOrEqual(44);
+  expect(marca.height).toBeGreaterThanOrEqual(44);
+});
+
+test('primeiros passos em 320 px: texto não entra por baixo do botão', async ({ page }) => {
+  const documents = createDocuments();
+  for (const caminho of Object.keys(documents)) if (caminho.startsWith('vagas/')) delete documents[caminho];
+  await page.setViewportSize({ width: 320, height: 800 });
+  await fakeServer(page, { user: ANA, documents });
+  await page.goto('/#vagas');
+  const titulo = page.locator('.guia strong', { hasText: 'Adicione a primeira vaga' });
+  await expect(titulo).toBeVisible();
+  const sobra = await titulo.evaluate((item) => {
+    const faixa = document.createRange();
+    faixa.selectNodeContents(item);
+    const texto = faixa.getBoundingClientRect();
+    const botao = item.closest('li').querySelector('button, .btn').getBoundingClientRect();
+    const junto = Math.min(texto.bottom, botao.bottom) - Math.max(texto.top, botao.top) > 1;
+    return junto ? texto.right - botao.left : 0;
+  });
+  expect(sobra).toBeLessThanOrEqual(0);
+});
+
+test('texto ampliado nunca deixa o título da página menor que no tamanho normal', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await fakeServer(page, { user: ANA, documents: createDocuments() });
+  for (const [rota, titulo] of [
+    ['/#vagas', '#h-vagas'],
+    ['/#notificacoes', '#h-notificacoes'],
+    ['/#ajustes', '#h-ajustes'],
+  ]) {
+    const medidas = [];
+    for (const valor of ['theme=claro', 'theme=claro&textSize=gg']) {
+      await tema(page, valor);
+      await page.goto(rota);
+      await page.reload();
+      medidas.push(await page.locator(titulo).evaluate((item) => parseFloat(getComputedStyle(item).fontSize)));
+    }
+    // Um px de folga: no celular o tamanho grande já parte do teto da largura.
+    expect(medidas[1], rota).toBeGreaterThanOrEqual(medidas[0] - 1);
+  }
+});

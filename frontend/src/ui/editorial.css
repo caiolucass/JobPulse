@@ -154,6 +154,9 @@ button,
     display: inline;
   }
 }
+.barra-topo a.marca {
+  min-width: 2.75rem;
+}
 /* tablet: os atalhos não cabem na barra e ficavam cortados fora da tela;
    conta e tema continuam em Ajustes, como no celular */
 @media (max-width: 63.99rem) {
@@ -162,6 +165,37 @@ button,
   }
   .barra-topo .idioma {
     margin-left: auto;
+  }
+}
+
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .barra nav.nav-principal a {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+}
+/* texto ampliado no computador: rótulo curto e, até 1440 px, tema e conta
+   só em Ajustes, para o menu caber no tamanho escolhido */
+@media (min-width: 64rem) and (max-width: 100rem) {
+  :root[data-texto='gg'] .barra .nav-longo {
+    display: none;
+  }
+  :root[data-texto='gg'] .barra .nav-curto {
+    display: inline;
+  }
+  :root[data-texto='gg'] .barra .nav-principal a {
+    letter-spacing: 0;
+  }
+}
+@media (min-width: 64rem) and (max-width: 89.99rem) {
+  :root[data-texto='gg'] .barra .atalhos {
+    display: none;
+  }
+}
+@media (min-width: 100.01rem) {
+  :root[data-texto='gg'] .barra .nav-principal a {
+    font-size: 0.75rem;
+    letter-spacing: 0;
   }
 }
 
@@ -281,8 +315,25 @@ main.porta-home .porta-lado {
   grid-auto-flow: row;
   grid-template-columns: repeat(auto-fit, minmax(min(8rem, 46%), 1fr));
 }
+.entrada-abas:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .entrada-aba-rotulo {
   white-space: normal;
+}
+@media (max-width: 75rem) {
+  .entrada-abas:has(> :nth-child(3):last-child) .entrada-aba {
+    padding-inline: 0.375rem;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 40rem) {
+  .entrada-abas:has(> :nth-child(3):last-child) .entrada-aba {
+    flex-direction: column;
+    gap: 0.25rem;
+    height: auto;
+    min-height: 4rem;
+  }
 }
 @media (max-width: 24rem) {
   .entrada-intencao {
@@ -473,6 +524,7 @@ main.porta-home .porta-lado {
   }
 }
 .menu-overlay .menu-numero {
+  color: #ffe3f6;
   font-family: var(--fonte-titulo);
   font-size: 0.75rem;
   font-weight: 600;
@@ -541,6 +593,57 @@ main:has(.instalar-pagina) {
   margin-top: 1.5rem;
 }
 
+/* vermelho claro o bastante para a luz rosa do cabeçalho */
+.cab button.perigo {
+  color: #ffd0d9;
+}
+.cab button.perigo:hover {
+  color: var(--creme);
+}
+
+/* tela baixa: o menu rola por baixo do topo. Antes a lista subia por
+   cima do X, e tocar em fechar levava para Vagas. */
+.menu-overlay {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-top: 0;
+  overflow-y: auto;
+}
+.menu-overlay > .menu-overlay-topo {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  flex: none;
+  min-height: var(--topo);
+  background: inherit;
+}
+.menu-overlay > .menu-overlay-nav,
+.barra .menu-overlay .menu-overlay-nav,
+.barra-topo .menu-overlay .menu-overlay-nav {
+  flex: none;
+  align-self: stretch;
+  margin-block: auto;
+}
+.menu-overlay > .menu-overlay-rodape {
+  flex: none;
+}
+
+/* primeiros passos: em tela estreita o botão desce, em vez de cobrir o texto */
+@media (max-width: 24rem) {
+  .guia li {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .guia li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .guia li > :is(button, .btn) {
+    flex: 1 1 100%;
+  }
+}
+
 /* ---------- vagas ---------- */
 /* o cartão e a linha de ações são duas linhas da mesma grade; o respiro
    extra embaixo do cartão abria um vão entre elas */
@@ -589,6 +692,45 @@ main:has(.instalar-pagina) {
   font-weight: 700;
 }
 
+#detalhe [role='tablist'] [role='tab'] {
+  overflow-wrap: normal;
+}
+@media (max-width: 80rem) {
+  #detalhe [role='tablist'] [role='tab'] {
+    padding-inline: 0.125rem;
+    font-size: min(0.75rem, 3.4vw);
+    letter-spacing: 0;
+  }
+}
+
+/* texto muito grande em tela média: a coluna do detalhe é estreita */
+@media (max-width: 90rem) {
+  :root[data-texto='gg'] #detalhe [role='tablist'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-texto='gg'] .rodape-coluna h2 {
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+  :root[data-texto='gg'] .etapa-nome {
+    font-size: 0.5625rem;
+    letter-spacing: -0.01em;
+  }
+  :root[data-texto='gg'] .cartao .logo {
+    display: none;
+  }
+  :root[data-texto='gg'] .cartoes > li > a.cartao {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  :root[data-texto='gg'] .cartao strong {
+    font-size: 0.875rem;
+  }
+  :root[data-texto='gg'] .entrada-intencao {
+    padding-inline: 0.125rem;
+    letter-spacing: 0;
+  }
+}
+
 /* celular: cinco pontos numa linha só e o nome da etapa atual em cima,
    em vez de 3 + 2 com quatro pontos sem rótulo */
 .etapas-atual {
@@ -611,6 +753,16 @@ main:has(.instalar-pagina) {
   }
   .etapas-atual {
     display: inline;
+  }
+  /* arquivada: a tela pede para tocar numa etapa, então todas têm nome */
+  .etapas-bloco.arquivada .etapas {
+    grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  }
+  .etapas-bloco.arquivada .etapas-trilha {
+    display: none;
+  }
+  .etapas-bloco.arquivada .etapa-chip .etapa-nome {
+    display: block;
   }
 }
 
@@ -651,8 +803,20 @@ main:has(.instalar-pagina) {
   --destaque: #f7aae0;
 }
 :root[data-tema='contraste']
-  :is(.porta-arte, .porta-lado, .porta-cartoes article, .destaque, .cab, .pagina-cabecalho, .guia-cabecalho) {
+  :is(
+    .porta-arte,
+    .porta-lado,
+    .porta-cartoes article,
+    .destaque,
+    .cab,
+    .pagina-cabecalho,
+    .guia-cabecalho,
+    .instalar-pagina
+  ) {
   background: #000;
+}
+:root[data-tema='contraste'] #funil b {
+  opacity: 1;
 }
 :root[data-tema='contraste'] .porta-cartao {
   border: 2px solid #fff;
@@ -731,4 +895,133 @@ main:has(.instalar-pagina) {
     flex: 1;
     width: 100%;
   }
+}
+
+/* ---------- texto ampliado no celular ---------- */
+/* a media query não enxerga o tamanho escolhido nos Ajustes; por isso o
+   teto em vw e o seletor pela preferência */
+@media (max-width: 40rem) {
+  .barra .nav-principal a {
+    font-size: min(0.6875rem, 3vw);
+    letter-spacing: -0.02em;
+  }
+  .entrada-intencao,
+  .entrada-aba {
+    font-size: min(0.75rem, 3vw);
+    letter-spacing: 0;
+  }
+  :root[data-texto='gg'] h2:not(.rodape *, .porta-cartoes *, .menu-overlay *) {
+    font-size: min(1.625rem, 7vw);
+    overflow-wrap: break-word;
+  }
+  :root[data-texto='gg'] h1:not(#tituloVaga) {
+    font-size: min(2.25rem, 9.2vw);
+  }
+  :root[data-texto='gg'] .guia-vaga-texto strong {
+    font-size: 0.75rem;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+  .entrada-intencao {
+    padding-inline: 0.125rem;
+  }
+  :root:is([data-texto='g'], [data-texto='gg']) .barra-topo .marca-nome {
+    display: none;
+  }
+  :root:is([data-texto='g'], [data-texto='gg']) .barra-topo {
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+  }
+  :root:is([data-texto='g'], [data-texto='gg']) .entrada-aba {
+    flex-direction: column;
+    height: auto;
+    padding: 0.5rem 0.25rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  /* "Entrar" também é o primeiro item do menu, ao lado */
+  :root[data-texto='gg'] .guia-entrar {
+    display: none;
+  }
+  :root:is([data-texto='g'], [data-texto='gg']) .tutorial-topo-acoes > button {
+    padding: 0.25rem 0.5rem;
+    font-size: min(0.75rem, 3.4vw);
+    white-space: normal;
+  }
+  :root:is([data-texto='g'], [data-texto='gg']) #funil button {
+    padding-inline: 0.5rem;
+    font-size: min(0.875rem, 3.6vw);
+    letter-spacing: 0;
+  }
+  /* a inicial da empresa é enfeite: sai para o cargo caber sem partir */
+  :root[data-texto='gg'] :is(.cartao, #detalhe) .logo {
+    display: none;
+  }
+  :root[data-texto='gg'] #detalhe #tituloVaga {
+    font-size: min(1.375rem, 7vw);
+  }
+  #bLigarWhatsApp {
+    white-space: normal;
+  }
+  .destaque-numeros dt,
+  .tutorial-progresso-nome {
+    font-size: min(0.75rem, 2.9vw);
+    letter-spacing: 0;
+  }
+  .barra .nav-principal a {
+    padding-inline: 0;
+  }
+  #bLigarWhatsApp {
+    padding-inline: 0.5rem;
+    font-size: min(0.8125rem, 3.4vw);
+    letter-spacing: 0;
+  }
+  .menu-overlay .menu-overlay-nav .menu-nome {
+    font-size: min(2.25rem, 7.4vw);
+  }
+  :root[data-texto='gg'] #dlgT {
+    font-size: min(1.5rem, 6vw);
+  }
+  :root[data-texto='gg'] .guia-secao {
+    padding-inline: 0.5rem;
+  }
+  :root[data-texto='gg'] .rodape nav {
+    grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  }
+}
+
+/* o deslocamento fixo da base deixava uma borda do link à mostra com
+   texto grande */
+.pular:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* ---------- cores forçadas ---------- */
+/* fora de camada, as cores acima venciam as da base e sumiam no fundo
+   do sistema */
+@media (forced-colors: active) {
+  .idioma button,
+  .etapas-bloco .etapa-chip,
+  .etapas-bloco .etapa-chip .etapa-nome,
+  .etapas-atual {
+    color: ButtonText;
+  }
+  .idioma button[aria-pressed='true'],
+  .etapas-bloco .etapa-chip[aria-pressed='true'],
+  .etapas-bloco .etapa-chip.atual .etapa-nome {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .cartoes > li:has(> .cartao[aria-current]) {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+.guia-rapido .pagina,
+.guia-secao,
+.guia-secao li {
+  min-width: 0;
+  overflow-wrap: break-word;
 }

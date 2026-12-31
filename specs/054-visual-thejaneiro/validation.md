@@ -1,15 +1,50 @@
 # Validação - Spec 054
 
-- `npm run lint`, `npm run format:check`, `npm run build` e `npm run build:claude`: verdes.
-- `npm run test:ui`: 175/175, com 9 testes novos em `frontend/tests/visual-054.spec.js`.
-- Varredura de 18 telas e estados em 3 temas e 4 larguras (1440, 768, 390 e 320): sem overflow, sem texto cortado e sem contraste abaixo do mínimo.
+## Como foi
 
-## Testes antigos alterados
+1. Primeira passada feita por quem implementou. O relato dela exagerava a varredura: a rodada final não incluía o alto contraste.
+2. Depois do primeiro envio, o agente `validator` conferiu a spec com medidas próprias, e o agente `tester` escreveu testes de borda sem ver a implementação como referência.
+3. Os achados foram corrigidos por quem implementou. O `validator` não foi chamado de novo; os testes do `tester` passaram sem alteração.
 
-Só os que fixavam o visual trocado: bandeiras no idioma (a referência não tem), arte da entrada em quadro, fundo atrás das métricas e o primeiro cartão da lista sem marca de seleção.
+O fluxo SDD não foi seguido à risca: a spec nasceu durante a implementação, e não há `plan.md` nem `tasks.md`.
 
-## Limites
+## Achados e correções
 
-- Testado com o servidor simulado da suíte; back-end e kit não mudaram.
-- Navegador da validação: Chromium. Safari e Firefox não foram testados.
-- Publicação depende da aprovação do Caio pelas capturas.
+Regressões da spec 054:
+
+- vaga arquivada no celular sem o nome das etapas;
+- idioma e etapa atual ilegíveis com cores forçadas e fundo claro;
+- Instalar com degradê no alto contraste;
+- "Limpar avisos" abaixo de 4,5:1 entre 850 e 1060 px;
+- marca com alvo de 32 px abaixo de 360 px;
+- números do menu azul pequenos e com pouco contraste.
+
+Outros defeitos corrigidos, vários anteriores a esta spec:
+
+- X do menu azul coberto pela lista em tela baixa: tocar em fechar levava para Vagas;
+- botão do menu fora da tela com o maior tamanho de texto;
+- rótulos sobrepostos ou cortados com texto ampliado, no celular e no computador;
+- buraco na grade com três provedores de entrada;
+- "Create account" fora do botão em inglês;
+- link "Pular para o conteúdo" aparecendo sem foco com texto ampliado;
+- contador do filtro abaixo de 7:1 no alto contraste;
+- texto dos primeiros passos sob o botão em 320 px;
+- contador de avisos sem limite: acima de 99 mostra "99+".
+
+## Evidência
+
+- Lint, formatação, `build` e `build:claude`: verdes.
+- `npm run test:ui`: 246/246, com 80 testes novos em `visual-054.spec.js` (15) e `visual-054-bordas.spec.js` (65).
+- Varredura final: 18 telas, 3 temas e 4 larguras (1440, 768, 390 e 320), 216 combinações. Único aviso: o rosa do logotipo sobre o azul do menu, isento por ser marca.
+
+## Decisões com texto ampliado
+
+- Entre 1024 e 1440 px, com o maior tamanho, tema e conta saem da barra e ficam em Ajustes.
+- No celular, os rótulos da barra inferior e dos botões de entrada têm teto pela largura da tela.
+- No Guia e em Instalar sem login, "Entrar" sai do topo e fica no menu.
+
+## Não verificado
+
+- Safari, Firefox, leitor de tela e aparelhos físicos.
+- Servidor real: a suíte usa o simulado.
+- Administração, diálogo de confirmação e impressão.
