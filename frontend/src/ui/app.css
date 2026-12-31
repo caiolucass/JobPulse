@@ -13887,3 +13887,471 @@ main.porta-home #acesso {
 .festa {
   background: transparent;
 }
+
+/* ============================================================
+   spec 052 — bugs visuais das capturas de 2026-12-31.
+   Causa comum: camadas históricas venciam a 048 por
+   especificidade. Esta camada final corrige na superfície,
+   sem reescrever as camadas antigas.
+   ============================================================ */
+
+/* tokens escuros da 048 valem também com tema escuro explícito */
+:root[data-tema='escuro'] {
+  --bg: #090909;
+  --surface: #141414;
+  --surface-2: #1d1d1d;
+  --text: #fff8db;
+  --text-2: #e8e0c8;
+  --border: #35322b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']):not([data-tema='contraste']) {
+    --surface: #141414;
+    --border: #35322b;
+  }
+}
+
+/* avisos: o contador é item do grid também no aviso lido;
+   sem isso o texto caía na coluna do número e as ações no vazio */
+#avisos > li::before {
+  position: static;
+  content: counter(aviso-lista, decimal-leading-zero);
+}
+#avisos > .vazio::before {
+  content: none;
+}
+#avisos .recado-aviso > div:first-of-type {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#avisos .recado-aviso .acoes {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+@media (max-width: 63.99rem) {
+  #avisos .recado-aviso .acoes {
+    justify-content: flex-start;
+  }
+}
+
+/* mensagem inline dentro de corte preto: fundo escuro e texto
+   creme nos dois temas, nunca creme sobre creme */
+#preferencias-avisos .msg,
+#preferencias-avisos .erro {
+  background: #202020;
+  color: #fff8db;
+}
+#preferencias-avisos .msg.ruim,
+#preferencias-avisos .erro {
+  border-color: #ff9db1;
+  color: #fff8db;
+}
+:root[data-tema='contraste'] #preferencias-avisos .msg,
+:root[data-tema='contraste'] #preferencias-avisos .erro {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+
+/* toast: separa do fundo escuro e reserva respiro para não
+   cobrir a ação principal no fim da página */
+#recado {
+  background: light-dark(#090909, #262626);
+  color: #fff8db;
+  border: 2px solid var(--rosa);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.45);
+  max-width: min(32rem, calc(100vw - 2rem));
+}
+:root[data-tema='contraste'] #recado {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+body:has(#recado:not(.some)) main,
+body:has(#recado:not(.some)) .rodape {
+  padding-bottom: 8rem;
+}
+
+/* relógio do resumo: os quatro dígitos e o divisor no mesmo
+   par fundo/cor, sem pílula interna cortando o zero */
+#preferencias-avisos .relogio-resumo .react-time-picker__wrapper {
+  background: #fff8db;
+  border: 2px solid #090909;
+  border-radius: 999px;
+  padding-inline: 1rem;
+}
+#preferencias-avisos .relogio-resumo input.react-time-picker__inputGroup__input {
+  width: 2.75ch;
+  min-width: 2.75ch;
+  padding: 0.25rem 0.125rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #090909;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+#preferencias-avisos .relogio-resumo .react-time-picker__inputGroup__leadingZero,
+#preferencias-avisos .relogio-resumo .react-time-picker__inputGroup__divider {
+  color: #090909;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-tema='contraste'] #preferencias-avisos .relogio-resumo .react-time-picker__wrapper {
+  background: #fff;
+  border-color: #fff;
+}
+
+/* topo e utilitárias: header preto também no escuro, ícones
+   creme sobre fundo próprio, foco visível */
+:root[data-tema='escuro'] .barra .barra-topo {
+  background: #090909;
+}
+.barra .atalhos button,
+.barra .atalhos a {
+  background: rgb(255 248 219 / 0.08);
+  border: 1px solid rgb(255 248 219 / 0.45);
+  color: #fff8db;
+}
+.barra .atalhos button:hover,
+.barra .atalhos a:hover {
+  background: rgb(247 170 224 / 0.18);
+  border-color: var(--rosa);
+  color: var(--rosa);
+}
+.barra .atalhos button:focus-visible,
+.barra .atalhos a:focus-visible,
+.barra .idioma button:focus-visible {
+  outline: 3px solid var(--rosa);
+  outline-offset: 2px;
+}
+.barra .atalhos svg {
+  color: currentColor;
+  stroke: currentColor;
+}
+
+/* botões genéricos em cortes pretos não somem no preto */
+.cab button:not(.primario),
+#preferencias-avisos button:not(.primario) {
+  border-color: rgb(255 248 219 / 0.5);
+  color: #fff8db;
+}
+.cab button:not(.primario):hover,
+#preferencias-avisos button:not(.primario):hover {
+  border-color: var(--rosa);
+  color: var(--rosa);
+}
+:root[data-tema='contraste'] .cab button:not(.primario),
+:root[data-tema='contraste'] #preferencias-avisos button:not(.primario) {
+  border-color: #fff;
+  color: #fff;
+}
+
+/* cursor: escala interpola junto do lerp, sem salto nem anel
+   grosso fragmentado; continua desligado onde já desligava */
+@property --cursor-escala {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+.cursor-ponto {
+  z-index: 1200;
+  transition:
+    --cursor-escala 0.25s ease,
+    opacity 0.2s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.cursor-ponto.cursor-ativo {
+  box-shadow: inset 0 0 0 1px rgb(247 170 224 / 0.8);
+}
+
+/* detalhe da vaga: nada estoura a coluna em 320px/texto grande */
+.etapas {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#detalhe h1,
+.detalhe h1 {
+  overflow-wrap: anywhere;
+}
+.req-item {
+  grid-template-columns: 3rem minmax(0, auto) minmax(0, 1fr);
+}
+.req-item > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 40rem) {
+  .abas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .abas button {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-inline: 0.5rem;
+  }
+}
+.etapas button {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-inline: 0.25rem;
+}
+#detalhe summary {
+  overflow-wrap: anywhere;
+}
+.etapas {
+  width: 100%;
+  min-width: 0;
+}
+.etapas .etapa-chip {
+  width: 100%;
+  min-width: 0;
+}
+.etapa-nome {
+  max-width: 100%;
+}
+#detalhe summary {
+  max-width: 100%;
+  white-space: normal;
+}
+.etapa-ponto {
+  width: min(2rem, 100%);
+  height: auto;
+  aspect-ratio: 1;
+}
+@media (max-width: 40rem) {
+  #detalhe article,
+  .detalhe article {
+    padding-inline: 1rem;
+  }
+  .etapas-bloco {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .abas button {
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+}
+#detalhe h1,
+.detalhe h1 {
+  overflow-wrap: break-word;
+}
+@media (max-width: 40rem) {
+  #detalhe h1,
+  .detalhe h1 {
+    font-size: clamp(2rem, 12vw, 3.25rem);
+  }
+}
+@media (max-width: 40rem) {
+  #detalhe article,
+  .detalhe article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .etapas-bloco {
+    width: 100%;
+    min-width: 0;
+  }
+  .etapa-nome {
+    font-size: 0.6875rem;
+  }
+}
+@media (max-width: 40rem) {
+  #detalhe {
+    padding-inline: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+[role='tablist'] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+[role='tablist'] [role='tab'] {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-inline: 0.375rem;
+}
+@media (max-width: 40rem) {
+  [role='tablist'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [role='tablist'] [role='tab'] {
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+  .etapa-nome {
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+  #detalhe summary {
+    padding-inline: 0.5rem;
+  }
+}
+.etapas .etapa-chip {
+  justify-items: stretch;
+}
+.etapa-ponto {
+  justify-self: center;
+}
+.etapa-nome {
+  width: 100%;
+  text-align: center;
+}
+.etapas .etapa-chip {
+  padding-inline: 0.125rem;
+}
+@media (max-width: 40rem) {
+  .etapa-nome {
+    font-size: 0.5625rem;
+  }
+}
+.cab button:not(.primario) {
+  border-color: light-dark(rgb(9 9 9 / 0.55), rgb(255 248 219 / 0.5));
+  color: light-dark(#090909, #fff8db);
+}
+.cab button:not(.primario):hover {
+  border-color: light-dark(#b30f32, var(--rosa));
+  color: light-dark(#b30f32, var(--rosa));
+}
+
+/* spec 052 correções das lentes: botões, abas, toast, contraste */
+#preferencias-avisos button:not(.p):not(.perigo) {
+  background: #202020;
+  border-color: rgb(255 248 219 / 0.5);
+  color: #fff8db;
+}
+#preferencias-avisos button:not(.p):not(.perigo):hover {
+  border-color: var(--rosa);
+  color: var(--rosa);
+}
+.cab button:not(.p):not(.perigo) {
+  background: transparent;
+}
+#preferencias-avisos .msg {
+  border-color: #7ee2a8;
+}
+#preferencias-avisos .msg.atencao {
+  border-color: #ffd54d;
+}
+#preferencias-avisos .msg.ruim {
+  border-color: #ff9db1;
+}
+#detalhe [role='tablist'] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#detalhe [role='tablist'] [role='tab'] {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-inline: 0.375rem;
+}
+@media (max-width: 40rem) {
+  #detalhe [role='tablist'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .etapas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.75rem;
+  }
+  .etapa-nome {
+    font-size: 0.75rem;
+  }
+}
+body:has(#recado:not(.some)) .rodape {
+  padding-bottom: 2rem;
+}
+body:has(#recado:not(.some)) main {
+  padding-bottom: 10rem;
+}
+@media (max-width: 63.99rem) {
+  body:has(#recado:not(.some)) main {
+    padding-bottom: calc(var(--barra) + 10rem + env(safe-area-inset-bottom));
+  }
+}
+:root[data-tema='contraste'] .barra .atalhos button,
+:root[data-tema='contraste'] .barra .atalhos a {
+  background: #000;
+  border-color: #fff;
+  color: #fff;
+}
+:root[data-tema='contraste'] .barra .atalhos button:hover,
+:root[data-tema='contraste'] .barra .atalhos a:hover {
+  border-color: #ffff00;
+  color: #ffff00;
+}
+:root[data-tema='contraste'] .cab button:not(.p):not(.perigo),
+:root[data-tema='contraste'] #preferencias-avisos button:not(.p):not(.perigo) {
+  background: #000;
+  border-color: #fff;
+  color: #fff;
+}
+#preferencias-avisos .relogio-resumo {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.cursor-ponto {
+  box-shadow: inset 0 0 0 1px rgb(9 9 9 / 0.35);
+}
+.cursor-ponto.cursor-ativo {
+  box-shadow: inset 0 0 0 0.5px rgb(247 170 224 / 0.8);
+}
+.cab button:not(.p):not(.perigo) {
+  background: var(--neutro);
+}
+.cab .perigo {
+  color: #ff9db1;
+}
+.cab .perigo:hover {
+  color: var(--rosa);
+}
+#preferencias-avisos button.p {
+  color: #090909;
+}
+#preferencias-avisos button.p:disabled {
+  opacity: 0.55;
+}
+body:has(.aviso-cookies) #recado {
+  bottom: 8.5rem;
+}
+@media (max-width: 63.99rem) {
+  body:has(.aviso-cookies) #recado {
+    bottom: calc(var(--barra) + 8rem + env(safe-area-inset-bottom));
+  }
+}
+.etapa-ponto {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+}
+@media (max-width: 40rem) {
+  .etapas .etapa-chip {
+    padding-inline: 0;
+  }
+  .rodape-marca,
+  .rodape-logo {
+    font-size: clamp(2.25rem, 13vw, 10rem);
+  }
+  .barra nav a {
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+}
+.cab button.perigo {
+  color: #ff9db1;
+  background: transparent;
+}
+.cab button.perigo:hover {
+  color: var(--rosa);
+}
+#preferencias-avisos button.p:disabled {
+  background: #ffb81c;
+  color: #090909;
+  opacity: 0.65;
+}
+@media (max-width: 40rem) {
+  .barra nav a {
+    font-size: min(0.6875rem, 11px);
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../application/store.js';
 
 /**
@@ -10,7 +10,13 @@ import { useStore } from '../../application/store.js';
 export function MouseFx() {
   const { preferences } = useStore();
   const dot = useRef(null);
-  const disabled = preferences.motion === 'menos' || preferences.theme === 'contraste';
+  const [semPonteiro] = useState(
+    () =>
+      !matchMedia('(hover: hover) and (pointer: fine)').matches ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      matchMedia('(forced-colors: active)').matches,
+  );
+  const disabled = preferences.motion === 'menos' || preferences.theme === 'contraste' || semPonteiro;
 
   useEffect(() => {
     if (disabled) return undefined;
