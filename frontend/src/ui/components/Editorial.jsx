@@ -14,7 +14,7 @@ export function Marquee({ items, className = '' }) {
       {items.map((item, index) => (
         <span className="marquee-item" key={`${copy}-${item}`}>
           {index % 2 ? <em>{item}</em> : item}
-          <i aria-hidden="true">●</i>
+          <i aria-hidden="true">•</i>
         </span>
       ))}
     </span>
@@ -87,6 +87,60 @@ export function PulseArt({ blips = 0, className = '' }) {
     </svg>
   );
 }
+
+const SIGNALS = [
+  [720, 180],
+  [1120, 96],
+  [1400, 420],
+  [790, 512],
+  [930, 120],
+  [1330, 180],
+];
+
+/**
+ * Horizonte da entrada: o radar nasce atrás da linha do horizonte e o
+ * pulso corre sobre ela. Cada ponto amarelo é uma vaga encontrada.
+ * Desenho próprio do JobPulse; ocupa o hero de borda a borda.
+ */
+export const HorizonArt = ({ blips = 0 }) => (
+  <svg
+    className="arte-horizonte"
+    viewBox="0 0 1440 820"
+    preserveAspectRatio="xMidYMax slice"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g className="horizonte-radar">
+      {[90, 170, 250, 330, 410, 490].map((radius) => (
+        <path key={radius} d={`M${1060 - radius} 720a${radius} ${radius} 0 0 1 ${radius * 2} 0`} />
+      ))}
+      {[30, 60, 90, 120, 150].map((angle) => {
+        const radians = (angle * Math.PI) / 180;
+        return (
+          <line
+            key={angle}
+            x1="1060"
+            y1="720"
+            x2={(1060 + 490 * Math.cos(radians)).toFixed(1)}
+            y2={(720 - 490 * Math.sin(radians)).toFixed(1)}
+          />
+        );
+      })}
+    </g>
+    <path className="horizonte-pulso" d="M0 720h640l26-46 36 92 44-190 48 232 30-88h616" />
+    {SIGNALS.slice(0, blips).map(([x, y]) => (
+      <circle key={x} className="horizonte-vaga achado" cx={x} cy={y} r="6" />
+    ))}
+    {[1, 2, 3].map((step) => (
+      <path
+        key={step}
+        className="horizonte-eco"
+        opacity={0.45 - step * 0.1}
+        d={`M0 ${720 + step * 26}h640l26 ${10 - step * 2} 36 ${-22 + step * 4} 44 ${40 - step * 8} 48 ${-48 + step * 10} 30 ${20 - step * 4}h616`}
+      />
+    ))}
+  </svg>
+);
 
 /**
  * Régua lateral segmentada: mostra o progresso da rolagem em

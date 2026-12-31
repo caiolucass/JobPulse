@@ -13,7 +13,7 @@
   `minimatch` 11.0.31 e `@isaacs/nonrecursive-glob-match` 1.1.14.
 - Diff sem segredo, `.env`, dado pessoal ou menção a ferramenta local de
   segurança: confirmado na revisão de segurança local.
-- PR sem conflito após a publicação: registrado na seção de entrega.
+- PR sem conflito após a publicação: confirmado, `mergeable_state: clean` no head `5157a28`.
 
 ## Tests executed
 
@@ -69,10 +69,10 @@
 
 - Approval received: Caio pediu "resolva os conflitos" em 2026-12-31,
   autorizando resolver e publicar na branch head, sem mergear.
-- Branch and head: `development`, resolução publicada sobre `d5977e5`.
+- Branch and head: `development` em `5157a28` ("Merge branch 'main' into development", pelo editor de conflitos do GitHub), sobre a documentação `e4629f4` e a spec 052 em `d5977e5`. Base `main` em `39c5c52`.
 - Pull request or release: PR #117.
-- Checks: registrados no relatório de entrega ao Caio.
-- Preview: registrado no relatório de entrega ao Caio.
-- Production: `main` em `39c5c52`, sem a spec 052, até o Caio promover.
+- Checks do head `5157a28`: success em frontend, backend, image, kit (ubuntu-24.04), kit (windows-latest), dependencies, codeql (actions), codeql (javascript-typescript), codeql (java-kotlin), CodeQL geral e Vercel Preview Comments; `check` (Production check) skipped em PR, por design, sem bloquear (`mergeable_state: clean`).
+- Preview: Vercel Ready em https://jobpulse-git-development-cafoxs-projects.vercel.app (comentário do PR atualizado em 2026-12-31T14:23:59Z).
+- Production: `main` em `39c5c52`, sem a spec 052, https://www.jobpulse.com.br/ respondendo 200, até o Caio promover.
 - Remaining user decision: mergear/promover o PR #117, de preferência
   com merge commit, não squash.

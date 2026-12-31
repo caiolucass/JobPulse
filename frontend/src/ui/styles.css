@@ -1,0 +1,11 @@
+/* Ordem das camadas: bibliotecas, base histórica e, sem camada, a folha
+   editorial. O que está fora de camada vence por definição, então
+   editorial.css não precisa inflar seletor para corrigir a base. */
+@layer biblioteca, base;
+
+@import '@fontsource-variable/work-sans';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+@import 'react-clock/dist/Clock.css' layer(biblioteca);
+@import 'react-time-picker/dist/TimePicker.css' layer(biblioteca);
+@import './app.css' layer(base);
+@import './editorial.css';

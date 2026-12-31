@@ -20,6 +20,7 @@ import { ScrollRail } from './components/Editorial.jsx';
 import { MenuOverlay } from './components/MenuOverlay.jsx';
 import { MouseFx } from './components/MouseFx.jsx';
 import { ScreenReaderText } from './components/basics.jsx';
+import { formatCount } from './formatting.js';
 import { THEME_ICONS, THEMES } from './themes.js';
 import { AlertsPage } from './pages/AlertsPage.jsx';
 import { GuidePage } from './pages/GuidePage.jsx';
@@ -168,7 +169,7 @@ function Navigation() {
                   <span className="nav-curto">{t(short || name)}</span>
                   {id === 'notificacoes' && unread > 0 && (
                     <b>
-                      {unread}
+                      {formatCount(unread)}
                       <ScreenReaderText>{' ' + t('não lidos')}</ScreenReaderText>
                     </b>
                   )}
