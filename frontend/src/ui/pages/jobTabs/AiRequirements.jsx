@@ -23,7 +23,7 @@ export function AiRequirements({ job }) {
   const isOffline = isIdle && !aiFallback && !getAi();
   return (
     <>
-      {failures[job.id] && <Notice>{t(failures[job.id])}</Notice>}
+      {failures[job.id] && <Notice isError>{t(failures[job.id])}</Notice>}
       {!profile?.cv && (
         <Notice
           action={

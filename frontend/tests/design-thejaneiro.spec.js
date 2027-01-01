@@ -26,6 +26,8 @@ test('spec 048: paleta, menu overlay azul, cursor rosa e marquee pausável', asy
   await page.waitForTimeout(250);
   const cursor = page.locator('.cursor-ponto');
   await expect(cursor).toHaveClass(/cursor-visivel/);
+  await expect(cursor).toHaveCSS('background-color', 'rgb(247, 170, 224)');
+  await page.getByRole('button', { name: 'Abrir menu' }).hover(); // só cresce sobre o que é clicável
   await expect(cursor).toHaveCSS('background-color', 'rgba(247, 170, 224, 0.42)');
 
   await page.getByRole('button', { name: 'Abrir menu' }).click();

@@ -45,9 +45,12 @@ export function InstallButton() {
         <span className="instalar-nome">{t('Instalar')}</span>
       </button>
       {isGuideOpen && steps && (
-        <Dialog id="dlgInstalar" aria-labelledby="dlgInstalarT" onClose={closeGuide}>
+        <Dialog id="dlgInstalar" aria-labelledby="dlgInstalarT" focusOn="dlgInstalarT" onClose={closeGuide}>
           <div className="pilha">
-            <h2 id="dlgInstalarT">{t('Instalar o JobPulse')}</h2>
+            {/* o foco começa no título: no botão, a tela pequena abria rolada para o fim */}
+            <h2 id="dlgInstalarT" tabIndex={-1}>
+              {t('Instalar o JobPulse')}
+            </h2>
             <p>{t(text)}</p>
             <p>{t('Os passos abaixo são para este navegador e este aparelho.')}</p>
             <InstallSteps steps={steps} edgeUrl={edgeUrl} />

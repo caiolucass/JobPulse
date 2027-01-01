@@ -35,7 +35,9 @@ export function MouseFx() {
       x += (targetX - x) * 0.18;
       y += (targetY - y) * 0.18;
       if (dot.current) {
-        dot.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(var(--cursor-escala, 1))`;
+        // Pixel inteiro da tela: em posição quebrada, a borda deixava rastro em algumas placas de vídeo.
+        const snap = (value) => Math.round(value * devicePixelRatio) / devicePixelRatio;
+        dot.current.style.transform = `translate3d(${snap(x)}px, ${snap(y)}px, 0) translate(-50%, -50%) scale(var(--cursor-escala, 1))`;
       }
       if (Math.abs(targetX - x) > 0.1 || Math.abs(targetY - y) > 0.1) {
         frame = requestAnimationFrame(tick);
@@ -58,7 +60,9 @@ export function MouseFx() {
       }
       const primary = event.target.closest?.('button.p, .btn.p, .entrada-aba.ativa');
       const field = event.target.closest?.('input, textarea, select, [contenteditable="true"]');
-      const interactive = event.target.closest?.('a, button, [role="tab"], [role="radio"], label, summary, [tabindex]');
+      const interactive = event.target.closest?.(
+        'a, button, [role="tab"], [role="radio"], label, summary, [tabindex="0"]',
+      );
       dot.current?.classList.toggle('cursor-recolhido', !!primary || !!field);
       dot.current?.classList.toggle('cursor-ativo', !!interactive && !primary && !field);
       dot.current?.classList.add('cursor-visivel');

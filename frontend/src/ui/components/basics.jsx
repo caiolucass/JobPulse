@@ -20,8 +20,8 @@ export function Message({ place, id, className = 'msg' }) {
   );
 }
 
-export const Notice = ({ children, action }) => (
-  <div className="aviso">
+export const Notice = ({ children, action, isError }) => (
+  <div className={'aviso' + (isError ? ' ruim' : '')}>
     <span>{children}</span>
     {action}
   </div>
