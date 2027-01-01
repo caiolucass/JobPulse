@@ -87,6 +87,63 @@ button,
   letter-spacing: 0.04em;
 }
 
+/* ---------- caixas dentro de bloco escuro ---------- */
+/* Estes blocos são pretos ou azuis nos dois temas. A mensagem ou os detalhes que
+   nascem dentro deles pegavam o fundo creme do tema claro com o texto creme do
+   bloco. Os tokens são declarados um a um porque o build converte light-dark()
+   e, com color-scheme sozinho, o valor já chegaria resolvido pela raiz. */
+:root:not([data-tema='contraste'])
+  :is(
+    header.destaque,
+    .cab,
+    .pagina-cabecalho,
+    .guia-cabecalho,
+    .instalar-pagina,
+    #preferencias-avisos,
+    #recado,
+    .perfil-valendo,
+    .ajustes .bloco:nth-of-type(3n + 2),
+    .ajustes .bloco:nth-of-type(3n),
+    .guia-secao:nth-of-type(3n + 2),
+    .guia-secao:nth-of-type(3n)
+  )
+  :is(.msg, .aviso, .erro, .detalhes-busca, .perfil-alerta) {
+  color-scheme: dark;
+  --surface: #141414;
+  --surface-2: #1d1d1d;
+  --text: #fff8db;
+  --text-2: #e8e0c8;
+  --text-3: #b8b09a;
+  --border: #35322b;
+  --border-strong: #8b8878;
+  --success: #7ee2a8;
+  --success-text: #a7f3c5;
+  --success-tint: #123b27;
+  --warning-text: #ffd54d;
+  --warning-tint: #33270a;
+  --danger-text: #ff9db1;
+  --danger-tint: #3a1220;
+}
+/* no claro, o verde escuro sumia no bloco preto */
+.etapas-bloco .etapa-confirmacao {
+  color: #a7f3c5;
+}
+/* relógio do resumo: o painel segue o tema, e a escolha atual fica amarela */
+#preferencias-avisos .relogio-painel p {
+  color: var(--text-2);
+}
+#preferencias-avisos .relogio-painel button[aria-pressed='true']:not(.p):not(.perigo) {
+  color: #090909;
+  background: var(--amarelo);
+}
+#recado .icone {
+  color: var(--creme);
+}
+/* campo sempre creme, mesmo dentro do bloco escuro */
+#numeroWhatsApp::placeholder {
+  color: #4a473c;
+}
+
 /* ---------- topo ---------- */
 .idioma {
   gap: 0;
@@ -636,7 +693,7 @@ main:has(.instalar-pagina) {
 }
 
 /* primeiros passos: em tela estreita o botão desce, em vez de cobrir o texto */
-@media (max-width: 24rem) {
+@media (max-width: 40rem) {
   .guia li {
     display: flex;
     flex-wrap: wrap;
@@ -778,6 +835,91 @@ main:has(.instalar-pagina) {
 }
 .recado-aviso {
   border-radius: 0;
+}
+
+/* ---------- estados da vaga (spec 055) ---------- */
+/* passos da candidatura: número ao lado da ação, com respiro entre eles */
+.passos-candidatura {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.passos-candidatura > li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+.passos-candidatura .passo-numero {
+  margin-top: 0.625rem;
+}
+.passos-candidatura .passo-acao {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+/* radar enquanto a análise roda: sem tamanho, virava um borrão no canto */
+.lendo {
+  display: grid;
+  place-items: center;
+  padding: 1rem 0;
+}
+.lendo .radar {
+  width: 9rem;
+  height: 9rem;
+}
+.lendo .radar :is(.alcance, .onda) {
+  stroke: var(--border-strong);
+}
+.lendo .radar .ponteiro {
+  stroke: var(--destaque);
+}
+.lendo .radar .feixe {
+  fill: rgb(247 170 224 / 0.35);
+}
+.lendo .radar .achado {
+  fill: var(--amarelo);
+}
+/* a etiqueta acompanha o texto; "Atende" esticava na largura toda */
+.req-status {
+  justify-self: start;
+  width: fit-content;
+}
+/* aviso não é sucesso: borda neutra, e vermelha quando algo falhou */
+.aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  border-color: var(--border-strong);
+}
+.aviso.ruim {
+  border-color: var(--danger);
+  background: var(--danger-tint);
+}
+/* botão amarelo: texto preto também com o mouse em cima e no alto contraste */
+:is(.cab, #preferencias-avisos) button.p:not(:disabled) {
+  color: #090909;
+}
+:is(.cab, #preferencias-avisos) button.p:not(:disabled):hover {
+  color: #090909;
+}
+/* com três linhas de texto, a pílula virava um ovo */
+.nota {
+  border-radius: 1rem;
+}
+/* lista vazia: sem a linha de cima dobrada com a borda do cartão */
+.cartoes:has(> li.vazio) {
+  border-top: 0;
+}
+/* lista vazia não tem item para numerar */
+:is(.cartoes, #avisos) > li.vazio::before {
+  content: none;
+}
+.guia li.feito .marcador {
+  color: light-dark(#fffdf0, #090909);
 }
 
 /* ---------- ajustes ---------- */

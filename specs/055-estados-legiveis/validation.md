@@ -1,0 +1,25 @@
+# Validação - Spec 055
+
+## Evidência
+
+- Lint, formatação, `build` e `build:claude`: verdes.
+- `npm run test:ui`: 263 testes verdes, 16 deles novos em `estados-055.spec.js`. Na versão anterior do código, 9 dos 15 escritos até então falhavam.
+- Cores das telas paradas comparadas com a versão anterior, em 8 telas, 3 temas e 2 larguras: nenhuma diferença.
+- Medição de contraste com o CSS no formato de produção, nos três temas, em 1440 e 390 px: 126 combinações de mensagem e 110 cenários por tema (erro de entrada, servidor fora, busca, análise, candidatura, diálogos, avisos).
+- Clique em cada controle no tema claro (1440 e 390 px) e 936 medidas com o mouse em cima.
+
+## O que a medição ainda aponta e não é defeito
+
+- Botões de "Adicionar vaga" abaixo da rolagem do diálogo: conferidos um a um depois de rolar.
+- Textos medidos enquanto a busca mudava a página de lugar: medidos de novo com a busca terminada.
+
+## Tropeços
+
+- A primeira correção só funcionava no modo dev. O teste sobre o site compilado pegou.
+- A segunda escurecia botões e campos que estavam certos. O escopo foi reduzido às caixas com defeito.
+
+## Não conferido
+
+- Firefox, Safari em aparelho real e servidor Java nesta rodada.
+- O clique em cada controle, nos temas escuro e de alto contraste, rodou antes da redução do escopo e com o CSS do modo dev. Depois dela, esses temas foram cobertos pelos cenários e pelas mensagens.
+- Os agentes `tester` e `validator` não foram chamados, e não há `plan.md` nem `tasks.md`.
