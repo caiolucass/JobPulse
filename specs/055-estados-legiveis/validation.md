@@ -8,6 +8,11 @@
 - Medição de contraste com o CSS no formato de produção, nos três temas, em 1440 e 390 px: 126 combinações de mensagem e 110 cenários por tema (erro de entrada, servidor fora, busca, análise, candidatura, diálogos, avisos).
 - Clique em cada controle no tema claro (1440 e 390 px) e 936 medidas com o mouse em cima.
 
+Requisito 7, acrescentado depois (captura do Caio de 2027-01-01):
+
+- Procura por palavra partida em 10 telas, 13 larguras (320 a 2560 px), letra padrão, letra muito grande e inglês: 390 combinações.
+- Suíte completa: 266 de 267. A falha eram dois títulos do Guia em 320 px com letra grande; corrigida, e os 20 testes de `estados-055.spec.js` passaram. A suíte completa não foi repetida depois desse ajuste.
+
 ## O que a medição ainda aponta e não é defeito
 
 - Botões de "Adicionar vaga" abaixo da rolagem do diálogo: conferidos um a um depois de rolar.

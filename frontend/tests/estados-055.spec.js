@@ -173,3 +173,56 @@ for (const largura of [390, 1440])
       expect(numero.y).toBeGreaterThanOrEqual(acao.y);
     }
   });
+
+/** Palavras que o navegador partiu em duas linhas, em títulos, botões e etiquetas. */
+const palavrasPartidas = (page) =>
+  page.evaluate(() => {
+    const partidas = new Set();
+    for (const item of document.querySelectorAll('h1, h2, h3, h4, button, a.btn, summary, strong')) {
+      if (!item.checkVisibility() || item.closest('.so-leitor, [aria-hidden="true"]')) continue;
+      const textos = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
+      while (textos.nextNode())
+        for (const palavra of textos.currentNode.data.matchAll(/[\p{L}\d]+/gu)) {
+          const trecho = document.createRange();
+          trecho.setStart(textos.currentNode, palavra.index);
+          trecho.setEnd(textos.currentNode, palavra.index + palavra[0].length);
+          const linhas = [...trecho.getClientRects()]
+            .filter(({ width }) => width > 1)
+            .map(({ top }) => Math.round(top));
+          if (new Set(linhas).size > 1) partidas.add(`${item.tagName} ${palavra[0]}`);
+        }
+    }
+    return [...partidas];
+  });
+
+test('tela de verificação: "JobPulse" inteiro em qualquer largura', async ({ page }) => {
+  await page.route('**/api/**', () => {}); // servidor que não responde
+  for (const largura of [2560, 1920, 1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width: largura, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('.porta-cartao h1')).toHaveText('JobPulse');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await palavrasPartidas(page), `${largura} px`).toEqual([]);
+  }
+});
+
+for (const texto of ['', '&textSize=g', '&textSize=gg'])
+  test(`nenhuma palavra partida nas telas${texto && ' com letra ' + texto.slice(10)}`, async ({ page }) => {
+    test.slow();
+    const documents = createDocuments();
+    documents['vagas/v1'].cargo = 'Dev Java Sênior'; // o original é um ataque sem espaços
+    documents['vagas/v3'] = { ...documents['vagas/v3'], status: 'arquivada' };
+    await abrir(page, { tema: 'claro' + texto, documents });
+    await page.evaluate(() => document.fonts.ready);
+    const partidas = [];
+    for (const largura of [1440, 1273, 1272, 1130, 1024, 390, 320]) {
+      await page.setViewportSize({ width: largura, height: 900 });
+      for (const rota of ['vagas', 'vaga-v1', 'vaga-v3', 'curriculo', 'notificacoes', 'ajustes', 'guia']) {
+        await page.goto('/#' + rota);
+        await expect(page.locator('main h1, main h2').first()).toBeAttached();
+        await page.waitForTimeout(150); // a troca de tela termina
+        for (const palavra of await palavrasPartidas(page)) partidas.push(`${rota} ${largura} px: ${palavra}`);
+      }
+    }
+    expect(partidas).toEqual([]);
+  });

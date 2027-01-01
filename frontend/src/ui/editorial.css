@@ -329,6 +329,10 @@ main.porta-home .porta-lado {
   border: 0;
   box-shadow: none;
 }
+/* o título geral chega a 5rem e partia "JobPulse" dentro do cartão */
+.porta-cartao > h1 {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+}
 .porta-cartao > h2 {
   font-size: clamp(1.625rem, 2.6vw, 2.25rem);
   text-wrap: balance;
@@ -802,7 +806,9 @@ main:has(.instalar-pagina) {
   font-family: var(--fonte-titulo);
   font-weight: 700;
 }
-@media (max-width: 40rem) {
+/* vale também no computador estreito: ao lado da lista, a coluna da vaga é
+   pequena e os cinco nomes partiam no meio ("Anali-sada") */
+@media (max-width: 40rem), (min-width: 64rem) and (max-width: 79.5rem) {
   .etapas-bloco {
     padding-inline: 0.5rem;
   }
@@ -909,6 +915,34 @@ main:has(.instalar-pagina) {
 /* com três linhas de texto, a pílula virava um ovo */
 .nota {
   border-radius: 1rem;
+}
+/* celular: menos margem, para a palavra caber inteira */
+@media (max-width: 40rem) {
+  #avisos > .recado-aviso {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    padding-inline: 0.75rem;
+  }
+  #avisos > .recado-aviso strong {
+    font-size: 1.25rem;
+  }
+}
+@media (max-width: 24rem) {
+  .ajustes .bloco h2 {
+    font-size: 1.25rem;
+  }
+  :root[data-texto='g'] :is(.ajustes .bloco, .guia-secao) h2 {
+    font-size: 1.0625rem;
+  }
+  :root[data-texto='g'] h1:not(#tituloVaga) {
+    font-size: 2rem;
+  }
+  :root[data-texto='gg'] #avisos > .recado-aviso {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root[data-texto='gg'] #avisos > .recado-aviso > * {
+    grid-column: 1;
+  }
 }
 /* lista vazia: sem a linha de cima dobrada com a borda do cartão */
 .cartoes:has(> li.vazio) {

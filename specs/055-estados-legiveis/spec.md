@@ -19,7 +19,8 @@ Os blocos pretos e azuis usam texto claro nos dois temas, mas as caixas criadas 
 4. Falha da IA aparece em vermelho, e aviso comum em borda neutra. Os dois usavam a borda verde de sucesso.
 5. Passos da candidatura com o número ao lado da ação, e radar visível durante a análise. As regras dos dois se perderam nas specs 032 a 037.
 6. Etiqueta do requisito acompanha o texto; lista vazia sem o número "01"; primeiros passos com texto na largura toda no celular; "✓" legível no verde; nota com cantos de 1 rem.
+7. Nenhuma palavra partida em título, botão ou destaque, de 320 a 2560 px. Casos corrigidos: "JobPulse" na tela de verificação, nomes das etapas entre 1024 e 1272 px (só a atual aparece, como no tablet), "Acessibilidade" em 320 px e títulos dos avisos com letra muito grande.
 
 ## Preservado
 
-Rotas, dados, textos, permissões, três temas e as cores das telas paradas.
+Rotas, dados, textos, permissões, três temas e as cores das telas paradas (exceto os ajustes de tamanho do requisito 7).
