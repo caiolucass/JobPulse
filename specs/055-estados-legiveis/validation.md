@@ -11,7 +11,13 @@
 Requisito 7, acrescentado depois (captura do Caio de 2027-01-01):
 
 - Procura por palavra partida em 10 telas, 13 larguras (320 a 2560 px), letra padrão, letra muito grande e inglês: 390 combinações.
-- Suíte completa: 266 de 267. A falha eram dois títulos do Guia em 320 px com letra grande; corrigida, e os 20 testes de `estados-055.spec.js` passaram. A suíte completa não foi repetida depois desse ajuste.
+
+Requisito 8, também de captura do Caio de 2027-01-01:
+
+- O rastro do mouse não foi reproduzido aqui, em 15 combinações de desenho gráfico e escala de tela. A causa vem da captura: riscos de 1 pixel, sempre na borda do ponto. Falta conferir no computador onde apareceu.
+- O teste da spec 048 esperava o ponto grande numa área vazia, contra o texto da própria spec. Foi corrigido.
+
+Suíte completa com as duas partes: 267 de 268. A falha era esse teste da spec 048, que passou depois do ajuste; só os testes mudaram depois dela.
 
 ## O que a medição ainda aponta e não é defeito
 

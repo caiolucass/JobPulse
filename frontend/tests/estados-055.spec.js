@@ -226,3 +226,32 @@ for (const texto of ['', '&textSize=g', '&textSize=gg'])
     }
     expect(partidas).toEqual([]);
   });
+
+test('ponto do mouse: folga transparente em volta e posição em pixel inteiro (deixava rastro)', async ({ page }) => {
+  await abrir(page);
+  const ponto = page.locator('.cursor-ponto');
+  const medir = () =>
+    ponto.evaluate((item) => {
+      const estilo = getComputedStyle(item);
+      const { a, e, f } = new DOMMatrix(estilo.transform);
+      return {
+        folga: parseFloat(estilo.borderTopWidth) * a,
+        desenho: item.clientWidth,
+        cor: estilo.borderTopColor,
+        recorte: estilo.backgroundClip,
+        inteiro: [e, f].every((valor) => Math.abs(valor - Math.round(valor)) < 0.01),
+      };
+    });
+  for (const [alvo, classe] of [
+    ['.destaque h1', null],
+    ['header.destaque button.p', /cursor-recolhido/],
+    ['.nav-principal a', /cursor-ativo/],
+  ]) {
+    await page.locator(alvo).first().hover();
+    if (classe) await expect(ponto).toHaveClass(classe);
+    else await expect(ponto).not.toHaveClass(/cursor-ativo/); // título não é clicável
+    await expect.poll(async () => (await medir()).folga).toBeGreaterThan(2);
+    await expect.poll(async () => (await medir()).inteiro).toBe(true);
+    expect(await medir()).toMatchObject({ desenho: 14, cor: 'rgba(0, 0, 0, 0)', recorte: 'padding-box' });
+  }
+});

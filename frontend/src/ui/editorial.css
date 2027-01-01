@@ -843,6 +843,23 @@ main:has(.instalar-pagina) {
   border-radius: 0;
 }
 
+/* ponto do mouse: a borda transparente afasta o desenho do limite da camada.
+   Sem ela, o navegador apagava um pixel a menos e o ponto deixava riscos. */
+.cursor-ponto,
+.cursor-ponto:is(.cursor-ativo, .cursor-recolhido, .cursor-clique) {
+  box-sizing: border-box;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 0.25rem solid transparent;
+  background-clip: padding-box;
+}
+/* recolhido fica com 45% do tamanho: a folga cresce para não sumir junto */
+.cursor-ponto.cursor-recolhido {
+  width: 1.875rem;
+  height: 1.875rem;
+  border-width: 0.5rem;
+}
+
 /* ---------- estados da vaga (spec 055) ---------- */
 /* passos da candidatura: número ao lado da ação, com respiro entre eles */
 .passos-candidatura {
