@@ -63,11 +63,13 @@ test('análise: status, título e evidência separados; vaga: descrição em se�
   await expect(primeiro.locator('.req-status')).toHaveText('Atende:');
   await expect(primeiro.locator('.req-titulo')).toHaveText('Java');
   await expect(primeiro.locator('.req-evidencia')).toContainText('Serviços de investimentos');
-  const chip = await primeiro.locator('.req-status').boundingBox();
-  const titulo = await primeiro.locator('.req-titulo').boundingBox();
-  expect(titulo.x).toBeGreaterThanOrEqual(chip.x + chip.width + 8);
-  const evidencia = await primeiro.locator('.req-evidencia').boundingBox();
-  expect(evidencia.y).toBeGreaterThanOrEqual(titulo.y + titulo.height - 4); // animação de entrada
+  // tudo lido no mesmo instante: a entrada é animada, e em leituras separadas o texto ainda subia
+  const { chip, titulo, evidencia } = await primeiro.evaluate((item) => {
+    const caixa = (seletor) => item.querySelector(seletor).getBoundingClientRect().toJSON();
+    return { chip: caixa('.req-status'), titulo: caixa('.req-titulo'), evidencia: caixa('.req-evidencia') };
+  });
+  expect(titulo.x).toBeGreaterThanOrEqual(chip.right + 8);
+  expect(evidencia.y).toBeGreaterThanOrEqual(titulo.bottom - 4);
   await expect(page.locator('.req-status.falta')).toHaveText('Falta:');
   await expect(page.locator('.req-status.parcial')).toHaveText('Parcial:');
   await page.locator('.req').scrollIntoViewIfNeeded();

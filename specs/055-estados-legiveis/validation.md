@@ -3,7 +3,7 @@
 ## Evidência
 
 - Lint, formatação, `build` e `build:claude`: verdes.
-- `npm run test:ui`: 268 testes no total, 247 nas demais suítes e 21 em `estados-055.spec.js`. Na versão anterior do código, 9 dos 15 testes escritos até então falhavam.
+- `npm run test:ui`: 268 de 268 na rodada final, com 21 testes em `estados-055.spec.js` e 247 nos outros arquivos. Dos 15 primeiros escritos para esta spec, 9 falhavam no código anterior; os demais não passaram por essa prova.
 - Cores das telas paradas comparadas com a versão anterior, em 8 telas, 3 temas e 2 larguras: nenhuma diferença.
 - Medição de contraste com o CSS no formato de produção, nos três temas, em 1440 e 390 px: 126 combinações de mensagem e 110 cenários por tema (erro de entrada, servidor fora, busca, análise, candidatura, diálogos, avisos).
 - Clique em cada controle no tema claro (1440 e 390 px) e 936 medidas com o mouse em cima.
@@ -17,7 +17,7 @@ Requisito 8, também de captura do Caio de 2027-01-01:
 - O rastro do mouse não foi reproduzido aqui, em 15 combinações de desenho gráfico e escala de tela. A causa vem da captura: riscos de 1 pixel, sempre na borda do ponto. Falta conferir no computador onde apareceu.
 - O teste da spec 048 esperava o ponto grande numa área vazia, contra o texto da própria spec. Foi corrigido.
 
-Suíte completa com as duas partes: 267 de 268. A falha era esse teste da spec 048, que passou depois do ajuste; só os testes mudaram depois dela.
+Teste instável corrigido: `descricao-analise.spec.js` lia posições em momentos diferentes da animação de entrada e falhava cerca de 1 vez em 30, também no código anterior a esta spec. Agora lê tudo no mesmo instante e passou 100 vezes seguidas.
 
 ## O que a medição ainda aponta e não é defeito
 
