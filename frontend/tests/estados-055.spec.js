@@ -252,6 +252,6 @@ test('ponto do mouse: folga transparente em volta e posição em pixel inteiro (
     else await expect(ponto).not.toHaveClass(/cursor-ativo/); // título não é clicável
     await expect.poll(async () => (await medir()).folga).toBeGreaterThan(2);
     await expect.poll(async () => (await medir()).inteiro).toBe(true);
-    expect(await medir()).toMatchObject({ desenho: 14, cor: 'rgba(0, 0, 0, 0)', recorte: 'padding-box' });
+expect(await medir()).toMatchObject({ desenho: classe?.test('cursor-recolhido') ? 30 : 22, cor: 'rgba(0, 0, 0, 0)', recorte: 'padding-box' });
   }
 });
