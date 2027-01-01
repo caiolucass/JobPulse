@@ -3,7 +3,7 @@
 ## Evidência
 
 - Lint, formatação, `build` e `build:claude`: verdes.
-- `npm run test:ui`: 263 testes verdes, 16 deles novos em `estados-055.spec.js`. Na versão anterior do código, 9 dos 15 escritos até então falhavam.
+- `npm run test:ui`: 268 testes no total, 247 nas demais suítes e 21 em `estados-055.spec.js`. Na versão anterior do código, 9 dos 15 testes escritos até então falhavam.
 - Cores das telas paradas comparadas com a versão anterior, em 8 telas, 3 temas e 2 larguras: nenhuma diferença.
 - Medição de contraste com o CSS no formato de produção, nos três temas, em 1440 e 390 px: 126 combinações de mensagem e 110 cenários por tema (erro de entrada, servidor fora, busca, análise, candidatura, diálogos, avisos).
 - Clique em cada controle no tema claro (1440 e 390 px) e 936 medidas com o mouse em cima.
